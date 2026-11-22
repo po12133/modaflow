@@ -25,7 +25,6 @@ export class IntegrationEnvironmentVariables {
   @Matches(/^[a-z0-9.-]+$/)
   ANTHROPIC_MODEL: string = 'claude-opus-5-5';
 
-  /** AI provider used for garment recognition: anthropic (default) or teamsoclo. */
   @IsOptional()
   @Transform(emptyToUndefined)
   @IsIn(AI_PROVIDER_IDS)

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { GARMENT_USER_PROMPT, renderUserPrompt } from './garment-prompt.js';
+import { GARMENT_USER_PROMPT } from './garment-prompt.js';
+import { renderUserPrompt } from './prompt-template.js';
 
 describe('garment user prompt', () => {
   it('fills categories and photo count in the default template', () => {

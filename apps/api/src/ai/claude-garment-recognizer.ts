@@ -5,7 +5,8 @@ import { EnvironmentVariables } from '../config/env.validation.js';
 import { type AiConfig, DEFAULT_AI_MODEL as DEFAULT_MODEL } from '../integrations/integration-config.js';
 import { IntegrationConfigService } from '../integrations/integration-config.service.js';
 import { clientCacheKey, createAnthropicClient } from './anthropic-client.js';
-import { GARMENT_SYSTEM_PROMPT, GARMENT_USER_PROMPT, GarmentSchema, renderUserPrompt } from './garment-prompt.js';
+import { GARMENT_SYSTEM_PROMPT, GARMENT_USER_PROMPT, GarmentSchema } from './garment-prompt.js';
+import { renderUserPrompt } from './prompt-template.js';
 import { requestStructured } from './structured-request.js';
 import {
   GarmentRecognizer,

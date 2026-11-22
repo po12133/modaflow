@@ -19,11 +19,6 @@ export const GarmentSchema = z.object({
 export const GARMENT_USER_PROMPT = `Categorías de la tienda: {categorias}.
 Analiza {fotos} de la prenda y completa la ficha.`;
 
-export function renderUserPrompt(template: string, categories: string[], photos: number): string {
-  const photoText = photos === 1 ? 'la fotografía' : `las ${photos} fotografías`;
-  return template.replaceAll('{categorias}', categories.length ? categories.join(', ') : '(sin categorías)').replaceAll('{fotos}', photoText);
-}
-
 export const GARMENT_SYSTEM_PROMPT = `Eres el asistente de registro de prendas de una tienda de ropa en Bolivia. Recibes de 1 a 4 fotografías de UNA misma prenda (por ejemplo frente, espalda y etiqueta) y devuelves los datos para su ficha, en español y con un tono comercial breve.
 
 Describe solo lo que se ve en las fotos:
