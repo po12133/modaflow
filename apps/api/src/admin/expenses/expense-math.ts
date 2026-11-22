@@ -17,6 +17,16 @@ export function toBobCents(amountCents: number, currency: 'BOB' | 'USD', scaledR
   return Math.round((amountCents * scaledRate) / RATE_SCALE);
 }
 
+export const isRealDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00.000Z`).toISOString().slice(0, 10) === value;
+
+export function servicePeriodError(from: string | null | undefined, to: string | null | undefined): { field: string; message: string } | null {
+  if (!from && !to) return null;
+  if (!from || !to) return { field: from ? 'serviceTo' : 'serviceFrom', message: 'Indica las dos fechas del servicio, o ninguna.' };
+  if (!isRealDate(from)) return { field: 'serviceFrom', message: 'Fecha de inicio no válida.' };
+  if (!isRealDate(to)) return { field: 'serviceTo', message: 'Fecha de fin no válida.' };
+  return to < from ? { field: 'serviceTo', message: 'La fecha de fin no puede ser anterior al inicio.' } : null;
+}
+
 export interface ExpenseSummaryRow {
   category: string;
   bobCents: number;

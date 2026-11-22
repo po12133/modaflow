@@ -13,7 +13,7 @@ export function ExpenseFields({ expense }: { expense?: Expense }) {
   return (
     <div className="grid max-h-[55vh] gap-3 overflow-y-auto pr-1">
       <div className="grid grid-cols-2 gap-2">
-        <label className={label}>Fecha<input name="spentOn" type="date" required defaultValue={expense?.spentOn ?? todayInLaPaz()} className={dialogField} /></label>
+        <label className={label}>Fecha de pago<input name="spentOn" type="date" required defaultValue={expense?.spentOn ?? todayInLaPaz()} className={dialogField} /></label>
         <label className={label}>
           Categoría
           <select name="category" required defaultValue={expense?.category ?? ""} className={dialogField}>
@@ -22,6 +22,14 @@ export function ExpenseFields({ expense }: { expense?: Expense }) {
           </select>
         </label>
       </div>
+      <fieldset className="grid gap-1">
+        <legend className="text-xs font-semibold">Periodo del servicio (opcional, para prepagos)</legend>
+        <div className="grid grid-cols-2 gap-2">
+          <label className={label}><span className="font-normal text-muted-foreground">Desde</span><input name="serviceFrom" type="date" defaultValue={expense?.serviceFrom ?? ""} className={dialogField} /></label>
+          <label className={label}><span className="font-normal text-muted-foreground">Hasta</span><input name="serviceTo" type="date" defaultValue={expense?.serviceTo ?? ""} className={dialogField} /></label>
+        </div>
+        <span className="text-xs text-muted-foreground">Solo informativo: el gasto cuenta entero en la fecha de pago.</span>
+      </fieldset>
       <label className={label}>Concepto<input name="concept" required minLength={2} maxLength={120} defaultValue={expense?.concept} placeholder="Ej. Servidor de noviembre" className={dialogField} /></label>
       <label className={label}>Proveedor (opcional)<input name="provider" maxLength={80} defaultValue={expense?.provider ?? ""} placeholder="Ej. Hetzner, TeamSocLo" className={dialogField} /></label>
       <div className="grid grid-cols-[1fr_6rem] gap-2">

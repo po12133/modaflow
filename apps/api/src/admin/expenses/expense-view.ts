@@ -3,6 +3,8 @@ import type { Prisma } from '../../generated/prisma/client.js';
 export const EXPENSE_SELECT = {
   id: true,
   spentOn: true,
+  serviceFrom: true,
+  serviceTo: true,
   concept: true,
   category: true,
   provider: true,
@@ -20,12 +22,14 @@ export const EXPENSE_SELECT = {
 export type ExpenseRow = Prisma.PlatformExpenseGetPayload<{ select: typeof EXPENSE_SELECT }>;
 
 export const dateOnly = (value: string) => new Date(`${value}T00:00:00.000Z`);
-export const isRealDate = (value: string) => dateOnly(value).toISOString().slice(0, 10) === value;
+const isoDate = (value: Date) => value.toISOString().slice(0, 10);
 
 export function expenseView({ receiptKey, createdBy, ...r }: ExpenseRow) {
   return {
     ...r,
-    spentOn: r.spentOn.toISOString().slice(0, 10),
+    spentOn: isoDate(r.spentOn),
+    serviceFrom: r.serviceFrom ? isoDate(r.serviceFrom) : null,
+    serviceTo: r.serviceTo ? isoDate(r.serviceTo) : null,
     amount: r.amount.toFixed(2),
     exchangeRate: r.exchangeRate?.toString() ?? null,
     amountBob: r.amountBob.toFixed(2),
@@ -36,5 +40,5 @@ export function expenseView({ receiptKey, createdBy, ...r }: ExpenseRow) {
 
 export function auditSnapshot(r: ExpenseRow) {
   const v = expenseView(r);
-  return { spentOn: v.spentOn, concept: v.concept, category: v.category, provider: v.provider, amount: v.amount, currency: v.currency, exchangeRate: v.exchangeRate, amountBob: v.amountBob, note: v.note };
+  return { spentOn: v.spentOn, serviceFrom: v.serviceFrom, serviceTo: v.serviceTo, concept: v.concept, category: v.category, provider: v.provider, amount: v.amount, currency: v.currency, exchangeRate: v.exchangeRate, amountBob: v.amountBob, note: v.note };
 }

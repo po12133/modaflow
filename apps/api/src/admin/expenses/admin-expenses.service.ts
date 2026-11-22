@@ -6,12 +6,20 @@ import { fromCents, toCents } from '../../sales/sale-math.js';
 import { numericCents } from '../admin-metrics.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { CreateExpenseDto, ExpenseCategoryCode, UpdateExpenseDto } from './dto.js';
-import { rateToScaled, summarizeExpenses, toBobCents } from './expense-math.js';
-import { auditSnapshot, dateOnly, EXPENSE_SELECT, type ExpenseRow, expenseView, isRealDate } from './expense-view.js';
+import { isRealDate, rateToScaled, servicePeriodError, summarizeExpenses, toBobCents } from './expense-math.js';
+import { auditSnapshot, dateOnly, EXPENSE_SELECT, type ExpenseRow, expenseView } from './expense-view.js';
 
 function invalid(field: string, message: string): AppError {
   return new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', message, { errors: { [field]: [message] } });
 }
+
+function servicePeriod(from: string | null | undefined, to: string | null | undefined) {
+  const error = servicePeriodError(from, to);
+  if (error) throw invalid(error.field, error.message);
+  return { serviceFrom: from ? dateOnly(from) : null, serviceTo: to ? dateOnly(to) : null };
+}
+
+const isoOrNull = (value: Date | null) => (value ? value.toISOString().slice(0, 10) : null);
 
 function amounts(input: Required<Pick<CreateExpenseDto, 'amount' | 'currency'>> & { exchangeRate?: string | null }) {
   const amountCents = toCents(input.amount);
@@ -47,9 +55,10 @@ export class AdminExpensesService {
   async create(dto: CreateExpenseDto, actorId: string, ip: string | null) {
     if (!isRealDate(dto.spentOn)) throw invalid('spentOn', 'Fecha no válida.');
     const money = amounts(dto);
+    const service = servicePeriod(dto.serviceFrom, dto.serviceTo);
     return this.prisma.$transaction(async (tx) => {
       const row = await tx.platformExpense.create({
-        data: { spentOn: dateOnly(dto.spentOn), concept: dto.concept, category: dto.category, provider: dto.provider ?? null, currency: dto.currency, note: dto.note ?? null, ...money, createdById: actorId },
+        data: { spentOn: dateOnly(dto.spentOn), ...service, concept: dto.concept, category: dto.category, provider: dto.provider ?? null, currency: dto.currency, note: dto.note ?? null, ...money, createdById: actorId },
         select: EXPENSE_SELECT,
       });
       await this.audit.record({ actorId, action: 'EXPENSE_CREATED', entityType: 'PlatformExpense', entityId: row.id, after: auditSnapshot(row), ip }, tx);
@@ -67,6 +76,10 @@ export class AdminExpensesService {
         currency,
         exchangeRate: dto.exchangeRate !== undefined ? dto.exchangeRate : before.exchangeRate?.toString(),
       });
+      const service = servicePeriod(
+        dto.serviceFrom !== undefined ? dto.serviceFrom : isoOrNull(before.serviceFrom),
+        dto.serviceTo !== undefined ? dto.serviceTo : isoOrNull(before.serviceTo),
+      );
       const after = await tx.platformExpense.update({
         where: { id },
         data: {
@@ -75,6 +88,7 @@ export class AdminExpensesService {
           ...(dto.category !== undefined && { category: dto.category }),
           ...(dto.provider !== undefined && { provider: dto.provider }),
           ...(dto.note !== undefined && { note: dto.note }),
+          ...service,
           currency,
           ...money,
         },

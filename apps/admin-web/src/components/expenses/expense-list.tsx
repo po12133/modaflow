@@ -19,6 +19,7 @@ export function ExpenseList({ items }: { items: Expense[] }) {
             <span className="text-xs text-muted-foreground">
               {e.spentOn} · {EXPENSE_CATEGORIES[e.category]}{e.provider ? ` · ${e.provider}` : ""} · por {e.createdBy}
             </span>
+            {e.serviceFrom && e.serviceTo && <span className="text-xs font-semibold text-ink-2">Servicio: {e.serviceFrom} → {e.serviceTo}</span>}
             {e.note && <span className="text-xs text-ink-2">{e.note}</span>}
           </div>
           <div className="grid text-right">

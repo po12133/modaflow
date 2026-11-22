@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rateToScaled, summarizeExpenses, toBobCents } from './expense-math.js';
+import { rateToScaled, servicePeriodError, summarizeExpenses, toBobCents } from './expense-math.js';
 import { detectReceiptType } from './receipt-file.js';
 
 describe('platform expense math', () => {
@@ -29,6 +29,21 @@ describe('platform expense math', () => {
       { category: 'AI', amount: '150.00', count: 2, sharePercent: 37.5 },
     ]);
     expect(summarizeExpenses(0, [{ category: 'AI', bobCents: 100 }])).toMatchObject({ profit: '-1.00', marginPercent: null });
+  });
+});
+
+describe('prepaid service period', () => {
+  it('accepts both dates or none, in order', () => {
+    expect(servicePeriodError(null, null)).toBeNull();
+    expect(servicePeriodError('2026-11-21', '2026-12-20')).toBeNull();
+    expect(servicePeriodError('2026-11-21', '2026-11-21')).toBeNull();
+  });
+
+  it('rejects a single date, impossible dates or an end before the start', () => {
+    expect(servicePeriodError('2026-11-21', null)?.field).toBe('serviceTo');
+    expect(servicePeriodError(undefined, '2026-12-20')?.field).toBe('serviceFrom');
+    expect(servicePeriodError('2026-02-30', '2026-03-10')?.field).toBe('serviceFrom');
+    expect(servicePeriodError('2026-12-20', '2026-11-21')).toEqual({ field: 'serviceTo', message: 'La fecha de fin no puede ser anterior al inicio.' });
   });
 });
 

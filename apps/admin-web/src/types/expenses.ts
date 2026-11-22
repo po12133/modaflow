@@ -4,6 +4,8 @@ export type ExpenseCurrency = "BOB" | "USD";
 export interface Expense {
   id: string;
   spentOn: string;
+  serviceFrom: string | null;
+  serviceTo: string | null;
   concept: string;
   category: ExpenseCategory;
   provider: string | null;

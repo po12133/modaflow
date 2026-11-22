@@ -1293,6 +1293,8 @@ enum ExpenseCurrency {
 model PlatformExpense {
   id           String          @id @default(uuid()) @db.Uuid
   spentOn      DateTime        @map("spent_on") @db.Date
+  serviceFrom  DateTime?       @map("service_from") @db.Date
+  serviceTo    DateTime?       @map("service_to") @db.Date
   concept      String          @db.VarChar(120)
   category     ExpenseCategory
   provider     String?         @db.VarChar(80)

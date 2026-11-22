@@ -22,6 +22,8 @@ export class ExpensesQueryDto {
 
 export class CreateExpenseDto {
   @ApiProperty({ example: '2026-11-22' }) @Matches(DATE, { message: 'Fecha no válida.' }) spentOn!: string;
+  @ApiPropertyOptional({ nullable: true, example: '2026-11-21', description: 'Inicio del servicio prepagado (junto con serviceTo)' }) @Transform(blankToNull) @IsOptional() @Matches(DATE, { message: 'Fecha de inicio no válida.' }) serviceFrom?: string | null;
+  @ApiPropertyOptional({ nullable: true, example: '2026-12-20', description: 'Fin del servicio prepagado (junto con serviceFrom)' }) @Transform(blankToNull) @IsOptional() @Matches(DATE, { message: 'Fecha de fin no válida.' }) serviceTo?: string | null;
   @ApiProperty({ example: 'Saldo de IA (50 USD)' }) @Trim() @IsString() @Length(2, 120, { message: 'El concepto debe tener entre 2 y 120 caracteres.' }) concept!: string;
   @ApiProperty({ enum: EXPENSE_CATEGORIES }) @IsIn(EXPENSE_CATEGORIES, { message: 'Elige una categoría.' }) category!: ExpenseCategoryCode;
   @ApiPropertyOptional({ nullable: true, example: 'TeamSocLo' }) @TrimToNull() @IsOptional() @IsString() @MaxLength(80) provider?: string | null;
