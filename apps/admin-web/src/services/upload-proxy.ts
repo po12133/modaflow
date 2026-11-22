@@ -7,6 +7,17 @@ export function forwardImageUpload(request: NextRequest, path: string) {
   return forward(request, { apiUrl: ADMIN_API_URL, cookie: ADMIN_SESSION_COOKIE, path });
 }
 
+export function forwardExpenseReceipt(request: NextRequest, id: string) {
+  return forward(request, {
+    apiUrl: ADMIN_API_URL,
+    cookie: ADMIN_SESSION_COOKIE,
+    path: `/admin/expenses/${id}/receipt`,
+    missingMessage: "No se recibió el comprobante.",
+    tooLargeMessage: "El comprobante supera los 10 MB.",
+    fileName: "comprobante",
+  });
+}
+
 export function forwardBackupUpload(request: NextRequest) {
   return forward(request, {
     apiUrl: ADMIN_API_URL,

@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { PeriodPicker } from "@modaflow/ui/components/period-picker";
+import { ExpenseDialog } from "@/components/expenses/expense-dialog";
+import { ExpenseList } from "@/components/expenses/expense-list";
+import { ExpenseSummaryCards } from "@/components/expenses/expense-summary";
+import { ADMIN_PERIODS } from "@/config/admin";
+import { getMe } from "@/lib/dal";
+import { periodQuery } from "@/lib/period-query";
+import { getExpenses } from "@/services/expenses";
+
+export const metadata: Metadata = { title: "Gastos" };
+
+export const instant = false;
+
+export default async function ExpensesPage({ searchParams }: PageProps<"/gastos">) {
+  const me = await getMe();
+  if (me?.role !== "SUPERADMIN") redirect("/");
+  const data = await getExpenses(periodQuery(await searchParams));
+  return (
+    <div className="grid gap-5">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight">Gastos y ganancia</h1>
+          <p className="text-sm font-semibold text-ink-2">{data.period.label} · {data.period.from} a {data.period.to}</p>
+        </div>
+        <ExpenseDialog />
+      </header>
+      <PeriodPicker period={data.period.key} from={data.period.from} to={data.period.to} options={ADMIN_PERIODS} />
+      <ExpenseSummaryCards s={data.summary} />
+      <ExpenseList items={data.items} />
+      <p className="text-xs text-muted-foreground">
+        Ingresos: pagos de suscripción aprobados en el periodo (por fecha de aprobación). Gastos: los registrados aquí, por fecha del gasto; los pagados en USD se suman en Bs con el tipo de cambio que indicaste.
+      </p>
+    </div>
+  );
+}

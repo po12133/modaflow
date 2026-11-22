@@ -1230,6 +1230,7 @@ model Staff {
   settingsUpdates     PlatformSettings[]
   integrationUpdates  IntegrationSettings[]
   backups             Backup[]
+  expenses            PlatformExpense[]
 
   @@map("staff")
   @@schema("admin")
@@ -1265,6 +1266,51 @@ enum BackupStatus {
   COMPLETED
   FAILED
 
+  @@schema("admin")
+}
+
+enum ExpenseCategory {
+  SERVER
+  AI
+  STORAGE
+  DOMAIN
+  EMAIL
+  PAYMENT_FEES
+  MARKETING
+  TAXES
+  OTHER
+
+  @@schema("admin")
+}
+
+enum ExpenseCurrency {
+  BOB
+  USD
+
+  @@schema("admin")
+}
+
+model PlatformExpense {
+  id           String          @id @default(uuid()) @db.Uuid
+  spentOn      DateTime        @map("spent_on") @db.Date
+  concept      String          @db.VarChar(120)
+  category     ExpenseCategory
+  provider     String?         @db.VarChar(80)
+  amount       Decimal         @db.Decimal(12, 2)
+  currency     ExpenseCurrency @default(BOB)
+  exchangeRate Decimal?        @map("exchange_rate") @db.Decimal(10, 4)
+  amountBob    Decimal         @map("amount_bob") @db.Decimal(12, 2)
+  note         String?         @db.VarChar(500)
+  receiptKey   String?         @map("receipt_key") @db.VarChar(300)
+  receiptType  String?         @map("receipt_type") @db.VarChar(40)
+  createdById  String          @map("created_by_id") @db.Uuid
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  createdBy Staff @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([spentOn])
+  @@map("platform_expenses")
   @@schema("admin")
 }
 
