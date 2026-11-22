@@ -3,7 +3,8 @@ import { PasswordService } from '../../auth/password.service.js';
 import { AppError } from '../../common/app-error.js';
 import { secretHint } from '../../common/secret-box.js';
 import type { Prisma } from '../../generated/prisma/client.js';
-import type { IntegrationRow, IntegrationSection } from '../../integrations/integration-config.js';
+import { AI_PROVIDERS, offersModel } from '../../integrations/ai-providers.js';
+import { type IntegrationRow, type IntegrationSection, resolveAiProvider } from '../../integrations/integration-config.js';
 import { IntegrationConfigService } from '../../integrations/integration-config.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -14,7 +15,7 @@ import { type TestResult, testAi, testEmail, testStorage } from './integration-t
 const PLAIN_MARK = 'plain:';
 const MISSING: Record<IntegrationSection, string> = {
   storage: 'Faltan datos: bucket, Access Key ID y Secret Access Key son obligatorios.',
-  ai: 'Falta la llave de la API de Claude.',
+  ai: 'Falta la llave del proveedor de IA elegido.',
   email: 'Faltan datos: servidor SMTP y correo remitente son obligatorios.',
 };
 
@@ -42,11 +43,20 @@ export class AdminIntegrationsService {
     };
   }
 
+  private assertModelMatchesProvider(draft: IntegrationRow) {
+    const provider = resolveAiProvider(draft, this.integrations.env);
+    const model = draft.anthropicModel;
+    if (model && !offersModel(provider, model)) {
+      throw new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', `El modelo ${model} no está disponible en ${AI_PROVIDERS[provider].label}.`);
+    }
+  }
+
   async update(section: IntegrationSection, dto: SectionDto, staffId: string, ip: string | null) {
     await this.reauth(staffId, dto.currentPassword);
     const { plain, secrets } = SECTION_FIELDS[section];
     const input = dto as unknown as Record<string, unknown>;
     const row = await this.prisma.integrationSettings.findUniqueOrThrow({ where: { id: 1 } });
+    if (section === 'ai') this.assertModelMatchesProvider({ ...row, ...(Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined)) as Partial<IntegrationRow>) });
     const data: Record<string, unknown> = {};
     const changed: Record<string, unknown> = {};
     const replaced: string[] = [];

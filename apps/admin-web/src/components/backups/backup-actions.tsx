@@ -3,10 +3,11 @@
 import { Download, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { deleteBackupAction, downloadBackupAction } from "@/actions/backups";
+import { RestoreDialog } from "./restore-dialog";
 
 const btn = "inline-flex h-9 items-center gap-1.5 rounded-lg border bg-card px-2.5 text-xs font-bold disabled:opacity-60";
 
-export function BackupActions({ id, downloadable, deletable }: { id: string; downloadable: boolean; deletable: boolean }) {
+export function BackupActions({ id, label, downloadable, deletable, restorable }: { id: string; label: string; downloadable: boolean; deletable: boolean; restorable: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -30,7 +31,8 @@ export function BackupActions({ id, downloadable, deletable }: { id: string; dow
 
   return (
     <div className="grid justify-items-start gap-1 sm:justify-items-end">
-      <div className="flex gap-1.5">
+      <div className="flex flex-wrap gap-1.5">
+        {restorable && <RestoreDialog id={id} label={label} />}
         {downloadable && (
           <button type="button" onClick={download} disabled={pending} className={btn}>
             <Download className="size-3.5" aria-hidden="true" /> Descargar

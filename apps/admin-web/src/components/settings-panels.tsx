@@ -57,7 +57,7 @@ export function SettingsPanel({ tab, s, canEdit, planQrs = [] }: { tab: string; 
           {STORE_TIMEZONES.map(([tz, label]) => <option key={tz} value={tz}>{label}</option>)}
         </select>
       </Field>
-      <p className="text-xs text-muted-foreground">Almacenamiento (S3), IA (Claude) y correo (SMTP) se configuran en sus pestañas, con las llaves cifradas. La contraseña de la base de datos y la clave de cifrado solo se cambian en el servidor.</p>
+      <p className="text-xs text-muted-foreground">Almacenamiento (S3), IA y correo (SMTP) se configuran en sus pestañas, con las llaves cifradas. La contraseña de la base de datos y la clave de cifrado solo se cambian en el servidor.</p>
     </SettingsForm>
   );
 }

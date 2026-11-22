@@ -1,4 +1,7 @@
 import type { IntegrationSettings } from '../generated/prisma/client.js';
+import { AI_PROVIDERS, type AiProvider, DEFAULT_AI_PROVIDER, isAiProvider, offersModel } from './ai-providers.js';
+
+export { DEFAULT_AI_MODEL } from './ai-providers.js';
 
 export type IntegrationSection = 'storage' | 'ai' | 'email';
 export const INTEGRATION_SECTIONS: IntegrationSection[] = ['storage', 'ai', 'email'];
@@ -16,8 +19,10 @@ export interface StorageConfig {
 }
 
 export interface AiConfig {
+  provider: AiProvider;
   apiKey: string;
   model: string;
+  baseUrl?: string;
 }
 
 export interface EmailConfig {
@@ -48,6 +53,8 @@ export interface IntegrationEnv {
   S3_PUBLIC_URLS?: boolean;
   ANTHROPIC_API_KEY?: string;
   ANTHROPIC_MODEL?: string;
+  AI_PROVIDER?: string;
+  TEAMSOCLO_API_KEY?: string;
   SMTP_HOST?: string;
   SMTP_PORT?: number;
   SMTP_SECURE?: boolean;
@@ -58,8 +65,6 @@ export interface IntegrationEnv {
 }
 
 export type IntegrationRow = Omit<IntegrationSettings, 'id' | 'updatedById' | 'updatedAt'>;
-
-export const DEFAULT_AI_MODEL = 'claude-opus-5-5';
 
 export function isLocalEndpoint(endpoint: string | undefined): boolean {
   if (!endpoint) return false;
@@ -88,19 +93,24 @@ export function normalizeKeyPrefix(prefix: string | undefined): string {
   return clean ? `${clean}/` : '';
 }
 
-export interface ModelOption {
-  value: string;
-  label: string;
+const pick = <T>(panel: T | null | undefined, env: T | undefined): T | undefined => (panel !== null && panel !== undefined && panel !== '' ? panel : env || undefined);
+
+type SecretReader = (blob: string | null | undefined, fallback: string | undefined) => string | undefined;
+
+export function resolveAiProvider(row: IntegrationRow | null, env: IntegrationEnv): AiProvider {
+  const chosen = pick(row?.aiProvider, env.AI_PROVIDER);
+  return isAiProvider(chosen) ? chosen : DEFAULT_AI_PROVIDER;
 }
 
-export const AI_MODEL_OPTIONS: ModelOption[] = [
-  { value: 'claude-opus-5-5', label: 'Claude Opus 5.5 · máxima precisión (recomendado)' },
-  { value: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5 · equilibrio entre precisión y costo' },
-  { value: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 · el más rápido y económico' },
-  { value: 'claude-fable-5-2', label: 'Claude Fable 5.2' },
-];
-
-const pick = <T>(panel: T | null | undefined, env: T | undefined): T | undefined => (panel !== null && panel !== undefined && panel !== '' ? panel : env || undefined);
+function resolveAi(row: IntegrationRow | null, env: IntegrationEnv, secret: SecretReader): AiConfig | null {
+  const provider = resolveAiProvider(row, env);
+  const apiKey = provider === 'teamsoclo' ? secret(row?.teamsocloApiKeyEnc, env.TEAMSOCLO_API_KEY) : secret(row?.anthropicApiKeyEnc, env.ANTHROPIC_API_KEY);
+  if (!apiKey) return null;
+  const candidates = [row?.anthropicModel, env.ANTHROPIC_MODEL];
+  const model = candidates.find((m) => offersModel(provider, m)) ?? AI_PROVIDERS[provider].models[0]!.value;
+  const { baseUrl } = AI_PROVIDERS[provider];
+  return { provider, apiKey, model, ...(baseUrl ? { baseUrl } : {}) };
+}
 
 export function resolveIntegrations(row: IntegrationRow | null, env: IntegrationEnv, decrypt: (blob: string) => string | null): ResolvedIntegrations {
   const secret = (blob: string | null | undefined, fallback: string | undefined) => (blob ? (decrypt(blob) ?? undefined) : fallback || undefined);
@@ -123,8 +133,7 @@ export function resolveIntegrations(row: IntegrationRow | null, env: Integration
         }
       : null;
 
-  const apiKey = secret(row?.anthropicApiKeyEnc, env.ANTHROPIC_API_KEY);
-  const ai: AiConfig | null = apiKey ? { apiKey, model: pick(row?.anthropicModel, env.ANTHROPIC_MODEL) ?? DEFAULT_AI_MODEL } : null;
+  const ai = resolveAi(row, env, secret);
 
   const host = pick(row?.smtpHost, env.SMTP_HOST);
   const fromEmail = pick(row?.smtpFromEmail, env.SMTP_FROM_EMAIL);

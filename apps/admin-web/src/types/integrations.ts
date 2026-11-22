@@ -12,6 +12,7 @@ export interface PlainFieldState {
   envValue: Plain;
   source: FieldSource;
   options?: FieldOption[];
+  optionGroups?: Record<string, FieldOption[]>;
 }
 
 export interface SecretFieldState {
@@ -49,11 +50,20 @@ export interface FieldDef {
   kind: FieldKind;
   help?: string;
   placeholder?: string;
+  required?: boolean;
+  dependsOn?: string;
+}
+
+export interface SecretDef {
+  name: string;
+  label: string;
+  help?: string;
+  showWhen?: { field: string; value: string };
 }
 
 export interface SectionDef {
   title: string;
   description: string;
   fields: FieldDef[];
-  secrets: { name: string; label: string; help?: string }[];
+  secrets: SecretDef[];
 }

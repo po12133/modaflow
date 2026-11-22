@@ -1,5 +1,6 @@
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsInt, IsOptional, IsString, Matches, Max, Min } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, Min } from 'class-validator';
+import { AI_PROVIDER_IDS } from '../integrations/ai-providers.js';
 
 /** Compose passes unset optional variables as "" — treat them as missing. */
 export const emptyToUndefined = ({ value }: { value: unknown }): unknown =>
@@ -23,6 +24,17 @@ export class IntegrationEnvironmentVariables {
   @IsString()
   @Matches(/^[a-z0-9.-]+$/)
   ANTHROPIC_MODEL: string = 'claude-opus-5-5';
+
+  /** AI provider used for garment recognition: anthropic (default) or teamsoclo. */
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsIn(AI_PROVIDER_IDS)
+  AI_PROVIDER?: string;
+
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsString()
+  TEAMSOCLO_API_KEY?: string;
 
   /** Max time for one analysis request to Claude (ms). */
   @IsOptional()

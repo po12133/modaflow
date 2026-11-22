@@ -18,7 +18,7 @@ const TABS: [string, string][] = [
   ["pagos", "Pagos"],
   ["notificaciones", "Notificaciones"],
   ["almacenamiento", "Almacenamiento"],
-  ["ia", "IA (Claude)"],
+  ["ia", "IA"],
   ["correo", "Correo"],
 ];
 

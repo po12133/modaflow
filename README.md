@@ -512,19 +512,22 @@ Variables (solo en el servidor, `admin-api` y `migrate`):
 
 Los archivos del bucket no se copian (duplicaría el espacio): protégelos activando el **versionado del bucket** en Hetzner.
 
-**Restaurar** (reemplaza TODOS los datos; solo desde el servidor, nunca desde el panel):
+**Restaurar desde el panel** (botón **Restaurar** en cada backup completo; solo superadministrador): pide escribir
+`RESTAURAR` y la contraseña. Luego, en este orden:
 
-```bash
-# 1. Detén api y admin-api para que nadie escriba durante la restauración.
-# 2. En el contenedor admin-api (Coolify → admin-api → Terminal), descifra el backup elegido (id del panel o archivo):
-node dist/cli/backup.js open <id-del-backup> /tmp/restaurar
-# 3. Restaura con el usuario dueño de la base (POSTGRES_USER / POSTGRES_PASSWORD):
-PGPASSWORD=... pg_restore -h postgres -U modaflow -d modaflow --clean --if-exists --exit-on-error /tmp/restaurar/database.dump
-# 4. Borra /tmp/restaurar, vuelve a levantar api y admin-api y ejecuta el servicio migrate (roles y migraciones).
-```
+1. descifra y verifica el backup (si no se puede abrir, no se toca nada);
+2. crea un **backup automático del estado actual** (si falla, no se restaura);
+3. `pg_restore --clean --single-transaction`: **todo o nada**, si algo falla los datos quedan como estaban;
+4. `prisma migrate deploy` (por si el backup es de una versión anterior);
+5. conserva la lista de backups (incluido el automático) y registra `BACKUP_RESTORED` en auditoría.
 
-Para probar un backup sin tocar los datos, restáuralo en una base aparte (`CREATE DATABASE modaflow_prueba`) y elimínala
-al terminar.
+Después se cierran las sesiones: se entra con las cuentas del equipo que tenía el backup. Si el backup viene de otro
+servidor, vuelve a ingresar las llaves de S3, Claude y correo en Configuración (se cifran con `SETTINGS_ENCRYPTION_KEY`).
+Para restaurar se usa `BACKUP_RESTORE_DATABASE_URL` (dueño de la base), que los compose arman con `POSTGRES_USER` y
+`POSTGRES_PASSWORD`; no hace falta agregar nada en Coolify.
+
+Alternativa por terminal (contenedor `admin-api`): `node dist/cli/backup.js open <id> /tmp/restaurar` y luego
+`pg_restore -h postgres -U modaflow -d modaflow --clean --if-exists --single-transaction /tmp/restaurar/database.dump`.
 
 ## Desarrollo con Docker (recomendado)
 

@@ -10,7 +10,7 @@ import { pgDump, pgDumpVersion } from './backup-runner.js';
 
 const SELECT = {
   id: true, status: true, source: true, sizeBytes: true, databaseBytes: true, fileCount: true, filesBytes: true,
-  errorMessage: true, startedAt: true, finishedAt: true, storageKey: true, createdBy: { select: { name: true, email: true } },
+  errorMessage: true, startedAt: true, finishedAt: true, storageKey: true, createdByEmail: true, createdBy: { select: { name: true, email: true } },
 } as const;
 const storageKeyFor = (id: string) => `backups/${id}.mfbackup`;
 const num = (v: bigint | null) => (v === null ? null : Number(v));
@@ -35,24 +35,37 @@ export class BackupsService implements OnModuleInit {
       database: Boolean(this.config.get('BACKUP_DB_PASSWORD', { infer: true })),
       encryption: Boolean(this.config.get('BACKUP_ENCRYPTION_KEY', { infer: true })),
       storage: this.storage.isConfigured,
+      restore: Boolean(this.config.get('BACKUP_RESTORE_DATABASE_URL', { infer: true })),
     };
   }
 
   async list() {
     const rows = await this.prisma.backup.findMany({ orderBy: { startedAt: 'desc' }, take: 100, select: SELECT });
-    return { ready: this.readiness(), items: rows.map(({ storageKey, ...r }) => ({ ...r, sizeBytes: num(r.sizeBytes), databaseBytes: num(r.databaseBytes), filesBytes: num(r.filesBytes), downloadable: r.status === 'COMPLETED' && Boolean(storageKey) })) };
+    return { ready: this.readiness(), items: rows.map(({ storageKey, createdByEmail, ...r }) => ({ ...r, createdBy: r.createdBy ?? { name: createdByEmail || 'Equipo', email: createdByEmail }, sizeBytes: num(r.sizeBytes), databaseBytes: num(r.databaseBytes), filesBytes: num(r.filesBytes), downloadable: r.status === 'COMPLETED' && Boolean(storageKey) })) };
   }
 
   async start(staffId: string, ip: string | null) {
+    const row = await this.open(staffId);
+    await this.audit.record({ actorId: staffId, action: 'BACKUP_CREATED', entityType: 'Backup', entityId: row.id, ip });
+    void this.run(row.id, row.createdByEmail);
+    return { id: row.id };
+  }
+
+  async createAndWait(staffId: string): Promise<string> {
+    const row = await this.open(staffId);
+    const error = await this.run(row.id, row.createdByEmail);
+    if (error) throw new AppError(HttpStatus.SERVICE_UNAVAILABLE, 'BACKUP_NOT_READY', `No se pudo respaldar el estado actual: ${error}`);
+    return row.id;
+  }
+
+  private async open(staffId: string) {
     const ready = this.readiness();
     if (!ready.database || !ready.encryption || !ready.storage) {
       throw new AppError(HttpStatus.SERVICE_UNAVAILABLE, 'BACKUP_NOT_CONFIGURED', 'Faltan BACKUP_DB_PASSWORD, BACKUP_ENCRYPTION_KEY o el almacenamiento S3.');
     }
     if (await this.prisma.backup.count({ where: { status: 'RUNNING' } })) throw new AppError(HttpStatus.CONFLICT, 'BACKUP_RUNNING', 'Ya hay un backup en curso.');
-    const row = await this.prisma.backup.create({ data: { createdById: staffId }, select: { id: true, createdBy: { select: { email: true } } } });
-    await this.audit.record({ actorId: staffId, action: 'BACKUP_CREATED', entityType: 'Backup', entityId: row.id, ip });
-    void this.run(row.id, row.createdBy.email);
-    return { id: row.id };
+    const staff = await this.prisma.staff.findUniqueOrThrow({ where: { id: staffId }, select: { email: true } });
+    return this.prisma.backup.create({ data: { createdById: staffId, createdByEmail: staff.email }, select: { id: true, createdByEmail: true } });
   }
 
   async import(file: Buffer, staffId: string, ip: string | null) {
@@ -65,7 +78,8 @@ export class BackupsService implements OnModuleInit {
     } catch {
       throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_BACKUP', 'El archivo no es un backup de ModaFlow o se cifró con otra clave.');
     }
-    const row = await this.prisma.backup.create({ data: { createdById: staffId, source: 'IMPORTED', startedAt: new Date(manifest.createdAt) }, select: { id: true } });
+    const staff = await this.prisma.staff.findUniqueOrThrow({ where: { id: staffId }, select: { email: true } });
+    const row = await this.prisma.backup.create({ data: { createdById: staffId, createdByEmail: staff.email, source: 'IMPORTED', startedAt: new Date(manifest.createdAt) }, select: { id: true } });
     await this.storage.put(storageKeyFor(row.id), file, 'application/octet-stream');
     await this.prisma.backup.update({
       where: { id: row.id },
@@ -82,9 +96,9 @@ export class BackupsService implements OnModuleInit {
     return { url, fileName: backupFileName(row.startedAt) };
   }
 
-  async fetchFile(id: string): Promise<Buffer> {
+  async decrypted(id: string) {
     const row = await this.ready(id);
-    return this.storage.get(row.storageKey!);
+    return unpackBackup(decryptBackup(await this.storage.get(row.storageKey!), this.config.get('BACKUP_ENCRYPTION_KEY', { infer: true })!));
   }
 
   async remove(id: string, staffId: string, ip: string | null) {
@@ -103,7 +117,7 @@ export class BackupsService implements OnModuleInit {
     return row;
   }
 
-  private async run(id: string, createdBy: string) {
+  private async run(id: string, createdBy: string): Promise<string | null> {
     try {
       const [inventory, dump, tool] = await Promise.all([
         this.storage.listAll(),
@@ -125,10 +139,12 @@ export class BackupsService implements OnModuleInit {
         data: { status: 'COMPLETED', storageKey: storageKeyFor(id), sizeBytes: file.length, databaseBytes: dump.length, fileCount: items.length, filesBytes, finishedAt: new Date() },
       });
       this.logger.log(`Backup ${id} completed (${file.length} bytes)`);
+      return null;
     } catch (error) {
       const message = (error as Error).message.replace(/password[^ ]*/gi, '***').slice(0, 500);
       this.logger.error(`Backup ${id} failed: ${message}`);
       await this.prisma.backup.update({ where: { id }, data: { status: 'FAILED', errorMessage: message, finishedAt: new Date() } }).catch(() => undefined);
+      return message;
     }
   }
 }

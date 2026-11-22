@@ -164,6 +164,11 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     const stored = Buffer.from(await (await fetch(link.url)).arrayBuffer());
     expect(stored.equals(file)).toBe(true);
 
+    expect(status.ready.restore).toBe(false);
+    expect((await admin.a.post(`/admin/backups/${id}/restore`).send({ confirm: 'si', password: STAFF_PASSWORD }).expect(400)).body.code).toBe('VALIDATION_ERROR');
+    await support.a.post(`/admin/backups/${id}/restore`).send({ confirm: 'RESTAURAR', password: STAFF_PASSWORD }).expect(403);
+    expect((await admin.a.post(`/admin/backups/${id}/restore`).send({ confirm: 'RESTAURAR', password: STAFF_PASSWORD }).expect(503)).body.code).toBe('BACKUP_NOT_CONFIGURED');
+
     await admin.a.delete(`/admin/backups/${id}`).expect(204);
     expect(await prisma.backup.count({ where: { id } })).toBe(0);
     expect(await prisma.adminAuditLog.count({ where: { entityId: id, action: { in: ['BACKUP_IMPORTED', 'BACKUP_DOWNLOADED', 'BACKUP_DELETED'] } } })).toBe(3);

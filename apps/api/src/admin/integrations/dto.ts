@@ -2,9 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsEmail, IsIn, IsInt, IsOptional, IsString, IsUrl, Length, Matches, Max, MaxLength, Min } from 'class-validator';
 import { Trim } from '../../common/validation.js';
-import { AI_MODEL_OPTIONS } from '../../integrations/integration-config.js';
-
-const AI_MODELS = AI_MODEL_OPTIONS.map((m) => m.value);
+import { AI_MODEL_IDS, AI_PROVIDER_IDS } from '../../integrations/ai-providers.js';
 
 const URL_OPTIONS = { require_tld: false, protocols: ['http', 'https'], require_protocol: true };
 const SECRET = 'Valor nuevo (se guarda cifrado y nunca se vuelve a mostrar). null = quitarlo del panel y usar la variable de entorno.';
@@ -31,8 +29,10 @@ export class StorageIntegrationDto extends ReauthDto {
 }
 
 export class AiIntegrationDto extends ReauthDto {
-  @ApiPropertyOptional({ nullable: true, enum: AI_MODELS }) @IsOptional() @IsIn(AI_MODELS, { message: 'Elige uno de los modelos de la lista.' }) anthropicModel?: string | null;
-  @ApiPropertyOptional({ nullable: true, description: SECRET }) @IsOptional() @IsString() @Length(20, 300, { message: 'La llave de la API no parece válida (debe empezar con sk-ant-).' }) anthropicApiKey?: string | null;
+  @ApiPropertyOptional({ nullable: true, enum: AI_PROVIDER_IDS, description: PLAIN }) @IsOptional() @IsIn(AI_PROVIDER_IDS, { message: 'Elige Anthropic o TeamSocLo.' }) aiProvider?: string | null;
+  @ApiPropertyOptional({ nullable: true, enum: AI_MODEL_IDS, description: 'Debe ser un modelo del proveedor elegido. ' + PLAIN }) @IsOptional() @IsIn(AI_MODEL_IDS, { message: 'Elige uno de los modelos de la lista.' }) anthropicModel?: string | null;
+  @ApiPropertyOptional({ nullable: true, description: SECRET }) @IsOptional() @IsString() @Length(20, 300, { message: 'La llave de Anthropic no parece válida.' }) anthropicApiKey?: string | null;
+  @ApiPropertyOptional({ nullable: true, description: SECRET }) @IsOptional() @IsString() @Length(8, 300, { message: 'La llave de TeamSocLo no parece válida.' }) teamsocloApiKey?: string | null;
 }
 
 export class EmailIntegrationDto extends ReauthDto {

@@ -40,8 +40,8 @@ model User {
   passwordResetTokens PasswordResetToken[]
   trialGrant          TrialGrant?
   planChangeRequests  PlanChangeRequest[]
-  productsCreated     Product[] @relation("ProductCreatedBy")
-  productsDeleted     Product[] @relation("ProductDeletedBy")
+  productsCreated     Product[]             @relation("ProductCreatedBy")
+  productsDeleted     Product[]             @relation("ProductDeletedBy")
   inventoryMovements  InventoryMovement[]
   productImages       ProductImage[]
   aiAnalyses          AiAnalysis[]
@@ -1168,6 +1168,9 @@ model IntegrationSettings {
   anthropicApiKeyEnc    String?  @map("anthropic_api_key_enc")
   anthropicApiKeyHint   String?  @map("anthropic_api_key_hint") @db.VarChar(8)
   anthropicModel        String?  @map("anthropic_model") @db.VarChar(80)
+  aiProvider            String?  @map("ai_provider") @db.VarChar(20)
+  teamsocloApiKeyEnc    String?  @map("teamsoclo_api_key_enc")
+  teamsocloApiKeyHint   String?  @map("teamsoclo_api_key_hint") @db.VarChar(8)
   smtpHost              String?  @map("smtp_host") @db.VarChar(200)
   smtpPort              Int?     @map("smtp_port")
   smtpSecure            Boolean? @map("smtp_secure")
@@ -1267,20 +1270,21 @@ enum BackupStatus {
 
 /// Encrypted full backup (database + file inventory) stored in the configured S3 bucket.
 model Backup {
-  id            String       @id @default(uuid()) @db.Uuid
-  status        BackupStatus @default(RUNNING)
-  source        BackupSource @default(CREATED)
-  storageKey    String?      @map("storage_key") @db.VarChar(300)
-  sizeBytes     BigInt?      @map("size_bytes")
-  databaseBytes BigInt?      @map("database_bytes")
-  fileCount     Int?         @map("file_count")
-  filesBytes    BigInt?      @map("files_bytes")
-  errorMessage  String?      @map("error_message") @db.VarChar(500)
-  createdById   String       @map("created_by_id") @db.Uuid
-  startedAt     DateTime     @default(now()) @map("started_at") @db.Timestamptz(3)
-  finishedAt    DateTime?    @map("finished_at") @db.Timestamptz(3)
+  id             String       @id @default(uuid()) @db.Uuid
+  status         BackupStatus @default(RUNNING)
+  source         BackupSource @default(CREATED)
+  storageKey     String?      @map("storage_key") @db.VarChar(300)
+  sizeBytes      BigInt?      @map("size_bytes")
+  databaseBytes  BigInt?      @map("database_bytes")
+  fileCount      Int?         @map("file_count")
+  filesBytes     BigInt?      @map("files_bytes")
+  errorMessage   String?      @map("error_message") @db.VarChar(500)
+  createdById    String?      @map("created_by_id") @db.Uuid
+  createdByEmail String       @default("") @map("created_by_email") @db.VarChar(254)
+  startedAt      DateTime     @default(now()) @map("started_at") @db.Timestamptz(3)
+  finishedAt     DateTime?    @map("finished_at") @db.Timestamptz(3)
 
-  createdBy Staff @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdBy Staff? @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([startedAt])
   @@map("backups")

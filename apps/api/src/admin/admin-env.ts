@@ -33,6 +33,11 @@ export class AdminEnvironmentVariables extends EnvironmentVariables {
   @IsOptional()
   @Matches(/^[0-9a-fA-F]{64}$/, { message: 'BACKUP_ENCRYPTION_KEY must be 64 hex characters (openssl rand -hex 32)' })
   BACKUP_ENCRYPTION_KEY?: string;
+
+  @emptyAsUnset()
+  @IsOptional()
+  @Matches(/^postgres(ql)?:\/\/[^:]+:[^@]+@/, { message: 'BACKUP_RESTORE_DATABASE_URL must be postgresql://owner:password@host:5432/db' })
+  BACKUP_RESTORE_DATABASE_URL?: string;
 }
 
 export const validateAdminEnv = createEnvValidator(AdminEnvironmentVariables);

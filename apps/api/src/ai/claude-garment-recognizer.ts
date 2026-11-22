@@ -4,8 +4,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import { EnvironmentVariables } from '../config/env.validation.js';
-import { DEFAULT_AI_MODEL as DEFAULT_MODEL } from '../integrations/integration-config.js';
+import { type AiConfig, DEFAULT_AI_MODEL as DEFAULT_MODEL } from '../integrations/integration-config.js';
 import { IntegrationConfigService } from '../integrations/integration-config.service.js';
+import { clientCacheKey, createAnthropicClient, usesOfficialApi } from './anthropic-client.js';
 import {
   GarmentRecognizer,
   RecognitionError,
@@ -56,7 +57,7 @@ const SERVER_FALLBACK_MODELS = new Set(['claude-opus-5-5', 'claude-opus-5', 'cla
 export class ClaudeGarmentRecognizer extends GarmentRecognizer {
   private readonly logger = new Logger(ClaudeGarmentRecognizer.name);
   private readonly timeoutMs: number;
-  private cached: { apiKey: string; client: Anthropic } | null = null;
+  private cached: { key: string; client: Anthropic } | null = null;
 
   constructor(
     private readonly integrations: IntegrationConfigService,
@@ -74,17 +75,17 @@ export class ClaudeGarmentRecognizer extends GarmentRecognizer {
     return this.integrations.snapshot().ai?.model ?? DEFAULT_MODEL;
   }
 
-  private get client(): Anthropic | null {
-    const ai = this.integrations.snapshot().ai;
-    if (!ai) return null;
-    if (this.cached?.apiKey !== ai.apiKey) this.cached = { apiKey: ai.apiKey, client: new Anthropic({ apiKey: ai.apiKey, timeout: this.timeoutMs, maxRetries: 1 }) };
+  private clientFor(ai: AiConfig): Anthropic {
+    const key = clientCacheKey(ai);
+    if (this.cached?.key !== key) this.cached = { key, client: createAnthropicClient(ai, { timeout: this.timeoutMs, maxRetries: 1 }) };
     return this.cached.client;
   }
 
   async recognize(images: RecognitionImage[], storeCategories: string[]): Promise<RecognitionResult> {
-    const client = this.client;
-    const model = this.model;
-    if (!client) throw new RecognitionError('AI_UNAVAILABLE', 'AI is not configured', false);
+    const ai = this.integrations.snapshot().ai;
+    if (!ai) throw new RecognitionError('AI_UNAVAILABLE', 'AI is not configured', false);
+    const client = this.clientFor(ai);
+    const model = ai.model;
 
     const content: Anthropic.Beta.BetaContentBlockParam[] = [
       ...images.map(
@@ -111,7 +112,7 @@ export class ClaudeGarmentRecognizer extends GarmentRecognizer {
         // Simple extraction: low effort keeps it fast and inexpensive.
         output_config: { effort: 'low', format: betaZodOutputFormat(GarmentSchema) },
         // If a safety classifier declines, the API retries on a fallback model in the same call.
-        ...(SERVER_FALLBACK_MODELS.has(model)
+        ...(usesOfficialApi(ai) && SERVER_FALLBACK_MODELS.has(model)
           ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }
           : {}),
       });

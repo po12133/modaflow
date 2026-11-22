@@ -1,4 +1,5 @@
-import { AI_MODEL_OPTIONS, type IntegrationEnv, type IntegrationRow, type IntegrationSection, type ModelOption } from '../../integrations/integration-config.js';
+import { AI_MODELS_BY_PROVIDER, AI_PROVIDER_OPTIONS, type ModelOption } from '../../integrations/ai-providers.js';
+import type { IntegrationEnv, IntegrationRow, IntegrationSection } from '../../integrations/integration-config.js';
 
 type RowKey = keyof IntegrationRow;
 type EnvKey = keyof IntegrationEnv;
@@ -10,7 +11,7 @@ export interface SecretField {
 }
 
 export interface SectionFields {
-  plain: Record<string, { column: RowKey; env: EnvKey; options?: ModelOption[] }>;
+  plain: Record<string, { column: RowKey; env: EnvKey; options?: ModelOption[]; optionGroups?: Record<string, ModelOption[]> }>;
   secrets: Record<string, SecretField>;
 }
 
@@ -30,8 +31,14 @@ export const SECTION_FIELDS: Record<IntegrationSection, SectionFields> = {
     },
   },
   ai: {
-    plain: { anthropicModel: { column: 'anthropicModel', env: 'ANTHROPIC_MODEL', options: AI_MODEL_OPTIONS } },
-    secrets: { anthropicApiKey: { enc: 'anthropicApiKeyEnc', hint: 'anthropicApiKeyHint', env: 'ANTHROPIC_API_KEY' } },
+    plain: {
+      aiProvider: { column: 'aiProvider', env: 'AI_PROVIDER', options: AI_PROVIDER_OPTIONS },
+      anthropicModel: { column: 'anthropicModel', env: 'ANTHROPIC_MODEL', optionGroups: AI_MODELS_BY_PROVIDER },
+    },
+    secrets: {
+      anthropicApiKey: { enc: 'anthropicApiKeyEnc', hint: 'anthropicApiKeyHint', env: 'ANTHROPIC_API_KEY' },
+      teamsocloApiKey: { enc: 'teamsocloApiKeyEnc', hint: 'teamsocloApiKeyHint', env: 'TEAMSOCLO_API_KEY' },
+    },
   },
   email: {
     plain: {
@@ -56,7 +63,7 @@ export function describeSection(section: IntegrationSection, row: IntegrationRow
       const value = (row?.[f.column] ?? null) as Plain;
       const envValue = (env[f.env] ?? null) as Plain;
       const source: FieldSource = value !== null ? 'panel' : envValue !== null && envValue !== '' ? 'env' : 'none';
-      return [name, f.options ? { value, envValue, source, options: f.options } : { value, envValue, source }];
+      return [name, { value, envValue, source, ...(f.options && { options: f.options }), ...(f.optionGroups && { optionGroups: f.optionGroups }) }];
     }),
   );
   const secretFields = Object.fromEntries(

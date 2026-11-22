@@ -1,6 +1,7 @@
 import { cn } from "@modaflow/ui/lib/utils";
 import { dialogField } from "@/components/action-dialog";
 import { SOURCE_LABELS } from "@/config/integrations";
+import { initialChoice } from "@/lib/integration-form";
 import type { FieldDef, FieldOption, FieldSource, PlainFieldState, SecretFieldState } from "@/types/integrations";
 
 const TONES: Record<FieldSource, string> = { panel: "bg-primary/10 text-violet-strong", env: "bg-muted text-ink-2", none: "bg-amber/15 text-[#8a5a00]" };
@@ -33,15 +34,15 @@ function optionLabel(options: FieldOption[], value: string | null): string | nul
   return value === null ? null : (options.find((o) => o.value === value)?.label.split(" · ")[0] ?? value);
 }
 
-export function PlainField({ def, state }: { def: FieldDef; state: PlainFieldState }) {
+export function PlainField({ def, state, dependency }: { def: FieldDef; state: PlainFieldState; dependency?: string }) {
   const fromEnv = envText(state.envValue);
   if (def.kind === "boolean" || def.kind === "select") {
-    const options = choices(def, state);
+    const options = def.dependsOn ? (state.optionGroups?.[dependency ?? ""] ?? []) : choices(def, state);
     const envLabel = optionLabel(options, fromEnv);
     return (
       <Label text={def.label} source={state.source} help={def.help}>
-        <select name={def.name} defaultValue={state.value === null ? "" : String(state.value)} className={dialogField}>
-          <option value="">{envLabel ? `Usar variable de entorno (${envLabel})` : "Usar variable de entorno"}</option>
+        <select key={dependency} name={def.name} defaultValue={initialChoice(def, state, options)} className={dialogField}>
+          {!def.required && <option value="">{envLabel ? `Usar variable de entorno (${envLabel})` : "Usar variable de entorno"}</option>}
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       </Label>

@@ -26,9 +26,9 @@ export default async function BackupsPage() {
       </header>
       <BackupReadiness ready={ready} />
       {superadmin && <BackupToolbar canCreate={ready.storage && ready.encryption && ready.database && !running} canImport={ready.storage && ready.encryption} />}
-      <BackupList items={data.items} canManage={superadmin} />
+      <BackupList items={data.items} canManage={superadmin} canRestore={ready.restore && ready.storage && ready.encryption && ready.database && !running} />
       <p className="text-xs text-muted-foreground">
-        Los archivos están cifrados: solo se abren en el servidor con su clave. Restaurar reemplaza todos los datos y se hace desde el servidor (README → Backups). Las fotos y
+        Los archivos están cifrados: solo se abren en el servidor con su clave. Restaurar reemplaza todos los datos; antes se crea un backup automático del estado actual. Las fotos y
         comprobantes viven en el bucket; protégelos activando el versionado del bucket en Hetzner.
       </p>
       <AutoRefresh active={running} />

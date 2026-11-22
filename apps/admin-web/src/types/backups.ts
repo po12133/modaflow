@@ -14,6 +14,6 @@ export interface BackupItem {
 }
 
 export interface BackupsView {
-  ready: { database: boolean; encryption: boolean; storage: boolean };
+  ready: { database: boolean; encryption: boolean; storage: boolean; restore: boolean };
   items: BackupItem[];
 }

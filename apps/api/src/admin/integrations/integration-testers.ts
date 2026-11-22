@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import Anthropic from '@anthropic-ai/sdk';
+import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { DeleteObjectsCommand, PutObjectCommand } from '@aws-sdk/client-s3';
+import { z } from 'zod';
+import { createAnthropicClient, usesOfficialApi } from '../../ai/anthropic-client.js';
+import { AI_PROVIDERS } from '../../integrations/ai-providers.js';
 import type { AiConfig, EmailConfig, StorageConfig } from '../../integrations/integration-config.js';
 import { fromHeader, smtpTransport } from '../../mail/mail.service.js';
 import { publicObjectUrl } from '../../storage/object-url.js';
@@ -46,16 +50,36 @@ export async function testStorage(cfg: StorageConfig): Promise<TestResult> {
   }
 }
 
+const PROBE_SCHEMA = z.object({ ok: z.boolean() });
+
+async function probeCustomProvider(cfg: AiConfig): Promise<TestResult> {
+  const res = await createAnthropicClient(cfg, { timeout: 30_000, maxRetries: 0 }).beta.messages.parse({
+    model: cfg.model,
+    max_tokens: 64,
+    messages: [{ role: 'user', content: 'Responde con ok=true.' }],
+    output_config: { effort: 'low', format: betaZodOutputFormat(PROBE_SCHEMA) },
+  });
+  if (!res.parsed_output) return { ok: false, message: 'El proveedor respondió, pero no en el formato estructurado que necesita el reconocimiento de prendas.' };
+  return { ok: true, message: `Conexión correcta con ${AI_PROVIDERS[cfg.provider].label}: el modelo ${res.model || cfg.model} respondió en el formato que usa el reconocimiento de prendas.` };
+}
+
+function aiMessage(error: unknown, cfg: AiConfig): string {
+  const who = AI_PROVIDERS[cfg.provider].label;
+  if (error instanceof Anthropic.AuthenticationError) return `La llave no es válida para ${who}.`;
+  if (error instanceof Anthropic.PermissionDeniedError) return `La llave no tiene permiso para usar ${who}.`;
+  if (error instanceof Anthropic.NotFoundError) return `El modelo "${cfg.model}" no existe o no está disponible en ${who}.`;
+  if (error instanceof Anthropic.APIConnectionError) return `No se pudo conectar con ${who}.`;
+  if (error instanceof Anthropic.BadRequestError) return `${who} rechazó la petición: ${error.message.slice(0, 200)}`;
+  return `${who} rechazó la prueba. Revisa la llave y el modelo.`;
+}
+
 export async function testAi(cfg: AiConfig): Promise<TestResult> {
   try {
-    const model = await new Anthropic({ apiKey: cfg.apiKey, timeout: 15_000, maxRetries: 0 }).models.retrieve(cfg.model);
+    if (!usesOfficialApi(cfg)) return await probeCustomProvider(cfg);
+    const model = await createAnthropicClient(cfg, { timeout: 15_000, maxRetries: 0 }).models.retrieve(cfg.model);
     return { ok: true, message: `Llave válida. Modelo disponible: ${model.display_name || cfg.model}.` };
   } catch (error) {
-    if (error instanceof Anthropic.AuthenticationError) return { ok: false, message: 'La llave de Claude no es válida.' };
-    if (error instanceof Anthropic.PermissionDeniedError) return { ok: false, message: 'La llave de Claude no tiene permiso para usar la API.' };
-    if (error instanceof Anthropic.NotFoundError) return { ok: false, message: `El modelo "${cfg.model}" no existe o no está disponible para esta llave.` };
-    if (error instanceof Anthropic.APIConnectionError) return { ok: false, message: 'No se pudo conectar con la API de Claude.' };
-    return { ok: false, message: 'Claude rechazó la prueba. Revisa la llave y el modelo.' };
+    return { ok: false, message: aiMessage(error, cfg) };
   }
 }
 

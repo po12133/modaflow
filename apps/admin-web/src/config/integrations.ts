@@ -20,10 +20,16 @@ export const INTEGRATION_SECTIONS: Record<IntegrationSection, SectionDef> = {
     ],
   },
   ai: {
-    title: "Inteligencia artificial (Claude)",
+    title: "IA",
     description: "Reconocimiento de prendas en las fotos. Sin llave, las tiendas registran productos de forma manual.",
-    fields: [{ name: "anthropicModel", label: "Modelo", kind: "select", help: "Todos aceptan fotos. La prueba confirma que el modelo está disponible para tu llave." }],
-    secrets: [{ name: "anthropicApiKey", label: "Llave de la API", help: "Se crea en console.anthropic.com. Cada análisis consume créditos de esa cuenta." }],
+    fields: [
+      { name: "aiProvider", label: "Proveedor", kind: "select", required: true, help: "Las fotos de las prendas se envían al proveedor elegido." },
+      { name: "anthropicModel", label: "Modelo", kind: "select", required: true, dependsOn: "aiProvider", help: "Todos aceptan fotos. La prueba confirma que el modelo responde con tu llave." },
+    ],
+    secrets: [
+      { name: "anthropicApiKey", label: "Llave de Anthropic", help: "Se crea en console.anthropic.com. Cada análisis consume créditos de esa cuenta.", showWhen: { field: "aiProvider", value: "anthropic" } },
+      { name: "teamsocloApiKey", label: "Llave de TeamSocLo", help: "La que te dio TeamSocLo. Cada análisis consume créditos de esa cuenta.", showWhen: { field: "aiProvider", value: "teamsoclo" } },
+    ],
   },
   email: {
     title: "Correo (SMTP)",

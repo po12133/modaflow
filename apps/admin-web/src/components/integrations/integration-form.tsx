@@ -6,6 +6,7 @@ import { cn } from "@modaflow/ui/lib/utils";
 import { resetIntegrationAction, saveIntegrationAction, testIntegrationAction } from "@/actions/integrations";
 import { dialogField } from "@/components/action-dialog";
 import { INTEGRATION_SECTIONS } from "@/config/integrations";
+import { dependencyChoices } from "@/lib/integration-form";
 import type { IntegrationSection, SectionState } from "@/types/integrations";
 import { PlainField, SecretField } from "./integration-fields";
 
@@ -22,6 +23,14 @@ export function IntegrationForm({ section, state, version, canEdit, encryptionRe
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const [running, setRunning] = useState<Intent | null>(null);
+  const [tracked, setTracked] = useState(() => ({ version, values: dependencyChoices(section, state) }));
+  if (tracked.version !== version) setTracked({ version, values: dependencyChoices(section, state) });
+  const picked = tracked.values;
+
+  function track(e: React.FormEvent<HTMLFieldSetElement>) {
+    const target = e.target;
+    if (target instanceof HTMLSelectElement && target.name in picked) setTracked((t) => ({ ...t, values: { ...t.values, [target.name]: target.value } }));
+  }
 
   function run(intent: Intent) {
     const form = formRef.current;
@@ -59,9 +68,11 @@ export function IntegrationForm({ section, state, version, canEdit, encryptionRe
         </h2>
         <p className="text-sm text-muted-foreground">{def.description}</p>
       </header>
-      <fieldset key={version} disabled={!canEdit || pending} className="grid gap-3 sm:grid-cols-2">
-        {def.fields.map((f) => <PlainField key={f.name} def={f} state={state.fields[f.name]!} />)}
-        {def.secrets.map((s) => <SecretField key={s.name} name={s.name} label={s.label} help={s.help} state={state.secrets[s.name]!} disabled={!encryptionReady} />)}
+      <fieldset key={version} disabled={!canEdit || pending} onChange={track} className="grid gap-3 sm:grid-cols-2">
+        {def.fields.map((f) => <PlainField key={f.name} def={f} state={state.fields[f.name]!} dependency={f.dependsOn ? picked[f.dependsOn] : undefined} />)}
+        {def.secrets
+          .filter((s) => !s.showWhen || picked[s.showWhen.field] === s.showWhen.value)
+          .map((s) => <SecretField key={s.name} name={s.name} label={s.label} help={s.help} state={state.secrets[s.name]!} disabled={!encryptionReady} />)}
       </fieldset>
       {canEdit ? (
         <div className="grid gap-3 border-t pt-4">

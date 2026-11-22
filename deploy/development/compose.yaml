@@ -111,6 +111,8 @@ services:
       # Claude API (garment recognition). Without a key the AI button is disabled.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      TEAMSOCLO_API_KEY: ${TEAMSOCLO_API_KEY:-}
       # S3-compatible storage: the local `storage` service (SeaweedFS) in development.
       S3_ENDPOINT: http://storage:8333
       # Signed URLs are opened by the browser, so they must use the host port.
@@ -173,6 +175,8 @@ services:
       ADMIN_SESSION_IDLE_MINUTES: ${ADMIN_SESSION_IDLE_MINUTES:-60}
       BACKUP_DB_PASSWORD: ${BACKUP_DB_PASSWORD:-modaflow_backup_dev_password}
       BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:-}
+      # Owner connection, used only to restore a backup from the admin panel.
+      BACKUP_RESTORE_DATABASE_URL: postgresql://${POSTGRES_USER:-modaflow}:${POSTGRES_PASSWORD:-modaflow_dev_password}@postgres:5432/${POSTGRES_DB:-modaflow}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       SWAGGER_PATH: ${SWAGGER_PATH:-docs}
       S3_ENDPOINT: http://storage:8333
