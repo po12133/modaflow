@@ -24,7 +24,7 @@ export class PublicProductsService {
     const where = publicProductWhere(store, {}, undefined);
     const groups = await this.prisma.product.groupBy({ by: ['categoryId'], where: { ...where, categoryId: { not: null } }, _count: true });
     const ids = groups.map((g) => g.categoryId!);
-    const cats = await this.prisma.category.findMany({ where: { tenantId: store.tenantId, id: { in: ids } }, select: { id: true, name: true } });
+    const cats = await this.prisma.category.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } });
     const counts = new Map(groups.map((g) => [g.categoryId, g._count]));
     return cats
       .map((c) => ({ slug: toSlug(c.name), name: c.name, products: counts.get(c.id) ?? 0 }))
@@ -33,7 +33,7 @@ export class PublicProductsService {
 
   private async categoryId(store: PublicStoreContext, slug: string | undefined): Promise<string | null | undefined> {
     if (!slug) return undefined;
-    const cats = await this.prisma.category.findMany({ where: { tenantId: store.tenantId }, select: { id: true, name: true } });
+    const cats = await this.prisma.category.findMany({ select: { id: true, name: true } });
     return cats.find((c) => toSlug(c.name) === slug)?.id ?? null;
   }
 

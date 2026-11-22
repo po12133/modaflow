@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/common";
-import { CategoryManager } from "@/components/products/category-manager";
-import { getCategories, getDashboardContext } from "@/lib/dal";
+import { CategoryList } from "@/components/products/category-list";
+import { getCategories } from "@/lib/dal";
 
 export const metadata: Metadata = { title: "Categorías" };
 
@@ -11,15 +11,14 @@ export const metadata: Metadata = { title: "Categorías" };
 export const instant = false;
 
 export default async function CategoriesPage() {
-  const [{ me, subscription }, categories] = await Promise.all([getDashboardContext(), getCategories()]);
-  const isAdmin = me.membership.role === "OWNER" || me.membership.role === "ADMIN";
+  const categories = await getCategories();
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-1">
       <Link href="/dashboard/productos" className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-primary">
         <ChevronLeft className="size-4" aria-hidden="true" /> Productos
       </Link>
-      <PageHeader title="Categorías" description="Organiza tus prendas. No se permiten nombres repetidos." />
-      <CategoryManager categories={categories} canCreate={subscription.isOperational} canEdit={isAdmin && subscription.isOperational} />
+      <PageHeader title="Categorías" description="Las categorías las define ModaFlow para todas las tiendas. Aquí ves cuántas prendas tienes en cada una." />
+      <CategoryList categories={categories} />
     </div>
   );
 }

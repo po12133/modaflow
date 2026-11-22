@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { MAX_PHOTOS } from "@/config/products";
 import { api, ApiError } from "@/lib/api";
-import type { AiAnalysis, Category, Movement, ProductDetail } from "@/lib/types";
+import type { AiAnalysis, Movement, ProductDetail } from "@/lib/types";
 
 /** Result of JSON-based actions (the product form is not a plain HTML form). */
 export type ActionResult<T = undefined> =
@@ -69,7 +69,6 @@ const productSchema = z.object({
   secondaryColors: z.array(z.string().trim().max(40)).max(5),
   style: optionalText(60),
   categoryId: z.string().uuid().nullable(),
-  categoryName: optionalText(60),
   tags: z.array(z.string().trim().min(1).max(40)).max(20),
   salePrice: money.refine((v) => Number(v) > 0, { error: "El precio de venta debe ser mayor a 0." }),
   purchasePrice: z.union([money, z.literal("").transform(() => null)]),
@@ -213,32 +212,3 @@ export async function stockMovementAction(input: z.input<typeof movementSchema>)
   }
 }
 
-// ---------------------------------------------------------------------------
-// Categories
-// ---------------------------------------------------------------------------
-
-const categoryName = z.string().trim().min(2, { error: "Mínimo 2 caracteres." }).max(60, { error: "Máximo 60 caracteres." });
-
-export async function createCategoryAction(name: string): Promise<ActionResult<Category>> {
-  const parsed = categoryName.safeParse(name);
-  if (!parsed.success) return zodFail(parsed.error);
-  try {
-    const category = await api<Category>("/categories", { method: "POST", body: { name: parsed.data } });
-    refresh();
-    return { ok: true, data: category };
-  } catch (error) {
-    return fail(error);
-  }
-}
-
-export async function renameCategoryAction(id: string, name: string): Promise<ActionResult<Category>> {
-  const parsed = categoryName.safeParse(name);
-  if (!parsed.success) return zodFail(parsed.error);
-  try {
-    const category = await api<Category>(`/categories/${encodeURIComponent(id)}`, { method: "PATCH", body: { name: parsed.data } });
-    refresh();
-    return { ok: true, data: category };
-  } catch (error) {
-    return fail(error);
-  }
-}

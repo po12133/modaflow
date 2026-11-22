@@ -169,8 +169,7 @@ export class ProductsService {
         const store = await tx.store.findFirst({ where: { tenantId }, orderBy: { createdAt: 'asc' }, select: { id: true } });
         if (!store) throw new AppError(HttpStatus.NOT_FOUND, 'STORE_NOT_FOUND', 'No se encontró la tienda.');
 
-        await this.categories.ensureDefaults(tenantId, tx);
-        const categoryId = await this.categories.resolve(tx, tenantId, dto);
+        const categoryId = await this.categories.resolve(tx, dto.categoryId);
         const tagIds = await this.categories.resolveTags(tx, tenantId, dto.tags ?? []);
         const sku = dto.sku ?? (await this.nextProductSku(tx, tenantId));
         const totalStock = dto.variants.reduce((sum, v) => sum + v.quantity, 0);
@@ -236,8 +235,8 @@ export class ProductsService {
         if (dto.purchasePrice !== undefined) data.purchasePrice = dto.purchasePrice;
         if (dto.lowStockThreshold !== undefined) data.lowStockThreshold = dto.lowStockThreshold;
         if (dto.sku !== undefined) data.sku = dto.sku;
-        if (dto.categoryId !== undefined || dto.categoryName !== undefined) {
-          const categoryId = await this.categories.resolve(tx, tenantId, dto);
+        if (dto.categoryId !== undefined) {
+          const categoryId = await this.categories.resolve(tx, dto.categoryId);
           data.category = categoryId ? { connect: { id: categoryId } } : { disconnect: true };
         }
         if (dto.tags !== undefined) {

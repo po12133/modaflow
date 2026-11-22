@@ -8,8 +8,6 @@ export interface SuggestionView {
   description: string;
   garmentType: string;
   category: { id: string; name: string } | null;
-  /** Category proposed by the AI that the store does not have yet (user may create it). */
-  suggestedCategory: string | null;
   color: string;
   secondaryColors: string[];
   size: string | null;
@@ -44,7 +42,6 @@ export function toSuggestionView(
     description: clip(s.description, 500),
     garmentType: clip(s.garmentType, 60),
     category: match ? { id: match.id, name: match.name } : null,
-    suggestedCategory: !match && categoryKey ? clip(s.category, 60) : null,
     color: mainColor,
     secondaryColors: secondaryColors.map((c) => c.charAt(0).toLocaleUpperCase('es') + c.slice(1)),
     size: size || null,

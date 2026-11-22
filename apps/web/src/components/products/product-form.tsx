@@ -20,10 +20,10 @@ import type { AiUsage, Category, GarmentSuggestion, ProductDetail } from "@/lib/
 import { cn } from "@modaflow/ui/lib/utils";
 import { type Photo, PhotoUploader, photosFromImages } from "./photo-uploader";
 import { MAX_PHOTOS } from "@/config/products";
+import { CategoryPicker } from "./category-picker";
 import { TagInput } from "./tag-input";
 import { newRow, VariantEditor, type VariantMode, type VariantRow } from "./variant-editor";
 
-const NEW_CATEGORY = "__new__";
 const COLOR_SUGGESTIONS = ["Negro", "Blanco", "Rojo", "Azul", "Azul marino", "Celeste", "Verde", "Amarillo", "Rosado", "Fucsia", "Morado", "Beige", "Café", "Gris", "Naranja", "Multicolor"];
 const TYPE_SUGGESTIONS = ["Blusa", "Camisa", "Polera", "Pantalón", "Jean", "Vestido", "Falda", "Short", "Chaqueta", "Saco", "Chompa", "Conjunto", "Accesorio"];
 
@@ -48,7 +48,6 @@ export function ProductForm({ mode, product, categories, aiUsage, productLimit, 
   const [salePrice, setSalePrice] = useState(product?.salePrice ?? "");
   const [purchasePrice, setPurchasePrice] = useState(product?.purchasePrice ?? "");
   const [categoryId, setCategoryId] = useState(product?.category?.id ?? "");
-  const [newCategory, setNewCategory] = useState("");
   const [garmentType, setGarmentType] = useState(product?.garmentType ?? "");
   const [color, setColor] = useState(product?.color ?? "");
   const [secondaryColors, setSecondaryColors] = useState((product?.secondaryColors ?? []).join(", "));
@@ -95,10 +94,6 @@ export function ProductForm({ mode, product, categories, aiUsage, productLimit, 
     if (s.style) setStyle(s.style);
     if (s.tags.length) setTags((prev) => [...new Set([...prev, ...s.tags])].slice(0, 20));
     if (s.category) setCategoryId(s.category.id);
-    else if (s.suggestedCategory) {
-      setCategoryId(NEW_CATEGORY);
-      setNewCategory(s.suggestedCategory);
-    }
     if (s.size && mode === "create") {
       setVariantMode("single");
       setRows((prev) => [{ ...(prev[0] ?? newRow()), size: s.size! }]);
@@ -155,8 +150,7 @@ export function ProductForm({ mode, product, categories, aiUsage, productLimit, 
       color,
       secondaryColors: secondaryColors.split(",").map((c) => c.trim()).filter(Boolean),
       style,
-      categoryId: categoryId && categoryId !== NEW_CATEGORY ? categoryId : null,
-      categoryName: categoryId === NEW_CATEGORY ? newCategory : "",
+      categoryId: categoryId || null,
       tags,
       salePrice: String(salePrice),
       purchasePrice: String(purchasePrice ?? ""),
@@ -294,19 +288,8 @@ export function ProductForm({ mode, product, categories, aiUsage, productLimit, 
           </FieldBox>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
-          <FieldBox id="category" label="Categoría" optional error={err("categoryId") ?? err("categoryName")}>
-            <select id="category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="h-11 w-full rounded-lg border border-input bg-transparent px-2.5 text-base md:text-sm">
-              <option value="">Sin categoría</option>
-              {categoryOptions.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-              <option value={NEW_CATEGORY}>+ Nueva categoría…</option>
-            </select>
-            {categoryId === NEW_CATEGORY && (
-              <Input value={newCategory} onChange={(e) => setNewCategory(e.target.value)} placeholder="Nombre de la categoría" maxLength={60} aria-label="Nueva categoría" className="mt-2 h-11 text-base md:text-sm" />
-            )}
+          <FieldBox id="category" label="Categoría" optional error={err("categoryId")}>
+            <CategoryPicker categories={categoryOptions} current={product?.category ?? null} value={categoryId} onChange={setCategoryId} />
           </FieldBox>
           <FieldBox id="garmentType" label="Tipo de prenda" optional error={err("garmentType")}>
             <Input id="garmentType" list="garment-types" value={garmentType} onChange={(e) => setGarmentType(e.target.value)} maxLength={60} placeholder="Ej. Blusa" className="h-11 text-base md:text-sm" />

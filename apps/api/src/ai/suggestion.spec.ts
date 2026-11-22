@@ -27,17 +27,16 @@ describe('toSuggestionView', () => {
     expect(view).toMatchObject({
       name: 'Blusa roja de manga larga',
       category: { id: 'c1', name: 'Blusas' },
-      suggestedCategory: null,
       secondaryColors: ['Blanco'],
       size: null,
       tags: ['blusa', 'rojo'],
     });
   });
 
-  it('keeps an unknown category as a suggestion instead of inventing an id', () => {
+  it('leaves the product without category when the AI names one outside the global list', () => {
     const view = toSuggestionView({ ...base, category: 'Kimonos' }, categories);
     expect(view.category).toBeNull();
-    expect(view.suggestedCategory).toBe('Kimonos');
+    expect(view).not.toHaveProperty('suggestedCategory');
   });
 
   it('keeps a size only when the model read one, and bounds long text', () => {

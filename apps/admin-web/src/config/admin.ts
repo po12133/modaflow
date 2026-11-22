@@ -1,10 +1,11 @@
-import { BarChart3, DatabaseBackup, Gauge, Bell, Building2, ClipboardList, CreditCard, LayoutDashboard, Layers, Receipt, Settings, UserCog, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, DatabaseBackup, Gauge, Bell, Building2, ClipboardList, CreditCard, LayoutDashboard, Layers, Receipt, Settings, Tags, UserCog, Users, type LucideIcon } from "lucide-react";
 
 export const ADMIN_NAV: [string, string, LucideIcon][] = [
   ["/", "Dashboard", LayoutDashboard],
   ["/negocios", "Negocios", Building2],
   ["/usuarios", "Usuarios", Users],
   ["/planes", "Planes", Layers],
+  ["/categorias", "Categorías", Tags],
   ["/suscripciones", "Suscripciones", CreditCard],
   ["/pagos", "Pagos", Receipt],
   ["/estadisticas", "Estadísticas", BarChart3],

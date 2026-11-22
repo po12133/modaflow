@@ -206,6 +206,7 @@ describe('Catalog, inventory and AI (e2e)', () => {
       const draft = randomUUID();
       const img1 = (await upload(a, draft).expect(201)).body;
       const img2 = (await upload(a, draft, await photo('#ffffff')).expect(201)).body;
+      const blusas = (await a.get('/categories').expect(200)).body.find((c: { name: string }) => c.name === 'Blusas');
 
       const res = await a
         .post('/products')
@@ -215,7 +216,7 @@ describe('Catalog, inventory and AI (e2e)', () => {
           description: 'Blusa de verano',
           garmentType: 'Blusa',
           color: 'Rojo',
-          categoryName: '  blusas ',
+          categoryId: blusas.id,
           tags: ['Casual', 'casual', 'Manga larga', 'verano'],
           salePrice: '69.5',
           purchasePrice: '35,50',
@@ -463,16 +464,14 @@ describe('Catalog, inventory and AI (e2e)', () => {
 
   // -------------------------------------------------------------------------
   describe('categories', () => {
-    it('creates defaults and prevents duplicates by case, accents or spaces', async () => {
+    it('lists the global categories and does not let stores create or rename them', async () => {
       const { a } = await newStore('categorias');
-      const list = (await a.get('/categories').expect(200)).body.map((c: { name: string }) => c.name);
-      expect(list).toEqual(expect.arrayContaining(['Blusas', 'Camisas', 'Pantalones', 'Vestidos', 'Faldas', 'Chaquetas', 'Poleras', 'Shorts', 'Accesorios', 'Otros']));
-      expect(list.at(-1)).toBe('Otros');
-      expect((await a.post('/categories').send({ name: '  blúsas ' }).expect(409)).body.code).toBe('CATEGORY_EXISTS');
-      const created = (await a.post('/categories').send({ name: 'ropa  interior' }).expect(201)).body;
-      expect(created.name).toBe('Ropa interior');
-      const renamed = (await a.patch(`/categories/${created.id}`).send({ name: 'Lencería' }).expect(200)).body;
-      expect(renamed.name).toBe('Lencería');
+      const list = (await a.get('/categories').expect(200)).body as { id: string; name: string }[];
+      expect(list.map((c) => c.name)).toEqual(expect.arrayContaining(['Blusas', 'Camisas', 'Pantalones', 'Vestidos', 'Faldas', 'Chaquetas', 'Poleras', 'Shorts', 'Accesorios', 'Otros']));
+      expect(list.at(-1)!.name).toBe('Otros');
+      await a.post('/categories').send({ name: 'Lencería' }).expect(404);
+      await a.patch(`/categories/${list[0]!.id}`).send({ name: 'Lencería' }).expect(404);
+      await a.post('/products').send({ id: randomUUID(), name: 'Prenda', categoryName: 'Lencería', salePrice: '10', variants: [{ quantity: 1 }] }).expect(400);
     });
   });
 

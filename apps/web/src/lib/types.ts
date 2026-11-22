@@ -221,7 +221,6 @@ export interface GarmentSuggestion {
   description: string;
   garmentType: string;
   category: { id: string; name: string } | null;
-  suggestedCategory: string | null;
   color: string;
   secondaryColors: string[];
   size: string | null;

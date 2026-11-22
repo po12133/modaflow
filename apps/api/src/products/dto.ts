@@ -102,17 +102,10 @@ class ProductFieldsDto {
   @MaxLength(60)
   style?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, description: 'Categoría existente de la tienda' })
+  @ApiPropertyOptional({ nullable: true, description: 'Categoría de la lista global de ModaFlow' })
   @IsOptional()
   @IsUUID('4')
   categoryId?: string | null;
-
-  @ApiPropertyOptional({ example: 'Blusas', description: 'Alternativa a categoryId: se usa o se crea por nombre' })
-  @TrimToNull()
-  @IsOptional()
-  @IsString()
-  @MaxLength(60)
-  categoryName?: string | null;
 
   @ApiPropertyOptional({ type: [String], example: ['casual', 'manga larga'] })
   @IsOptional()
@@ -232,7 +225,6 @@ export class UpdateProductDto {
   secondaryColors?: string[];
   @ApiPropertyOptional({ nullable: true }) @TrimToNull() @IsOptional() @IsString() @MaxLength(60) style?: string | null;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsUUID('4') categoryId?: string | null;
-  @ApiPropertyOptional({ nullable: true }) @TrimToNull() @IsOptional() @IsString() @MaxLength(60) categoryName?: string | null;
   @ApiPropertyOptional({ type: [String], description: 'Reemplaza las etiquetas' })
   @IsOptional() @IsArray() @ArrayMaxSize(20) @IsString({ each: true }) @MaxLength(40, { each: true })
   tags?: string[];
