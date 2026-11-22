@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import Anthropic from '@anthropic-ai/sdk';
-import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { DeleteObjectsCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { z } from 'zod';
 import { createAnthropicClient, usesOfficialApi } from '../../ai/anthropic-client.js';
+import { requestStructured } from '../../ai/structured-request.js';
 import { AI_PROVIDERS } from '../../integrations/ai-providers.js';
 import type { AiConfig, EmailConfig, StorageConfig } from '../../integrations/integration-config.js';
 import { fromHeader, smtpTransport } from '../../mail/mail.service.js';
@@ -53,13 +53,14 @@ export async function testStorage(cfg: StorageConfig): Promise<TestResult> {
 const PROBE_SCHEMA = z.object({ ok: z.boolean() });
 
 async function probeCustomProvider(cfg: AiConfig): Promise<TestResult> {
-  const res = await createAnthropicClient(cfg, { timeout: 30_000, maxRetries: 0 }).beta.messages.parse({
+  const res = await requestStructured(createAnthropicClient(cfg, { timeout: 30_000, maxRetries: 0 }), cfg, {
     model: cfg.model,
-    max_tokens: 64,
-    messages: [{ role: 'user', content: 'Responde con ok=true.' }],
-    output_config: { effort: 'low', format: betaZodOutputFormat(PROBE_SCHEMA) },
+    maxTokens: 256,
+    system: 'Prueba de conexión.',
+    content: [{ type: 'text', text: 'Devuelve ok con valor true.' }],
+    schema: PROBE_SCHEMA,
   });
-  if (!res.parsed_output) return { ok: false, message: 'El proveedor respondió, pero no en el formato estructurado que necesita el reconocimiento de prendas.' };
+  if (!res.parsed) return { ok: false, message: `${AI_PROVIDERS[cfg.provider].label} respondió, pero no con el JSON que necesita el reconocimiento de prendas. Prueba otro modelo.` };
   return { ok: true, message: `Conexión correcta con ${AI_PROVIDERS[cfg.provider].label}: el modelo ${res.model || cfg.model} respondió en el formato que usa el reconocimiento de prendas.` };
 }
 
