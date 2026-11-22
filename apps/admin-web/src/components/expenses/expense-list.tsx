@@ -4,6 +4,12 @@ import { EXPENSE_CATEGORIES } from "@/config/expenses";
 import type { Expense } from "@/types/expenses";
 import { DeleteExpenseDialog, ExpenseDialog } from "./expense-dialog";
 
+function scheduleText(e: Expense) {
+  if (e.billing === "ONE_TIME" || !e.dueOn) return null;
+  const when = e.billing === "PREPAID" ? `Prepago: cubre ${e.serviceFrom} → ${e.dueOn}` : `Recurrente: próximo pago ${e.dueOn}`;
+  return e.reminderClosedAt ? `${when} · renovado o sin recordatorio` : when;
+}
+
 function amountText(e: Expense) {
   return e.currency === "USD" ? `$${e.amount} × ${e.exchangeRate}` : null;
 }
@@ -19,7 +25,7 @@ export function ExpenseList({ items }: { items: Expense[] }) {
             <span className="text-xs text-muted-foreground">
               {e.spentOn} · {EXPENSE_CATEGORIES[e.category]}{e.provider ? ` · ${e.provider}` : ""} · por {e.createdBy}
             </span>
-            {e.serviceFrom && e.serviceTo && <span className="text-xs font-semibold text-ink-2">Servicio: {e.serviceFrom} → {e.serviceTo}</span>}
+            {scheduleText(e) && <span className="text-xs font-semibold text-ink-2">{scheduleText(e)}</span>}
             {e.note && <span className="text-xs text-ink-2">{e.note}</span>}
           </div>
           <div className="grid text-right">

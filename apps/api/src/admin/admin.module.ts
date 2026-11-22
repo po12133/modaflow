@@ -30,9 +30,10 @@ import { AdminCategoriesService } from './categories/admin-categories.service.js
 import { AdminExpensesController } from './expenses/admin-expenses.controller.js';
 import { AdminExpensesService } from './expenses/admin-expenses.service.js';
 import { ExpenseReceiptsService } from './expenses/expense-receipts.service.js';
+import { ExpenseRemindersService } from './expenses/expense-reminders.service.js';
 @Module({
   imports: [AuditModule, AdminBillingModule, NotificationsCoreModule],
   controllers: [AdminConsumptionController, AdminOverviewController, AdminAccountsController, AdminBillingController, AdminPaymentQrController, AdminBackupsController, AdminStaffController, AdminIntegrationsController, AdminCategoriesController, AdminExpensesController],
-  providers: [BackupsService, BackupRestoreService, AdminConsumptionService, AdminCategoriesService, AdminExpensesService, ExpenseReceiptsService, StaffRolesGuard, SubscriptionExpiryService, AdminDashboardService, AdminStatsService, AdminTenantsService, AdminUsersService, AdminPlansService, AdminSubscriptionsService, AdminStaffService, AdminIntegrationsService, PasswordService],
+  providers: [BackupsService, BackupRestoreService, AdminConsumptionService, AdminCategoriesService, AdminExpensesService, ExpenseReceiptsService, ExpenseRemindersService, StaffRolesGuard, SubscriptionExpiryService, AdminDashboardService, AdminStatsService, AdminTenantsService, AdminUsersService, AdminPlansService, AdminSubscriptionsService, AdminStaffService, AdminIntegrationsService, PasswordService],
 })
 export class AdminModule {}

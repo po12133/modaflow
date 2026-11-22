@@ -1,22 +1,24 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { AppError } from '../../common/app-error.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { ResolvedPeriod } from '../../reports/report-period.types.js';
 import { fromCents, toCents } from '../../sales/sale-math.js';
 import { numericCents } from '../admin-metrics.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { CreateExpenseDto, ExpenseCategoryCode, UpdateExpenseDto } from './dto.js';
-import { isRealDate, rateToScaled, servicePeriodError, summarizeExpenses, toBobCents } from './expense-math.js';
+import { type BillingCode, billingDates, billingDatesError, isRealDate, rateToScaled, summarizeExpenses, toBobCents } from './expense-math.js';
 import { auditSnapshot, dateOnly, EXPENSE_SELECT, type ExpenseRow, expenseView } from './expense-view.js';
 
 function invalid(field: string, message: string): AppError {
   return new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', message, { errors: { [field]: [message] } });
 }
 
-function servicePeriod(from: string | null | undefined, to: string | null | undefined) {
-  const error = servicePeriodError(from, to);
+function schedule(billing: BillingCode, from: string | null | undefined, due: string | null | undefined) {
+  const error = billingDatesError(billing, from, due);
   if (error) throw invalid(error.field, error.message);
-  return { serviceFrom: from ? dateOnly(from) : null, serviceTo: to ? dateOnly(to) : null };
+  const dates = billingDates(billing, from, due);
+  return { billing, serviceFrom: dates.serviceFrom ? dateOnly(dates.serviceFrom) : null, dueOn: dates.dueOn ? dateOnly(dates.dueOn) : null };
 }
 
 const isoOrNull = (value: Date | null) => (value ? value.toISOString().slice(0, 10) : null);
@@ -55,13 +57,14 @@ export class AdminExpensesService {
   async create(dto: CreateExpenseDto, actorId: string, ip: string | null) {
     if (!isRealDate(dto.spentOn)) throw invalid('spentOn', 'Fecha no válida.');
     const money = amounts(dto);
-    const service = servicePeriod(dto.serviceFrom, dto.serviceTo);
+    const service = schedule(dto.billing ?? 'ONE_TIME', dto.serviceFrom, dto.dueOn);
     return this.prisma.$transaction(async (tx) => {
+      if (dto.renewsId) await this.closeRenewed(tx, dto.renewsId, actorId, ip);
       const row = await tx.platformExpense.create({
         data: { spentOn: dateOnly(dto.spentOn), ...service, concept: dto.concept, category: dto.category, provider: dto.provider ?? null, currency: dto.currency, note: dto.note ?? null, ...money, createdById: actorId },
         select: EXPENSE_SELECT,
       });
-      await this.audit.record({ actorId, action: 'EXPENSE_CREATED', entityType: 'PlatformExpense', entityId: row.id, after: auditSnapshot(row), ip }, tx);
+      await this.audit.record({ actorId, action: 'EXPENSE_CREATED', entityType: 'PlatformExpense', entityId: row.id, after: { ...auditSnapshot(row), renewsId: dto.renewsId ?? null }, ip }, tx);
       return expenseView(row);
     });
   }
@@ -76,10 +79,12 @@ export class AdminExpensesService {
         currency,
         exchangeRate: dto.exchangeRate !== undefined ? dto.exchangeRate : before.exchangeRate?.toString(),
       });
-      const service = servicePeriod(
+      const service = schedule(
+        dto.billing ?? before.billing,
         dto.serviceFrom !== undefined ? dto.serviceFrom : isoOrNull(before.serviceFrom),
-        dto.serviceTo !== undefined ? dto.serviceTo : isoOrNull(before.serviceTo),
+        dto.dueOn !== undefined ? dto.dueOn : isoOrNull(before.dueOn),
       );
+      const rescheduled = service.billing !== before.billing || isoOrNull(service.dueOn) !== isoOrNull(before.dueOn);
       const after = await tx.platformExpense.update({
         where: { id },
         data: {
@@ -89,6 +94,7 @@ export class AdminExpensesService {
           ...(dto.provider !== undefined && { provider: dto.provider }),
           ...(dto.note !== undefined && { note: dto.note }),
           ...service,
+          ...(rescheduled && { reminderClosedAt: null }),
           currency,
           ...money,
         },
@@ -97,6 +103,14 @@ export class AdminExpensesService {
       await this.audit.record({ actorId, action: 'EXPENSE_UPDATED', entityType: 'PlatformExpense', entityId: id, before: auditSnapshot(before), after: auditSnapshot(after), ip }, tx);
       return expenseView(after);
     });
+  }
+
+  private async closeRenewed(tx: Prisma.TransactionClient, id: string, actorId: string, ip: string | null) {
+    const previous = await this.find(tx, id);
+    if (previous.billing === 'ONE_TIME') throw invalid('renewsId', 'Solo se renuevan gastos prepago o recurrentes.');
+    if (previous.reminderClosedAt) throw invalid('renewsId', 'Ese pago ya se renovó.');
+    const after = await tx.platformExpense.update({ where: { id }, data: { reminderClosedAt: new Date() }, select: EXPENSE_SELECT });
+    await this.audit.record({ actorId, action: 'EXPENSE_RENEWED', entityType: 'PlatformExpense', entityId: id, before: auditSnapshot(previous), after: auditSnapshot(after), ip }, tx);
   }
 
   async remove(id: string, actorId: string, ip: string | null): Promise<string | null> {

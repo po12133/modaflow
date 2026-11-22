@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { GARMENT_USER_PROMPT } from './garment-prompt.js';
 import { renderUserPrompt } from './prompt-template.js';
 

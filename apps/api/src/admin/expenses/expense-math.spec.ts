@@ -1,5 +1,4 @@
-import { describe, expect, it } from 'vitest';
-import { rateToScaled, servicePeriodError, summarizeExpenses, toBobCents } from './expense-math.js';
+import { billingDates, billingDatesError, daysUntil, rateToScaled, summarizeExpenses, toBobCents } from './expense-math.js';
 import { detectReceiptType } from './receipt-file.js';
 
 describe('platform expense math', () => {
@@ -32,18 +31,32 @@ describe('platform expense math', () => {
   });
 });
 
-describe('prepaid service period', () => {
-  it('accepts both dates or none, in order', () => {
-    expect(servicePeriodError(null, null)).toBeNull();
-    expect(servicePeriodError('2026-11-21', '2026-12-20')).toBeNull();
-    expect(servicePeriodError('2026-11-21', '2026-11-21')).toBeNull();
+describe('billing type and due date', () => {
+  it('accepts a one-time expense without dates and the required dates for the others', () => {
+    expect(billingDatesError('ONE_TIME', null, null)).toBeNull();
+    expect(billingDatesError('PREPAID', '2026-11-21', '2026-12-20')).toBeNull();
+    expect(billingDatesError('PREPAID', '2026-11-21', '2026-11-21')).toBeNull();
+    expect(billingDatesError('RECURRING', null, '2026-12-22')).toBeNull();
   });
 
-  it('rejects a single date, impossible dates or an end before the start', () => {
-    expect(servicePeriodError('2026-11-21', null)?.field).toBe('serviceTo');
-    expect(servicePeriodError(undefined, '2026-12-20')?.field).toBe('serviceFrom');
-    expect(servicePeriodError('2026-02-30', '2026-03-10')?.field).toBe('serviceFrom');
-    expect(servicePeriodError('2026-12-20', '2026-11-21')).toEqual({ field: 'serviceTo', message: 'La fecha de fin no puede ser anterior al inicio.' });
+  it('rejects missing, impossible or reversed dates', () => {
+    expect(billingDatesError('PREPAID', '2026-11-21', null)?.field).toBe('dueOn');
+    expect(billingDatesError('PREPAID', undefined, '2026-12-20')?.field).toBe('serviceFrom');
+    expect(billingDatesError('PREPAID', '2026-02-30', '2026-03-10')?.field).toBe('serviceFrom');
+    expect(billingDatesError('RECURRING', null, null)).toEqual({ field: 'dueOn', message: 'Indica la fecha del próximo pago.' });
+    expect(billingDatesError('PREPAID', '2026-12-20', '2026-11-21')).toEqual({ field: 'dueOn', message: 'La fecha de fin no puede ser anterior al inicio.' });
+  });
+
+  it('drops the dates that do not apply to the billing type', () => {
+    expect(billingDates('ONE_TIME', '2026-11-21', '2026-12-20')).toEqual({ serviceFrom: null, dueOn: null });
+    expect(billingDates('RECURRING', '2026-11-21', '2026-12-20')).toEqual({ serviceFrom: null, dueOn: '2026-12-20' });
+  });
+
+  it('counts the days left until the due date, negative when overdue', () => {
+    expect(daysUntil('2026-11-29', '2026-11-22')).toBe(7);
+    expect(daysUntil('2026-11-22', '2026-11-22')).toBe(0);
+    expect(daysUntil('2026-11-20', '2026-11-22')).toBe(-2);
+    expect(daysUntil('2027-03-01', '2027-02-28')).toBe(1);
   });
 });
 

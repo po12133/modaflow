@@ -1290,11 +1290,21 @@ enum ExpenseCurrency {
   @@schema("admin")
 }
 
+enum ExpenseBilling {
+  ONE_TIME
+  PREPAID
+  RECURRING
+
+  @@schema("admin")
+}
+
 model PlatformExpense {
   id           String          @id @default(uuid()) @db.Uuid
   spentOn      DateTime        @map("spent_on") @db.Date
-  serviceFrom  DateTime?       @map("service_from") @db.Date
-  serviceTo    DateTime?       @map("service_to") @db.Date
+  billing          ExpenseBilling  @default(ONE_TIME)
+  serviceFrom      DateTime?       @map("service_from") @db.Date
+  dueOn            DateTime?       @map("due_on") @db.Date
+  reminderClosedAt DateTime?       @map("reminder_closed_at") @db.Timestamptz(3)
   concept      String          @db.VarChar(120)
   category     ExpenseCategory
   provider     String?         @db.VarChar(80)
@@ -1312,6 +1322,7 @@ model PlatformExpense {
   createdBy Staff @relation(fields: [createdById], references: [id], onDelete: Restrict)
 
   @@index([spentOn])
+  @@index([dueOn])
   @@map("platform_expenses")
   @@schema("admin")
 }

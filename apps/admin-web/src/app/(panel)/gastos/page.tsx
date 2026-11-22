@@ -3,11 +3,12 @@ import { redirect } from "next/navigation";
 import { PeriodPicker } from "@modaflow/ui/components/period-picker";
 import { ExpenseDialog } from "@/components/expenses/expense-dialog";
 import { ExpenseList } from "@/components/expenses/expense-list";
+import { ExpenseReminderList } from "@/components/expenses/expense-reminders";
 import { ExpenseSummaryCards } from "@/components/expenses/expense-summary";
 import { ADMIN_PERIODS } from "@/config/admin";
 import { getMe } from "@/lib/dal";
 import { periodQuery } from "@/lib/period-query";
-import { getExpenses } from "@/services/expenses";
+import { getExpenseReminders, getExpenses } from "@/services/expenses";
 
 export const metadata: Metadata = { title: "Gastos" };
 
@@ -16,7 +17,7 @@ export const instant = false;
 export default async function ExpensesPage({ searchParams }: PageProps<"/gastos">) {
   const me = await getMe();
   if (me?.role !== "SUPERADMIN") redirect("/");
-  const data = await getExpenses(periodQuery(await searchParams));
+  const [data, reminders] = await Promise.all([getExpenses(periodQuery(await searchParams)), getExpenseReminders()]);
   return (
     <div className="grid gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -26,11 +27,12 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/gastos"
         </div>
         <ExpenseDialog />
       </header>
+      <ExpenseReminderList data={reminders} />
       <PeriodPicker period={data.period.key} from={data.period.from} to={data.period.to} options={ADMIN_PERIODS} />
       <ExpenseSummaryCards s={data.summary} />
       <ExpenseList items={data.items} />
       <p className="text-xs text-muted-foreground">
-        Ingresos: pagos de suscripción aprobados en el periodo (por fecha de aprobación). Gastos: los registrados aquí, por fecha del gasto; los pagados en USD se suman en Bs con el tipo de cambio que indicaste.
+        Ingresos: pagos de suscripción aprobados en el periodo (por fecha de aprobación). Gastos: los registrados aquí, por fecha de pago (un prepago cuenta entero el día que se pagó); los pagados en USD se suman en Bs con el tipo de cambio que indicaste.
       </p>
     </div>
   );

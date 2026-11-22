@@ -1,11 +1,14 @@
 export type ExpenseCategory = "SERVER" | "AI" | "STORAGE" | "DOMAIN" | "EMAIL" | "PAYMENT_FEES" | "MARKETING" | "TAXES" | "OTHER";
 export type ExpenseCurrency = "BOB" | "USD";
+export type ExpenseBilling = "ONE_TIME" | "PREPAID" | "RECURRING";
 
 export interface Expense {
   id: string;
   spentOn: string;
+  billing: ExpenseBilling;
   serviceFrom: string | null;
-  serviceTo: string | null;
+  dueOn: string | null;
+  reminderClosedAt: string | null;
   concept: string;
   category: ExpenseCategory;
   provider: string | null;
@@ -27,6 +30,16 @@ export interface ExpenseSummary {
   marginPercent: number | null;
   approvedPayments: number;
   byCategory: { category: ExpenseCategory; amount: string; count: number; sharePercent: number }[];
+}
+
+export interface ExpenseReminder extends Expense {
+  daysLeft: number;
+}
+
+export interface ExpenseReminders {
+  today: string;
+  windowDays: number;
+  items: ExpenseReminder[];
 }
 
 export interface ExpensesPage {

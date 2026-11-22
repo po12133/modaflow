@@ -10,6 +10,7 @@ import { AdminArea } from '../staff-roles.guard.js';
 import { AdminExpensesService } from './admin-expenses.service.js';
 import { CreateExpenseDto, ExpensesQueryDto, UpdateExpenseDto } from './dto.js';
 import { ExpenseReceiptsService } from './expense-receipts.service.js';
+import { ExpenseRemindersService } from './expense-reminders.service.js';
 import { receiptUpload } from './receipt-upload.js';
 
 @ApiTags('admin expenses')
@@ -20,6 +21,7 @@ export class AdminExpensesController {
   constructor(
     private readonly expenses: AdminExpensesService,
     private readonly receipts: ExpenseReceiptsService,
+    private readonly reminders: ExpenseRemindersService,
     private readonly dashboard: AdminDashboardService,
   ) {}
 
@@ -28,6 +30,19 @@ export class AdminExpensesController {
   async list(@Query() q: ExpensesQueryDto) {
     const p = this.dashboard.period(q);
     return { period: { key: p.key, label: p.label, from: p.from, to: p.to }, ...(await this.expenses.list(p, q.category)) };
+  }
+
+  @Get('reminders')
+  @ApiOperation({ summary: 'Pagos prepago o recurrentes vencidos o que vencen en los próximos días y aún no se renovaron' })
+  dueReminders() {
+    return this.reminders.due();
+  }
+
+  @Post(':id/reminder/close')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Cerrar el recordatorio sin registrar renovación (por ejemplo, el servicio se canceló)' })
+  closeReminder(@Param('id', new ParseUUIDPipe()) id: string, @CurrentStaff() me: StaffContext, @Req() req: Request) {
+    return this.reminders.close(id, me.staffId, clientIp(req));
   }
 
   @Post()
