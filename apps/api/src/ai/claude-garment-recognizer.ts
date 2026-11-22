@@ -5,7 +5,7 @@ import { EnvironmentVariables } from '../config/env.validation.js';
 import { type AiConfig, DEFAULT_AI_MODEL as DEFAULT_MODEL } from '../integrations/integration-config.js';
 import { IntegrationConfigService } from '../integrations/integration-config.service.js';
 import { clientCacheKey, createAnthropicClient } from './anthropic-client.js';
-import { GARMENT_SYSTEM_PROMPT, GarmentSchema } from './garment-prompt.js';
+import { GARMENT_SYSTEM_PROMPT, GARMENT_USER_PROMPT, GarmentSchema, renderUserPrompt } from './garment-prompt.js';
 import { requestStructured } from './structured-request.js';
 import {
   GarmentRecognizer,
@@ -55,17 +55,12 @@ export class ClaudeGarmentRecognizer extends GarmentRecognizer {
           source: { type: 'base64', media_type: img.mediaType, data: img.data.toString('base64') },
         }),
       ),
-      {
-        type: 'text',
-        text:
-          `Categorías de la tienda: ${storeCategories.length ? storeCategories.join(', ') : '(sin categorías)'}.\n` +
-          `Analiza ${images.length === 1 ? 'la fotografía' : `las ${images.length} fotografías`} de la prenda y completa la ficha.`,
-      },
+      { type: 'text', text: renderUserPrompt(ai.userPrompt ?? GARMENT_USER_PROMPT, storeCategories, images.length) },
     ];
 
     let response;
     try {
-      response = await requestStructured(client, ai, { model, maxTokens: 4096, system: GARMENT_SYSTEM_PROMPT, content, schema: GarmentSchema });
+      response = await requestStructured(client, ai, { model, maxTokens: 4096, system: ai.systemPrompt ?? GARMENT_SYSTEM_PROMPT, content, schema: GarmentSchema });
     } catch (error) {
       throw this.mapError(error);
     }

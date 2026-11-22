@@ -23,6 +23,8 @@ export interface AiConfig {
   apiKey: string;
   model: string;
   baseUrl?: string;
+  systemPrompt?: string;
+  userPrompt?: string;
 }
 
 export interface EmailConfig {
@@ -109,7 +111,14 @@ function resolveAi(row: IntegrationRow | null, env: IntegrationEnv, secret: Secr
   const candidates = [row?.anthropicModel, env.ANTHROPIC_MODEL];
   const model = candidates.find((m) => offersModel(provider, m)) ?? AI_PROVIDERS[provider].models[0]!.value;
   const { baseUrl } = AI_PROVIDERS[provider];
-  return { provider, apiKey, model, ...(baseUrl ? { baseUrl } : {}) };
+  return {
+    provider,
+    apiKey,
+    model,
+    ...(baseUrl ? { baseUrl } : {}),
+    ...(row?.aiSystemPrompt ? { systemPrompt: row.aiSystemPrompt } : {}),
+    ...(row?.aiUserPrompt ? { userPrompt: row.aiUserPrompt } : {}),
+  };
 }
 
 export function resolveIntegrations(row: IntegrationRow | null, env: IntegrationEnv, decrypt: (blob: string) => string | null): ResolvedIntegrations {

@@ -1,5 +1,5 @@
 export type IntegrationSection = "storage" | "ai" | "email";
-export type FieldSource = "panel" | "env" | "none";
+export type FieldSource = "panel" | "env" | "default" | "none";
 type Plain = string | number | boolean | null;
 
 export interface FieldOption {
@@ -11,6 +11,7 @@ export interface PlainFieldState {
   value: Plain;
   envValue: Plain;
   source: FieldSource;
+  defaultValue?: string;
   options?: FieldOption[];
   optionGroups?: Record<string, FieldOption[]>;
 }
@@ -42,7 +43,7 @@ export interface IntegrationTestResult {
   message: string;
 }
 
-export type FieldKind = "text" | "number" | "boolean" | "select";
+export type FieldKind = "text" | "number" | "boolean" | "select" | "textarea";
 
 export interface FieldDef {
   name: string;
@@ -52,6 +53,8 @@ export interface FieldDef {
   placeholder?: string;
   required?: boolean;
   dependsOn?: string;
+  wide?: boolean;
+  rows?: number;
 }
 
 export interface SecretDef {

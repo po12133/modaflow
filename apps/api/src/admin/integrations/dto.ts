@@ -7,6 +7,8 @@ import { AI_MODEL_IDS, AI_PROVIDER_IDS } from '../../integrations/ai-providers.j
 const URL_OPTIONS = { require_tld: false, protocols: ['http', 'https'], require_protocol: true };
 const SECRET = 'Valor nuevo (se guarda cifrado y nunca se vuelve a mostrar). null = quitarlo del panel y usar la variable de entorno.';
 const PLAIN = 'null = usar la variable de entorno.';
+const PROMPT = 'null o el texto predeterminado = usar el predeterminado del sistema.';
+const normalizePrompt = ({ value }: { value: unknown }): unknown => (typeof value === 'string' ? value.replace(/\r\n/g, '\n').trim() : value);
 
 export class ReauthDto {
   @ApiProperty({ description: 'Contraseña actual del miembro del equipo (confirmación para cambios sensibles)' }) @IsString() @Length(1, 128) currentPassword!: string;
@@ -33,6 +35,8 @@ export class AiIntegrationDto extends ReauthDto {
   @ApiPropertyOptional({ nullable: true, enum: AI_MODEL_IDS, description: 'Debe ser un modelo del proveedor elegido. ' + PLAIN }) @IsOptional() @IsIn(AI_MODEL_IDS, { message: 'Elige uno de los modelos de la lista.' }) anthropicModel?: string | null;
   @ApiPropertyOptional({ nullable: true, description: SECRET }) @IsOptional() @IsString() @Length(20, 300, { message: 'La llave de Anthropic no parece válida.' }) anthropicApiKey?: string | null;
   @ApiPropertyOptional({ nullable: true, description: SECRET }) @IsOptional() @IsString() @Length(8, 300, { message: 'La llave de TeamSocLo no parece válida.' }) teamsocloApiKey?: string | null;
+  @ApiPropertyOptional({ nullable: true, description: 'Instrucciones generales del análisis. ' + PROMPT }) @IsOptional() @Transform(normalizePrompt) @IsString() @MaxLength(8000, { message: 'El prompt del sistema admite hasta 8000 caracteres.' }) aiSystemPrompt?: string | null;
+  @ApiPropertyOptional({ nullable: true, description: 'Texto que acompaña a las fotos; admite {categorias} y {fotos}. ' + PROMPT }) @IsOptional() @Transform(normalizePrompt) @IsString() @MaxLength(1000, { message: 'El prompt del usuario admite hasta 1000 caracteres.' }) aiUserPrompt?: string | null;
 }
 
 export class EmailIntegrationDto extends ReauthDto {

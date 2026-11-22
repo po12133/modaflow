@@ -4,15 +4,16 @@ import { SOURCE_LABELS } from "@/config/integrations";
 import { initialChoice } from "@/lib/integration-form";
 import type { FieldDef, FieldOption, FieldSource, PlainFieldState, SecretFieldState } from "@/types/integrations";
 
-const TONES: Record<FieldSource, string> = { panel: "bg-primary/10 text-violet-strong", env: "bg-muted text-ink-2", none: "bg-amber/15 text-[#8a5a00]" };
+const TONES: Record<FieldSource, string> = { panel: "bg-primary/10 text-violet-strong", env: "bg-muted text-ink-2", default: "bg-muted text-ink-2", none: "bg-amber/15 text-[#8a5a00]" };
+const TEXTAREA = "w-full rounded-xl border border-input bg-card px-3 py-2 font-mono text-[0.8rem] leading-relaxed";
 
 export function SourceBadge({ source }: { source: FieldSource }) {
   return <span className={cn("rounded-full px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap", TONES[source])}>{SOURCE_LABELS[source]}</span>;
 }
 
-function Label({ text, source, help, children }: { text: string; source: FieldSource; help?: string; children: React.ReactNode }) {
+function Label({ text, source, help, wide, children }: { text: string; source: FieldSource; help?: string; wide?: boolean; children: React.ReactNode }) {
   return (
-    <label className="grid gap-1 text-sm font-semibold">
+    <label className={cn("grid gap-1 text-sm font-semibold", wide && "sm:col-span-2")}>
       <span className="flex flex-wrap items-center gap-2">{text}<SourceBadge source={source} /></span>
       {children}
       {help && <span className="text-xs font-normal text-muted-foreground">{help}</span>}
@@ -36,6 +37,13 @@ function optionLabel(options: FieldOption[], value: string | null): string | nul
 
 export function PlainField({ def, state, dependency }: { def: FieldDef; state: PlainFieldState; dependency?: string }) {
   const fromEnv = envText(state.envValue);
+  if (def.kind === "textarea") {
+    return (
+      <Label text={def.label} source={state.source} help={def.help} wide={def.wide}>
+        <textarea name={def.name} rows={def.rows ?? 4} defaultValue={state.value === null ? (state.defaultValue ?? "") : String(state.value)} spellCheck={false} className={TEXTAREA} />
+      </Label>
+    );
+  }
   if (def.kind === "boolean" || def.kind === "select") {
     const options = def.dependsOn ? (state.optionGroups?.[dependency ?? ""] ?? []) : choices(def, state);
     const envLabel = optionLabel(options, fromEnv);

@@ -9,7 +9,7 @@ import { IntegrationConfigService } from '../../integrations/integration-config.
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { SectionDto } from './dto.js';
-import { describeSection, SECTION_FIELDS, sectionColumns } from './integration-fields.js';
+import { describeSection, SECTION_FIELDS, sectionColumns, storedValue } from './integration-fields.js';
 import { type TestResult, testAi, testEmail, testStorage } from './integration-testers.js';
 
 const PLAIN_MARK = 'plain:';
@@ -62,7 +62,7 @@ export class AdminIntegrationsService {
     const replaced: string[] = [];
     for (const [name, f] of Object.entries(plain)) {
       if (input[name] === undefined) continue;
-      const value = input[name] === '' ? null : input[name];
+      const value = storedValue(f, input[name]);
       if (value !== row[f.column]) changed[name] = data[f.column] = value;
     }
     for (const [name, f] of Object.entries(secrets)) {

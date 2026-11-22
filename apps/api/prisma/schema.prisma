@@ -1171,6 +1171,8 @@ model IntegrationSettings {
   aiProvider            String?  @map("ai_provider") @db.VarChar(20)
   teamsocloApiKeyEnc    String?  @map("teamsoclo_api_key_enc")
   teamsocloApiKeyHint   String?  @map("teamsoclo_api_key_hint") @db.VarChar(8)
+  aiSystemPrompt        String?  @map("ai_system_prompt")
+  aiUserPrompt          String?  @map("ai_user_prompt")
   smtpHost              String?  @map("smtp_host") @db.VarChar(200)
   smtpPort              Int?     @map("smtp_port")
   smtpSecure            Boolean? @map("smtp_secure")

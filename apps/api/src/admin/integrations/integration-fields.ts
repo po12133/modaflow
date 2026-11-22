@@ -1,5 +1,6 @@
 import { AI_MODELS_BY_PROVIDER, AI_PROVIDER_OPTIONS, type ModelOption } from '../../integrations/ai-providers.js';
 import type { IntegrationEnv, IntegrationRow, IntegrationSection } from '../../integrations/integration-config.js';
+import { GARMENT_SYSTEM_PROMPT, GARMENT_USER_PROMPT } from '../../ai/garment-prompt.js';
 
 type RowKey = keyof IntegrationRow;
 type EnvKey = keyof IntegrationEnv;
@@ -10,8 +11,16 @@ export interface SecretField {
   env: EnvKey;
 }
 
+export interface PlainField {
+  column: RowKey;
+  env?: EnvKey;
+  defaultValue?: string;
+  options?: ModelOption[];
+  optionGroups?: Record<string, ModelOption[]>;
+}
+
 export interface SectionFields {
-  plain: Record<string, { column: RowKey; env: EnvKey; options?: ModelOption[]; optionGroups?: Record<string, ModelOption[]> }>;
+  plain: Record<string, PlainField>;
   secrets: Record<string, SecretField>;
 }
 
@@ -34,6 +43,8 @@ export const SECTION_FIELDS: Record<IntegrationSection, SectionFields> = {
     plain: {
       aiProvider: { column: 'aiProvider', env: 'AI_PROVIDER', options: AI_PROVIDER_OPTIONS },
       anthropicModel: { column: 'anthropicModel', env: 'ANTHROPIC_MODEL', optionGroups: AI_MODELS_BY_PROVIDER },
+      aiSystemPrompt: { column: 'aiSystemPrompt', defaultValue: GARMENT_SYSTEM_PROMPT },
+      aiUserPrompt: { column: 'aiUserPrompt', defaultValue: GARMENT_USER_PROMPT },
     },
     secrets: {
       anthropicApiKey: { enc: 'anthropicApiKeyEnc', hint: 'anthropicApiKeyHint', env: 'ANTHROPIC_API_KEY' },
@@ -53,17 +64,26 @@ export const SECTION_FIELDS: Record<IntegrationSection, SectionFields> = {
   },
 };
 
-export type FieldSource = 'panel' | 'env' | 'none';
+export type FieldSource = 'panel' | 'env' | 'default' | 'none';
 type Plain = string | number | boolean | null;
+
+function fieldSource(value: Plain, envValue: Plain, f: PlainField): FieldSource {
+  if (value !== null) return 'panel';
+  if (envValue !== null && envValue !== '') return 'env';
+  return f.defaultValue !== undefined ? 'default' : 'none';
+}
+
+export function storedValue(f: PlainField, value: unknown): unknown {
+  return value === '' || (f.defaultValue !== undefined && value === f.defaultValue) ? null : value;
+}
 
 export function describeSection(section: IntegrationSection, row: IntegrationRow | null, env: IntegrationEnv, readable: (blob: string) => boolean) {
   const { plain, secrets } = SECTION_FIELDS[section];
   const fields = Object.fromEntries(
     Object.entries(plain).map(([name, f]) => {
       const value = (row?.[f.column] ?? null) as Plain;
-      const envValue = (env[f.env] ?? null) as Plain;
-      const source: FieldSource = value !== null ? 'panel' : envValue !== null && envValue !== '' ? 'env' : 'none';
-      return [name, { value, envValue, source, ...(f.options && { options: f.options }), ...(f.optionGroups && { optionGroups: f.optionGroups }) }];
+      const envValue = (f.env ? (env[f.env] ?? null) : null) as Plain;
+      return [name, { value, envValue, source: fieldSource(value, envValue, f), ...(f.defaultValue !== undefined && { defaultValue: f.defaultValue }), ...(f.options && { options: f.options }), ...(f.optionGroups && { optionGroups: f.optionGroups }) }];
     }),
   );
   const secretFields = Object.fromEntries(

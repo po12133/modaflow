@@ -12,7 +12,7 @@ const decrypt = (blob: string) => {
 const empty: IntegrationRow = {
   s3Endpoint: null, s3PublicEndpoint: null, s3Region: null, s3Bucket: null,
   s3AccessKeyIdEnc: null, s3AccessKeyIdHint: null, s3SecretAccessKeyEnc: null, s3SecretAccessKeyHint: null,
-  s3KeyPrefix: null, s3PublicUrls: null, anthropicApiKeyEnc: null, anthropicApiKeyHint: null, anthropicModel: null, aiProvider: null, teamsocloApiKeyEnc: null, teamsocloApiKeyHint: null,
+  s3KeyPrefix: null, s3PublicUrls: null, anthropicApiKeyEnc: null, anthropicApiKeyHint: null, anthropicModel: null, aiProvider: null, teamsocloApiKeyEnc: null, teamsocloApiKeyHint: null, aiSystemPrompt: null, aiUserPrompt: null,
   smtpHost: null, smtpPort: null, smtpSecure: null, smtpUser: null, smtpPasswordEnc: null, smtpPasswordHint: null, smtpFromEmail: null, smtpFromName: null,
 };
 

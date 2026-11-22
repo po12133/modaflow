@@ -25,6 +25,8 @@ export const INTEGRATION_SECTIONS: Record<IntegrationSection, SectionDef> = {
     fields: [
       { name: "aiProvider", label: "Proveedor", kind: "select", required: true, help: "Las fotos de las prendas se envían al proveedor elegido." },
       { name: "anthropicModel", label: "Modelo", kind: "select", required: true, dependsOn: "aiProvider", help: "Todos aceptan fotos. La prueba confirma que el modelo responde con tu llave." },
+      { name: "aiSystemPrompt", label: "Prompt del sistema", kind: "textarea", wide: true, rows: 14, help: "Instrucciones generales: qué describir y qué reglas seguir. Los campos de la ficha no se cambian aquí. Vacío = texto predeterminado. Se envía en cada análisis: un texto más largo consume más." },
+      { name: "aiUserPrompt", label: "Prompt del usuario", kind: "textarea", wide: true, rows: 3, help: "Acompaña a las fotos de cada análisis. {categorias} se reemplaza por las categorías de la tienda y {fotos} por \"la fotografía\" o \"las N fotografías\". Vacío = texto predeterminado." },
     ],
     secrets: [
       { name: "anthropicApiKey", label: "Llave de Anthropic", help: "Se crea en console.anthropic.com. Cada análisis consume créditos de esa cuenta.", showWhen: { field: "aiProvider", value: "anthropic" } },
@@ -46,4 +48,4 @@ export const INTEGRATION_SECTIONS: Record<IntegrationSection, SectionDef> = {
   },
 };
 
-export const SOURCE_LABELS = { panel: "Panel", env: "Variable de entorno", none: "Sin configurar" } as const;
+export const SOURCE_LABELS = { panel: "Panel", env: "Variable de entorno", default: "Predeterminado", none: "Sin configurar" } as const;
