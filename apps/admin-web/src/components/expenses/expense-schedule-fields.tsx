@@ -53,10 +53,9 @@ export function ExpenseScheduleFields({ expense, allowed, billing, status, onBil
       {billing !== "ONE_TIME" && (
         <div className="grid grid-cols-2 gap-2">
           <DateInput name="serviceFrom" text={postpaid ? "Periodo usado desde" : "Cubre desde"} value={expense?.serviceFrom} />
-          {postpaid ? <DateInput name="serviceTo" text="Hasta" value={expense?.serviceTo} /> : <DateInput name="serviceTo" text="Fecha de vencimiento" value={expense?.serviceTo} />}
+          <DateInput name="serviceTo" text={postpaid ? "Hasta (vencimiento)" : "Fecha de vencimiento"} value={expense?.serviceTo} />
         </div>
       )}
-      {postpaid && <DateInput name="dueOn" text="Fecha de vencimiento de la factura" value={expense?.dueOn} />}
       {billing !== "ONE_TIME" && <ExpenseRepeatRemind expense={expense} />}
       {postpaid && (
         <div className="grid grid-cols-2 gap-2">

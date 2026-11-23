@@ -62,7 +62,7 @@ export function scheduleError(s: ScheduleInput): FieldError | null {
     return { field: 'remindDays', message: 'Elige con cuántos días de anticipación avisar.' };
   }
   if (s.billing === 'PREPAID') return periodError(s, 'Indica hasta qué fecha cubre el pago (vencimiento).');
-  return periodError(s, 'Indica hasta qué fecha se usó el servicio.') ?? dateError('dueOn', s.dueOn, 'Indica la fecha límite de pago.', 'Fecha límite no válida.');
+  return periodError(s, 'Indica hasta qué fecha (vencimiento de la factura).');
 }
 
 export function normalizeSchedule(s: ScheduleInput): Schedule {
@@ -75,7 +75,7 @@ export function normalizeSchedule(s: ScheduleInput): Schedule {
     spentOn: s.status === 'PAID' ? (s.spentOn ?? null) : null,
     serviceFrom: periodic ? (s.serviceFrom ?? null) : null,
     serviceTo: periodic ? (s.serviceTo ?? null) : null,
-    dueOn: s.billing === 'POSTPAID' ? (s.dueOn ?? null) : null,
+    dueOn: s.billing === 'POSTPAID' ? (s.serviceTo ?? null) : null,
   };
 }
 

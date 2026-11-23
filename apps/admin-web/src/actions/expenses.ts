@@ -37,7 +37,6 @@ const expenseSchema = z
   .refine((v) => v.status === "PENDING" || v.currency === "BOB" || Boolean(v.exchangeRate), { error: "Indica cuántos Bs pagaste por cada USD.", path: ["exchangeRate"] })
   .refine((v) => v.billing === "ONE_TIME" || Boolean(v.serviceFrom && v.serviceTo), { error: "Indica el periodo (desde y hasta).", path: ["serviceTo"] })
   .refine((v) => v.billing === "ONE_TIME" || !v.serviceFrom || !v.serviceTo || v.serviceTo >= v.serviceFrom, { error: "La fecha de fin no puede ser anterior al inicio.", path: ["serviceTo"] })
-  .refine((v) => v.billing !== "POSTPAID" || Boolean(v.dueOn), { error: "Indica la fecha límite de pago.", path: ["dueOn"] })
   .refine((v) => EXPENSE_CATEGORY_CONFIG[v.category].billings.includes(v.billing), { error: "Ese tipo de pago no corresponde a la categoría elegida.", path: ["billing"] })
   .transform(({ recurring, remind, ...v }) => ({
     ...v,
@@ -47,7 +46,7 @@ const expenseSchema = z
     remindDays: v.billing !== "ONE_TIME" && remind === "on" ? v.remindDays : null,
     serviceFrom: v.billing === "ONE_TIME" ? null : v.serviceFrom,
     serviceTo: v.billing === "ONE_TIME" ? null : v.serviceTo,
-    dueOn: v.billing === "POSTPAID" ? v.dueOn : null,
+    dueOn: v.billing === "POSTPAID" ? v.serviceTo : null,
   }));
 
 const paySchema = z

@@ -20,13 +20,13 @@ export function ExpenseFields({ expense, editing = Boolean(expense) }: { expense
 
   function changeBilling(b: ExpenseBilling) {
     setBilling(b);
-    if (b !== "POSTPAID") setStatus("PAID");
+    if (!editing) setStatus(b === "POSTPAID" ? "PENDING" : "PAID");
   }
 
   function changeCategory(c: ExpenseCategory) {
     setCategory(c);
     const options = EXPENSE_CATEGORY_CONFIG[c].billings;
-    if (!options.includes(billing)) changeBilling(options[0]);
+    if (!editing || !options.includes(billing)) changeBilling(options[0]);
   }
 
   return (
