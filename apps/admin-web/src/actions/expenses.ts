@@ -18,7 +18,10 @@ const expenseSchema = z
     status: z.enum(["PAID", "PENDING"]),
     spentOn: optionalDate,
     billing: z.enum(["ONE_TIME", "PREPAID", "POSTPAID"], { error: "Elige el tipo de pago." }),
+    recurring: z.string(),
     repeatMonths: z.union([z.literal(""), z.enum(["1", "3", "6", "12"])]).transform((v) => (v ? Number(v) : null)),
+    remind: z.string(),
+    remindDays: z.union([z.literal(""), z.enum(["1", "3", "7", "15", "30"])]).transform((v) => (v ? Number(v) : null)),
     serviceFrom: optionalDate,
     serviceTo: optionalDate,
     dueOn: optionalDate,
@@ -36,11 +39,12 @@ const expenseSchema = z
   .refine((v) => v.billing === "ONE_TIME" || !v.serviceFrom || !v.serviceTo || v.serviceTo >= v.serviceFrom, { error: "La fecha de fin no puede ser anterior al inicio.", path: ["serviceTo"] })
   .refine((v) => v.billing !== "POSTPAID" || Boolean(v.dueOn), { error: "Indica la fecha límite de pago.", path: ["dueOn"] })
   .refine((v) => EXPENSE_CATEGORY_CONFIG[v.category].billings.includes(v.billing), { error: "Ese tipo de pago no corresponde a la categoría elegida.", path: ["billing"] })
-  .transform((v) => ({
+  .transform(({ recurring, remind, ...v }) => ({
     ...v,
     spentOn: v.status === "PAID" ? v.spentOn : null,
     exchangeRate: v.status === "PAID" && v.currency === "USD" ? v.exchangeRate : null,
-    repeatMonths: v.billing === "ONE_TIME" ? null : v.repeatMonths,
+    repeatMonths: v.billing !== "ONE_TIME" && recurring === "on" ? v.repeatMonths : null,
+    remindDays: v.billing !== "ONE_TIME" && remind === "on" ? v.remindDays : null,
     serviceFrom: v.billing === "ONE_TIME" ? null : v.serviceFrom,
     serviceTo: v.billing === "ONE_TIME" ? null : v.serviceTo,
     dueOn: v.billing === "POSTPAID" ? v.dueOn : null,
@@ -51,7 +55,7 @@ const paySchema = z
   .refine((v) => v.currency === "BOB" || Boolean(v.exchangeRate), { error: "Indica cuántos Bs pagaste por cada USD.", path: ["exchangeRate"] })
   .transform((v) => ({ ...v, exchangeRate: v.currency === "USD" ? v.exchangeRate : null }));
 
-const FIELDS = ["status", "spentOn", "billing", "repeatMonths", "serviceFrom", "serviceTo", "dueOn", "concept", "category", "provider", "amount", "currency", "exchangeRate", "note"];
+const FIELDS = ["status", "spentOn", "billing", "recurring", "repeatMonths", "remind", "remindDays", "serviceFrom", "serviceTo", "dueOn", "concept", "category", "provider", "amount", "currency", "exchangeRate", "note"];
 
 function read(form: FormData, keys = FIELDS) {
   return Object.fromEntries(keys.map((k) => [k, text(form, k)]));

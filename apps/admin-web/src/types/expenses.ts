@@ -10,6 +10,7 @@ export interface Expense {
   spentOn: string | null;
   billing: ExpenseBilling;
   repeatMonths: number | null;
+  remindDays: number | null;
   serviceFrom: string | null;
   serviceTo: string | null;
   dueOn: string | null;
@@ -41,6 +42,7 @@ export interface ExpenseSummary {
 
 export interface ExpenseReminder extends Expense {
   daysLeft: number;
+  notify: boolean;
 }
 
 export interface ExpenseReminders {

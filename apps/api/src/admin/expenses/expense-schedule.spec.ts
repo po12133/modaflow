@@ -19,6 +19,7 @@ describe('expense schedule', () => {
     expect(scheduleError({ ...paid, billing: 'PREPAID', serviceFrom: '2026-12-20', serviceTo: '2026-11-21' })).toEqual({ field: 'serviceTo', message: 'La fecha de fin no puede ser anterior al inicio.' });
     expect(scheduleError({ ...paid, billing: 'POSTPAID', serviceFrom: '2026-10-01', serviceTo: '2026-10-31' })?.field).toBe('dueOn');
     expect(scheduleError({ ...paid, billing: 'PREPAID', serviceFrom: '2026-11-21', serviceTo: '2026-12-20', repeatMonths: 0 })?.field).toBe('repeatMonths');
+    expect(scheduleError({ ...paid, billing: 'PREPAID', serviceFrom: '2026-11-21', serviceTo: '2026-12-20', remindDays: 90 })?.field).toBe('remindDays');
   });
 
   it('only lets a postpaid bill stay pending', () => {
@@ -27,7 +28,7 @@ describe('expense schedule', () => {
   });
 
   it('drops the fields that do not apply', () => {
-    expect(normalizeSchedule({ ...paid, billing: 'ONE_TIME', serviceFrom: '2026-11-01', serviceTo: '2026-11-30', dueOn: '2026-12-01', repeatMonths: 1 })).toEqual({ ...paid, billing: 'ONE_TIME', repeatMonths: null, serviceFrom: null, serviceTo: null, dueOn: null });
+    expect(normalizeSchedule({ ...paid, billing: 'ONE_TIME', serviceFrom: '2026-11-01', serviceTo: '2026-11-30', dueOn: '2026-12-01', repeatMonths: 1, remindDays: 7 })).toEqual({ ...paid, billing: 'ONE_TIME', repeatMonths: null, remindDays: null, serviceFrom: null, serviceTo: null, dueOn: null });
     expect(normalizeSchedule({ ...paid, billing: 'PREPAID', serviceFrom: '2026-11-01', serviceTo: '2026-11-30', dueOn: '2026-12-01' }).dueOn).toBeNull();
     expect(normalizeSchedule({ status: 'PENDING', billing: 'POSTPAID', spentOn: '2026-11-22', serviceFrom: '2026-11-01', serviceTo: '2026-11-30', dueOn: '2026-12-10' }).spentOn).toBeNull();
   });

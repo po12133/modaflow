@@ -22,8 +22,8 @@ function items(data: Data): Item[] {
   }));
   const renewals = (data.expenses?.renewals ?? []).map((e) => ({ key: e.id, title: `Renovar: ${e.concept}`, detail: `${dueText(e.daysLeft)} (${e.serviceTo})`, daysLeft: e.daysLeft, href: "/gastos" }));
   const bills = (data.expenses?.bills ?? [])
-    .filter((e) => e.daysLeft <= data.windowDays)
-    .map((e) => ({ key: e.id, title: `Pagar: ${e.concept}`, detail: `${dueText(e.daysLeft, "Pagar")} (${e.dueOn})`, daysLeft: e.daysLeft, href: "/gastos" }));
+    .filter((e) => e.notify)
+    .map((e) => ({ key: e.id, title: `Pagar: ${e.concept}`, detail: `${dueText(e.daysLeft)} (${e.dueOn})`, daysLeft: e.daysLeft, href: "/gastos" }));
   return [...qrs, ...renewals, ...bills].sort((a, b) => (a.daysLeft ?? Infinity) - (b.daysLeft ?? Infinity));
 }
 

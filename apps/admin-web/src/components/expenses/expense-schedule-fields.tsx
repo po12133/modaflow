@@ -2,8 +2,9 @@
 
 import { cn } from "@modaflow/ui/lib/utils";
 import { dialogField } from "@/components/action-dialog";
-import { EXPENSE_BILLINGS, EXPENSE_REPEATS } from "@/config/expenses";
+import { EXPENSE_BILLINGS } from "@/config/expenses";
 import type { Expense, ExpenseBilling, ExpenseStatus } from "@/types/expenses";
+import { ExpenseRepeatRemind } from "./expense-repeat-remind";
 
 const label = "grid gap-1 text-xs font-semibold";
 const muted = "font-normal text-muted-foreground";
@@ -52,20 +53,11 @@ export function ExpenseScheduleFields({ expense, allowed, billing, status, onBil
       {billing !== "ONE_TIME" && (
         <div className="grid grid-cols-2 gap-2">
           <DateInput name="serviceFrom" text={postpaid ? "Periodo usado desde" : "Cubre desde"} value={expense?.serviceFrom} />
-          <DateInput name="serviceTo" text={postpaid ? "Hasta" : "Hasta (vence)"} value={expense?.serviceTo} />
+          {postpaid ? <DateInput name="serviceTo" text="Hasta" value={expense?.serviceTo} /> : <DateInput name="serviceTo" text="Fecha de vencimiento" value={expense?.serviceTo} />}
         </div>
       )}
-      {billing !== "ONE_TIME" && (
-        <div className="grid grid-cols-2 gap-2">
-          <label className={label}>
-            <span className={muted}>Se repite</span>
-            <select name="repeatMonths" defaultValue={expense?.repeatMonths ? String(expense.repeatMonths) : ""} className={dialogField}>
-              {EXPENSE_REPEATS.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-            </select>
-          </label>
-          {postpaid && <DateInput name="dueOn" text="Fecha límite de pago" value={expense?.dueOn} />}
-        </div>
-      )}
+      {postpaid && <DateInput name="dueOn" text="Fecha de vencimiento de la factura" value={expense?.dueOn} />}
+      {billing !== "ONE_TIME" && <ExpenseRepeatRemind expense={expense} />}
       {postpaid && (
         <div className="grid grid-cols-2 gap-2">
           {(["PENDING", "PAID"] as const).map((value) => (

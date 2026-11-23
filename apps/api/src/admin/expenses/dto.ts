@@ -3,7 +3,7 @@ import { Transform } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, Min, MaxLength } from 'class-validator';
 import { Trim, TrimToNull } from '../../common/validation.js';
 import { EXPENSE_CATEGORIES, type ExpenseCategoryCode } from './expense-categories.js';
-import { MAX_REPEAT_MONTHS } from './expense-schedule.js';
+import { MAX_REMIND_DAYS, MAX_REPEAT_MONTHS } from './expense-schedule.js';
 
 export type { ExpenseCategoryCode };
 
@@ -37,9 +37,10 @@ export class CreateExpenseDto extends ExpenseMoneyDto {
   @ApiPropertyOptional({ nullable: true, example: '2026-11-22', description: 'Fecha de pago. No aplica a un gasto pendiente.' }) @Transform(blankToNull) @IsOptional() @Matches(DATE, { message: 'Fecha de pago no válida.' }) spentOn?: string | null;
   @ApiPropertyOptional({ enum: EXPENSE_BILLINGS, description: 'Único, prepago (paga por adelantado un periodo que vence) o postpago (paga un periodo ya usado). Debe ser uno de los que admite la categoría; si falta, se usa el de la categoría.' }) @IsOptional() @IsIn(EXPENSE_BILLINGS, { message: 'Elige el tipo de pago.' }) billing?: (typeof EXPENSE_BILLINGS)[number];
   @ApiPropertyOptional({ nullable: true, example: 1, description: 'Cada cuántos meses se repite. Vacío si no se repite.' }) @Transform(toIntOrNull) @IsOptional() @IsInt({ message: 'Elige cada cuánto se repite.' }) @Min(1) @Max(MAX_REPEAT_MONTHS) repeatMonths?: number | null;
+  @ApiPropertyOptional({ nullable: true, example: 7, description: 'Avisar estos días antes del vencimiento. Vacío para no avisar.' }) @Transform(toIntOrNull) @IsOptional() @IsInt({ message: 'Elige con cuántos días de anticipación avisar.' }) @Min(1) @Max(MAX_REMIND_DAYS) remindDays?: number | null;
   @ApiPropertyOptional({ nullable: true, example: '2026-11-21', description: 'Inicio del periodo que cubre (prepago) o que se usó (postpago)' }) @Transform(blankToNull) @IsOptional() @Matches(DATE, { message: 'Fecha de inicio no válida.' }) serviceFrom?: string | null;
-  @ApiPropertyOptional({ nullable: true, example: '2026-12-20', description: 'Fin del periodo. En un prepago es el vencimiento del servicio.' }) @Transform(blankToNull) @IsOptional() @Matches(DATE, { message: 'Fecha de fin no válida.' }) serviceTo?: string | null;
-  @ApiPropertyOptional({ nullable: true, example: '2026-12-28', description: 'Postpago: fecha límite para pagar la factura' }) @Transform(blankToNull) @IsOptional() @Matches(DATE, { message: 'Fecha límite no válida.' }) dueOn?: string | null;
+  @ApiPropertyOptional({ nullable: true, example: '2026-12-20', description: 'Fin del periodo. En un prepago es la fecha de vencimiento del servicio.' }) @Transform(blankToNull) @IsOptional() @Matches(DATE, { message: 'Fecha de fin no válida.' }) serviceTo?: string | null;
+  @ApiPropertyOptional({ nullable: true, example: '2026-12-28', description: 'Postpago: fecha de vencimiento de la factura (límite para pagarla)' }) @Transform(blankToNull) @IsOptional() @Matches(DATE, { message: 'Fecha límite no válida.' }) dueOn?: string | null;
   @ApiProperty({ example: 'Saldo de IA (50 USD)' }) @Trim() @IsString() @Length(2, 120, { message: 'El concepto debe tener entre 2 y 120 caracteres.' }) concept!: string;
   @ApiProperty({ enum: EXPENSE_CATEGORIES }) @IsIn(EXPENSE_CATEGORIES, { message: 'Elige una categoría.' }) category!: ExpenseCategoryCode;
   @ApiPropertyOptional({ nullable: true, example: 'TeamSocLo' }) @TrimToNull() @IsOptional() @IsString() @MaxLength(80) provider?: string | null;

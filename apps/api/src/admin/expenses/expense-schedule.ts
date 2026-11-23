@@ -9,6 +9,7 @@ export interface ScheduleInput {
   status: StatusCode;
   billing: BillingCode;
   repeatMonths?: number | null;
+  remindDays?: number | null;
   spentOn?: DateInput;
   serviceFrom?: DateInput;
   serviceTo?: DateInput;
@@ -19,6 +20,7 @@ export interface Schedule {
   status: StatusCode;
   billing: BillingCode;
   repeatMonths: number | null;
+  remindDays: number | null;
   spentOn: string | null;
   serviceFrom: string | null;
   serviceTo: string | null;
@@ -31,6 +33,7 @@ export interface FieldError {
 }
 
 export const MAX_REPEAT_MONTHS = 24;
+export const MAX_REMIND_DAYS = 60;
 
 function dateError(field: string, value: DateInput, missing: string, wrong: string): FieldError | null {
   if (!value) return { field, message: missing };
@@ -55,6 +58,9 @@ export function scheduleError(s: ScheduleInput): FieldError | null {
   if (s.repeatMonths != null && (!Number.isInteger(s.repeatMonths) || s.repeatMonths < 1 || s.repeatMonths > MAX_REPEAT_MONTHS)) {
     return { field: 'repeatMonths', message: 'Elige cada cuánto se repite.' };
   }
+  if (s.remindDays != null && (!Number.isInteger(s.remindDays) || s.remindDays < 1 || s.remindDays > MAX_REMIND_DAYS)) {
+    return { field: 'remindDays', message: 'Elige con cuántos días de anticipación avisar.' };
+  }
   if (s.billing === 'PREPAID') return periodError(s, 'Indica hasta qué fecha cubre el pago (vencimiento).');
   return periodError(s, 'Indica hasta qué fecha se usó el servicio.') ?? dateError('dueOn', s.dueOn, 'Indica la fecha límite de pago.', 'Fecha límite no válida.');
 }
@@ -65,6 +71,7 @@ export function normalizeSchedule(s: ScheduleInput): Schedule {
     status: s.status,
     billing: s.billing,
     repeatMonths: periodic ? (s.repeatMonths ?? null) : null,
+    remindDays: periodic ? (s.remindDays ?? null) : null,
     spentOn: s.status === 'PAID' ? (s.spentOn ?? null) : null,
     serviceFrom: periodic ? (s.serviceFrom ?? null) : null,
     serviceTo: periodic ? (s.serviceTo ?? null) : null,

@@ -43,6 +43,7 @@ export class ExpenseBillsService {
         status: 'PENDING',
         billing: 'POSTPAID',
         repeatMonths: paid.repeatMonths,
+        remindDays: paid.remindDays,
         serviceFrom: dateOnly(dates.serviceFrom),
         serviceTo: dateOnly(dates.serviceTo),
         dueOn: dateOnly(dates.dueOn),

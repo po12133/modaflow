@@ -7,8 +7,8 @@ import { DeleteExpenseDialog, ExpenseDialog } from "./expense-dialog";
 function scheduleText(e: Expense) {
   if (e.billing === "ONE_TIME") return null;
   const repeat = e.repeatMonths ? ` · ${repeatLabel(e.repeatMonths).toLowerCase()}` : "";
-  if (e.billing === "POSTPAID") return `Postpago: uso ${e.serviceFrom} → ${e.serviceTo}${repeat}`;
-  const when = `Prepago: cubre ${e.serviceFrom} → ${e.serviceTo}${repeat}`;
+  if (e.billing === "POSTPAID") return `Factura: uso ${e.serviceFrom} → ${e.serviceTo}, vence ${e.dueOn}${repeat}`;
+  const when = `Por adelantado: ${e.serviceFrom} → vence ${e.serviceTo}${repeat}`;
   return e.reminderClosedAt ? `${when} · renovado o sin recordatorio` : when;
 }
 

@@ -7,7 +7,7 @@ import type { ExpenseReminder, ExpenseReminders } from "@/types/expenses";
 import { CloseReminderDialog, DeleteExpenseDialog, ExpenseDialog, PayBillDialog } from "./expense-dialog";
 
 const box = "grid gap-2 rounded-2xl border p-4 shadow-sm";
-const tone = (daysLeft: number, windowDays: number) => (daysLeft < 0 ? "text-destructive" : daysLeft <= windowDays ? "text-amber-700 dark:text-amber-400" : "text-ink-2");
+const tone = (e: ExpenseReminder) => (e.daysLeft < 0 ? "text-destructive" : e.notify ? "text-amber-700 dark:text-amber-400" : "text-ink-2");
 
 function estimate(e: ExpenseReminder) {
   return e.currency === "USD" ? `$${e.estimatedAmount}` : formatMoney(e.estimatedAmount ?? 0);
@@ -21,13 +21,13 @@ export function ExpenseRenewals({ data }: { data: ExpenseReminders }) {
         <BellRing className="size-4" aria-hidden="true" />
         Prepagos por renovar ({data.renewals.length})
       </h2>
-      <p className="text-xs text-ink-2">Vencidos o que vencen en los próximos {data.windowDays} días.</p>
+      <p className="text-xs text-ink-2">Vencidos o dentro del aviso que elegiste para cada uno.</p>
       <ul className="grid gap-2">
         {data.renewals.map((e) => (
           <li key={e.id} className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-3 py-2">
             <div className="grid min-w-0 flex-1 gap-0.5">
               <span className="font-semibold">{e.concept}{e.provider ? ` · ${e.provider}` : ""}</span>
-              <span className={cn("text-xs font-bold", tone(e.daysLeft, data.windowDays))}>
+              <span className={cn("text-xs font-bold", tone(e))}>
                 {dueText(e.daysLeft)} ({e.serviceTo}) · último pago {formatMoney(e.amountBob ?? 0)}
               </span>
             </div>
@@ -57,7 +57,7 @@ export function PendingBills({ data }: { data: ExpenseReminders }) {
               <span className="text-xs text-muted-foreground">
                 Uso {e.serviceFrom} → {e.serviceTo} · aprox. {estimate(e)}{e.repeatMonths ? ` · ${repeatLabel(e.repeatMonths).toLowerCase()}` : ""}
               </span>
-              <span className={cn("text-xs font-bold", tone(e.daysLeft, data.windowDays))}>{dueText(e.daysLeft, "Pagar")} ({e.dueOn})</span>
+              <span className={cn("text-xs font-bold", tone(e))}>{dueText(e.daysLeft)} ({e.dueOn})</span>
             </div>
             <PayBillDialog expense={e} />
             <ExpenseDialog expense={e} />

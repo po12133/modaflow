@@ -3,6 +3,7 @@ import { addDays, DEFAULT_TIMEZONE, formatLocalDate, localDateOf } from '../../c
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { daysUntil } from './expense-math.js';
+import { MAX_REMIND_DAYS } from './expense-schedule.js';
 import { AdminExpensesService } from './admin-expenses.service.js';
 import { auditSnapshot, dateOnly, EXPENSE_SELECT, expenseView, invalid } from './expense-view.js';
 
@@ -22,26 +23,26 @@ export class ExpenseRemindersService {
 
   async due() {
     const today = todayText();
-    const limit = dateOnly(formatLocalDate(addDays(localDateOf(new Date(), DEFAULT_TIMEZONE), REMINDER_WINDOW_DAYS)));
+    const horizon = dateOnly(formatLocalDate(addDays(localDateOf(new Date(), DEFAULT_TIMEZONE), MAX_REMIND_DAYS)));
     const [renewals, bills] = await Promise.all([
       this.prisma.platformExpense.findMany({
-        where: { billing: 'PREPAID', reminderClosedAt: null, serviceTo: { lte: limit } },
+        where: { billing: 'PREPAID', reminderClosedAt: null, remindDays: { not: null }, serviceTo: { lte: horizon } },
         orderBy: [{ serviceTo: 'asc' }, { createdAt: 'asc' }],
         select: EXPENSE_SELECT,
       }),
       this.prisma.platformExpense.findMany({ where: { status: 'PENDING' }, orderBy: [{ dueOn: 'asc' }, { createdAt: 'asc' }], select: EXPENSE_SELECT }),
     ]);
+    const withDays = (rows: typeof bills, date: (v: ReturnType<typeof expenseView>) => string) =>
+      rows.map((r) => {
+        const view = expenseView(r);
+        const daysLeft = daysUntil(date(view), today);
+        return { ...view, daysLeft, notify: view.remindDays !== null && daysLeft <= view.remindDays };
+      });
     return {
       today,
       windowDays: REMINDER_WINDOW_DAYS,
-      renewals: renewals.map((r) => {
-        const view = expenseView(r);
-        return { ...view, daysLeft: daysUntil(view.serviceTo!, today) };
-      }),
-      bills: bills.map((r) => {
-        const view = expenseView(r);
-        return { ...view, daysLeft: daysUntil(view.dueOn!, today) };
-      }),
+      renewals: withDays(renewals, (v) => v.serviceTo!).filter((r) => r.notify),
+      bills: withDays(bills, (v) => v.dueOn!),
     };
   }
 

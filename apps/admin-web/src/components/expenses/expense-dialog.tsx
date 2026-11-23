@@ -11,9 +11,9 @@ import { ExpenseFields } from "./expense-fields";
 import { ExpenseMoneyFields, ReceiptField } from "./expense-money-fields";
 
 function renewalDraft(e: Expense): Partial<Expense> {
-  const { concept, category, provider, amount, currency, exchangeRate, billing, note, repeatMonths } = e;
+  const { concept, category, provider, amount, currency, exchangeRate, billing, note, repeatMonths, remindDays } = e;
   const next = e.serviceFrom && e.serviceTo ? nextPeriod(e.serviceFrom, e.serviceTo, repeatMonths) : null;
-  return { concept, category, provider, amount, currency, exchangeRate, billing, note, repeatMonths, serviceFrom: next?.from ?? null, serviceTo: next?.to ?? null };
+  return { concept, category, provider, amount, currency, exchangeRate, billing, note, repeatMonths, remindDays, serviceFrom: next?.from ?? null, serviceTo: next?.to ?? null };
 }
 
 function useSaveWithReceipt() {

@@ -36,7 +36,6 @@ export const EXPENSE_BILLINGS: Record<ExpenseBilling, { label: string; hint: str
 };
 
 export const EXPENSE_REPEATS: [string, string][] = [
-  ["", "No se repite"],
   ["1", "Cada mes"],
   ["3", "Cada 3 meses"],
   ["6", "Cada 6 meses"],
@@ -44,6 +43,16 @@ export const EXPENSE_REPEATS: [string, string][] = [
 ];
 
 export const repeatLabel = (months: number | null) => EXPENSE_REPEATS.find(([v]) => v === String(months ?? ""))?.[1] ?? `Cada ${months} meses`;
+
+export const EXPENSE_REMIND_DAYS: [string, string][] = [
+  ["1", "1 día antes"],
+  ["3", "3 días antes"],
+  ["7", "7 días antes"],
+  ["15", "15 días antes"],
+  ["30", "30 días antes"],
+];
+
+export const DEFAULT_REMIND_DAYS = 7;
 
 export const RECEIPT_ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
 export const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;

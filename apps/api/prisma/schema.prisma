@@ -1321,6 +1321,8 @@ model PlatformExpense {
   spentOn          DateTime?       @map("spent_on") @db.Date
   billing          ExpenseBilling  @default(ONE_TIME)
   repeatMonths     Int?            @map("repeat_months") @db.SmallInt
+  /// Days before the expiry (prepaid serviceTo, postpaid dueOn) to start reminding; null = no reminder.
+  remindDays       Int?            @map("remind_days") @db.SmallInt
   serviceFrom      DateTime?       @map("service_from") @db.Date
   serviceTo        DateTime?       @map("service_to") @db.Date
   dueOn            DateTime?       @map("due_on") @db.Date
