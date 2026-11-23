@@ -20,7 +20,7 @@ export function ExpenseMoneyFields({ amount, currency: initial, exchangeRate, es
     <>
       <div className="grid grid-cols-[1fr_6rem] gap-2">
         <label className={label}>
-          {estimate ? "Monto aproximado" : "Monto"}
+          Monto
           <input name="amount" inputMode="decimal" required defaultValue={amount} placeholder="0.00" className={dialogField} />
         </label>
         <label className={label}>

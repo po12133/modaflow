@@ -32,7 +32,7 @@ export const EXPENSE_CURRENCIES: Record<ExpenseCurrency, string> = { BOB: "Bs", 
 export const EXPENSE_BILLINGS: Record<ExpenseBilling, { label: string; hint: string }> = {
   ONE_TIME: { label: "Compra / gasto del día", hint: "Un pago suelto: una compra, un trabajo puntual. Sin fechas ni recordatorio." },
   PREPAID: { label: "Por adelantado", hint: "Pagas antes un periodo que vence. Te avisamos antes del vencimiento para renovarlo." },
-  POSTPAID: { label: "Factura (después de usar)", hint: "Pagas después de usar el servicio. Puedes dejar la factura pendiente con un monto aproximado." },
+  POSTPAID: { label: "Factura (después de usar)", hint: "Pagas después de usar el servicio. Puedes dejar la factura pendiente hasta pagarla." },
 };
 
 export const EXPENSE_REPEATS: [string, string][] = [

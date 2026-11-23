@@ -55,7 +55,7 @@ export function PendingBills({ data }: { data: ExpenseReminders }) {
             <div className="grid min-w-0 flex-1 gap-0.5">
               <span className="font-semibold">{e.concept}{e.provider ? ` · ${e.provider}` : ""}</span>
               <span className="text-xs text-muted-foreground">
-                Uso desde {e.serviceFrom} · aprox. {estimate(e)}{e.repeatMonths ? ` · ${repeatLabel(e.repeatMonths).toLowerCase()}` : ""}
+                Uso desde {e.serviceFrom} · {estimate(e)}{e.repeatMonths ? ` · ${repeatLabel(e.repeatMonths).toLowerCase()}` : ""}
               </span>
               <span className={cn("text-xs font-bold", tone(e))}>{dueText(e.daysLeft)} ({e.dueOn})</span>
             </div>

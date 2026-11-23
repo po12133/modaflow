@@ -67,7 +67,7 @@ export function ExpenseScheduleFields({ expense, allowed, billing, status, onBil
           ))}
         </div>
       )}
-      {postpaid && status === "PENDING" && <span className="text-xs text-muted-foreground">Queda en “Por pagar” con un monto aproximado. Cuando pagues, lo marcas como pagado con el monto real.</span>}
+      {postpaid && status === "PENDING" && <span className="text-xs text-muted-foreground">Queda en “Por pagar”. Cuando pagues, lo marcas como pagado y puedes ajustar el monto.</span>}
       {(!postpaid || lockStatus) && <input type="hidden" name="status" value={status} />}
     </fieldset>
   );
