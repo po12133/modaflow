@@ -24,6 +24,8 @@ export interface StructuredResult<T> {
   refusalCategory: string | null;
   inputTokens: number;
   outputTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
 }
 
 export function requestStructured<S extends z.ZodType>(client: Anthropic, cfg: AiConfig, req: StructuredRequest<S>): Promise<StructuredResult<z.infer<S>>> {
@@ -46,6 +48,8 @@ async function requestOfficial<S extends z.ZodType>(client: Anthropic, req: Stru
     refusalCategory: res.stop_details?.category ?? null,
     inputTokens: res.usage.input_tokens,
     outputTokens: res.usage.output_tokens,
+    cacheReadTokens: res.usage.cache_read_input_tokens ?? 0,
+    cacheWriteTokens: res.usage.cache_creation_input_tokens ?? 0,
   };
 }
 
@@ -54,13 +58,17 @@ async function requestCompatible<S extends z.ZodType>(client: Anthropic, req: St
   let result: StructuredResult<z.infer<S>> | null = null;
   let inputTokens = 0;
   let outputTokens = 0;
+  let cacheReadTokens = 0;
+  let cacheWriteTokens = 0;
   for (let attempt = 0; attempt < COMPATIBLE_ATTEMPTS; attempt++) {
     const res = await client.beta.messages.create({ model: req.model, max_tokens: req.maxTokens, system, messages: [{ role: 'user', content: req.content }] });
     inputTokens += res.usage.input_tokens;
     outputTokens += res.usage.output_tokens;
+    cacheReadTokens += res.usage.cache_read_input_tokens ?? 0;
+    cacheWriteTokens += res.usage.cache_creation_input_tokens ?? 0;
     const text = res.content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('');
     const parsed = req.schema.safeParse(extractJsonObject(text));
-    result = { parsed: parsed.success ? parsed.data : null, model: res.model, stopReason: res.stop_reason, refusalCategory: null, inputTokens, outputTokens };
+    result = { parsed: parsed.success ? parsed.data : null, model: res.model, stopReason: res.stop_reason, refusalCategory: null, inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens };
     if (parsed.success || res.stop_reason === 'refusal' || res.stop_reason === 'max_tokens') break;
   }
   return result!;

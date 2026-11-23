@@ -37,6 +37,10 @@ export class ClaudeGarmentRecognizer extends GarmentRecognizer {
     return this.integrations.snapshot().ai?.model ?? DEFAULT_MODEL;
   }
 
+  override get provider(): string | null {
+    return this.integrations.snapshot().ai?.provider ?? null;
+  }
+
   private clientFor(ai: AiConfig): Anthropic {
     const key = clientCacheKey(ai);
     if (this.cached?.key !== key) this.cached = { key, client: createAnthropicClient(ai, { timeout: this.timeoutMs, maxRetries: 1 }) };
@@ -80,6 +84,8 @@ export class ClaudeGarmentRecognizer extends GarmentRecognizer {
       model: response.model,
       inputTokens: response.inputTokens,
       outputTokens: response.outputTokens,
+      cacheReadTokens: response.cacheReadTokens,
+      cacheWriteTokens: response.cacheWriteTokens,
       suggestion: {
         isGarment: parsed.es_prenda,
         name: parsed.nombre,

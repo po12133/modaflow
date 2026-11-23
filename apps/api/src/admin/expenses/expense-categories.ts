@@ -11,7 +11,7 @@ const PERIODIC = ['PREPAID', 'POSTPAID'] as const;
 
 export const EXPENSE_CATEGORY_RULES = {
   SERVER: { group: 'PLATFORM', billings: PERIODIC },
-  AI: { group: 'PLATFORM', billings: PERIODIC },
+  AI: { group: 'PLATFORM', billings: ['PREPAID'] },
   STORAGE: { group: 'PLATFORM', billings: PERIODIC },
   DOMAIN: { group: 'PLATFORM', billings: ['PREPAID'] },
   EMAIL: { group: 'PLATFORM', billings: PERIODIC },

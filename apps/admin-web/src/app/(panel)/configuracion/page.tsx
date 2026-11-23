@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { searchParam as one } from "@modaflow/ui/lib/search-params";
 import { cn } from "@modaflow/ui/lib/utils";
+import { AiCreditCards } from "@/components/consumption/ai-credit-cards";
 import { IntegrationsPanel } from "@/components/integrations/integrations-panel";
 import { SettingsPanel } from "@/components/settings-panels";
 import { INTEGRATION_TABS } from "@/config/integrations";
 import { getMe } from "@/lib/dal";
 import { getIntegrations, getPlanQrs, getPlatformSettings } from "@/services/admin";
+import { getAiCredits } from "@/services/consumption";
 
 export const metadata: Metadata = { title: "Configuración" };
 
@@ -42,6 +44,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/configu
           ))}
         </ul>
       </nav>
+      {integration === "ai" && <AiCreditCards data={await getAiCredits()} />}
       {integration ? (
         <IntegrationsPanel section={integration} view={await getIntegrations()} canEdit={canEdit} account={me?.email ?? ""} />
       ) : (

@@ -24,7 +24,8 @@ export class AdminConsumptionService {
     return this.prisma.$queryRaw<TenantAi[]>`
       SELECT tenant_id AS "tenantId", model,
         count(*) FILTER (WHERE status = 'SUCCEEDED')::int AS succeeded, count(*) FILTER (WHERE status = 'FAILED')::int AS failed,
-        COALESCE(sum(input_tokens), 0)::float8 AS input, COALESCE(sum(output_tokens), 0)::float8 AS output
+        COALESCE(sum(input_tokens), 0)::float8 AS input, COALESCE(sum(output_tokens), 0)::float8 AS output,
+        COALESCE(sum(cache_read_tokens), 0)::float8 AS "cacheRead", COALESCE(sum(cache_write_tokens), 0)::float8 AS "cacheWrite"
       FROM ai_analyses
       WHERE created_at >= ${from} AND created_at < ${to} AND (${tenantId ?? null}::uuid IS NULL OR tenant_id = ${tenantId ?? null}::uuid)
       GROUP BY tenant_id, model`;
@@ -118,7 +119,7 @@ export class AdminConsumptionService {
         skip: (page - 1) * pageSize,
         take: pageSize,
         select: {
-          id: true, status: true, model: true, imageIds: true, inputTokens: true, outputTokens: true, errorCode: true, creditsCharged: true, createdAt: true, completedAt: true,
+          id: true, status: true, model: true, imageIds: true, inputTokens: true, outputTokens: true, cacheReadTokens: true, cacheWriteTokens: true, errorCode: true, creditsCharged: true, createdAt: true, completedAt: true,
           tenant: { select: { id: true, name: true } },
           user: { select: { name: true } },
           product: { select: { id: true, name: true, status: true } },
@@ -129,7 +130,7 @@ export class AdminConsumptionService {
     const images = await this.prisma.productImage.findMany({ where: { id: { in: firstIds } }, select: { id: true, storageKey: true } });
     const thumbs = new Map(await Promise.all(images.map(async (i) => [i.id, await this.storage.fileUrl(imageKeys(i.storageKey).thumb).catch(() => null)] as const)));
     const items = rows.map((r) => {
-      const cost = aiCostUsd(r.model, r.inputTokens ?? 0, r.outputTokens ?? 0);
+      const cost = aiCostUsd(r.model, r.inputTokens ?? 0, r.outputTokens ?? 0, r.cacheReadTokens ?? 0, r.cacheWriteTokens ?? 0);
       return {
         ...r,
         imageCount: r.imageIds.length,

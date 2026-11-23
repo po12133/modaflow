@@ -88,3 +88,32 @@ export interface PeriodPage<T> {
   pageSize: number;
   totalPages: number;
 }
+
+export type AiCreditProvider = "anthropic" | "teamsoclo";
+
+export interface AiCreditStatus {
+  provider: AiCreditProvider;
+  mode: "BALANCE" | "PERIOD";
+  source: "GATEWAY" | "ESTIMATE";
+  from: string;
+  to: string | null;
+  loads: number;
+  creditUsd: number;
+  consumedUsd: number;
+  remainingUsd: number;
+  percentLeft: number;
+  paidBob: number;
+  bobPerUsd: number;
+  consumedBob: number;
+  daysLeft: number | null;
+  expired: boolean;
+  low: boolean;
+  unpricedModels: string[];
+}
+
+export interface AiCredits {
+  today: string;
+  currentProvider: string | null;
+  anthropic: AiCreditStatus | null;
+  teamsoclo: AiCreditStatus | null;
+}

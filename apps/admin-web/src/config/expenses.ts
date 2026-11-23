@@ -1,3 +1,4 @@
+import type { AiCreditProvider } from "@/types/consumption";
 import type { ExpenseBilling, ExpenseCategory, ExpenseCurrency, ExpenseGroup } from "@/types/expenses";
 
 interface CategoryConfig {
@@ -8,7 +9,7 @@ interface CategoryConfig {
 
 export const EXPENSE_CATEGORY_CONFIG: Record<ExpenseCategory, CategoryConfig> = {
   SERVER: { label: "Servidor", group: "PLATFORM", billings: ["PREPAID", "POSTPAID"] },
-  AI: { label: "Inteligencia artificial", group: "PLATFORM", billings: ["PREPAID", "POSTPAID"] },
+  AI: { label: "Inteligencia artificial", group: "PLATFORM", billings: ["PREPAID"] },
   STORAGE: { label: "Almacenamiento", group: "PLATFORM", billings: ["PREPAID", "POSTPAID"] },
   DOMAIN: { label: "Dominio", group: "PLATFORM", billings: ["PREPAID"] },
   EMAIL: { label: "Correo", group: "PLATFORM", billings: ["PREPAID", "POSTPAID"] },
@@ -56,3 +57,8 @@ export const DEFAULT_REMIND_DAYS = 7;
 
 export const RECEIPT_ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
 export const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
+
+export const AI_CREDIT_PROVIDERS: Record<AiCreditProvider, { label: string; hint: string }> = {
+  anthropic: { label: "Claude (Anthropic)", hint: "Saldo prepago: no vence, dura hasta que se consume lo cargado." },
+  teamsoclo: { label: "TeamSocLo", hint: "Paquete por tiempo limitado: el crédito que no uses hasta el vencimiento se pierde." },
+};

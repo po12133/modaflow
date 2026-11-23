@@ -14,6 +14,7 @@ export interface ScheduleInput {
   serviceFrom?: DateInput;
   serviceTo?: DateInput;
   dueOn?: DateInput;
+  openEnded?: boolean;
 }
 
 export interface Schedule {
@@ -61,20 +62,22 @@ export function scheduleError(s: ScheduleInput): FieldError | null {
   if (s.remindDays != null && (!Number.isInteger(s.remindDays) || s.remindDays < 1 || s.remindDays > MAX_REMIND_DAYS)) {
     return { field: 'remindDays', message: 'Elige con cuántos días de anticipación avisar.' };
   }
+  if (s.billing === 'PREPAID' && s.openEnded) return dateError('serviceFrom', s.serviceFrom, 'Indica desde qué fecha.', 'Fecha de inicio no válida.');
   if (s.billing === 'PREPAID') return periodError(s, 'Indica hasta qué fecha cubre el pago (vencimiento).');
   return periodError(s, 'Indica hasta qué fecha (vencimiento de la factura).');
 }
 
 export function normalizeSchedule(s: ScheduleInput): Schedule {
   const periodic = s.billing !== 'ONE_TIME';
+  const dated = periodic && !s.openEnded;
   return {
     status: s.status,
     billing: s.billing,
-    repeatMonths: periodic ? (s.repeatMonths ?? null) : null,
-    remindDays: periodic ? (s.remindDays ?? null) : null,
+    repeatMonths: dated ? (s.repeatMonths ?? null) : null,
+    remindDays: dated ? (s.remindDays ?? null) : null,
     spentOn: s.status === 'PAID' ? (s.spentOn ?? null) : null,
     serviceFrom: periodic ? (s.serviceFrom ?? null) : null,
-    serviceTo: periodic ? (s.serviceTo ?? null) : null,
+    serviceTo: dated ? (s.serviceTo ?? null) : null,
     dueOn: s.billing === 'POSTPAID' ? (s.serviceTo ?? null) : null,
   };
 }

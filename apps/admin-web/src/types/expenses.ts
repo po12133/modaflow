@@ -1,3 +1,5 @@
+import type { AiCreditStatus, AiCreditProvider } from "@/types/consumption";
+
 export type ExpenseCategory = "SERVER" | "AI" | "STORAGE" | "DOMAIN" | "EMAIL" | "PAYMENT_FEES" | "UTILITIES" | "INTERNET" | "RENT" | "EQUIPMENT" | "DAILY" | "MARKETING" | "TAXES" | "OTHER";
 export type ExpenseGroup = "PLATFORM" | "OPERATION";
 export type ExpenseCurrency = "BOB" | "USD";
@@ -19,6 +21,8 @@ export interface Expense {
   category: ExpenseCategory;
   provider: string | null;
   estimatedAmount: string | null;
+  aiProvider: AiCreditProvider | null;
+  creditUsd: string | null;
   amount: string | null;
   currency: ExpenseCurrency;
   exchangeRate: string | null;
@@ -64,6 +68,7 @@ export interface PanelReminders {
   windowDays: number;
   qrs: QrReminder[];
   expenses: ExpenseReminders | null;
+  aiCredits: AiCreditStatus[];
 }
 
 export interface ExpensesPage {

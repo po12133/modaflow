@@ -643,12 +643,16 @@ model AiAnalysis {
   status           AiAnalysisStatus @default(PENDING)
   imageIds         String[]         @map("image_ids")
   model            String?          @db.VarChar(64)
+  /// AI provider that ran the analysis (anthropic, teamsoclo); null for analyses before it was recorded.
+  provider         String?          @db.VarChar(20)
   /// 1 while the credit is held or consumed; 0 after a refund.
   creditsCharged   Int              @default(0) @map("credits_charged")
   /// Usage window the credit belongs to (SubscriptionUsage.periodStart).
   usagePeriodStart DateTime         @map("usage_period_start") @db.Timestamptz(3)
   inputTokens      Int?             @map("input_tokens")
   outputTokens     Int?             @map("output_tokens")
+  cacheReadTokens  Int?             @map("cache_read_tokens")
+  cacheWriteTokens Int?             @map("cache_write_tokens")
   result           Json?
   errorCode        String?          @map("error_code") @db.VarChar(60)
   createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -661,6 +665,7 @@ model AiAnalysis {
   @@unique([tenantId, idempotencyKey])
   @@index([tenantId, createdAt])
   @@index([status, createdAt])
+  @@index([provider, createdAt])
   @@map("ai_analyses")
   @@schema("public")
 }
@@ -1331,6 +1336,9 @@ model PlatformExpense {
   category         ExpenseCategory
   provider         String?         @db.VarChar(80)
   estimatedAmount  Decimal?        @map("estimated_amount") @db.Decimal(12, 2)
+  /// AI credit purchases: provider (anthropic: lasts until used up; teamsoclo: until serviceTo) and USD credit loaded.
+  aiProvider       String?         @map("ai_provider") @db.VarChar(20)
+  creditUsd        Decimal?        @map("credit_usd") @db.Decimal(12, 2)
   amount           Decimal?        @db.Decimal(12, 2)
   currency         ExpenseCurrency @default(BOB)
   exchangeRate     Decimal?        @map("exchange_rate") @db.Decimal(10, 4)
@@ -1348,6 +1356,7 @@ model PlatformExpense {
   @@index([dueOn])
   @@index([serviceTo])
   @@index([status])
+  @@index([aiProvider, serviceFrom])
   @@map("platform_expenses")
   @@schema("admin")
 }

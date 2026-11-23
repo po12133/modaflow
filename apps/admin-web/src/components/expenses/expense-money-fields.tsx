@@ -12,15 +12,16 @@ interface Props {
   currency?: ExpenseCurrency;
   exchangeRate?: string | null;
   estimate?: boolean;
+  label?: string;
 }
 
-export function ExpenseMoneyFields({ amount, currency: initial, exchangeRate, estimate = false }: Props) {
+export function ExpenseMoneyFields({ amount, currency: initial, exchangeRate, estimate = false, label: amountLabel = "Monto" }: Props) {
   const [currency, setCurrency] = useState<ExpenseCurrency>(initial ?? "BOB");
   return (
     <>
       <div className="grid grid-cols-[1fr_6rem] gap-2">
         <label className={label}>
-          Monto
+          {amountLabel}
           <input name="amount" inputMode="decimal" required defaultValue={amount} placeholder="0.00" className={dialogField} />
         </label>
         <label className={label}>

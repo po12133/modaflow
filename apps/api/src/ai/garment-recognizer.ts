@@ -27,6 +27,8 @@ export interface RecognitionResult {
   model: string;
   inputTokens: number;
   outputTokens: number;
+  cacheReadTokens?: number;
+  cacheWriteTokens?: number;
 }
 
 /** Thrown by recognizers; `retryable` tells the user whether trying again may help. */
@@ -44,5 +46,8 @@ export class RecognitionError extends Error {
 export abstract class GarmentRecognizer {
   abstract readonly configured: boolean;
   abstract readonly model: string;
+  get provider(): string | null {
+    return null;
+  }
   abstract recognize(images: RecognitionImage[], storeCategories: string[]): Promise<RecognitionResult>;
 }

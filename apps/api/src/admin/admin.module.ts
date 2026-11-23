@@ -27,6 +27,7 @@ import { AdminStaffService } from './staff/admin-staff.service.js';
 
 import { AdminConsumptionController } from './consumption/admin-consumption.controller.js';
 import { AdminConsumptionService } from './consumption/admin-consumption.service.js';
+import { AiCreditsService } from './consumption/ai-credits.service.js';
 import { AdminCategoriesController } from './categories/admin-categories.controller.js';
 import { AdminCategoriesService } from './categories/admin-categories.service.js';
 import { AdminExpensesController } from './expenses/admin-expenses.controller.js';
@@ -37,6 +38,6 @@ import { ExpenseBillsService } from './expenses/expense-bills.service.js';
 @Module({
   imports: [AuditModule, AdminBillingModule, NotificationsCoreModule],
   controllers: [AdminConsumptionController, AdminOverviewController, AdminAccountsController, AdminBillingController, AdminPaymentQrController, AdminBackupsController, AdminStaffController, AdminIntegrationsController, AdminCategoriesController, AdminExpensesController, AdminRemindersController],
-  providers: [BackupsService, BackupRestoreService, AdminConsumptionService, AdminCategoriesService, AdminExpensesService, ExpenseReceiptsService, ExpenseRemindersService, ExpenseBillsService, QrRemindersService, StaffRolesGuard, SubscriptionExpiryService, AdminDashboardService, AdminStatsService, AdminTenantsService, AdminUsersService, AdminPlansService, AdminSubscriptionsService, AdminStaffService, AdminIntegrationsService, PasswordService],
+  providers: [BackupsService, BackupRestoreService, AdminConsumptionService, AdminCategoriesService, AdminExpensesService, ExpenseReceiptsService, ExpenseRemindersService, ExpenseBillsService, QrRemindersService, AiCreditsService, StaffRolesGuard, SubscriptionExpiryService, AdminDashboardService, AdminStatsService, AdminTenantsService, AdminUsersService, AdminPlansService, AdminSubscriptionsService, AdminStaffService, AdminIntegrationsService, PasswordService],
 })
 export class AdminModule {}

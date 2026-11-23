@@ -6,6 +6,7 @@ import type { ResolvedPeriod } from '../../reports/report-period.types.js';
 import { numericCents } from '../admin-metrics.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { CreateExpenseDto, ExpenseCategoryCode, UpdateExpenseDto } from './dto.js';
+import { aiCredit, isOpenEndedCredit } from './expense-ai.js';
 import { categoryBillingError, defaultBilling, type ExpenseCategoryCode as Category } from './expense-categories.js';
 import { summarizeExpenses } from './expense-math.js';
 import { expenseMoney, type MoneyInput } from './expense-money.js';
@@ -16,6 +17,12 @@ export function checkedSchedule(input: ScheduleInput, category: Category) {
   const error = categoryBillingError(category, input.billing) ?? scheduleError(input);
   if (error) throw invalid(error);
   return scheduleData(normalizeSchedule(input));
+}
+
+export function checkedAi(category: Category, aiProvider: string | null | undefined, creditUsd: string | null | undefined) {
+  const res = aiCredit(category, aiProvider, creditUsd);
+  if (!res.ok) throw invalid(res.error);
+  return res.value;
 }
 
 export function checkedMoney(status: StatusCode, input: MoneyInput, estimatedAmount: string | null = null) {
@@ -48,12 +55,17 @@ export class AdminExpensesService {
 
   async create(dto: CreateExpenseDto, actorId: string, ip: string | null, onPaid?: (tx: Prisma.TransactionClient, row: ExpenseRow) => Promise<unknown>) {
     const status = dto.status ?? 'PAID';
-    const schedule = checkedSchedule({ ...dto, status, billing: dto.billing ?? defaultBilling(dto.category) }, dto.category);
+    const ai = checkedAi(dto.category, dto.aiProvider, dto.creditUsd);
+    const openEnded = isOpenEndedCredit(ai.aiProvider);
+    const schedule = checkedSchedule(
+      { ...dto, status, billing: dto.billing ?? defaultBilling(dto.category), openEnded, serviceFrom: openEnded ? (dto.serviceFrom ?? dto.spentOn) : dto.serviceFrom },
+      dto.category,
+    );
     const money = checkedMoney(status, dto);
     return this.prisma.$transaction(async (tx) => {
       if (dto.renewsId) await this.closeRenewed(tx, dto.renewsId, actorId, ip);
       const row = await tx.platformExpense.create({
-        data: { ...schedule, concept: dto.concept, category: dto.category, provider: dto.provider ?? null, currency: dto.currency, note: dto.note ?? null, ...money, createdById: actorId },
+        data: { ...schedule, ...ai, concept: dto.concept, category: dto.category, provider: dto.provider ?? null, currency: dto.currency, note: dto.note ?? null, ...money, createdById: actorId },
         select: EXPENSE_SELECT,
       });
       await this.audit.record({ actorId, action: 'EXPENSE_CREATED', entityType: 'PlatformExpense', entityId: row.id, after: { ...auditSnapshot(row), renewsId: dto.renewsId ?? null }, ip }, tx);
@@ -67,7 +79,11 @@ export class AdminExpensesService {
       const before = await this.find(tx, id);
       const current = rowSchedule(before);
       const patch = Object.fromEntries(Object.entries(dto).filter(([, v]) => v !== undefined)) as UpdateExpenseDto;
-      const schedule = checkedSchedule({ ...current, ...patch, status: before.status, billing: dto.billing ?? before.billing }, dto.category ?? before.category);
+      const category = dto.category ?? before.category;
+      const ai = checkedAi(category, dto.aiProvider !== undefined ? dto.aiProvider : before.aiProvider, dto.creditUsd !== undefined ? dto.creditUsd : before.creditUsd?.toFixed(2));
+      const openEnded = isOpenEndedCredit(ai.aiProvider);
+      const merged = { ...current, ...patch, status: before.status, billing: dto.billing ?? before.billing, openEnded };
+      const schedule = checkedSchedule({ ...merged, serviceFrom: openEnded ? (merged.serviceFrom ?? merged.spentOn) : merged.serviceFrom }, category);
       const currency = dto.currency ?? before.currency;
       const money = checkedMoney(
         before.status,
@@ -87,6 +103,7 @@ export class AdminExpensesService {
           ...(dto.provider !== undefined && { provider: dto.provider }),
           ...(dto.note !== undefined && { note: dto.note }),
           ...schedule,
+          ...ai,
           ...((rescheduled || schedule.billing === 'ONE_TIME') && { reminderClosedAt: null }),
           currency,
           ...money,

@@ -5,6 +5,7 @@ import { AdminDashboardService } from '../admin-dashboard.service.js';
 import { AdminArea } from '../staff-roles.guard.js';
 import { AI_PRICES_USD_PER_MTOK } from './ai-pricing.js';
 import { AdminConsumptionService } from './admin-consumption.service.js';
+import { AiCreditsService } from './ai-credits.service.js';
 import { AiLogQueryDto, ConsumptionQueryDto } from './dto.js';
 
 @ApiTags('admin')
@@ -15,6 +16,7 @@ export class AdminConsumptionController {
   constructor(
     private readonly consumption: AdminConsumptionService,
     private readonly dashboard: AdminDashboardService,
+    private readonly credits: AiCreditsService,
   ) {}
 
   private period(q: ConsumptionQueryDto) {
@@ -27,6 +29,12 @@ export class AdminConsumptionController {
   async summary(@Query() q: ConsumptionQueryDto) {
     const { p, view } = this.period(q);
     return { period: view, prices: AI_PRICES_USD_PER_MTOK, ...(await this.consumption.summary(p)) };
+  }
+
+  @Get('ai-credits')
+  @ApiOperation({ summary: 'Crédito de IA cargado vs consumido: Claude (saldo hasta agotarse) y TeamSocLo (paquete vigente con vencimiento), con el costo real en Bs' })
+  aiCredits() {
+    return this.credits.status();
   }
 
   @Get('accounts')

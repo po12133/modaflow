@@ -5,6 +5,8 @@ import type { Expense } from "@/types/expenses";
 import { DeleteExpenseDialog, ExpenseDialog } from "./expense-dialog";
 
 function scheduleText(e: Expense) {
+  if (e.aiProvider === "anthropic") return `Crédito Claude: US$ ${e.creditUsd} · dura hasta agotarse`;
+  if (e.aiProvider === "teamsoclo") return `Paquete TeamSocLo: US$ ${e.creditUsd} de crédito · ${e.serviceFrom} → vence ${e.serviceTo}`;
   if (e.billing === "ONE_TIME") return null;
   const repeat = e.repeatMonths ? ` · ${repeatLabel(e.repeatMonths).toLowerCase()}` : "";
   if (e.billing === "POSTPAID") return `Factura: uso ${e.serviceFrom} → vence ${e.serviceTo}${repeat}`;

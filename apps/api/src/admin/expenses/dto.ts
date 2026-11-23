@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs
 import { Transform } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, Min, MaxLength } from 'class-validator';
 import { Trim, TrimToNull } from '../../common/validation.js';
+import { AI_CREDIT_PROVIDERS } from './expense-ai.js';
 import { EXPENSE_CATEGORIES, type ExpenseCategoryCode } from './expense-categories.js';
 import { MAX_REMIND_DAYS, MAX_REPEAT_MONTHS } from './expense-schedule.js';
 
@@ -44,6 +45,8 @@ export class CreateExpenseDto extends ExpenseMoneyDto {
   @ApiProperty({ example: 'Saldo de IA (50 USD)' }) @Trim() @IsString() @Length(2, 120, { message: 'El concepto debe tener entre 2 y 120 caracteres.' }) concept!: string;
   @ApiProperty({ enum: EXPENSE_CATEGORIES }) @IsIn(EXPENSE_CATEGORIES, { message: 'Elige una categoría.' }) category!: ExpenseCategoryCode;
   @ApiPropertyOptional({ nullable: true, example: 'TeamSocLo' }) @TrimToNull() @IsOptional() @IsString() @MaxLength(80) provider?: string | null;
+  @ApiPropertyOptional({ enum: AI_CREDIT_PROVIDERS, nullable: true, description: 'Solo categoría IA: anthropic (crédito que dura hasta agotarse) o teamsoclo (crédito con fecha de vencimiento)' }) @Transform(blankToNull) @IsOptional() @IsIn(AI_CREDIT_PROVIDERS, { message: 'Elige el proveedor de IA: Claude o TeamSocLo.' }) aiProvider?: (typeof AI_CREDIT_PROVIDERS)[number] | null;
+  @ApiPropertyOptional({ nullable: true, example: '50', description: 'Solo categoría IA: dólares de crédito cargados (lo que se consume a precio de lista)' }) @Transform(blankToNull) @IsOptional() @Matches(MONEY, { message: 'Ingresa el crédito en USD, por ejemplo 50.' }) creditUsd?: string | null;
   @ApiPropertyOptional({ description: 'Prepago que este pago renueva; su recordatorio se cierra' }) @Transform(blankToNull) @IsOptional() @IsUUID(undefined, { message: 'Gasto a renovar no válido.' }) renewsId?: string | null;
 }
 

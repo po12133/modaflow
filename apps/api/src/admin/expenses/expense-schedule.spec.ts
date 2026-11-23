@@ -67,3 +67,18 @@ describe('billing allowed by category', () => {
     expect(categoryBillingError('UTILITIES', 'ONE_TIME')?.field).toBe('billing');
   });
 });
+
+describe('AI credit expenses', () => {
+  it('needs a provider and the USD credit only in the AI category', async () => {
+    const { aiCredit } = await import('./expense-ai.js');
+    expect(aiCredit('SERVER', 'anthropic', '50')).toEqual({ ok: true, value: { aiProvider: null, creditUsd: null } });
+    expect(aiCredit('AI', null, '50')).toMatchObject({ ok: false, error: { field: 'aiProvider' } });
+    expect(aiCredit('AI', 'teamsoclo', '')).toMatchObject({ ok: false, error: { field: 'creditUsd' } });
+    expect(aiCredit('AI', 'teamsoclo', '100')).toEqual({ ok: true, value: { aiProvider: 'teamsoclo', creditUsd: '100.00' } });
+  });
+
+  it('lets a Claude credit stay open until it runs out', () => {
+    expect(scheduleError({ ...paid, billing: 'PREPAID', serviceFrom: '2026-11-22', openEnded: true })).toBeNull();
+    expect(normalizeSchedule({ ...paid, billing: 'PREPAID', serviceFrom: '2026-11-22', serviceTo: '2026-12-22', repeatMonths: 1, remindDays: 7, openEnded: true })).toMatchObject({ serviceTo: null, repeatMonths: null, remindDays: null });
+  });
+});

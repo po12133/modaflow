@@ -6,6 +6,8 @@ export interface AiUsageRow {
   failed: number;
   input: number;
   output: number;
+  cacheRead?: number;
+  cacheWrite?: number;
 }
 
 export interface AiTotals {
@@ -26,7 +28,7 @@ export function sumAiUsage(rows: AiUsageRow[]): AiTotals {
     totals.failed += r.failed;
     totals.inputTokens += r.input;
     totals.outputTokens += r.output;
-    const c = aiCostUsd(r.model, r.input, r.output);
+    const c = aiCostUsd(r.model, r.input, r.output, r.cacheRead ?? 0, r.cacheWrite ?? 0);
     if (c === null) unpriced.add(r.model ?? 'desconocido');
     else cost += c;
   }

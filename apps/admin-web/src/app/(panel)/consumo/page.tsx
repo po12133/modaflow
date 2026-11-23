@@ -8,7 +8,8 @@ import { ConsumptionKpis } from "@/components/consumption/consumption-kpis";
 import { ModelTable } from "@/components/consumption/model-table";
 import { ADMIN_PERIODS } from "@/config/admin";
 import { periodQuery } from "@/lib/period-query";
-import { getConsumption, getConsumptionAccounts } from "@/services/consumption";
+import { AiCreditCards } from "@/components/consumption/ai-credit-cards";
+import { getAiCredits, getConsumption, getConsumptionAccounts } from "@/services/consumption";
 
 export const metadata: Metadata = { title: "Consumo" };
 
@@ -17,7 +18,7 @@ export const instant = false;
 export default async function ConsumptionPage({ searchParams }: PageProps<"/consumo">) {
   const sp = await searchParams;
   const period = periodQuery(sp);
-  const [summary, accounts] = await Promise.all([getConsumption(period), getConsumptionAccounts({ ...period, page: Number(one(sp.page)) || 1 })]);
+  const [summary, accounts, credits] = await Promise.all([getConsumption(period), getConsumptionAccounts({ ...period, page: Number(one(sp.page)) || 1 }), getAiCredits()]);
   const query = new URLSearchParams(period).toString();
   return (
     <div className="grid gap-5">
@@ -28,6 +29,10 @@ export default async function ConsumptionPage({ searchParams }: PageProps<"/cons
         </div>
         <Link href={`/consumo/ia?${query}`} className="inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-bold text-white">Registro de IA</Link>
       </header>
+      <section className="grid gap-3">
+        <h2 className="text-lg font-extrabold">Crédito de IA</h2>
+        <AiCreditCards data={credits} />
+      </section>
       <PeriodPicker period={summary.period.key} from={summary.period.from} to={summary.period.to} options={ADMIN_PERIODS} />
       <ConsumptionKpis s={summary} />
       <ModelTable s={summary} />

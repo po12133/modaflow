@@ -32,29 +32,39 @@ const expenseSchema = z
     currency: z.enum(["BOB", "USD"]),
     exchangeRate: optional(10),
     note: optional(500),
+    aiProvider: z.union([z.literal(""), z.enum(["anthropic", "teamsoclo"])]).transform((v) => v || null),
+    creditUsd: z.union([z.literal(""), money]).transform((v) => v || null),
   })
+  .refine((v) => v.category !== "AI" || Boolean(v.aiProvider), { error: "Elige el proveedor de IA: Claude o TeamSocLo.", path: ["aiProvider"] })
+  .refine((v) => v.category !== "AI" || Boolean(v.creditUsd), { error: "Indica cuántos dólares de crédito cargaste.", path: ["creditUsd"] })
   .refine((v) => v.status === "PENDING" || Boolean(v.spentOn), { error: "Indica la fecha de pago.", path: ["spentOn"] })
   .refine((v) => v.status === "PENDING" || v.currency === "BOB" || Boolean(v.exchangeRate), { error: "Indica cuántos Bs pagaste por cada USD.", path: ["exchangeRate"] })
-  .refine((v) => v.billing === "ONE_TIME" || Boolean(v.serviceFrom && v.serviceTo), { error: "Indica el periodo (desde y hasta).", path: ["serviceTo"] })
+  .refine((v) => v.billing === "ONE_TIME" || (v.category === "AI" && v.aiProvider === "anthropic") || Boolean(v.serviceFrom && v.serviceTo), { error: "Indica el periodo (desde y hasta).", path: ["serviceTo"] })
   .refine((v) => v.billing === "ONE_TIME" || !v.serviceFrom || !v.serviceTo || v.serviceTo >= v.serviceFrom, { error: "La fecha de fin no puede ser anterior al inicio.", path: ["serviceTo"] })
   .refine((v) => EXPENSE_CATEGORY_CONFIG[v.category].billings.includes(v.billing), { error: "Ese tipo de pago no corresponde a la categoría elegida.", path: ["billing"] })
-  .transform(({ recurring, remind, ...v }) => ({
-    ...v,
-    spentOn: v.status === "PAID" ? v.spentOn : null,
-    exchangeRate: v.status === "PAID" && v.currency === "USD" ? v.exchangeRate : null,
-    repeatMonths: v.billing !== "ONE_TIME" && recurring === "on" ? v.repeatMonths : null,
-    remindDays: v.billing !== "ONE_TIME" && remind === "on" ? v.remindDays : null,
-    serviceFrom: v.billing === "ONE_TIME" ? null : v.serviceFrom,
-    serviceTo: v.billing === "ONE_TIME" ? null : v.serviceTo,
-    dueOn: v.billing === "POSTPAID" ? v.serviceTo : null,
-  }));
+  .transform(({ recurring, remind, ...v }) => {
+    const ai = v.category === "AI";
+    const dated = v.billing !== "ONE_TIME" && !(ai && v.aiProvider === "anthropic");
+    return {
+      ...v,
+      aiProvider: ai ? v.aiProvider : null,
+      creditUsd: ai ? v.creditUsd : null,
+      spentOn: v.status === "PAID" ? v.spentOn : null,
+      exchangeRate: v.status === "PAID" && v.currency === "USD" ? v.exchangeRate : null,
+      repeatMonths: dated && recurring === "on" ? v.repeatMonths : null,
+      remindDays: dated && remind === "on" ? v.remindDays : null,
+      serviceFrom: dated ? v.serviceFrom : null,
+      serviceTo: dated ? v.serviceTo : null,
+      dueOn: v.billing === "POSTPAID" ? v.serviceTo : null,
+    };
+  });
 
 const paySchema = z
   .object({ spentOn: date("Indica la fecha de pago."), amount: money, currency: z.enum(["BOB", "USD"]), exchangeRate: optional(10), note: optional(500) })
   .refine((v) => v.currency === "BOB" || Boolean(v.exchangeRate), { error: "Indica cuántos Bs pagaste por cada USD.", path: ["exchangeRate"] })
   .transform((v) => ({ ...v, exchangeRate: v.currency === "USD" ? v.exchangeRate : null }));
 
-const FIELDS = ["status", "spentOn", "billing", "recurring", "repeatMonths", "remind", "remindDays", "serviceFrom", "serviceTo", "dueOn", "concept", "category", "provider", "amount", "currency", "exchangeRate", "note"];
+const FIELDS = ["status", "spentOn", "billing", "recurring", "repeatMonths", "remind", "remindDays", "serviceFrom", "serviceTo", "dueOn", "concept", "category", "provider", "amount", "currency", "exchangeRate", "note", "aiProvider", "creditUsd"];
 
 function read(form: FormData, keys = FIELDS) {
   return Object.fromEntries(keys.map((k) => [k, text(form, k)]));

@@ -1,6 +1,7 @@
 import { BellRing, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@modaflow/ui/lib/utils";
+import { AI_CREDIT_PROVIDERS } from "@/config/expenses";
 import { dueText } from "@/lib/expense-dates";
 import type { PanelReminders as Data } from "@/types/expenses";
 
@@ -24,7 +25,14 @@ function items(data: Data): Item[] {
   const bills = (data.expenses?.bills ?? [])
     .filter((e) => e.notify)
     .map((e) => ({ key: e.id, title: `Pagar: ${e.concept}`, detail: `${dueText(e.daysLeft)} (${e.dueOn})`, daysLeft: e.daysLeft, href: "/gastos" }));
-  return [...qrs, ...renewals, ...bills].sort((a, b) => (a.daysLeft ?? Infinity) - (b.daysLeft ?? Infinity));
+  const credits = data.aiCredits.map((c) => ({
+    key: `ai-${c.provider}`,
+    title: `Crédito de IA: ${AI_CREDIT_PROVIDERS[c.provider].label}`,
+    detail: c.expired ? `Paquete vencido el ${c.to}` : `Quedan US$ ${c.remainingUsd.toFixed(2)} (${c.percentLeft}%)`,
+    daysLeft: c.expired ? -1 : 0,
+    href: "/consumo",
+  }));
+  return [...credits, ...qrs, ...renewals, ...bills].sort((a, b) => (a.daysLeft ?? Infinity) - (b.daysLeft ?? Infinity));
 }
 
 export function PanelReminders({ data }: { data: Data }) {
