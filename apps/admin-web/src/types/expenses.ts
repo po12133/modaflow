@@ -1,21 +1,26 @@
 export type ExpenseCategory = "SERVER" | "AI" | "STORAGE" | "DOMAIN" | "EMAIL" | "PAYMENT_FEES" | "MARKETING" | "TAXES" | "OTHER";
 export type ExpenseCurrency = "BOB" | "USD";
-export type ExpenseBilling = "ONE_TIME" | "PREPAID" | "RECURRING";
+export type ExpenseBilling = "ONE_TIME" | "PREPAID" | "POSTPAID";
+export type ExpenseStatus = "PAID" | "PENDING";
 
 export interface Expense {
   id: string;
-  spentOn: string;
+  status: ExpenseStatus;
+  spentOn: string | null;
   billing: ExpenseBilling;
+  repeatMonths: number | null;
   serviceFrom: string | null;
+  serviceTo: string | null;
   dueOn: string | null;
   reminderClosedAt: string | null;
   concept: string;
   category: ExpenseCategory;
   provider: string | null;
-  amount: string;
+  estimatedAmount: string | null;
+  amount: string | null;
   currency: ExpenseCurrency;
   exchangeRate: string | null;
-  amountBob: string;
+  amountBob: string | null;
   note: string | null;
   hasReceipt: boolean;
   receiptType: string | null;
@@ -39,7 +44,22 @@ export interface ExpenseReminder extends Expense {
 export interface ExpenseReminders {
   today: string;
   windowDays: number;
-  items: ExpenseReminder[];
+  renewals: ExpenseReminder[];
+  bills: ExpenseReminder[];
+}
+
+export interface QrReminder {
+  scope: "PLAN" | "GENERAL";
+  planCode: string | null;
+  name: string;
+  expiresOn: string | null;
+  daysLeft: number | null;
+}
+
+export interface PanelReminders {
+  windowDays: number;
+  qrs: QrReminder[];
+  expenses: ExpenseReminders | null;
 }
 
 export interface ExpensesPage {

@@ -2,43 +2,69 @@
 
 import { useRouter } from "next/navigation";
 import type { ActionResult } from "@modaflow/ui/types/actions";
-import { closeExpenseReminderAction, createExpenseAction, deleteExpenseAction, updateExpenseAction } from "@/actions/expenses";
-import { ActionDialog } from "@/components/action-dialog";
-import { dayAfter } from "@/lib/expense-dates";
-import { uploadExpenseReceipt } from "@/lib/expense-receipt";
+import { closeExpenseReminderAction, createExpenseAction, deleteExpenseAction, payExpenseAction, updateExpenseAction } from "@/actions/expenses";
+import { ActionDialog, dialogField } from "@/components/action-dialog";
+import { nextPeriod } from "@/lib/expense-dates";
+import { todayInLaPaz, uploadExpenseReceipt } from "@/lib/expense-receipt";
 import type { Expense } from "@/types/expenses";
 import { ExpenseFields } from "./expense-fields";
+import { ExpenseMoneyFields, ReceiptField } from "./expense-money-fields";
 
 function renewalDraft(e: Expense): Partial<Expense> {
-  const { concept, category, provider, amount, currency, exchangeRate, billing, note } = e;
-  return { concept, category, provider, amount, currency, exchangeRate, billing, note, serviceFrom: billing === "PREPAID" && e.dueOn ? dayAfter(e.dueOn) : null, dueOn: null };
+  const { concept, category, provider, amount, currency, exchangeRate, billing, note, repeatMonths } = e;
+  const next = e.serviceFrom && e.serviceTo ? nextPeriod(e.serviceFrom, e.serviceTo, repeatMonths) : null;
+  return { concept, category, provider, amount, currency, exchangeRate, billing, note, repeatMonths, serviceFrom: next?.from ?? null, serviceTo: next?.to ?? null };
 }
 
-export function ExpenseDialog({ expense, renews }: { expense?: Expense; renews?: Expense }) {
+function useSaveWithReceipt() {
   const router = useRouter();
-
-  async function save(form: FormData): Promise<ActionResult<unknown>> {
+  return async function save<T>(form: FormData, run: (form: FormData) => Promise<ActionResult<T>>, idOf: (data: T) => string): Promise<ActionResult<T>> {
     const receipt = form.get("receipt");
     form.delete("receipt");
-    const res = expense ? await updateExpenseAction(expense.id, form) : await createExpenseAction(form);
+    const res = await run(form);
     if (!res.ok || !(receipt instanceof File) || receipt.size === 0) return res;
-    const upload = await uploadExpenseReceipt(res.data.id, receipt);
+    const upload = await uploadExpenseReceipt(idOf(res.data), receipt);
     router.refresh();
     if (!upload.ok) window.alert(`El gasto se guardó, pero el comprobante no se subió: ${upload.message} Puedes subirlo desde "Editar".`);
     return res;
-  }
+  };
+}
 
+export function ExpenseDialog({ expense, renews }: { expense?: Expense; renews?: Expense }) {
+  const save = useSaveWithReceipt();
+  const run = (form: FormData) => (expense ? updateExpenseAction(expense.id, form) : createExpenseAction(form));
   return (
     <ActionDialog
       trigger={expense ? "Editar" : renews ? "Registrar renovación" : "Registrar gasto"}
       title={expense ? "Editar gasto" : renews ? `Renovar: ${renews.concept}` : "Registrar gasto"}
-      description={renews ? "Registra el nuevo pago con sus nuevas fechas. El recordatorio del pago anterior se cierra." : "Servidor, IA, dominio, correo… Se resta de los ingresos del periodo para calcular la ganancia."}
+      description={renews ? "Registra el nuevo pago con su nuevo periodo. El recordatorio del pago anterior se cierra." : "Servidor, IA, dominio, diseño… Los pagados se restan de los ingresos del periodo para calcular la ganancia."}
       confirm={expense ? "Guardar" : "Registrar"}
       requireReason={false}
-      action={save}
+      action={(form) => save(form, run, (e) => e.id)}
     >
       {renews && <input type="hidden" name="renewsId" value={renews.id} />}
       <ExpenseFields expense={expense ?? (renews && renewalDraft(renews))} editing={Boolean(expense)} />
+    </ActionDialog>
+  );
+}
+
+export function PayBillDialog({ expense }: { expense: Expense }) {
+  const save = useSaveWithReceipt();
+  return (
+    <ActionDialog
+      trigger="Marcar pagado"
+      title={`Pagar: ${expense.concept}`}
+      description={`Periodo ${expense.serviceFrom} → ${expense.serviceTo}. Registra lo que pagaste de verdad.${expense.repeatMonths ? " La siguiente factura quedará pendiente automáticamente." : ""}`}
+      confirm="Marcar pagado"
+      requireReason={false}
+      action={(form) => save(form, (f) => payExpenseAction(expense.id, f), (r) => r.expense.id)}
+    >
+      <div className="grid gap-3">
+        <label className="grid gap-1 text-xs font-semibold">Fecha de pago<input name="spentOn" type="date" required defaultValue={todayInLaPaz()} className={dialogField} /></label>
+        <ExpenseMoneyFields amount={expense.estimatedAmount ?? undefined} currency={expense.currency} />
+        <label className="grid gap-1 text-xs font-semibold">Nota (opcional)<textarea name="note" rows={2} maxLength={500} defaultValue={expense.note ?? ""} className={`${dialogField} h-auto py-2`} /></label>
+        <ReceiptField replacing={false} />
+      </div>
     </ActionDialog>
   );
 }
@@ -61,7 +87,7 @@ export function DeleteExpenseDialog({ expense }: { expense: Expense }) {
     <ActionDialog
       trigger="Borrar"
       title="Borrar gasto"
-      description={`Se borrará "${expense.concept}" y su comprobante. Queda registrado en la auditoría.`}
+      description={`Se borrará "${expense.concept}"${expense.hasReceipt ? " y su comprobante" : ""}. Queda registrado en la auditoría.`}
       confirm="Borrar"
       danger
       requireReason={false}

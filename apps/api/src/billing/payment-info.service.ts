@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { imageKeys } from '../images/image-processing.js';
+import { formatLocalDate, localDateOf } from '../common/zoned-time.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
+import { qrUsable } from './qr-validity.js';
 
 @Injectable()
 export class PaymentInfoService {
@@ -13,9 +15,10 @@ export class PaymentInfoService {
   async paymentInfo(planCode?: string) {
     const [s, plan] = await Promise.all([
       this.prisma.platformSettings.findUniqueOrThrow({ where: { id: 1 } }),
-      planCode ? this.prisma.plan.findUnique({ where: { code: planCode }, select: { paymentQrKey: true } }) : null,
+      planCode ? this.prisma.plan.findUnique({ where: { code: planCode }, select: { paymentQrKey: true, paymentQrExpiresOn: true } }) : null,
     ]);
-    const qrKey = plan?.paymentQrKey ?? s.qrImageKey;
+    const today = formatLocalDate(localDateOf(new Date(), s.timezone));
+    const qrKey = plan && qrUsable(plan.paymentQrKey, plan.paymentQrExpiresOn, today) ? plan.paymentQrKey : qrUsable(s.qrImageKey, s.qrExpiresOn, today) ? s.qrImageKey : null;
     return {
       methods: [...(s.qrEnabled ? ['QR' as const] : []), ...(s.transferEnabled ? ['TRANSFER' as const] : [])],
       accountHolder: s.accountHolder,

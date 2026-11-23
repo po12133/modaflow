@@ -34,7 +34,7 @@ export function SettingsPanel({ tab, s, canEdit, planQrs = [] }: { tab: string; 
           <Field label="Tipo de cuenta"><Input name="accountType" maxLength={40} defaultValue={s.accountType ?? ""} /></Field>
           <Field label="Instrucciones de pago"><Area name="paymentInstructions" maxLength={1000} defaultValue={s.paymentInstructions ?? ""} /></Field>
         </SettingsForm>
-        <PaymentQrs general={s.qrImageUrl} plans={planQrs} canEdit={canEdit} />
+        <PaymentQrs general={s.qrImageUrl} generalExpiresOn={s.qrExpiresOn} plans={planQrs} canEdit={canEdit} />
       </div>
     );
   }

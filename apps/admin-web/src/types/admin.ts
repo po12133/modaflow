@@ -178,6 +178,7 @@ export interface PlatformSettingsView {
   accountType: string | null;
   paymentInstructions: string | null;
   qrImageUrl: string | null;
+  qrExpiresOn: string | null;
   notificationEmails: string[];
   updatedAt: string;
 }
@@ -190,4 +191,5 @@ export interface PlanQr {
   billingPeriod: string;
   isActive: boolean;
   qrImageUrl: string | null;
+  qrExpiresOn: string | null;
 }

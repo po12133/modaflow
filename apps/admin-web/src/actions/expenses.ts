@@ -8,33 +8,51 @@ import type { Expense } from "@/types/expenses";
 const optional = (max: number) => z.string().trim().max(max).transform((v) => (v === "" ? null : v));
 const optionalDate = z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Fecha no válida." })]).transform((v) => v || null);
 
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const date = (error: string) => z.string().regex(DATE, { error });
+const money = z.string().trim().regex(/^\d{1,9}([.,]\d{1,2})?$/, { error: "Ingresa un monto válido, por ejemplo 100 o 99.50." });
+
 const expenseSchema = z
   .object({
-    spentOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Indica la fecha del gasto." }),
-    billing: z.enum(["ONE_TIME", "PREPAID", "RECURRING"], { error: "Elige el tipo de pago." }),
+    status: z.enum(["PAID", "PENDING"]),
+    spentOn: optionalDate,
+    billing: z.enum(["ONE_TIME", "PREPAID", "POSTPAID"], { error: "Elige el tipo de pago." }),
+    repeatMonths: z.union([z.literal(""), z.enum(["1", "3", "6", "12"])]).transform((v) => (v ? Number(v) : null)),
     serviceFrom: optionalDate,
+    serviceTo: optionalDate,
     dueOn: optionalDate,
     concept: z.string().trim().min(2, { error: "Describe el gasto (mínimo 2 caracteres)." }).max(120),
     category: z.enum(["SERVER", "AI", "STORAGE", "DOMAIN", "EMAIL", "PAYMENT_FEES", "MARKETING", "TAXES", "OTHER"], { error: "Elige una categoría." }),
     provider: optional(80),
-    amount: z.string().trim().regex(/^\d{1,9}([.,]\d{1,2})?$/, { error: "Ingresa un monto válido, por ejemplo 100 o 99.50." }),
+    amount: money,
     currency: z.enum(["BOB", "USD"]),
     exchangeRate: optional(10),
     note: optional(500),
   })
-  .refine((v) => v.currency === "BOB" || Boolean(v.exchangeRate), { error: "Indica cuántos Bs pagaste por cada USD.", path: ["exchangeRate"] })
-  .refine((v) => v.billing !== "PREPAID" || Boolean(v.serviceFrom), { error: "Indica desde qué fecha cubre el pago.", path: ["serviceFrom"] })
-  .refine((v) => v.billing === "ONE_TIME" || Boolean(v.dueOn), { error: "Indica la fecha de vencimiento.", path: ["dueOn"] })
-  .refine((v) => v.billing !== "PREPAID" || !v.serviceFrom || !v.dueOn || v.dueOn >= v.serviceFrom, { error: "La fecha de fin no puede ser anterior al inicio.", path: ["dueOn"] })
+  .refine((v) => v.status === "PENDING" || Boolean(v.spentOn), { error: "Indica la fecha de pago.", path: ["spentOn"] })
+  .refine((v) => v.status === "PENDING" || v.currency === "BOB" || Boolean(v.exchangeRate), { error: "Indica cuántos Bs pagaste por cada USD.", path: ["exchangeRate"] })
+  .refine((v) => v.billing === "ONE_TIME" || Boolean(v.serviceFrom && v.serviceTo), { error: "Indica el periodo (desde y hasta).", path: ["serviceTo"] })
+  .refine((v) => v.billing === "ONE_TIME" || !v.serviceFrom || !v.serviceTo || v.serviceTo >= v.serviceFrom, { error: "La fecha de fin no puede ser anterior al inicio.", path: ["serviceTo"] })
+  .refine((v) => v.billing !== "POSTPAID" || Boolean(v.dueOn), { error: "Indica la fecha límite de pago.", path: ["dueOn"] })
   .transform((v) => ({
     ...v,
-    exchangeRate: v.currency === "USD" ? v.exchangeRate : null,
-    serviceFrom: v.billing === "PREPAID" ? v.serviceFrom : null,
-    dueOn: v.billing === "ONE_TIME" ? null : v.dueOn,
+    spentOn: v.status === "PAID" ? v.spentOn : null,
+    exchangeRate: v.status === "PAID" && v.currency === "USD" ? v.exchangeRate : null,
+    repeatMonths: v.billing === "ONE_TIME" ? null : v.repeatMonths,
+    serviceFrom: v.billing === "ONE_TIME" ? null : v.serviceFrom,
+    serviceTo: v.billing === "ONE_TIME" ? null : v.serviceTo,
+    dueOn: v.billing === "POSTPAID" ? v.dueOn : null,
   }));
 
-function read(form: FormData) {
-  return Object.fromEntries(["spentOn", "billing", "serviceFrom", "dueOn", "concept", "category", "provider", "amount", "currency", "exchangeRate", "note"].map((k) => [k, text(form, k)]));
+const paySchema = z
+  .object({ spentOn: date("Indica la fecha de pago."), amount: money, currency: z.enum(["BOB", "USD"]), exchangeRate: optional(10), note: optional(500) })
+  .refine((v) => v.currency === "BOB" || Boolean(v.exchangeRate), { error: "Indica cuántos Bs pagaste por cada USD.", path: ["exchangeRate"] })
+  .transform((v) => ({ ...v, exchangeRate: v.currency === "USD" ? v.exchangeRate : null }));
+
+const FIELDS = ["status", "spentOn", "billing", "repeatMonths", "serviceFrom", "serviceTo", "dueOn", "concept", "category", "provider", "amount", "currency", "exchangeRate", "note"];
+
+function read(form: FormData, keys = FIELDS) {
+  return Object.fromEntries(keys.map((k) => [k, text(form, k)]));
 }
 
 export async function createExpenseAction(form: FormData): Promise<ActionResult<Expense>> {
@@ -50,7 +68,8 @@ export async function updateExpenseAction(id: string, form: FormData): Promise<A
   const target = check(uuid, id);
   if (!target.ok) return target;
   const v = check(expenseSchema, read(form));
-  return v.ok ? mutate<Expense>(`/admin/expenses/${target.data}`, "PATCH", v.data) : v;
+  if (!v.ok) return v;
+  return mutate<Expense>(`/admin/expenses/${target.data}`, "PATCH", { ...v.data, status: undefined });
 }
 
 export async function closeExpenseReminderAction(id: string): Promise<ActionResult<Expense>> {
@@ -61,4 +80,11 @@ export async function closeExpenseReminderAction(id: string): Promise<ActionResu
 export async function deleteExpenseAction(id: string): Promise<ActionResult<null>> {
   const target = check(uuid, id);
   return target.ok ? mutate(`/admin/expenses/${target.data}`, "DELETE") : target;
+}
+
+export async function payExpenseAction(id: string, form: FormData): Promise<ActionResult<{ expense: Expense; next: Expense | null }>> {
+  const target = check(uuid, id);
+  if (!target.ok) return target;
+  const v = check(paySchema, read(form, ["spentOn", "amount", "currency", "exchangeRate", "note"]));
+  return v.ok ? mutate(`/admin/expenses/${target.data}/pay`, "POST", v.data) : v;
 }

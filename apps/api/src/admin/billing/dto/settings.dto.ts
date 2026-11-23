@@ -1,4 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsBoolean, IsEmail, IsIn, IsInt, IsOptional, IsString, Length, Matches, Max, MaxLength, Min } from 'class-validator';
 import { TrimToNull } from '../../../common/validation.js';
 import { STORE_TIMEZONES } from '../../../stores/dto.js';
@@ -22,4 +23,12 @@ export class UpdatePlatformSettingsDto {
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @TrimToNull() @IsString() @MaxLength(40) accountType?: string | null;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @TrimToNull() @IsString() @MaxLength(1000) paymentInstructions?: string | null;
   @ApiPropertyOptional({ type: [String] }) @IsOptional() @IsArray() @ArrayMaxSize(10) @IsEmail({}, { each: true }) notificationEmails?: string[];
+}
+
+export class QrExpiryDto {
+  @ApiPropertyOptional({ nullable: true, example: '2027-05-31', description: 'Último día en que el QR del banco es válido. Vacío para quitar la fecha.' })
+  @Transform(({ value }: { value: unknown }) => (value === '' ? null : value))
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Fecha de vencimiento no válida.' })
+  expiresOn?: string | null;
 }

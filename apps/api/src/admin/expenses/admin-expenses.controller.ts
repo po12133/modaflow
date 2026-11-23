@@ -8,7 +8,8 @@ import { AdminDashboardService } from '../admin-dashboard.service.js';
 import { CurrentStaff, type StaffContext } from '../auth/staff-context.js';
 import { AdminArea } from '../staff-roles.guard.js';
 import { AdminExpensesService } from './admin-expenses.service.js';
-import { CreateExpenseDto, ExpensesQueryDto, UpdateExpenseDto } from './dto.js';
+import { CreateExpenseDto, ExpensesQueryDto, PayExpenseDto, UpdateExpenseDto } from './dto.js';
+import { ExpenseBillsService } from './expense-bills.service.js';
 import { ExpenseReceiptsService } from './expense-receipts.service.js';
 import { ExpenseRemindersService } from './expense-reminders.service.js';
 import { receiptUpload } from './receipt-upload.js';
@@ -22,6 +23,7 @@ export class AdminExpensesController {
     private readonly expenses: AdminExpensesService,
     private readonly receipts: ExpenseReceiptsService,
     private readonly reminders: ExpenseRemindersService,
+    private readonly bills: ExpenseBillsService,
     private readonly dashboard: AdminDashboardService,
   ) {}
 
@@ -33,7 +35,7 @@ export class AdminExpensesController {
   }
 
   @Get('reminders')
-  @ApiOperation({ summary: 'Pagos prepago o recurrentes vencidos o que vencen en los próximos días y aún no se renovaron' })
+  @ApiOperation({ summary: 'Prepagos que vencen pronto o ya vencieron sin renovarse, y facturas postpago pendientes de pago' })
   dueReminders() {
     return this.reminders.due();
   }
@@ -45,10 +47,17 @@ export class AdminExpensesController {
     return this.reminders.close(id, me.staffId, clientIp(req));
   }
 
+  @Post(':id/pay')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Marcar como pagada una factura postpago pendiente. Si se repite, deja programada la siguiente como pendiente' })
+  pay(@Param('id', new ParseUUIDPipe()) id: string, @Body() dto: PayExpenseDto, @CurrentStaff() me: StaffContext, @Req() req: Request) {
+    return this.bills.pay(id, dto, me.staffId, clientIp(req));
+  }
+
   @Post()
   @ApiOperation({ summary: 'Registrar un gasto (servidor, IA, dominio...). En USD se guarda también el monto en Bs con el tipo de cambio pagado' })
   create(@Body() dto: CreateExpenseDto, @CurrentStaff() me: StaffContext, @Req() req: Request) {
-    return this.expenses.create(dto, me.staffId, clientIp(req));
+    return this.expenses.create(dto, me.staffId, clientIp(req), (tx, row) => this.bills.scheduleNext(tx, row, me.staffId, clientIp(req)));
   }
 
   @Patch(':id')

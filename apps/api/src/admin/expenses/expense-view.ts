@@ -1,15 +1,22 @@
+import { HttpStatus } from '@nestjs/common';
+import { AppError } from '../../common/app-error.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import type { FieldError, Schedule } from './expense-schedule.js';
 
 export const EXPENSE_SELECT = {
   id: true,
+  status: true,
   spentOn: true,
   billing: true,
+  repeatMonths: true,
   serviceFrom: true,
+  serviceTo: true,
   dueOn: true,
   reminderClosedAt: true,
   concept: true,
   category: true,
   provider: true,
+  estimatedAmount: true,
   amount: true,
   currency: true,
   exchangeRate: true,
@@ -24,23 +31,36 @@ export const EXPENSE_SELECT = {
 export type ExpenseRow = Prisma.PlatformExpenseGetPayload<{ select: typeof EXPENSE_SELECT }>;
 
 export const dateOnly = (value: string) => new Date(`${value}T00:00:00.000Z`);
-const isoDate = (value: Date) => value.toISOString().slice(0, 10);
+export const isoDate = (value: Date | null) => (value ? value.toISOString().slice(0, 10) : null);
+const money = (value: Prisma.Decimal | null) => value?.toFixed(2) ?? null;
+
+export function invalid({ field, message }: FieldError): AppError {
+  return new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', message, { errors: { [field]: [message] } });
+}
+
+export function scheduleData(s: Schedule) {
+  const d = (v: string | null) => (v ? dateOnly(v) : null);
+  return { status: s.status, billing: s.billing, repeatMonths: s.repeatMonths, spentOn: d(s.spentOn), serviceFrom: d(s.serviceFrom), serviceTo: d(s.serviceTo), dueOn: d(s.dueOn) };
+}
+
+export function rowSchedule(r: ExpenseRow): Schedule {
+  return { status: r.status, billing: r.billing, repeatMonths: r.repeatMonths, spentOn: isoDate(r.spentOn), serviceFrom: isoDate(r.serviceFrom), serviceTo: isoDate(r.serviceTo), dueOn: isoDate(r.dueOn) };
+}
 
 export function expenseView({ receiptKey, createdBy, ...r }: ExpenseRow) {
   return {
     ...r,
-    spentOn: isoDate(r.spentOn),
-    serviceFrom: r.serviceFrom ? isoDate(r.serviceFrom) : null,
-    dueOn: r.dueOn ? isoDate(r.dueOn) : null,
-    amount: r.amount.toFixed(2),
+    ...rowSchedule({ ...r, receiptKey, createdBy }),
+    estimatedAmount: money(r.estimatedAmount),
+    amount: money(r.amount),
     exchangeRate: r.exchangeRate?.toString() ?? null,
-    amountBob: r.amountBob.toFixed(2),
+    amountBob: money(r.amountBob),
     hasReceipt: Boolean(receiptKey),
     createdBy: createdBy.name,
   };
 }
 
 export function auditSnapshot(r: ExpenseRow) {
-  const v = expenseView(r);
-  return { spentOn: v.spentOn, billing: v.billing, serviceFrom: v.serviceFrom, dueOn: v.dueOn, reminderClosedAt: v.reminderClosedAt, concept: v.concept, category: v.category, provider: v.provider, amount: v.amount, currency: v.currency, exchangeRate: v.exchangeRate, amountBob: v.amountBob, note: v.note };
+  const { id: _id, createdAt: _createdAt, createdBy: _createdBy, hasReceipt: _hasReceipt, receiptType: _receiptType, ...v } = expenseView(r);
+  return v;
 }

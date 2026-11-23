@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service.js';
 import type { PlatformSettings, Prisma } from '../../generated/prisma/client.js';
 import { imageKeys, processProductImage } from '../../images/image-processing.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { StorageService } from '../../storage/storage.service.js';
 import type { UpdatePlatformSettingsDto } from './dto/settings.dto.js';
+import { isoDay, isRealDay } from '../../billing/qr-validity.js';
+import { AppError } from '../../common/app-error.js';
 
 @Injectable()
 export class PlatformSettingsService {
@@ -21,7 +23,7 @@ export class PlatformSettingsService {
 
   async view() {
     const s = await this.get();
-    return { ...s, qrImageUrl: await this.qrUrl(s.qrImageKey) };
+    return { ...s, qrExpiresOn: s.qrImageKey ? isoDay(s.qrExpiresOn) : null, qrImageUrl: await this.qrUrl(s.qrImageKey) };
   }
 
   async update(dto: UpdatePlatformSettingsDto, actorId: string, ip: string | null) {
@@ -49,8 +51,17 @@ export class PlatformSettingsService {
     await this.storage.put(keys.main, processed.main, processed.contentType);
     await this.storage.put(keys.thumb, processed.thumb, processed.contentType);
     const before = await this.get();
-    await this.prisma.platformSettings.update({ where: { id: 1 }, data: { qrImageKey: key, updatedById: actorId } });
+    await this.prisma.platformSettings.update({ where: { id: 1 }, data: { qrImageKey: key, qrExpiresOn: null, updatedById: actorId } });
     await this.audit.record({ actorId, action: 'PAYMENT_QR_UPDATED', entityType: 'PlatformSettings', entityId: '1', before: { qrImageKey: before.qrImageKey }, after: { qrImageKey: key }, ip });
+    return this.view();
+  }
+
+  async setQrExpiry(expiresOn: string | null, actorId: string, ip: string | null) {
+    if (expiresOn && !isRealDay(expiresOn)) throw new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'Fecha de vencimiento no válida.');
+    const before = await this.get();
+    if (!before.qrImageKey) throw new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'Primero sube el QR general.');
+    await this.prisma.platformSettings.update({ where: { id: 1 }, data: { qrExpiresOn: expiresOn ? new Date(`${expiresOn}T00:00:00.000Z`) : null, updatedById: actorId } });
+    await this.audit.record({ actorId, action: 'PAYMENT_QR_EXPIRY_SET', entityType: 'PlatformSettings', entityId: '1', before: { expiresOn: isoDay(before.qrExpiresOn) }, after: { expiresOn }, ip });
     return this.view();
   }
 

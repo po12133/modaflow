@@ -1,12 +1,14 @@
 import { FileText } from "lucide-react";
 import { formatMoney } from "@modaflow/ui/lib/format";
-import { EXPENSE_CATEGORIES } from "@/config/expenses";
+import { EXPENSE_CATEGORIES, repeatLabel } from "@/config/expenses";
 import type { Expense } from "@/types/expenses";
 import { DeleteExpenseDialog, ExpenseDialog } from "./expense-dialog";
 
 function scheduleText(e: Expense) {
-  if (e.billing === "ONE_TIME" || !e.dueOn) return null;
-  const when = e.billing === "PREPAID" ? `Prepago: cubre ${e.serviceFrom} → ${e.dueOn}` : `Recurrente: próximo pago ${e.dueOn}`;
+  if (e.billing === "ONE_TIME") return null;
+  const repeat = e.repeatMonths ? ` · ${repeatLabel(e.repeatMonths).toLowerCase()}` : "";
+  if (e.billing === "POSTPAID") return `Postpago: uso ${e.serviceFrom} → ${e.serviceTo}${repeat}`;
+  const when = `Prepago: cubre ${e.serviceFrom} → ${e.serviceTo}${repeat}`;
   return e.reminderClosedAt ? `${when} · renovado o sin recordatorio` : when;
 }
 
@@ -29,7 +31,7 @@ export function ExpenseList({ items }: { items: Expense[] }) {
             {e.note && <span className="text-xs text-ink-2">{e.note}</span>}
           </div>
           <div className="grid text-right">
-            <b className="tabular-nums">{formatMoney(e.amountBob)}</b>
+            <b className="tabular-nums">{formatMoney(e.amountBob ?? 0)}</b>
             {amountText(e) && <span className="text-xs text-muted-foreground">{amountText(e)}</span>}
           </div>
           {e.hasReceipt && (
