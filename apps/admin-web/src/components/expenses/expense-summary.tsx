@@ -1,6 +1,6 @@
 import { KpiCard } from "@modaflow/ui/components/kpi-card";
 import { formatMoney } from "@modaflow/ui/lib/format";
-import { EXPENSE_CATEGORIES } from "@/config/expenses";
+import { EXPENSE_CATEGORIES, EXPENSE_GROUPS } from "@/config/expenses";
 import type { ExpenseSummary } from "@/types/expenses";
 
 export function ExpenseSummaryCards({ s }: { s: ExpenseSummary }) {
@@ -13,6 +13,13 @@ export function ExpenseSummaryCards({ s }: { s: ExpenseSummary }) {
         <KpiCard label={loss ? "Pérdida" : "Ganancia"} value={formatMoney(s.profit)} tone="primary" hint="Ingresos − gastos" />
         <KpiCard label="Margen" value={s.marginPercent === null ? "—" : `${s.marginPercent}%`} hint="Ganancia sobre ingresos" />
       </div>
+      {s.byCategory.length > 0 && (
+        <div className="grid grid-cols-2 gap-3">
+          {s.byGroup.map((g) => (
+            <KpiCard key={g.group} label={`Gastos de ${EXPENSE_GROUPS[g.group].toLowerCase()}`} value={formatMoney(g.amount)} hint={`${g.sharePercent}% de los gastos`} />
+          ))}
+        </div>
+      )}
       {s.byCategory.length > 0 && (
         <ul className="grid gap-2 rounded-2xl border bg-card p-4 shadow-sm">
           {s.byCategory.map((c) => (

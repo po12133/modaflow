@@ -1,3 +1,4 @@
+import { categoryBillingError, defaultBilling } from './expense-categories.js';
 import { expenseMoney } from './expense-money.js';
 import { nextBill, nextPeriod, normalizeSchedule, scheduleError } from './expense-schedule.js';
 
@@ -52,5 +53,16 @@ describe('expense money', () => {
     expect(expenseMoney('PAID', { amount: '52.5', currency: 'USD', exchangeRate: '7' }, '50.00')).toEqual({ ok: true, value: { estimatedAmount: '50.00', amount: '52.50', exchangeRate: '7', amountBob: '367.50' } });
     expect(expenseMoney('PAID', { amount: '10', currency: 'USD' })).toMatchObject({ ok: false, error: { field: 'exchangeRate' } });
     expect(expenseMoney('PAID', { amount: '0', currency: 'BOB' })).toMatchObject({ ok: false, error: { field: 'amount' } });
+  });
+});
+
+describe('billing allowed by category', () => {
+  it('uses the category default and rejects types the category does not allow', () => {
+    expect(defaultBilling('UTILITIES')).toBe('POSTPAID');
+    expect(defaultBilling('EQUIPMENT')).toBe('ONE_TIME');
+    expect(defaultBilling('DOMAIN')).toBe('PREPAID');
+    expect(categoryBillingError('INTERNET', 'PREPAID')).toBeNull();
+    expect(categoryBillingError('EQUIPMENT', 'POSTPAID')?.field).toBe('billing');
+    expect(categoryBillingError('UTILITIES', 'ONE_TIME')?.field).toBe('billing');
   });
 });

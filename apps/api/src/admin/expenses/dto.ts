@@ -2,10 +2,11 @@ import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs
 import { Transform } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, Min, MaxLength } from 'class-validator';
 import { Trim, TrimToNull } from '../../common/validation.js';
+import { EXPENSE_CATEGORIES, type ExpenseCategoryCode } from './expense-categories.js';
 import { MAX_REPEAT_MONTHS } from './expense-schedule.js';
 
-export const EXPENSE_CATEGORIES = ['SERVER', 'AI', 'STORAGE', 'DOMAIN', 'EMAIL', 'PAYMENT_FEES', 'MARKETING', 'TAXES', 'OTHER'] as const;
-export type ExpenseCategoryCode = (typeof EXPENSE_CATEGORIES)[number];
+export type { ExpenseCategoryCode };
+
 const CURRENCIES = ['BOB', 'USD'] as const;
 export const EXPENSE_BILLINGS = ['ONE_TIME', 'PREPAID', 'POSTPAID'] as const;
 const STATUSES = ['PAID', 'PENDING'] as const;
@@ -34,7 +35,7 @@ class ExpenseMoneyDto {
 export class CreateExpenseDto extends ExpenseMoneyDto {
   @ApiPropertyOptional({ enum: STATUSES, default: 'PAID', description: 'PENDING solo para postpagos que aún no se pagaron' }) @IsOptional() @IsIn(STATUSES) status?: (typeof STATUSES)[number];
   @ApiPropertyOptional({ nullable: true, example: '2026-11-22', description: 'Fecha de pago. No aplica a un gasto pendiente.' }) @Transform(blankToNull) @IsOptional() @Matches(DATE, { message: 'Fecha de pago no válida.' }) spentOn?: string | null;
-  @ApiPropertyOptional({ enum: EXPENSE_BILLINGS, default: 'ONE_TIME', description: 'Único, prepago (paga por adelantado un periodo que vence) o postpago (paga un periodo ya usado)' }) @IsOptional() @IsIn(EXPENSE_BILLINGS, { message: 'Elige el tipo de pago.' }) billing?: (typeof EXPENSE_BILLINGS)[number];
+  @ApiPropertyOptional({ enum: EXPENSE_BILLINGS, description: 'Único, prepago (paga por adelantado un periodo que vence) o postpago (paga un periodo ya usado). Debe ser uno de los que admite la categoría; si falta, se usa el de la categoría.' }) @IsOptional() @IsIn(EXPENSE_BILLINGS, { message: 'Elige el tipo de pago.' }) billing?: (typeof EXPENSE_BILLINGS)[number];
   @ApiPropertyOptional({ nullable: true, example: 1, description: 'Cada cuántos meses se repite. Vacío si no se repite.' }) @Transform(toIntOrNull) @IsOptional() @IsInt({ message: 'Elige cada cuánto se repite.' }) @Min(1) @Max(MAX_REPEAT_MONTHS) repeatMonths?: number | null;
   @ApiPropertyOptional({ nullable: true, example: '2026-11-21', description: 'Inicio del periodo que cubre (prepago) o que se usó (postpago)' }) @Transform(blankToNull) @IsOptional() @Matches(DATE, { message: 'Fecha de inicio no válida.' }) serviceFrom?: string | null;
   @ApiPropertyOptional({ nullable: true, example: '2026-12-20', description: 'Fin del periodo. En un prepago es el vencimiento del servicio.' }) @Transform(blankToNull) @IsOptional() @Matches(DATE, { message: 'Fecha de fin no válida.' }) serviceTo?: string | null;

@@ -1,23 +1,38 @@
-import type { ExpenseBilling, ExpenseCategory, ExpenseCurrency } from "@/types/expenses";
+import type { ExpenseBilling, ExpenseCategory, ExpenseCurrency, ExpenseGroup } from "@/types/expenses";
 
-export const EXPENSE_CATEGORIES: Record<ExpenseCategory, string> = {
-  SERVER: "Servidor",
-  AI: "Inteligencia artificial",
-  STORAGE: "Almacenamiento",
-  DOMAIN: "Dominio",
-  EMAIL: "Correo",
-  PAYMENT_FEES: "Comisiones de pago",
-  MARKETING: "Marketing",
-  TAXES: "Impuestos",
-  OTHER: "Otros",
+interface CategoryConfig {
+  label: string;
+  group: ExpenseGroup;
+  billings: ExpenseBilling[];
+}
+
+export const EXPENSE_CATEGORY_CONFIG: Record<ExpenseCategory, CategoryConfig> = {
+  SERVER: { label: "Servidor", group: "PLATFORM", billings: ["PREPAID", "POSTPAID"] },
+  AI: { label: "Inteligencia artificial", group: "PLATFORM", billings: ["PREPAID", "POSTPAID"] },
+  STORAGE: { label: "Almacenamiento", group: "PLATFORM", billings: ["PREPAID", "POSTPAID"] },
+  DOMAIN: { label: "Dominio", group: "PLATFORM", billings: ["PREPAID"] },
+  EMAIL: { label: "Correo", group: "PLATFORM", billings: ["PREPAID", "POSTPAID"] },
+  PAYMENT_FEES: { label: "Comisiones de pago", group: "PLATFORM", billings: ["ONE_TIME", "POSTPAID"] },
+  UTILITIES: { label: "Servicios básicos (agua, luz, gas)", group: "OPERATION", billings: ["POSTPAID"] },
+  INTERNET: { label: "Internet y telefonía", group: "OPERATION", billings: ["POSTPAID", "PREPAID"] },
+  RENT: { label: "Alquiler", group: "OPERATION", billings: ["PREPAID", "POSTPAID"] },
+  EQUIPMENT: { label: "Equipos (computadoras, monitores…)", group: "OPERATION", billings: ["ONE_TIME"] },
+  DAILY: { label: "Gastos del día (insumos, transporte…)", group: "OPERATION", billings: ["ONE_TIME"] },
+  MARKETING: { label: "Marketing y publicidad", group: "OPERATION", billings: ["ONE_TIME", "PREPAID"] },
+  TAXES: { label: "Impuestos", group: "OPERATION", billings: ["POSTPAID", "ONE_TIME"] },
+  OTHER: { label: "Otros", group: "OPERATION", billings: ["ONE_TIME", "PREPAID", "POSTPAID"] },
 };
+
+export const EXPENSE_CATEGORIES = Object.fromEntries(Object.entries(EXPENSE_CATEGORY_CONFIG).map(([k, v]) => [k, v.label])) as Record<ExpenseCategory, string>;
+
+export const EXPENSE_GROUPS: Record<ExpenseGroup, string> = { PLATFORM: "Plataforma", OPERATION: "Operación" };
 
 export const EXPENSE_CURRENCIES: Record<ExpenseCurrency, string> = { BOB: "Bs", USD: "USD" };
 
 export const EXPENSE_BILLINGS: Record<ExpenseBilling, { label: string; hint: string }> = {
-  ONE_TIME: { label: "Pago único", hint: "Un pago suelto, por ejemplo un trabajo de diseño. Sin fechas ni recordatorio." },
-  PREPAID: { label: "Prepago", hint: "Pagas por adelantado un periodo. Te avisamos antes de que venza para renovarlo." },
-  POSTPAID: { label: "Postpago", hint: "Pagas después de usar el servicio. Puedes dejar la factura pendiente con un monto aproximado." },
+  ONE_TIME: { label: "Compra / gasto del día", hint: "Un pago suelto: una compra, un trabajo puntual. Sin fechas ni recordatorio." },
+  PREPAID: { label: "Por adelantado", hint: "Pagas antes un periodo que vence. Te avisamos antes del vencimiento para renovarlo." },
+  POSTPAID: { label: "Factura (después de usar)", hint: "Pagas después de usar el servicio. Puedes dejar la factura pendiente con un monto aproximado." },
 };
 
 export const EXPENSE_REPEATS: [string, string][] = [

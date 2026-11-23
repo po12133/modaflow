@@ -1,4 +1,5 @@
-export type ExpenseCategory = "SERVER" | "AI" | "STORAGE" | "DOMAIN" | "EMAIL" | "PAYMENT_FEES" | "MARKETING" | "TAXES" | "OTHER";
+export type ExpenseCategory = "SERVER" | "AI" | "STORAGE" | "DOMAIN" | "EMAIL" | "PAYMENT_FEES" | "UTILITIES" | "INTERNET" | "RENT" | "EQUIPMENT" | "DAILY" | "MARKETING" | "TAXES" | "OTHER";
+export type ExpenseGroup = "PLATFORM" | "OPERATION";
 export type ExpenseCurrency = "BOB" | "USD";
 export type ExpenseBilling = "ONE_TIME" | "PREPAID" | "POSTPAID";
 export type ExpenseStatus = "PAID" | "PENDING";
@@ -34,7 +35,8 @@ export interface ExpenseSummary {
   profit: string;
   marginPercent: number | null;
   approvedPayments: number;
-  byCategory: { category: ExpenseCategory; amount: string; count: number; sharePercent: number }[];
+  byGroup: { group: ExpenseGroup; amount: string; sharePercent: number }[];
+  byCategory: { category: ExpenseCategory; group: ExpenseGroup; amount: string; count: number; sharePercent: number }[];
 }
 
 export interface ExpenseReminder extends Expense {

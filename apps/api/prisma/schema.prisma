@@ -1282,6 +1282,11 @@ enum ExpenseCategory {
   MARKETING
   TAXES
   OTHER
+  UTILITIES
+  INTERNET
+  RENT
+  EQUIPMENT
+  DAILY
 
   @@schema("admin")
 }

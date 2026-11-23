@@ -6,13 +6,14 @@ import type { ResolvedPeriod } from '../../reports/report-period.types.js';
 import { numericCents } from '../admin-metrics.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { CreateExpenseDto, ExpenseCategoryCode, UpdateExpenseDto } from './dto.js';
+import { categoryBillingError, defaultBilling, type ExpenseCategoryCode as Category } from './expense-categories.js';
 import { summarizeExpenses } from './expense-math.js';
 import { expenseMoney, type MoneyInput } from './expense-money.js';
 import { normalizeSchedule, type ScheduleInput, scheduleError, type StatusCode } from './expense-schedule.js';
 import { auditSnapshot, dateOnly, EXPENSE_SELECT, type ExpenseRow, expenseView, invalid, rowSchedule, scheduleData } from './expense-view.js';
 
-export function checkedSchedule(input: ScheduleInput) {
-  const error = scheduleError(input);
+export function checkedSchedule(input: ScheduleInput, category: Category) {
+  const error = categoryBillingError(category, input.billing) ?? scheduleError(input);
   if (error) throw invalid(error);
   return scheduleData(normalizeSchedule(input));
 }
@@ -47,7 +48,7 @@ export class AdminExpensesService {
 
   async create(dto: CreateExpenseDto, actorId: string, ip: string | null, onPaid?: (tx: Prisma.TransactionClient, row: ExpenseRow) => Promise<unknown>) {
     const status = dto.status ?? 'PAID';
-    const schedule = checkedSchedule({ ...dto, status, billing: dto.billing ?? 'ONE_TIME' });
+    const schedule = checkedSchedule({ ...dto, status, billing: dto.billing ?? defaultBilling(dto.category) }, dto.category);
     const money = checkedMoney(status, dto);
     return this.prisma.$transaction(async (tx) => {
       if (dto.renewsId) await this.closeRenewed(tx, dto.renewsId, actorId, ip);
@@ -66,7 +67,7 @@ export class AdminExpensesService {
       const before = await this.find(tx, id);
       const current = rowSchedule(before);
       const patch = Object.fromEntries(Object.entries(dto).filter(([, v]) => v !== undefined)) as UpdateExpenseDto;
-      const schedule = checkedSchedule({ ...current, ...patch, status: before.status, billing: dto.billing ?? before.billing });
+      const schedule = checkedSchedule({ ...current, ...patch, status: before.status, billing: dto.billing ?? before.billing }, dto.category ?? before.category);
       const currency = dto.currency ?? before.currency;
       const money = checkedMoney(
         before.status,

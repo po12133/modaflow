@@ -1,4 +1,5 @@
 import { fromCents } from '../../sales/sale-math.js';
+import { categoryGroup, type ExpenseGroup } from './expense-categories.js';
 
 const RATE = /^\d{1,4}(\.\d{1,4})?$/;
 const RATE_SCALE = 10_000;
@@ -35,14 +36,17 @@ export function summarizeExpenses(revenueCents: number, rows: ExpenseSummaryRow[
     byCategory.set(r.category, { cents: current.cents + r.bobCents, count: current.count + 1 });
   }
   const expensesCents = rows.reduce((sum, r) => sum + r.bobCents, 0);
+  const share = (cents: number) => (expensesCents > 0 ? Math.round((cents / expensesCents) * 1000) / 10 : 0);
+  const groupCents = (group: ExpenseGroup) => rows.filter((r) => categoryGroup(r.category) === group).reduce((sum, r) => sum + r.bobCents, 0);
   const profitCents = revenueCents - expensesCents;
   return {
     revenue: fromCents(revenueCents),
     expenses: fromCents(expensesCents),
     profit: fromCents(profitCents),
     marginPercent: revenueCents > 0 ? Math.round((profitCents / revenueCents) * 1000) / 10 : null,
+    byGroup: (['PLATFORM', 'OPERATION'] as const).map((group) => ({ group, amount: fromCents(groupCents(group)), sharePercent: share(groupCents(group)) })),
     byCategory: [...byCategory.entries()]
-      .map(([category, v]) => ({ category, amount: fromCents(v.cents), count: v.count, sharePercent: expensesCents > 0 ? Math.round((v.cents / expensesCents) * 1000) / 10 : 0 }))
+      .map(([category, v]) => ({ category, group: categoryGroup(category), amount: fromCents(v.cents), count: v.count, sharePercent: share(v.cents) }))
       .sort((a, b) => Number(b.amount) - Number(a.amount)),
   };
 }

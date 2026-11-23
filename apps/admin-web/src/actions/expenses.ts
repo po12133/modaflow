@@ -3,7 +3,8 @@
 import { z } from "zod";
 import type { ActionResult } from "@modaflow/ui/types/actions";
 import { check, mutate, text, uuid } from "@/lib/actions";
-import type { Expense } from "@/types/expenses";
+import { EXPENSE_CATEGORY_CONFIG } from "@/config/expenses";
+import type { Expense, ExpenseCategory } from "@/types/expenses";
 
 const optional = (max: number) => z.string().trim().max(max).transform((v) => (v === "" ? null : v));
 const optionalDate = z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Fecha no válida." })]).transform((v) => v || null);
@@ -22,7 +23,7 @@ const expenseSchema = z
     serviceTo: optionalDate,
     dueOn: optionalDate,
     concept: z.string().trim().min(2, { error: "Describe el gasto (mínimo 2 caracteres)." }).max(120),
-    category: z.enum(["SERVER", "AI", "STORAGE", "DOMAIN", "EMAIL", "PAYMENT_FEES", "MARKETING", "TAXES", "OTHER"], { error: "Elige una categoría." }),
+    category: z.enum(Object.keys(EXPENSE_CATEGORY_CONFIG) as [ExpenseCategory, ...ExpenseCategory[]], { error: "Elige una categoría." }),
     provider: optional(80),
     amount: money,
     currency: z.enum(["BOB", "USD"]),
@@ -34,6 +35,7 @@ const expenseSchema = z
   .refine((v) => v.billing === "ONE_TIME" || Boolean(v.serviceFrom && v.serviceTo), { error: "Indica el periodo (desde y hasta).", path: ["serviceTo"] })
   .refine((v) => v.billing === "ONE_TIME" || !v.serviceFrom || !v.serviceTo || v.serviceTo >= v.serviceFrom, { error: "La fecha de fin no puede ser anterior al inicio.", path: ["serviceTo"] })
   .refine((v) => v.billing !== "POSTPAID" || Boolean(v.dueOn), { error: "Indica la fecha límite de pago.", path: ["dueOn"] })
+  .refine((v) => EXPENSE_CATEGORY_CONFIG[v.category].billings.includes(v.billing), { error: "Ese tipo de pago no corresponde a la categoría elegida.", path: ["billing"] })
   .transform((v) => ({
     ...v,
     spentOn: v.status === "PAID" ? v.spentOn : null,

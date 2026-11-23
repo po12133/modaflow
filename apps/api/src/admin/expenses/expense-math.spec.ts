@@ -24,8 +24,12 @@ describe('platform expense math', () => {
     ]);
     expect(s).toMatchObject({ revenue: '1190.00', expenses: '400.00', profit: '790.00', marginPercent: 66.4 });
     expect(s.byCategory).toEqual([
-      { category: 'SERVER', amount: '250.00', count: 1, sharePercent: 62.5 },
-      { category: 'AI', amount: '150.00', count: 2, sharePercent: 37.5 },
+      { category: 'SERVER', group: 'PLATFORM', amount: '250.00', count: 1, sharePercent: 62.5 },
+      { category: 'AI', group: 'PLATFORM', amount: '150.00', count: 2, sharePercent: 37.5 },
+    ]);
+    expect(summarizeExpenses(0, [{ category: 'AI', bobCents: 300 }, { category: 'UTILITIES', bobCents: 100 }]).byGroup).toEqual([
+      { group: 'PLATFORM', amount: '3.00', sharePercent: 75 },
+      { group: 'OPERATION', amount: '1.00', sharePercent: 25 },
     ]);
     expect(summarizeExpenses(0, [{ category: 'AI', bobCents: 100 }])).toMatchObject({ profit: '-1.00', marginPercent: null });
   });

@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@modaflow/ui/lib/utils";
 import { dialogField } from "@/components/action-dialog";
 import { EXPENSE_BILLINGS, EXPENSE_REPEATS } from "@/config/expenses";
 import type { Expense, ExpenseBilling, ExpenseStatus } from "@/types/expenses";
@@ -10,6 +11,7 @@ const choice = "flex h-10 items-center justify-center gap-1.5 rounded-xl border 
 
 interface Props {
   expense?: Partial<Expense>;
+  allowed: ExpenseBilling[];
   billing: ExpenseBilling;
   status: ExpenseStatus;
   onBilling: (b: ExpenseBilling) => void;
@@ -26,19 +28,26 @@ function DateInput({ name, text, value }: { name: string; text: string; value?: 
   );
 }
 
-export function ExpenseScheduleFields({ expense, billing, status, onBilling, onStatus, lockStatus }: Props) {
+export function ExpenseScheduleFields({ expense, allowed, billing, status, onBilling, onStatus, lockStatus }: Props) {
   const postpaid = billing === "POSTPAID";
   return (
     <fieldset className="grid gap-2">
       <legend className="mb-1 text-xs font-semibold">Tipo de pago</legend>
-      <div className="grid grid-cols-3 gap-2">
-        {Object.entries(EXPENSE_BILLINGS).map(([value, b]) => (
-          <label key={value} className={choice}>
-            <input type="radio" name="billing" value={value} checked={billing === value} disabled={lockStatus && status === "PENDING" && value !== "POSTPAID"} onChange={() => onBilling(value as ExpenseBilling)} className="sr-only" />
-            {b.label}
-          </label>
-        ))}
-      </div>
+      {allowed.length > 1 ? (
+        <div className={cn("grid gap-2", allowed.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+          {allowed.map((value) => (
+            <label key={value} className={choice}>
+              <input type="radio" name="billing" value={value} checked={billing === value} disabled={lockStatus && status === "PENDING" && value !== "POSTPAID"} onChange={() => onBilling(value)} className="sr-only" />
+              {EXPENSE_BILLINGS[value].label}
+            </label>
+          ))}
+        </div>
+      ) : (
+        <>
+          <input type="hidden" name="billing" value={billing} />
+          <span className="text-sm font-bold">{EXPENSE_BILLINGS[billing].label}</span>
+        </>
+      )}
       <span className="text-xs text-muted-foreground">{EXPENSE_BILLINGS[billing].hint}</span>
       {billing !== "ONE_TIME" && (
         <div className="grid grid-cols-2 gap-2">
