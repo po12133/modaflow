@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { apiFailure, zodFailure } from "@modaflow/ui/lib/action-errors";
 import { api, apiRequest, clearSessionCookie, persistSessionFromResponse } from "@/lib/api";
+import { homeFor } from "@/lib/dal";
 import type { FormState, Me } from "@/lib/types";
 import {
   forgotPasswordSchema,
@@ -25,8 +26,7 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   } catch (error) {
     return apiFailure(error, values);
   }
-  const me = await api<Me>("/auth/me");
-  redirect(me.needsOnboarding ? "/onboarding" : "/dashboard");
+  redirect(homeFor(await api<Me>("/auth/me")));
 }
 
 export async function registerAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -46,7 +46,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
     return apiFailure(error, values, { EMAIL_TAKEN: "email" });
   }
   // The free trial starts when the first store is created, not at sign-up.
-  redirect("/onboarding");
+  redirect("/verificar-correo");
 }
 
 export async function logoutAction(): Promise<void> {

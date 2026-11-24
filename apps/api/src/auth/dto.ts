@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsString, Length, MaxLength } from 'class-validator';
+import { IsEmail, IsString, Length, Matches, MaxLength } from 'class-validator';
 import { IsStrongPassword, NormalizeEmail, Trim } from '../common/validation.js';
 import type { MembershipRole } from '../generated/prisma/enums.js';
 
@@ -58,6 +58,7 @@ export class UserDto {
   @ApiProperty() name!: string;
   @ApiProperty() email!: string;
   @ApiProperty() createdAt!: Date;
+  @ApiProperty({ description: 'false hasta que confirme el código enviado a su correo' }) emailVerified!: boolean;
 }
 
 export class MembershipDto {
@@ -72,6 +73,43 @@ export class MeDto {
   membership!: MembershipDto | null;
   @ApiProperty({ description: 'true cuando el usuario debe completar la configuración inicial de su tienda' })
   needsOnboarding!: boolean;
+}
+
+export class VerifyEmailDto {
+  @ApiProperty({ example: '482913' })
+  @Trim()
+  @Matches(/^\d{6}$/, { message: 'El código tiene 6 dígitos.' })
+  code!: string;
+}
+
+export class VerificationStatusDto {
+  @ApiProperty() email!: string;
+  @ApiProperty() verified!: boolean;
+  @ApiProperty({ description: 'Segundos que faltan para poder pedir otro código' }) resendInSeconds!: number;
+}
+
+export class GoogleStatusDto {
+  @ApiProperty() enabled!: boolean;
+}
+
+export class GoogleStartDto {
+  @ApiProperty() @IsString() @Length(16, 200) state!: string;
+  @ApiProperty() @IsString() @Length(16, 200) nonce!: string;
+  @ApiProperty() @IsString() @Matches(/^[A-Za-z0-9_-]{43}$/) codeChallenge!: string;
+}
+
+export class GoogleUrlDto {
+  @ApiProperty() url!: string;
+}
+
+export class GoogleCallbackDto {
+  @ApiProperty() @IsString() @Length(10, 2048) code!: string;
+  @ApiProperty() @IsString() @Matches(/^[A-Za-z0-9._~-]{43,128}$/) codeVerifier!: string;
+  @ApiProperty() @IsString() @Length(16, 200) nonce!: string;
+}
+
+export class GoogleSignInDto extends UserDto {
+  @ApiProperty({ description: 'true cuando la cuenta se creó en este ingreso' }) created!: boolean;
 }
 
 export class MessageDto {

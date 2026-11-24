@@ -24,8 +24,12 @@ const password = z
 const personName = z
   .string()
   .trim()
-  .min(2, { error: "Ingresa tu nombre (mínimo 2 caracteres)." })
+  .min(2, { error: "Ingresa tu nombre o el de tu tienda (mínimo 2 caracteres)." })
   .max(120, { error: "El nombre no puede superar 120 caracteres." });
+
+export const verifyCodeSchema = z.object({
+  code: z.string().trim().regex(/^\d{6}$/, { error: "El código tiene 6 dígitos." }),
+});
 
 export const loginSchema = z.object({
   email,

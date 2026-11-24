@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthHeader } from "@modaflow/ui/components/auth-card";
+import { Suspense } from "react";
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { RegisterForm } from "@/components/auth/register-form";
+import { getGoogleEnabled } from "@/lib/dal";
 
 export const metadata: Metadata = { title: "Crear cuenta" };
+
+async function GoogleButton() {
+  return (await getGoogleEnabled()) ? <GoogleSignIn label="Registrarme con Google" /> : null;
+}
 
 export default function RegisterPage() {
   return (
@@ -12,6 +19,9 @@ export default function RegisterPage() {
         title="Crea tu cuenta"
         description="Después configuras tu tienda y empiezas tu prueba gratuita de 14 días, sin tarjeta."
       />
+      <Suspense fallback={null}>
+        <GoogleButton />
+      </Suspense>
       <RegisterForm />
       <p className="mt-6 text-center text-sm text-muted-foreground">
         ¿Ya tienes cuenta?{" "}

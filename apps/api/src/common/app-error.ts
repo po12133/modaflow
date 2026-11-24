@@ -80,7 +80,12 @@ export type AppErrorCode =
   | 'BACKUP_RUNNING'
   | 'BACKUP_NOT_FOUND'
   | 'BACKUP_NOT_READY'
-  | 'INVALID_BACKUP';
+  | 'INVALID_BACKUP'
+  | 'EMAIL_NOT_VERIFIED'
+  | 'INVALID_VERIFICATION_CODE'
+  | 'VERIFICATION_COOLDOWN'
+  | 'GOOGLE_NOT_CONFIGURED'
+  | 'GOOGLE_AUTH_FAILED';
 
 export class AppError extends HttpException {
   constructor(

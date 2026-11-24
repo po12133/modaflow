@@ -15,7 +15,11 @@ export class PasswordService {
     return hash(password, ARGON2ID_OPTIONS);
   }
 
-  async verify(passwordHash: string, password: string): Promise<boolean> {
+  async verify(passwordHash: string | null, password: string): Promise<boolean> {
+    if (!passwordHash) {
+      await this.verifyDummy(password);
+      return false;
+    }
     try {
       return await verify(passwordHash, password);
     } catch {

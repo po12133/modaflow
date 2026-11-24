@@ -1,5 +1,6 @@
 import type { ConfigService } from '@nestjs/config';
 import type { MailService } from '../mail/mail.service.js';
+import type { EmailVerificationService } from './email-verification.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { AuthService, LOCKOUT_MINUTES, MAX_FAILED_LOGINS } from './auth.service.js';
 import { PasswordService } from './password.service.js';
@@ -11,7 +12,7 @@ describe('AuthService.login', () => {
     user: { findUnique: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
     tenantMembership: { findFirst: ReturnType<typeof vi.fn> };
   };
-  let sessions: { create: ReturnType<typeof vi.fn> };
+  let sessions: { create: ReturnType<typeof vi.fn>; startForUser: ReturnType<typeof vi.fn> };
   let service: AuthService;
   let user: Record<string, unknown>;
 
@@ -29,13 +30,15 @@ describe('AuthService.login', () => {
       user: { findUnique: vi.fn().mockResolvedValue(user), update: vi.fn().mockResolvedValue(user) },
       tenantMembership: { findFirst: vi.fn().mockResolvedValue(null) },
     };
-    sessions = { create: vi.fn().mockResolvedValue({ token: 'tok', expiresAt: new Date() }) };
+    const issued = { token: 'tok', expiresAt: new Date() };
+    sessions = { create: vi.fn().mockResolvedValue(issued), startForUser: vi.fn().mockResolvedValue(issued) };
     const config = { get: () => 'http://localhost:3000' } as unknown as ConfigService;
     service = new AuthService(
       prisma as unknown as PrismaService,
       passwords,
       sessions as unknown as SessionService,
       {} as MailService,
+      {} as EmailVerificationService,
       config as never,
     );
   });
@@ -53,7 +56,15 @@ describe('AuthService.login', () => {
       response: { code: 'INVALID_CREDENTIALS' },
     });
     expect(prisma.user.update).toHaveBeenCalledWith({ where: { id: 'u1' }, data: { failedLoginAttempts: 1 } });
-    expect(sessions.create).not.toHaveBeenCalled();
+    expect(sessions.startForUser).not.toHaveBeenCalled();
+  });
+
+  it('rejects password login for accounts created with Google', async () => {
+    user.passwordHash = null;
+    await expect(service.login({ email: 'carla@test.bo', password: 'Moda2026segura' }, {})).rejects.toMatchObject({
+      response: { code: 'INVALID_CREDENTIALS' },
+    });
+    expect(sessions.startForUser).not.toHaveBeenCalled();
   });
 
   it(`locks the account after ${MAX_FAILED_LOGINS} consecutive failures`, async () => {
@@ -69,7 +80,7 @@ describe('AuthService.login', () => {
     await expect(service.login({ email: 'carla@test.bo', password: 'Moda2026segura' }, {})).rejects.toMatchObject({
       response: { code: 'ACCOUNT_LOCKED' },
     });
-    expect(sessions.create).not.toHaveBeenCalled();
+    expect(sessions.startForUser).not.toHaveBeenCalled();
   });
 
   it('answers unknown emails with the same error', async () => {

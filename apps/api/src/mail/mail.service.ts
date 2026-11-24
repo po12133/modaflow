@@ -43,6 +43,13 @@ export class MailService {
     else this.logger.warn(`[DEV] Email delivery not configured. Password reset for ${to.email}: ${resetUrl}`);
   }
 
+  async sendVerificationCode(to: { userId: string; email: string; name: string }, code: string, minutes: number): Promise<void> {
+    const sent = await this.send([to.email], `${code} es tu código de ModaFlow`, `Hola ${to.name}:\n\nTu código para verificar tu correo es: ${code}\n\nVence en ${minutes} minutos. Si no creaste una cuenta en ModaFlow, ignora este correo.`);
+    if (sent) return;
+    if (this.isProduction) this.logger.warn(`Email delivery not configured; verification code for user ${to.userId} was not sent.`);
+    else this.logger.warn(`[DEV] Email delivery not configured. Verification code for ${to.email}: ${code}`);
+  }
+
   async sendNotification(recipients: string[], subject: string, body: string): Promise<'SENT' | 'SKIPPED'> {
     if (recipients.length === 0) return 'SKIPPED';
     return (await this.send(recipients, subject, body)) ? 'SENT' : 'SKIPPED';

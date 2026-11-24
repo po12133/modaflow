@@ -2,7 +2,7 @@ import { type CanActivate, type ExecutionContext, HttpStatus, Injectable } from 
 import { Reflector } from '@nestjs/core';
 import { AppError } from '../common/app-error.js';
 import type { AppRequest } from '../common/request-context.js';
-import { IS_PUBLIC_KEY } from './decorators.js';
+import { ALLOW_UNVERIFIED_KEY, IS_PUBLIC_KEY } from './decorators.js';
 import { SESSION_COOKIE, SessionService } from './session.service.js';
 
 /**
@@ -29,7 +29,12 @@ export class SessionGuard implements CanActivate {
       req.auth = { userId: session.userId, sessionId: session.id, activeTenantId: session.activeTenantId };
     }
 
-    if (isPublic || session) return true;
+    if (isPublic) return true;
+    if (session && !session.emailVerified) {
+      const allowed = this.reflector.getAllAndOverride<boolean>(ALLOW_UNVERIFIED_KEY, [context.getHandler(), context.getClass()]);
+      if (!allowed) throw new AppError(HttpStatus.FORBIDDEN, 'EMAIL_NOT_VERIFIED', 'Verifica tu correo para continuar.');
+    }
+    if (session) return true;
     throw new AppError(HttpStatus.UNAUTHORIZED, 'UNAUTHENTICATED', 'Inicia sesión para continuar.');
   }
 }

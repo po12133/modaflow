@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import type { UserDto } from '../auth/dto.js';
 import { PasswordService } from '../auth/password.service.js';
 import { SessionService } from '../auth/session.service.js';
+import { USER_SELECT, userView } from '../auth/user-view.js';
 import { AppError } from '../common/app-error.js';
 import type { AuthContext } from '../common/request-context.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -14,12 +15,8 @@ export class UsersService {
     private readonly sessions: SessionService,
   ) {}
 
-  updateProfile(userId: string, name: string): Promise<UserDto> {
-    return this.prisma.user.update({
-      where: { id: userId },
-      data: { name },
-      select: { id: true, name: true, email: true, createdAt: true },
-    });
+  async updateProfile(userId: string, name: string): Promise<UserDto> {
+    return userView(await this.prisma.user.update({ where: { id: userId }, data: { name }, select: USER_SELECT }));
   }
 
   async changePassword(auth: AuthContext, currentPassword: string, newPassword: string): Promise<void> {
@@ -27,6 +24,9 @@ export class UsersService {
       where: { id: auth.userId },
       select: { passwordHash: true },
     });
+    if (!user.passwordHash) {
+      throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_CURRENT_PASSWORD', 'Tu cuenta entra con Google y aún no tiene contraseña. Puedes crear una con "¿Olvidaste tu contraseña?".');
+    }
     if (!(await this.passwords.verify(user.passwordHash, currentPassword))) {
       throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_CURRENT_PASSWORD', 'La contraseña actual no es correcta.');
     }

@@ -11,7 +11,7 @@ import {
   Min,
   validateSync,
 } from 'class-validator';
-import { IntegrationEnvironmentVariables, toBoolean } from './integration-env.js';
+import { emptyToUndefined, IntegrationEnvironmentVariables, toBoolean } from './integration-env.js';
 
 export enum NodeEnv {
   Development = 'development',
@@ -90,6 +90,17 @@ export class EnvironmentVariables extends IntegrationEnvironmentVariables {
   @IsOptional()
   @Matches(/^https?:\/\/[^\s/]+$/, { message: 'WEB_APP_URL must be an origin like https://example.com' })
   WEB_APP_URL: string = 'http://localhost:3000';
+
+  /** Google sign-in (OAuth client of type "Web application"). Both empty = the Google button is hidden. */
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsString()
+  GOOGLE_CLIENT_ID?: string;
+
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsString()
+  GOOGLE_CLIENT_SECRET?: string;
 }
 
 /** Builds a validator for process.env; the process refuses to boot on invalid config. */

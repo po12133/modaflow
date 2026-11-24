@@ -24,7 +24,11 @@ model User {
   name                String     @db.VarChar(120)
   /// Always stored lowercased and trimmed.
   email               String     @unique @db.VarChar(254)
-  passwordHash        String     @map("password_hash")
+  /// Null for accounts created with Google that never set a password.
+  passwordHash        String?    @map("password_hash")
+  /// Null until the email is confirmed with a code (Google accounts arrive verified).
+  emailVerifiedAt     DateTime?  @map("email_verified_at") @db.Timestamptz(3)
+  googleSub           String?    @unique @map("google_sub") @db.VarChar(255)
   /// Consecutive failed logins; reset on success. Drives temporary lockout.
   failedLoginAttempts Int        @default(0) @map("failed_login_attempts")
   lockedUntil         DateTime?  @map("locked_until") @db.Timestamptz(3)
@@ -38,6 +42,7 @@ model User {
   memberships         TenantMembership[]
   sessions            Session[]
   passwordResetTokens PasswordResetToken[]
+  emailVerification   EmailVerificationCode?
   trialGrant          TrialGrant?
   planChangeRequests  PlanChangeRequest[]
   productsCreated     Product[]             @relation("ProductCreatedBy")
@@ -88,6 +93,19 @@ model PasswordResetToken {
 
   @@index([userId])
   @@map("password_reset_tokens")
+  @@schema("public")
+}
+
+model EmailVerificationCode {
+  userId    String   @id @map("user_id") @db.Uuid
+  codeHash  String   @map("code_hash") @db.Char(64)
+  attempts  Int      @default(0)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  sentAt    DateTime @default(now()) @map("sent_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("email_verification_codes")
   @@schema("public")
 }
 

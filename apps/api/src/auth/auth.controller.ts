@@ -16,7 +16,7 @@ import {
 import type { Request, Response } from 'express';
 import type { AuthContext } from '../common/request-context.js';
 import { AuthService } from './auth.service.js';
-import { CurrentAuth, Public } from './decorators.js';
+import { AllowUnverified, CurrentAuth, Public } from './decorators.js';
 import { ForgotPasswordDto, LoginDto, MeDto, MessageDto, RegisterDto, ResetPasswordDto, UserDto } from './dto.js';
 import { SESSION_COOKIE, type SessionMeta, SessionService } from './session.service.js';
 
@@ -73,6 +73,7 @@ export class AuthController {
     this.sessions.clearCookie(res);
   }
 
+  @AllowUnverified()
   @Get('me')
   @ApiCookieAuth(SESSION_COOKIE)
   @ApiOperation({ summary: 'Usuario autenticado y su tienda activa' })

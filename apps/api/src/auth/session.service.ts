@@ -19,6 +19,7 @@ export interface ValidSession {
   id: string;
   userId: string;
   activeTenantId: string | null;
+  emailVerified: boolean;
 }
 
 @Injectable()
@@ -55,10 +56,19 @@ export class SessionService {
     return { token, expiresAt };
   }
 
+  async startForUser(userId: string, meta: SessionMeta): Promise<{ token: string; expiresAt: Date }> {
+    const membership = await this.prisma.tenantMembership.findFirst({
+      where: { userId },
+      orderBy: { createdAt: 'asc' },
+      select: { tenantId: true },
+    });
+    return this.create(userId, meta, membership?.tenantId ?? null);
+  }
+
   async validate(token: string): Promise<ValidSession | null> {
     const session = await this.prisma.session.findUnique({
       where: { tokenHash: sha256(token) },
-      select: { id: true, userId: true, activeTenantId: true, expiresAt: true, lastUsedAt: true, user: { select: { status: true } } },
+      select: { id: true, userId: true, activeTenantId: true, expiresAt: true, lastUsedAt: true, user: { select: { status: true, emailVerifiedAt: true } } },
     });
     const now = Date.now();
     if (!session) return null;
@@ -69,7 +79,7 @@ export class SessionService {
     if (now - session.lastUsedAt.getTime() > TOUCH_INTERVAL_MS) {
       await this.prisma.session.update({ where: { id: session.id }, data: { lastUsedAt: new Date(now) } });
     }
-    return { id: session.id, userId: session.userId, activeTenantId: session.activeTenantId };
+    return { id: session.id, userId: session.userId, activeTenantId: session.activeTenantId, emailVerified: session.user.emailVerifiedAt !== null };
   }
 
   async revoke(sessionId: string): Promise<void> {

@@ -6,16 +6,16 @@ import { EnvironmentVariables } from '../config/env.validation.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { LoginDto, MeDto, RegisterDto, UserDto } from './dto.js';
+import type { LoginDto, MeDto, RegisterDto } from './dto.js';
+import { EmailVerificationService } from './email-verification.service.js';
 import { PasswordService } from './password.service.js';
 import { type SessionMeta, SessionService } from './session.service.js';
+import { USER_SELECT, type UserRow, userView } from './user-view.js';
 
 /** Consecutive failures before the account is temporarily locked. */
 export const MAX_FAILED_LOGINS = 5;
 export const LOCKOUT_MINUTES = 15;
 const RESET_TOKEN_TTL_MINUTES = 60;
-
-const USER_SELECT = { id: true, name: true, email: true, createdAt: true } as const;
 
 @Injectable()
 export class AuthService {
@@ -26,6 +26,7 @@ export class AuthService {
     private readonly passwords: PasswordService,
     private readonly sessions: SessionService,
     private readonly mail: MailService,
+    private readonly verification: EmailVerificationService,
     config: ConfigService<EnvironmentVariables, true>,
   ) {
     this.webAppUrl = config.get('WEB_APP_URL', { infer: true });
@@ -33,7 +34,7 @@ export class AuthService {
 
   async register(dto: RegisterDto, meta: SessionMeta) {
     const passwordHash = await this.passwords.hash(dto.password);
-    let user: UserDto;
+    let user: UserRow;
     try {
       user = await this.prisma.user.create({
         data: { name: dto.name, email: dto.email, passwordHash },
@@ -45,8 +46,9 @@ export class AuthService {
       }
       throw error;
     }
+    await this.verification.sendQuietly(user.id);
     const session = await this.sessions.create(user.id, meta);
-    return { user, session };
+    return { user: userView(user), session };
   }
 
   async login(dto: LoginDto, meta: SessionMeta) {
@@ -87,13 +89,8 @@ export class AuthService {
       where: { id: user.id },
       data: { failedLoginAttempts: 0, lockedUntil: null, lastLoginAt: now },
     });
-    const membership = await this.prisma.tenantMembership.findFirst({
-      where: { userId: user.id },
-      orderBy: { createdAt: 'asc' },
-      select: { tenantId: true },
-    });
-    const session = await this.sessions.create(user.id, meta, membership?.tenantId ?? null);
-    return { user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt }, session };
+    const session = await this.sessions.startForUser(user.id, meta);
+    return { user: userView(user), session };
   }
 
   async me(userId: string, activeTenantId: string | null): Promise<MeDto> {
@@ -105,7 +102,7 @@ export class AuthService {
     });
     const active = memberships.find((m) => m.tenantId === activeTenantId) ?? memberships[0];
     return {
-      user,
+      user: userView(user),
       membership: active ? { tenantId: active.tenantId, tenantName: active.tenant.name, role: active.role } : null,
       needsOnboarding: memberships.length === 0,
     };

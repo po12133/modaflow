@@ -90,6 +90,8 @@ services:
       SWAGGER_PATH: ${SWAGGER_PATH:-docs}
       # Public web URL, used to build password-reset links.
       WEB_APP_URL: ${WEB_APP_URL:-https://staging.modaflow.amicornios.com}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       # Claude API (garment recognition). Without a key, AI analysis is disabled.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}

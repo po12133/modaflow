@@ -12,7 +12,7 @@ export function RegisterForm() {
   return (
     <form action={action} className="grid gap-4">
       <FormMessage state={state} />
-      <TextField label="Tu nombre" name="name" autoComplete="name" autoFocus minLength={2} maxLength={120} state={state} />
+      <TextField label="Tu nombre o nombre de la tienda" name="name" autoComplete="name" autoFocus minLength={2} maxLength={120} state={state} />
       <TextField
         label="Correo electrónico"
         name="email"

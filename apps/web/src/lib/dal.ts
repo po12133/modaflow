@@ -19,12 +19,21 @@ export const getMe = cache(async (): Promise<Me | null> => {
   }
 });
 
-/** Authenticated user or redirect to /login. */
-export async function requireUser(): Promise<Me> {
+/** Authenticated user (verified or not) or redirect to /login. */
+export async function requireSession(): Promise<Me> {
   const me = await getMe();
   if (!me) redirect("/login");
   return me;
 }
+
+/** Authenticated user with a verified email; otherwise sends them to verify it. */
+export async function requireUser(): Promise<Me> {
+  const me = await requireSession();
+  if (!me.user.emailVerified) redirect("/verificar-correo");
+  return me;
+}
+
+export const homeFor = (me: Me) => (!me.user.emailVerified ? "/verificar-correo" : me.needsOnboarding ? "/onboarding" : "/dashboard");
 
 export interface DashboardContext {
   me: Me & { membership: NonNullable<Me["membership"]> };
@@ -56,5 +65,13 @@ export const getProduct = cache(async (id: string): Promise<ProductDetail | null
   } catch (error) {
     if (error instanceof ApiError && (error.status === 404 || error.status === 400)) return null;
     throw error;
+  }
+});
+
+export const getGoogleEnabled = cache(async (): Promise<boolean> => {
+  try {
+    return (await api<{ enabled: boolean }>("/auth/google", { auth: false })).enabled;
+  } catch {
+    return false;
   }
 });
