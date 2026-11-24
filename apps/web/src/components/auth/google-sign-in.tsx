@@ -31,7 +31,12 @@ function GoogleLogo() {
 
 export function GoogleSignIn({ label }: { label: string }) {
   return (
-    <div className="mb-6 grid gap-4">
+    <div className="mt-6 grid gap-4">
+      <div className="flex items-center gap-3 text-xs font-semibold text-muted-foreground uppercase">
+        <span className="h-px flex-1 bg-border" />
+        o
+        <span className="h-px flex-1 bg-border" />
+      </div>
       <form action="/auth/google" method="get">
         <button
           type="submit"
@@ -41,11 +46,6 @@ export function GoogleSignIn({ label }: { label: string }) {
           {label}
         </button>
       </form>
-      <div className="flex items-center gap-3 text-xs font-semibold text-muted-foreground uppercase">
-        <span className="h-px flex-1 bg-border" />
-        o con tu correo
-        <span className="h-px flex-1 bg-border" />
-      </div>
     </div>
   );
 }

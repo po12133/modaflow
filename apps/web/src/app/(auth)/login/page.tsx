@@ -32,10 +32,10 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       <Suspense fallback={null}>
         <ResetNotice searchParams={searchParams} />
       </Suspense>
+      <LoginForm />
       <Suspense fallback={null}>
         <GoogleButton label="Continuar con Google" />
       </Suspense>
-      <LoginForm />
       <p className="mt-6 text-center text-sm text-muted-foreground">
         ¿Aún no tienes cuenta?{" "}
         <Link href="/registro" className="font-bold text-primary hover:underline">
