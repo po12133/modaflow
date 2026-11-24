@@ -9,6 +9,7 @@
  */
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
+import { versionCode } from '../billing/plan-versions.js';
 import { PLAN_CATALOG } from '../plans/plan-catalog.js';
 
 async function main() {
@@ -26,6 +27,7 @@ async function main() {
         data: {
           planId: row.id,
           version: 1,
+          code: versionCode(row.code, 1),
           name: row.name,
           priceCents: row.priceCents,
           billingPeriod: row.billingPeriod,

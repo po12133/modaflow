@@ -41,7 +41,7 @@ export class AdminSubscriptionsService {
         include: {
           tenant: { select: { id: true, name: true } },
           plan: { select: { code: true, name: true } },
-          planVersion: { select: { version: true, priceCents: true } },
+          planVersion: { select: { version: true, code: true, priceCents: true, honoredUntil: true, supersededAt: true } },
           periods: { where: { paymentRequestId: { not: null } }, orderBy: { createdAt: 'desc' }, take: 1, select: { createdAt: true, amount: true } },
         },
       }),

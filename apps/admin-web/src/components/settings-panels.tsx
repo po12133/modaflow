@@ -17,6 +17,7 @@ export function SettingsPanel({ tab, s, canEdit, planQrs = [] }: { tab: string; 
       <SettingsForm section="subscriptions" disabled={!canEdit}>
         <Field label="Días de prueba gratuita (nuevos negocios)"><Input name="trialDays" type="number" min={1} max={90} defaultValue={s.trialDays} /></Field>
         <Field label="Días de aviso antes del vencimiento"><Input name="renewalNoticeDays" type="number" min={0} max={30} defaultValue={s.renewalNoticeDays} /></Field>
+        <Field label="Aviso mínimo antes de cambiar el precio a tiendas con una versión anterior (días)"><Input name="priceNoticeDays" type="number" min={0} max={365} defaultValue={s.priceNoticeDays} /></Field>
         <Field label="Días de conservación de datos tras vencer"><Input name="dataRetentionDays" type="number" min={0} max={3650} defaultValue={s.dataRetentionDays} /></Field>
         <Field label="Política de renovación (visible para el equipo)"><Area name="renewalPolicy" maxLength={1000} defaultValue={s.renewalPolicy ?? "Renovación de plan activo: desde el vencimiento vigente. Plan vencido o en prueba: desde la fecha de aprobación. Cambio de plan: inmediato, sin prorrateo."} /></Field>
       </SettingsForm>

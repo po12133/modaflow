@@ -13,6 +13,7 @@ export class UpdatePlatformSettingsDto {
   @ApiPropertyOptional({ enum: STORE_TIMEZONES }) @IsOptional() @IsIn(STORE_TIMEZONES) timezone?: string;
   @ApiPropertyOptional({ minimum: 1, maximum: 90 }) @IsOptional() @IsInt() @Min(1) @Max(90) trialDays?: number;
   @ApiPropertyOptional({ minimum: 0, maximum: 30 }) @IsOptional() @IsInt() @Min(0) @Max(30) renewalNoticeDays?: number;
+  @ApiPropertyOptional({ minimum: 0, maximum: 365, description: 'Aviso mínimo antes de que una versión anterior deje de conservar su precio' }) @IsOptional() @IsInt() @Min(0) @Max(365) priceNoticeDays?: number;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @TrimToNull() @IsString() @MaxLength(1000) renewalPolicy?: string | null;
   @ApiPropertyOptional({ minimum: 0, maximum: 3650 }) @IsOptional() @IsInt() @Min(0) @Max(3650) dataRetentionDays?: number;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() qrEnabled?: boolean;

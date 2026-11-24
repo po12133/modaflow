@@ -12,7 +12,8 @@ import { AppError } from '../common/app-error.js';
 import { clientIp } from '../common/client-ip.js';
 import { AdminPlansService } from './admin-plans.service.js';
 import { AdminSubscriptionsService } from './admin-subscriptions.service.js';
-import { ChangePlanDto, ExtendTrialDto, ManualPaymentDto, ReasonDto, SubscriptionsQueryDto, UpdatePlanDto } from './dto.js';
+import { AdminPlanVersionsService } from './admin-plan-versions.service.js';
+import { ChangePlanDto, ExtendTrialDto, HonorVersionDto, ManualPaymentDto, NewPlanVersionDto, ReasonDto, SubscriptionsQueryDto, UpdatePlanDto } from './dto.js';
 import { AdminArea, SuperadminOnly } from './staff-roles.guard.js';
 
 @ApiTags('admin')
@@ -22,6 +23,7 @@ import { AdminArea, SuperadminOnly } from './staff-roles.guard.js';
 export class AdminBillingController {
   constructor(
     private readonly plans: AdminPlansService,
+    private readonly versionsService: AdminPlanVersionsService,
     private readonly subscriptions: AdminSubscriptionsService,
     private readonly payments: PaymentReviewService,
     private readonly settings: PlatformSettingsService,
@@ -40,9 +42,23 @@ export class AdminBillingController {
 
   @Patch('plans/:id')
   @SuperadminOnly()
-  @ApiOperation({ summary: 'Editar plan; si cambian condiciones comerciales se crea una nueva versión (no afecta periodos ya contratados)' })
+  @ApiOperation({ summary: 'Actualizar el plan: edita la versión vigente sin crear otra (afecta a quienes están en ella)' })
   updatePlan(@Param('id', new ParseUUIDPipe()) id: string, @Body() dto: UpdatePlanDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
     return this.plans.update(id, dto, a.staffId, clientIp(req));
+  }
+
+  @Post('plans/:id/versions')
+  @SuperadminOnly()
+  @ApiOperation({ summary: 'Publicar una versión nueva del plan; las tiendas de la anterior conservan su precio para siempre o hasta una fecha avisada' })
+  newPlanVersion(@Param('id', new ParseUUIDPipe()) id: string, @Body() dto: NewPlanVersionDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
+    return this.versionsService.create(id, dto, a.staffId, clientIp(req));
+  }
+
+  @Patch('plans/:id/versions/:versionId/honor')
+  @SuperadminOnly()
+  @ApiOperation({ summary: 'Cambiar hasta cuándo las tiendas de una versión anterior conservan su precio (acortar exige el aviso mínimo)' })
+  honorPlanVersion(@Param('id', new ParseUUIDPipe()) id: string, @Param('versionId', new ParseUUIDPipe()) versionId: string, @Body() dto: HonorVersionDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
+    return this.versionsService.setHonor(id, versionId, dto, a.staffId, clientIp(req));
   }
 
   @Get('subscriptions')

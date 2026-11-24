@@ -11,11 +11,14 @@ export function TenantOverview({ tenant }: { tenant: AdminTenantDetail }) {
       <Panel title="Suscripción">
         {sub ? (
           <dl className="grid grid-cols-2 gap-2 text-sm">
-            <div><dt className="text-xs text-muted-foreground">Plan</dt><dd className="font-bold">{sub.plan.name}{sub.planVersion ? ` (v${sub.planVersion.version})` : ""}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Plan</dt><dd className="font-bold">{sub.plan.name}{sub.planVersion ? ` (${sub.planVersion.code})` : ""}</dd></div>
             <div><dt className="text-xs text-muted-foreground">Estado</dt><dd><SubscriptionBadge status={sub.effectiveStatus} /></dd></div>
             <div><dt className="text-xs text-muted-foreground">Inicio</dt><dd>{formatDate(sub.startedAt)}</dd></div>
             <div><dt className="text-xs text-muted-foreground">Vence</dt><dd>{formatDate(sub.currentPeriodEnd)}</dd></div>
             <div><dt className="text-xs text-muted-foreground">Precio contratado</dt><dd>{sub.planVersion ? formatMoney(sub.planVersion.priceCents / 100) : "—"}</dd></div>
+            {sub.planVersion?.supersededAt && (
+              <div><dt className="text-xs text-muted-foreground">Conserva su precio</dt><dd>{sub.planVersion.honoredUntil ? `hasta el ${sub.planVersion.honoredUntil.slice(0, 10)}` : "para siempre"}</dd></div>
+            )}
           </dl>
         ) : (
           <p className="text-sm text-muted-foreground">Sin suscripción.</p>

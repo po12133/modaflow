@@ -33,8 +33,15 @@ class CurrentPlanDto {
   @ApiProperty() priceCents!: number;
   @ApiProperty({ enum: ['TRIAL', 'MONTHLY'] }) billingPeriod!: string;
 }
+class PricingDto {
+  @ApiProperty({ description: 'Precio de lista actual del plan' }) listPriceCents!: number;
+  @ApiPropertyOptional({ nullable: true, description: 'Último día con el precio de su versión; null = para siempre' }) keepsPriceUntil!: string | null;
+  @ApiProperty({ description: 'Ya no conserva su precio: la próxima renovación es al precio de lista' }) ended!: boolean;
+}
+
 export class EntitlementsDto {
   @ApiProperty({ type: CurrentPlanDto }) plan!: CurrentPlanDto;
+  @ApiPropertyOptional({ type: PricingDto, nullable: true, description: 'Solo si la tienda está en una versión anterior del plan' }) pricing!: PricingDto | null;
   @ApiProperty({ enum: ['TRIALING', 'ACTIVE', 'EXPIRED', 'CANCELED', 'SUSPENDED'] }) status!: string;
   @ApiProperty({ description: 'false => solo lectura: no se permiten operaciones nuevas' }) isOperational!: boolean;
   @ApiProperty() startedAt!: Date;

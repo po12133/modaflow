@@ -9,7 +9,8 @@ import { fromCents } from '../sales/sale-math.js';
 import { StorageService } from '../storage/storage.service.js';
 import { effectiveStatus } from '../subscriptions/entitlement-rules.js';
 import type { CreatePaymentRequestDto } from './dto/payments.dto.js';
-import { latestVersion } from './plan-versions.js';
+import { DEFAULT_TIMEZONE, formatLocalDate, localDateOf } from '../common/zoned-time.js';
+import { chargeableVersion, latestVersion } from './plan-versions.js';
 import { PaymentInfoService } from './payment-info.service.js';
 
 export const PAYMENT_SELECT = {
@@ -54,7 +55,7 @@ export class PaymentRequestsService {
   async create(tenantId: string, userId: string, dto: CreatePaymentRequestDto) {
     const [plan, sub, info] = await Promise.all([
       this.prisma.plan.findUnique({ where: { code: dto.planCode } }),
-      this.prisma.subscription.findUnique({ where: { tenantId } }),
+      this.prisma.subscription.findUnique({ where: { tenantId }, include: { planVersion: true } }),
       this.settings.paymentInfo(),
     ]);
     if (!plan || !plan.isActive || plan.isTrial || plan.priceCents <= 0) {
@@ -69,7 +70,8 @@ export class PaymentRequestsService {
     }
     try {
       const row = await this.prisma.$transaction(async (tx) => {
-        const version = await latestVersion(tx, plan.id);
+        const today = formatLocalDate(localDateOf(new Date(), DEFAULT_TIMEZONE));
+        const version = chargeableVersion(sub.planVersion, plan.id, await latestVersion(tx, plan.id), today);
         return tx.planChangeRequest.create({
           data: {
             tenantId,

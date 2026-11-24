@@ -56,7 +56,7 @@ export class PaymentReviewService {
         fromPlan: { select: { name: true } },
         requestedBy: { select: { name: true, email: true } },
         reviewedBy: { select: { name: true } },
-        planVersion: { select: { version: true, priceCents: true } },
+        planVersion: { select: { version: true, code: true, priceCents: true, honoredUntil: true, supersededAt: true } },
         period: true,
       },
     });

@@ -7,10 +7,12 @@ import { cn } from "@modaflow/ui/lib/utils";
 export function PlanCards({
   plans,
   currentPlanCode,
+  currentPriceCents,
   renderAction,
 }: {
   plans: Plan[];
   currentPlanCode?: string;
+  currentPriceCents?: number;
   renderAction?: (plan: Plan) => ReactNode;
 }) {
   return (
@@ -36,7 +38,7 @@ export function PlanCards({
             </div>
             <p className="mt-1 min-h-10 text-sm text-muted-foreground">{plan.tagline}</p>
             <p className="mt-3 flex items-baseline gap-1">
-              <span className="text-3xl font-extrabold tracking-tight">{formatPrice(plan.priceCents)}</span>
+              <span className="text-3xl font-extrabold tracking-tight">{formatPrice(current && currentPriceCents !== undefined ? currentPriceCents : plan.priceCents)}</span>
               <span className="text-sm font-semibold text-muted-foreground">
                 {plan.isTrial ? `· ${plan.durationDays} días` : "/mes"}
               </span>

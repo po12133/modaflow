@@ -37,6 +37,7 @@ export default async function SubscriptionPage() {
         <PlanCards
           plans={plans}
           currentPlanCode={sub.plan.code}
+          currentPriceCents={sub.pricing && !sub.pricing.ended ? sub.plan.priceCents : undefined}
           renderAction={(plan) =>
             plan.isTrial || !canPay ? null : (
               <PayPlanButton planCode={plan.code} methods={info.methods} label={plan.code === sub.plan.code ? "Renovar este plan" : `Pagar plan ${plan.name}`} />

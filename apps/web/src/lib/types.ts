@@ -71,6 +71,7 @@ export interface LimitUsage {
 
 export interface Entitlements {
   plan: { id: string; code: string; name: string; isTrial: boolean; priceCents: number; billingPeriod: string };
+  pricing: { listPriceCents: number; keepsPriceUntil: string | null; ended: boolean } | null;
   status: SubscriptionStatus;
   isOperational: boolean;
   startedAt: string;

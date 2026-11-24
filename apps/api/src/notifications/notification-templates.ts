@@ -4,6 +4,7 @@ export interface TemplateData {
   tenantName?: string;
   planName?: string;
   amount?: string;
+  newAmount?: string;
   date?: string;
   days?: number;
   reason?: string;
@@ -42,6 +43,10 @@ export function notificationTemplate(type: NotificationType, audience: 'TENANT' 
       return { title: 'Suscripción activada', body: `Tu plan ${d.planName} está activo hasta el ${d.date}.`, link: subscription };
     case 'SUBSCRIPTION_ENDING':
       return { title: 'Tu suscripción vence pronto', body: `Tu plan ${d.planName} vence el ${d.date}. Renueva para no perder el acceso.`, link: subscription };
+    case 'PRICE_CHANGE_SCHEDULED':
+      return { title: 'Cambio en el precio de tu plan', body: `Tu plan ${d.planName} mantiene su precio de ${bs(d.amount)} hasta el ${d.date}. Las renovaciones después de esa fecha serán de ${bs(d.newAmount)}.`, link: subscription };
+    case 'PRICE_CHANGE_REMINDER':
+      return { title: 'Tu precio actual termina pronto', body: `El ${d.date} termina tu precio de ${bs(d.amount)} del plan ${d.planName}. Si renuevas hasta esa fecha lo conservas; después será de ${bs(d.newAmount)}.`, link: subscription };
     case 'SUBSCRIPTION_EXPIRED':
       return { title: 'Tu suscripción venció', body: `Tu plan ${d.planName} venció. Tus datos siguen guardados; renueva para volver a operar.`, link: subscription };
   }

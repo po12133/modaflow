@@ -1,6 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { versionPricing } from '../billing/plan-versions.js';
+import { DEFAULT_TIMEZONE, formatLocalDate, localDateOf } from '../common/zoned-time.js';
 import { AppError } from '../common/app-error.js';
-import type { BillingPeriod, SubscriptionStatus, UsagePeriod } from '../generated/prisma/enums.js';
 import { DATA_RETENTION_DAYS } from '../plans/plan-catalog.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
@@ -15,35 +16,9 @@ import {
   retentionUntil,
   usageWindow,
 } from './entitlement-rules.js';
+import type { Entitlements } from './entitlements.types.js';
 
-export interface LimitUsage {
-  limit: number;
-  used: number;
-}
-
-export interface Entitlements {
-  plan: {
-    id: string;
-    code: string;
-    name: string;
-    isTrial: boolean;
-    priceCents: number;
-    billingPeriod: BillingPeriod;
-  };
-  status: SubscriptionStatus;
-  isOperational: boolean;
-  startedAt: Date;
-  expiresAt: Date;
-  daysRemaining: number;
-  dataRetentionUntil: Date | null;
-  limits: {
-    products: LimitUsage;
-    aiAnalyses: LimitUsage & { period: UsagePeriod; periodStart: Date; periodEnd: Date };
-    users: LimitUsage;
-    branches: LimitUsage;
-  };
-  features: Record<FeatureKey, boolean>;
-}
+export type { Entitlements, LimitUsage } from './entitlements.types.js';
 
 const FEATURE_LABELS: Record<FeatureKey, string> = {
   inventoryAndSales: 'Inventario y ventas',
@@ -93,9 +68,10 @@ export class EntitlementsService {
         code: sub.plan.code,
         name: sub.plan.name,
         isTrial: sub.plan.isTrial,
-        priceCents: sub.plan.priceCents,
+        priceCents: sub.planVersion?.priceCents ?? sub.plan.priceCents,
         billingPeriod: sub.plan.billingPeriod,
       },
+      pricing: versionPricing(sub.planVersion, sub.plan.priceCents, formatLocalDate(localDateOf(now, DEFAULT_TIMEZONE))),
       status,
       isOperational: operational,
       startedAt: sub.startedAt,

@@ -11,7 +11,9 @@ import { BackupsService } from './backups/backups.service.js';
 import { AdminDashboardService } from './admin-dashboard.service.js';
 import { AdminOverviewController } from './admin-overview.controller.js';
 import { AdminPlansService } from './admin-plans.service.js';
+import { AdminPlanVersionsService } from './admin-plan-versions.service.js';
 import { AdminStatsService } from './admin-stats.service.js';
+import { PriceNoticesService } from './jobs/price-notices.service.js';
 import { AdminSubscriptionsService } from './admin-subscriptions.service.js';
 import { AdminTenantsService } from './admin-tenants.service.js';
 import { AdminUsersService } from './admin-users.service.js';
@@ -38,6 +40,6 @@ import { ExpenseBillsService } from './expenses/expense-bills.service.js';
 @Module({
   imports: [AuditModule, AdminBillingModule, NotificationsCoreModule],
   controllers: [AdminConsumptionController, AdminOverviewController, AdminAccountsController, AdminBillingController, AdminPaymentQrController, AdminBackupsController, AdminStaffController, AdminIntegrationsController, AdminCategoriesController, AdminExpensesController, AdminRemindersController],
-  providers: [BackupsService, BackupRestoreService, AdminConsumptionService, AdminCategoriesService, AdminExpensesService, ExpenseReceiptsService, ExpenseRemindersService, ExpenseBillsService, QrRemindersService, AiCreditsService, StaffRolesGuard, SubscriptionExpiryService, AdminDashboardService, AdminStatsService, AdminTenantsService, AdminUsersService, AdminPlansService, AdminSubscriptionsService, AdminStaffService, AdminIntegrationsService, PasswordService],
+  providers: [BackupsService, BackupRestoreService, AdminConsumptionService, AdminCategoriesService, AdminExpensesService, ExpenseReceiptsService, ExpenseRemindersService, ExpenseBillsService, QrRemindersService, AiCreditsService, StaffRolesGuard, SubscriptionExpiryService, AdminDashboardService, AdminStatsService, AdminTenantsService, AdminUsersService, AdminPlansService, AdminPlanVersionsService, PriceNoticesService, AdminSubscriptionsService, AdminStaffService, AdminIntegrationsService, PasswordService],
 })
 export class AdminModule {}

@@ -981,6 +981,8 @@ enum NotificationType {
   SUBSCRIPTION_ACTIVATED
   SUBSCRIPTION_ENDING
   SUBSCRIPTION_EXPIRED
+  PRICE_CHANGE_SCHEDULED
+  PRICE_CHANGE_REMINDER
 
   @@schema("public")
 }
@@ -999,6 +1001,12 @@ model PlanVersion {
   id                 String        @id @default(uuid()) @db.Uuid
   planId             String        @map("plan_id") @db.Uuid
   version            Int
+  /// Internal code shown only in the admin panel, e.g. BASICO-V2.
+  code               String        @unique @db.VarChar(40)
+  /// Set when a newer version replaces this one for new subscriptions.
+  supersededAt       DateTime?     @map("superseded_at") @db.Timestamptz(3)
+  /// After being superseded, subscribers on this version keep its price until this day (inclusive); null = permanently.
+  honoredUntil       DateTime?     @map("honored_until") @db.Date
   name               String        @db.VarChar(60)
   priceCents         Int           @map("price_cents")
   billingPeriod      BillingPeriod @map("billing_period")
@@ -1134,6 +1142,8 @@ model PlatformSettings {
   timezone            String   @default("America/La_Paz") @db.VarChar(64)
   trialDays           Int      @default(14) @map("trial_days")
   renewalNoticeDays   Int      @default(5) @map("renewal_notice_days")
+  /// Minimum days of notice before subscribers on an old plan version stop keeping their price.
+  priceNoticeDays     Int      @default(30) @map("price_notice_days")
   renewalPolicy       String?  @map("renewal_policy") @db.VarChar(1000)
   dataRetentionDays   Int      @default(30) @map("data_retention_days")
   qrEnabled           Boolean  @default(false) @map("qr_enabled")

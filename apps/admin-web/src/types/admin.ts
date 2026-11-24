@@ -64,7 +64,7 @@ export interface AdminTenantDetail {
   createdAt: string;
   stores: { id: string; name: string; slug: string; publicCode: string; city: string; whatsapp: string; createdAt: string }[];
   memberships: { role: string; createdAt: string; user: { id: string; name: string; email: string; status: string; lastLoginAt: string | null } }[];
-  subscription: { id: string; status: SubscriptionStatus; effectiveStatus: SubscriptionStatus; startedAt: string; currentPeriodEnd: string; plan: { code: string; name: string; isTrial: boolean }; planVersion: { version: number; priceCents: number } | null } | null;
+  subscription: { id: string; status: SubscriptionStatus; effectiveStatus: SubscriptionStatus; startedAt: string; currentPeriodEnd: string; plan: { code: string; name: string; isTrial: boolean }; planVersion: { version: number; code: string; priceCents: number; honoredUntil: string | null; supersededAt: string | null } | null } | null;
   subscriptionHistory: { id: string; action: string; fromStatus: string | null; toStatus: string | null; reason: string | null; createdAt: string; actor: { name: string } | null; actorStaff: { name: string } | null }[];
   subscriptionPeriods: { id: string; kind: PeriodKind; periodStart: string; periodEnd: string; amount: string; plan: { name: string } }[];
   planChangeRequests: { id: string; status: PaymentStatus; amountExpected: string | null; method: PlatformMethod | null; createdAt: string; submittedAt: string | null; reviewedAt: string | null; toPlan: { name: string } }[];
@@ -104,7 +104,24 @@ export interface AdminPlan {
   advancedManagement: boolean;
   highlights: string[];
   currentVersion: number | null;
+  currentVersionCode: string | null;
   subscriptions: number;
+}
+
+export interface AdminPlanVersion {
+  id: string;
+  version: number;
+  code: string;
+  priceCents: number;
+  maxProducts: number;
+  aiAnalysesLimit: number;
+  maxUsers: number;
+  maxBranches: number;
+  supersededAt: string | null;
+  honoredUntil: string | null;
+  createdAt: string;
+  createdBy: { name: string } | null;
+  _count: { subscriptions: number };
 }
 
 export interface AdminSubscriptionRow {
@@ -143,7 +160,7 @@ export interface AdminPaymentDetail extends Omit<AdminPaymentRow, "hasReceipt" |
   fromPlan: { name: string };
   requestedBy: { name: string; email: string };
   reviewedBy: { name: string } | null;
-  planVersion: { version: number; priceCents: number } | null;
+  planVersion: { version: number; code: string; priceCents: number; honoredUntil: string | null; supersededAt: string | null } | null;
   period: { kind: PeriodKind; periodStart: string; periodEnd: string; amount: string } | null;
 }
 
@@ -168,6 +185,7 @@ export interface PlatformSettingsView {
   timezone: string;
   trialDays: number;
   renewalNoticeDays: number;
+  priceNoticeDays: number;
   renewalPolicy: string | null;
   dataRetentionDays: number;
   qrEnabled: boolean;

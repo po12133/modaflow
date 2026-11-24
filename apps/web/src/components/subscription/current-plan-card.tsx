@@ -1,6 +1,7 @@
 import { Check, Minus } from "lucide-react";
 import { formatDate, STATUS_LABELS } from "@modaflow/ui/lib/format";
 import type { Entitlements } from "@/lib/types";
+import { PriceNotice } from "./price-notice";
 import { cn } from "@modaflow/ui/lib/utils";
 
 const FEATURE_LABELS = {
@@ -26,6 +27,7 @@ export function CurrentPlanCard({ sub }: { sub: Entitlements }) {
           {STATUS_LABELS[sub.status]}
         </span>
       </p>
+      <PriceNotice sub={sub} />
       <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
         {details.map(([label, value]) => (
           <div key={label} className="rounded-xl bg-muted/70 px-3 py-2.5">

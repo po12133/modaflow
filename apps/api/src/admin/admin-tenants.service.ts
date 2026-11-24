@@ -82,7 +82,7 @@ export class AdminTenantsService {
       include: {
         stores: { orderBy: { createdAt: 'asc' }, select: { id: true, name: true, slug: true, publicCode: true, city: true, whatsapp: true, createdAt: true } },
         memberships: { orderBy: { createdAt: 'asc' }, select: { role: true, createdAt: true, user: { select: { id: true, name: true, email: true, status: true, lastLoginAt: true } } } },
-        subscription: { include: { plan: { select: { code: true, name: true, isTrial: true } }, planVersion: { select: { version: true, priceCents: true } } } },
+        subscription: { include: { plan: { select: { code: true, name: true, isTrial: true } }, planVersion: { select: { version: true, code: true, priceCents: true, honoredUntil: true, supersededAt: true } } } },
         subscriptionHistory: { orderBy: { createdAt: 'desc' }, take: 30, include: { actor: { select: { name: true } }, actorStaff: { select: { name: true } } } },
         subscriptionPeriods: { orderBy: { periodStart: 'desc' }, take: 30, include: { plan: { select: { name: true } } } },
         planChangeRequests: { where: { amountExpected: { not: null } }, orderBy: { createdAt: 'desc' }, take: 30, select: { id: true, status: true, amountExpected: true, method: true, createdAt: true, submittedAt: true, reviewedAt: true, toPlan: { select: { name: true } } } },

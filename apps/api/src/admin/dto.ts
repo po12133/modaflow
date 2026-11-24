@@ -80,6 +80,26 @@ export class UpdatePlanDto {
   @ApiProperty({ description: 'Motivo del cambio' }) @Trim() @IsString() @Length(5, 500) reason!: string;
 }
 
+export const KEEP_PRICE = ['FOREVER', 'UNTIL'] as const;
+
+export class NewPlanVersionDto extends UpdatePlanDto {
+  @ApiProperty({ enum: KEEP_PRICE, description: 'Tiendas con la versión anterior: conservan su precio para siempre o hasta una fecha' })
+  @IsIn(KEEP_PRICE, { message: 'Elige si las tiendas actuales conservan su precio.' })
+  keepPrevious!: (typeof KEEP_PRICE)[number];
+  @ApiPropertyOptional({ example: '2027-01-31', description: 'Último día con el precio anterior (si keepPrevious = UNTIL). Debe respetar el aviso mínimo.' })
+  @IsOptional()
+  @Matches(DATE, { message: 'Fecha no válida.' })
+  honoredUntil?: string;
+}
+
+export class HonorVersionDto {
+  @ApiPropertyOptional({ nullable: true, example: '2027-01-31', description: 'Último día con el precio de esta versión; vacío = para siempre' })
+  @IsOptional()
+  @Matches(DATE, { message: 'Fecha no válida.' })
+  honoredUntil?: string | null;
+  @ApiProperty({ description: 'Motivo del cambio' }) @Trim() @IsString() @Length(5, 500) reason!: string;
+}
+
 export class StatsQueryDto {
   @ApiPropertyOptional({ enum: ['today', 'last7', 'this_month', 'last_month', 'this_year', 'custom'] })
   @IsOptional()

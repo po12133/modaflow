@@ -3,6 +3,7 @@
 import { z } from "zod";
 import type { ActionResult } from "@modaflow/ui/types/actions";
 import { check, mutate, reason, text, uuid } from "@/lib/actions";
+import { invalidPrice, planBody } from "@/lib/plan-form";
 
 type Result = ActionResult<null>;
 
@@ -50,29 +51,10 @@ export async function rejectPaymentAction(id: string, form: FormData): Promise<R
 }
 
 export async function updatePlanAction(id: string, form: FormData): Promise<Result> {
-  const num = (k: string) => (text(form, k) === "" ? undefined : Number(text(form, k)));
-  const bool = (k: string) => form.get(k) === "on";
-  const body = {
-    name: text(form, "name").trim(),
-    tagline: text(form, "tagline").trim(),
-    priceCents: num("price") === undefined ? undefined : Math.round(num("price")! * 100),
-    maxProducts: num("maxProducts"),
-    aiAnalysesLimit: num("aiAnalysesLimit"),
-    maxUsers: num("maxUsers"),
-    maxBranches: num("maxBranches"),
-    sortOrder: num("sortOrder"),
-    inventoryAndSales: bool("inventoryAndSales"),
-    advancedReports: bool("advancedReports"),
-    advancedManagement: bool("advancedManagement"),
-    onlineCatalog: text(form, "onlineCatalog"),
-    isActive: bool("isActive"),
-    isRecommended: bool("isRecommended"),
-    highlights: text(form, "highlights").split("\n").map((h) => h.trim()).filter(Boolean),
-    reason: text(form, "reason"),
-  };
+  const body = planBody(form);
   const v = check(z.object({ reason }), body);
   if (!v.ok || !uuid.safeParse(id).success) return v.ok ? { ok: false, message: "Plan no válido." } : v;
-  if (body.priceCents !== undefined && (!Number.isFinite(body.priceCents) || body.priceCents < 0)) return { ok: false, message: "Precio no válido." };
+  if (invalidPrice(body.priceCents)) return { ok: false, message: "Precio no válido." };
   return mutate(`/admin/plans/${id}`, "PATCH", body);
 }
 
@@ -82,7 +64,7 @@ export async function updateSettingsAction(section: string, form: FormData): Pro
   const int = (k: string) => (form.has(k) ? Number(text(form, k)) : undefined);
   const bodies: Record<string, Record<string, unknown>> = {
     general: { platformName: text(form, "platformName").trim(), contactEmail: opt("contactEmail"), supportWhatsapp: opt("supportWhatsapp"), timezone: text(form, "timezone") },
-    subscriptions: { trialDays: int("trialDays"), renewalNoticeDays: int("renewalNoticeDays"), dataRetentionDays: int("dataRetentionDays"), renewalPolicy: opt("renewalPolicy") },
+    subscriptions: { trialDays: int("trialDays"), renewalNoticeDays: int("renewalNoticeDays"), priceNoticeDays: int("priceNoticeDays"), dataRetentionDays: int("dataRetentionDays"), renewalPolicy: opt("renewalPolicy") },
     payments: { qrEnabled: bool("qrEnabled"), transferEnabled: bool("transferEnabled"), accountHolder: opt("accountHolder"), bankName: opt("bankName"), accountNumber: opt("accountNumber"), accountType: opt("accountType"), paymentInstructions: opt("paymentInstructions") },
     notifications: { notificationEmails: text(form, "notificationEmails").split(/[\s,;]+/).map((e) => e.trim()).filter(Boolean) },
   };
