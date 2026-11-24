@@ -2,8 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import nodemailer, { type Transporter } from 'nodemailer';
 import { EnvironmentVariables } from '../config/env.validation.js';
+import type { EmailLogStatus } from '../generated/prisma/enums.js';
 import type { EmailConfig } from '../integrations/integration-config.js';
 import { IntegrationConfigService } from '../integrations/integration-config.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { emailKind, isDisabled } from './email-kinds.js';
 
 export function smtpTransport(cfg: EmailConfig): Transporter {
   return nodemailer.createTransport({
@@ -19,6 +22,19 @@ export function smtpTransport(cfg: EmailConfig): Transporter {
 
 export const fromHeader = (cfg: EmailConfig) => ({ name: cfg.fromName, address: cfg.fromEmail });
 
+export interface OutgoingEmail {
+  kind: string;
+  recipients: string[];
+  subject: string;
+  text: string;
+  userId?: string | null;
+  tenantId?: string | null;
+  notificationId?: string | null;
+  resendOfId?: string | null;
+  staffId?: string | null;
+  ignoreDisabled?: boolean;
+}
+
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
@@ -27,6 +43,7 @@ export class MailService {
 
   constructor(
     private readonly integrations: IntegrationConfigService,
+    private readonly prisma: PrismaService,
     config: ConfigService<EnvironmentVariables, true>,
   ) {
     this.isProduction = config.get('NODE_ENV', { infer: true }) === 'production';
@@ -36,30 +53,51 @@ export class MailService {
     return this.integrations.snapshot().email !== null;
   }
 
-  async sendPasswordReset(to: { userId: string; email: string; name: string }, resetUrl: string): Promise<void> {
-    const sent = await this.send([to.email], 'Recupera tu contraseña de ModaFlow', `Hola ${to.name}:\n\nPara elegir una contraseña nueva abre este enlace (vence en 60 minutos):\n${resetUrl}\n\nSi no lo pediste, ignora este correo.`);
-    if (sent) return;
-    if (this.isProduction) this.logger.warn(`Email delivery not configured; password reset for user ${to.userId} was not sent.`);
-    else this.logger.warn(`[DEV] Email delivery not configured. Password reset for ${to.email}: ${resetUrl}`);
+  async deliver(email: OutgoingEmail): Promise<EmailLogStatus> {
+    if (email.recipients.length === 0) return 'SKIPPED';
+    const { status, error } = await this.attempt(email);
+    if (status === 'SKIPPED' && emailKind(email.kind)?.secret) {
+      if (this.isProduction) this.logger.warn(`Email delivery not configured; ${email.kind} email was not sent.`);
+      else this.logger.warn(`[DEV] Email delivery not configured. ${email.kind} for ${email.recipients.join(', ')}:\n${email.text}`);
+    }
+    await this.log(email, status, error);
+    return status;
   }
 
-  async sendVerificationCode(to: { userId: string; email: string; name: string }, code: string, minutes: number): Promise<void> {
-    const sent = await this.send([to.email], `${code} es tu código de ModaFlow`, `Hola ${to.name}:\n\nTu código para verificar tu correo es: ${code}\n\nVence en ${minutes} minutos. Si no creaste una cuenta en ModaFlow, ignora este correo.`);
-    if (sent) return;
-    if (this.isProduction) this.logger.warn(`Email delivery not configured; verification code for user ${to.userId} was not sent.`);
-    else this.logger.warn(`[DEV] Email delivery not configured. Verification code for ${to.email}: ${code}`);
-  }
-
-  async sendNotification(recipients: string[], subject: string, body: string): Promise<'SENT' | 'SKIPPED'> {
-    if (recipients.length === 0) return 'SKIPPED';
-    return (await this.send(recipients, subject, body)) ? 'SENT' : 'SKIPPED';
-  }
-
-  private async send(recipients: string[], subject: string, text: string): Promise<boolean> {
+  private async attempt(email: OutgoingEmail): Promise<{ status: EmailLogStatus; error?: string }> {
+    const settings = await this.prisma.platformSettings.findUnique({ where: { id: 1 }, select: { disabledEmailKinds: true } });
+    if (!email.ignoreDisabled && isDisabled(email.kind, settings?.disabledEmailKinds ?? [])) return { status: 'DISABLED' };
     const cfg = (await this.integrations.fresh()).email;
-    if (!cfg) return false;
-    await this.transport(cfg).sendMail({ from: fromHeader(cfg), to: fromHeader(cfg), bcc: recipients, subject, text });
-    return true;
+    if (!cfg) return { status: 'SKIPPED' };
+    try {
+      await this.transport(cfg).sendMail({ from: fromHeader(cfg), to: fromHeader(cfg), bcc: email.recipients, subject: email.subject, text: email.text });
+      return { status: 'SENT' };
+    } catch (error) {
+      this.logger.warn(`Email ${email.kind} failed: ${String(error)}`);
+      return { status: 'FAILED', error: String(error).slice(0, 500) };
+    }
+  }
+
+  private async log(email: OutgoingEmail, status: EmailLogStatus, error?: string): Promise<void> {
+    try {
+      await this.prisma.emailLog.create({
+        data: {
+          kind: email.kind,
+          recipients: email.recipients,
+          userId: email.userId ?? null,
+          tenantId: email.tenantId ?? null,
+          notificationId: email.notificationId ?? null,
+          subject: email.subject.slice(0, 300),
+          body: emailKind(email.kind)?.secret ? null : email.text,
+          status,
+          error: error ?? null,
+          resendOfId: email.resendOfId ?? null,
+          staffId: email.staffId ?? null,
+        },
+      });
+    } catch (e) {
+      this.logger.error(`Email log could not be saved: ${String(e)}`);
+    }
   }
 
   private transport(cfg: EmailConfig): Transporter {

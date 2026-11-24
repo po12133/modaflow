@@ -2,6 +2,7 @@ import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { NotificationType } from '../generated/prisma/enums.js';
+import { notificationKind } from '../mail/email-kinds.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { notificationTemplate, type TemplateData } from './notification-templates.js';
@@ -51,8 +52,8 @@ export class NotificationsService {
     for (const n of pending) {
       try {
         const recipients = await this.recipients(n.audience, n.tenantId);
-        const status = await this.mail.sendNotification(recipients, n.title, n.body);
-        await this.prisma.notification.update({ where: { id: n.id }, data: { emailStatus: status } });
+        const status = await this.mail.deliver({ kind: notificationKind(n.type, n.audience), recipients, subject: n.title, text: n.body, tenantId: n.tenantId, notificationId: n.id });
+        await this.prisma.notification.update({ where: { id: n.id }, data: { emailStatus: status === 'SENT' || status === 'FAILED' ? status : 'SKIPPED' } });
       } catch (error) {
         this.logger.warn(`Notification email failed: ${String(error)}`);
         await this.prisma.notification.update({ where: { id: n.id }, data: { emailStatus: 'FAILED' } });

@@ -4,7 +4,7 @@ import type { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
-import { ownerPrisma, testModule } from './support/db.js';
+import { ownerPrisma, testModule, verifyPending } from './support/db.js';
 
 const dbName = new URL(process.env['DATABASE_URL'] ?? 'postgresql://x/none').pathname.slice(1);
 if (!dbName.endsWith('_test')) throw new Error(`E2E tests must run on a *_test database (got "${dbName}").`);
@@ -34,6 +34,7 @@ describe('Online catalog (e2e)', () => {
   async function newStore(name: string) {
     const a = agent();
     await a.post('/auth/register').send({ name: `${name} Pérez`, email: `${name}.${run}.${ipCounter}@e2e.test`, password: PASSWORD }).expect(201);
+    await verifyPending();
     const res = await a
       .post('/onboarding')
       .send({ name: `Tienda ${name} ${run}`, whatsapp: `7${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, city: 'La Paz', primaryColor: '#E8457E' })
@@ -121,6 +122,7 @@ describe('Online catalog (e2e)', () => {
     it('never gives a new store an address that collides with a system page', async () => {
       const a = agent();
       await a.post('/auth/register').send({ name: 'Login Pérez', email: `login.${run}@e2e.test`, password: PASSWORD }).expect(201);
+      await verifyPending();
       await a.post('/onboarding').send({ name: 'Login', whatsapp: `7${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, city: 'La Paz', primaryColor: '#E8457E' }).expect(201);
       const { slug: given } = (await a.get('/catalog/settings').expect(200)).body as { slug: string };
       expect(given).toMatch(/^login-[a-z0-9]+$/);

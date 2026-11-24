@@ -5,6 +5,7 @@ import { toQuery } from "@modaflow/ui/lib/query";
 import type { Paginated } from "@modaflow/ui/types/common";
 import type { AdminDashboard, AdminPaymentDetail, AdminPaymentPage, AdminPlan, AdminPlanVersion, AdminStatistics, AdminSubscriptionRow, AdminTenantDetail, AdminTenantRow, AdminUserRow, AuditRow, PlanQr, PlatformSettingsView } from "@/types/admin";
 import type { NotificationPage } from "@modaflow/ui/types/billing";
+import type { EmailKindsView, EmailLogDetail, EmailLogRow } from "@/types/emails";
 import type { IntegrationsView } from "@/types/integrations";
 import type { StaffMember } from "@/types/staff";
 
@@ -26,4 +27,7 @@ export const getAdminNotifications = (page: number) => api<NotificationPage>(`/a
 export const getPlatformSettings = () => api<PlatformSettingsView>("/admin/settings");
 export const getPlanQrs = () => api<PlanQr[]>("/admin/settings/plan-qrs");
 export const getStaff = () => api<StaffMember[]>("/admin/staff");
+export const getEmailKinds = () => api<EmailKindsView>("/admin/emails/kinds");
+export const getEmailLogs = (q: Query) => api<Paginated<EmailLogRow>>(`/admin/emails${toQuery(q)}`);
+export const getEmailLog = (id: string) => api<EmailLogDetail>(`/admin/emails/${encodeURIComponent(id)}`);
 export const getIntegrations = () => api<IntegrationsView>("/admin/integrations");

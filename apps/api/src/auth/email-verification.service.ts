@@ -1,4 +1,7 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { EnvironmentVariables } from '../config/env.validation.js';
+import { verificationEmail, welcomeEmail } from '../mail/account-emails.js';
 import { AppError } from '../common/app-error.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -7,11 +10,15 @@ import { checkCode, CODE_TTL_MINUTES, generateCode, hashCode, MAX_CODE_ATTEMPTS,
 @Injectable()
 export class EmailVerificationService {
   private readonly logger = new Logger(EmailVerificationService.name);
+  private readonly webAppUrl: string;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
-  ) {}
+    config: ConfigService<EnvironmentVariables, true>,
+  ) {
+    this.webAppUrl = config.get('WEB_APP_URL', { infer: true });
+  }
 
   async status(userId: string): Promise<{ email: string; verified: boolean; resendInSeconds: number }> {
     const user = await this.prisma.user.findUniqueOrThrow({
@@ -35,7 +42,8 @@ export class EmailVerificationService {
     const code = generateCode();
     const data = { codeHash: hashCode(user.id, code), attempts: 0, sentAt: now, expiresAt: new Date(now.getTime() + CODE_TTL_MINUTES * 60_000) };
     await this.prisma.emailVerificationCode.upsert({ where: { userId: user.id }, create: { userId: user.id, ...data }, update: data });
-    await this.mail.sendVerificationCode({ userId: user.id, email: user.email, name: user.name }, code, CODE_TTL_MINUTES);
+    const status = await this.mail.deliver(verificationEmail({ userId: user.id, email: user.email, name: user.name }, code, CODE_TTL_MINUTES));
+    if (status === 'FAILED') throw new AppError(HttpStatus.SERVICE_UNAVAILABLE, 'EMAIL_DELIVERY_FAILED', 'No pudimos enviar el correo. Intenta de nuevo en unos minutos.');
   }
 
   async sendQuietly(userId: string): Promise<void> {
@@ -47,7 +55,7 @@ export class EmailVerificationService {
   }
 
   async verify(userId: string, code: string): Promise<void> {
-    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { emailVerifiedAt: true } });
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { id: true, email: true, name: true, emailVerifiedAt: true } });
     if (user.emailVerifiedAt) return;
     const now = new Date();
     const row = await this.prisma.emailVerificationCode.findUnique({ where: { userId } });
@@ -64,5 +72,6 @@ export class EmailVerificationService {
       this.prisma.user.update({ where: { id: userId }, data: { emailVerifiedAt: now } }),
       this.prisma.emailVerificationCode.delete({ where: { userId } }),
     ]);
+    await this.mail.deliver(welcomeEmail({ userId: user.id, email: user.email, name: user.name }, this.webAppUrl));
   }
 }

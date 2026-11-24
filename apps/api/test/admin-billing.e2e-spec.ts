@@ -8,7 +8,7 @@ import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
 import { generateToken, sha256 } from './../src/common/crypto.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
-import { ownerPrisma, testModule } from './support/db.js';
+import { ownerPrisma, testModule, verifyPending } from './support/db.js';
 
 Object.assign(process.env, {
   S3_ENDPOINT: process.env['S3_TEST_ENDPOINT'] ?? 'http://localhost:8333',
@@ -55,6 +55,7 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     const a = agent();
     const email = `${name}.${run}.${ipCounter}@e2e.test`;
     await a.post('/auth/register').send({ name: `${name} Rojas`, email, password: PASSWORD }).expect(201);
+    await verifyPending();
     return { a, email, userId: (await prisma.user.findUniqueOrThrow({ where: { email } })).id };
   }
 
@@ -112,6 +113,7 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     expect(staffCookie.join(';')).toMatch(/mf_admin_session=.*HttpOnly.*SameSite=Strict/i);
     await request(shopApp.getHttpServer()).get('/auth/me').set('Cookie', staffCookie).expect(401);
     await agent().post('/auth/register').send({ name: 'Equipo Falso', email: admin.email, password: PASSWORD }).expect(201);
+    await verifyPending();
     expect(await prisma.staff.count({ where: { email: admin.email } })).toBe(1);
 
     const support = await staff('soporte', 'SUPPORT');
@@ -249,15 +251,20 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     const first = await payment(shop.a, 'pro');
     await admin.a.post(`/admin/payments/${first.id}/approve`).send({ amountVerified: true }).expect(200);
     const pro = await prisma.plan.findUniqueOrThrow({ where: { code: 'pro' } });
-    const changed = (await admin.a.patch(`/admin/plans/${pro.id}`).send({ priceCents: 7900, reason: 'Nuevo precio de lista' }).expect(200)).body;
-    expect(changed.newVersion).toBeGreaterThan(1);
+    const versionsBefore = await prisma.planVersion.count({ where: { planId: pro.id } });
     try {
+      await admin.a.post(`/admin/plans/${pro.id}/versions`).send({ priceCents: 7900, reason: 'Nuevo precio de lista', keepPrevious: 'UNTIL', honoredUntil: '2020-01-01' }).expect(400);
+      await admin.a.post(`/admin/plans/${pro.id}/versions`).send({ priceCents: 7900, reason: 'Nuevo precio de lista', keepPrevious: 'FOREVER' }).expect(201);
+      expect(await prisma.planVersion.count({ where: { planId: pro.id } })).toBe(versionsBefore + 1);
       const sub = await prisma.subscription.findUniqueOrThrow({ where: { tenantId: shop.tenantId }, include: { planVersion: true } });
       expect(sub.planVersion?.priceCents).toBe(6900);
       const next = (await shop.a.post('/subscription/payment-requests').send({ planCode: 'pro', method: 'QR' }).expect(201)).body;
-      expect(next.amountExpected).toBe('79.00');
+      expect(next.amountExpected).toBe('69.00');
       expect((await agent().get('/plans').expect(200)).body.find((p: { code: string }) => p.code === 'pro').priceCents).toBe(7900);
-      expect((await admin.a.get(`/admin/plans/${pro.id}/versions`).expect(200)).body[0].createdBy).toMatchObject({ name: 'admin Equipo' });
+      const versions = (await admin.a.get(`/admin/plans/${pro.id}/versions`).expect(200)).body;
+      expect(versions[0]).toMatchObject({ priceCents: 7900, createdBy: { name: 'admin Equipo' } });
+      await admin.a.patch(`/admin/plans/${pro.id}`).send({ maxProducts: pro.maxProducts, reason: 'Corrección sin versión nueva' }).expect(200);
+      expect(await prisma.planVersion.count({ where: { planId: pro.id } })).toBe(versionsBefore + 1);
     } finally {
       await admin.a.patch(`/admin/plans/${pro.id}`).send({ priceCents: 6900, reason: 'Volver al precio de prueba' }).expect(200);
     }

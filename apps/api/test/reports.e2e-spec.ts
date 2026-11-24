@@ -11,7 +11,7 @@ import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
 import { PasswordService } from './../src/auth/password.service.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
-import { ownerPrisma, testModule } from './support/db.js';
+import { ownerPrisma, testModule, verifyPending } from './support/db.js';
 
 const dbName = new URL(process.env['DATABASE_URL'] ?? 'postgresql://x/none').pathname.slice(1);
 if (!dbName.endsWith('_test')) throw new Error(`E2E tests must run on a *_test database (got "${dbName}").`);
@@ -53,6 +53,7 @@ describe('Reports (e2e)', () => {
     const a = agent();
     const email = `${name}.${run}.${ipCounter}@e2e.test`;
     await a.post('/auth/register').send({ name: `${name} Pérez`, email, password: PASSWORD }).expect(201);
+    await verifyPending();
     const res = await a
       .post('/onboarding')
       .send({ name: `Tienda ${name}`, whatsapp: `6${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, city: 'La Paz', primaryColor: '#FF5C8A' })
@@ -412,7 +413,7 @@ describe('Reports (e2e)', () => {
       const { tenantId } = await newStore('rol');
       const email = `vendedora.rep.${run}.${ipCounter}@e2e.test`;
       const passwordHash = await app.get(PasswordService).hash(PASSWORD);
-      const user = await prisma.user.create({ data: { name: 'Vendedora', email, passwordHash } });
+      const user = await prisma.user.create({ data: { name: 'Vendedora', email, passwordHash, emailVerifiedAt: new Date() } });
       await prisma.tenantMembership.create({ data: { tenantId, userId: user.id, role: 'SELLER' } });
       const seller = agent();
       await seller.post('/auth/login').send({ email, password: PASSWORD }).expect(200);

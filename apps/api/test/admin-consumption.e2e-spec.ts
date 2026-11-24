@@ -5,7 +5,7 @@ import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
 import { generateToken, sha256 } from './../src/common/crypto.js';
 import type { PrismaService } from './../src/prisma/prisma.service.js';
-import { ownerPrisma, testModule } from './support/db.js';
+import { ownerPrisma, testModule, verifyPending } from './support/db.js';
 
 const run = Date.now().toString(36);
 const PASSWORD = 'Moda2026segura';
@@ -50,6 +50,7 @@ describe('AI and account consumption in the admin panel (e2e)', () => {
     const shop = agent(shopApp);
     const email = `consumo.${run}@e2e.test`;
     await shop.post('/auth/register').send({ name: 'Consumo Rojas', email, password: PASSWORD }).expect(201);
+    await verifyPending();
     const tenantId = (await shop.post('/onboarding').send({ name: `Tienda consumo ${run}`, whatsapp: `6${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, city: 'Sucre', primaryColor: '#6C4CF5' }).expect(201)).body.tenantId as string;
     const userId = (await prisma.user.findUniqueOrThrow({ where: { email } })).id;
     const product = (await shop.post('/products').send({ name: 'Blusa', salePrice: '50', variants: [{ size: 'M', quantity: 1 }] }).expect(201)).body;

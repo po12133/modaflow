@@ -85,7 +85,10 @@ export type AppErrorCode =
   | 'INVALID_VERIFICATION_CODE'
   | 'VERIFICATION_COOLDOWN'
   | 'GOOGLE_NOT_CONFIGURED'
-  | 'GOOGLE_AUTH_FAILED';
+  | 'GOOGLE_AUTH_FAILED'
+  | 'EMAIL_DELIVERY_FAILED'
+  | 'EMAIL_NOT_FOUND'
+  | 'EMAIL_NOT_RESENDABLE';
 
 export class AppError extends HttpException {
   constructor(

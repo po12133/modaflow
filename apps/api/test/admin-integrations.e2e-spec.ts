@@ -9,7 +9,7 @@ import { IntegrationConfigService } from './../src/integrations/integration-conf
 import { s3Clients, StorageService } from './../src/storage/storage.service.js';
 import { HeadObjectCommand } from '@aws-sdk/client-s3';
 import type { PrismaService } from './../src/prisma/prisma.service.js';
-import { ownerPrisma, testModule } from './support/db.js';
+import { ownerPrisma, testModule, verifyPending } from './support/db.js';
 
 Object.assign(process.env, {
   SETTINGS_ENCRYPTION_KEY: 'c'.repeat(64),
@@ -82,7 +82,7 @@ describe('Integrations editable from the admin panel (e2e)', () => {
     const bad = await boss.patch('/admin/integrations/ai').send({ currentPassword: PASSWORD, anthropicModel: 'alguien@gmail.com' }).expect(400);
     expect(JSON.stringify(bad.body)).toContain('Elige uno de los modelos de la lista.');
     const saved = (await boss.patch('/admin/integrations/ai').send({ currentPassword: PASSWORD, anthropicApiKey: FAKE_AI_KEY, anthropicModel: 'claude-sonnet-5-5' }).expect(200)).body;
-    expect(saved.ai.fields.anthropicModel.options.map((o: { value: string }) => o.value)).toContain('claude-opus-5-5');
+    expect(saved.ai.fields.anthropicModel.optionGroups.anthropic.map((o: { value: string }) => o.value)).toContain('claude-opus-5-5');
     expect(saved.ai).toMatchObject({ active: true, fields: { anthropicModel: { value: 'claude-sonnet-5-5', source: 'panel' } }, secrets: { anthropicApiKey: { configured: true, source: 'panel', hint: 'cdef', unreadable: false } } });
     expect(JSON.stringify(saved)).not.toContain(FAKE_AI_KEY);
 
@@ -96,6 +96,7 @@ describe('Integrations editable from the admin panel (e2e)', () => {
     await shopApp.get(IntegrationConfigService).refresh();
     const owner = agent(shopApp);
     await owner.post('/auth/register').send({ name: 'Dueña Integra', email: `duena.${run}@e2e.test`, password: 'Moda2026segura' }).expect(201);
+    await verifyPending();
     await owner.post('/onboarding').send({ name: `Tienda Integra ${run}`, whatsapp: `6${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, city: 'Sucre', primaryColor: '#6C4CF5' }).expect(201);
     expect((await owner.get('/ai/usage').expect(200)).body).toMatchObject({ aiConfigured: true, storageConfigured: true });
 
@@ -111,7 +112,7 @@ describe('Integrations editable from the admin panel (e2e)', () => {
     const bad = (await boss.post('/admin/integrations/storage/test').send({ currentPassword: PASSWORD, s3SecretAccessKey: 'clave-incorrecta-123' }).expect(200)).body;
     expect(bad.ok).toBe(false);
     expect(JSON.stringify(bad)).not.toContain('clave-incorrecta');
-    expect((await boss.post('/admin/integrations/ai/test').send({ currentPassword: PASSWORD }).expect(200)).body).toMatchObject({ ok: false, message: 'Falta la llave de la API de Claude.' });
+    expect((await boss.post('/admin/integrations/ai/test').send({ currentPassword: PASSWORD }).expect(200)).body).toMatchObject({ ok: false, message: 'Falta la llave del proveedor de IA elegido.' });
     const smtp = (await boss.post('/admin/integrations/email/test').send({ currentPassword: PASSWORD, smtpHost: '127.0.0.1', smtpPort: 1, smtpFromEmail: 'no-reply@modaflow.test' }).expect(200)).body;
     expect(smtp).toMatchObject({ ok: false });
     expect((await prisma.integrationSettings.findUniqueOrThrow({ where: { id: 1 } })).smtpHost).toBeNull();

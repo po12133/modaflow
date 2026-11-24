@@ -28,3 +28,13 @@ export const ownerPrisma = () => prismaFor(ownerUrl.toString());
 export function testModule(module: Type, role: DbRole): TestingModuleBuilder {
   return Test.createTestingModule({ imports: [module] }).overrideProvider(PrismaService).useValue(prismaFor(roleUrl(role)));
 }
+
+/** Marks every pending sign-up as verified, standing in for typing the emailed code. */
+export async function verifyPending(): Promise<void> {
+  const db = ownerPrisma();
+  try {
+    await db.user.updateMany({ where: { emailVerifiedAt: null }, data: { emailVerifiedAt: new Date() } });
+  } finally {
+    await db.$disconnect();
+  }
+}

@@ -1151,6 +1151,38 @@ model Notification {
   @@schema("public")
 }
 
+enum EmailLogStatus {
+  SENT
+  FAILED
+  SKIPPED
+  DISABLED
+
+  @@schema("public")
+}
+
+/// One row per email the platform tried to send. Bodies with secrets (codes, links) are not stored.
+model EmailLog {
+  id             String         @id @default(uuid()) @db.Uuid
+  kind           String         @db.VarChar(40)
+  recipients     String[]
+  userId         String?        @map("user_id") @db.Uuid
+  tenantId       String?        @map("tenant_id") @db.Uuid
+  notificationId String?        @map("notification_id") @db.Uuid
+  subject        String         @db.VarChar(300)
+  body           String?
+  status         EmailLogStatus
+  error          String?        @db.VarChar(500)
+  resendOfId     String?        @map("resend_of_id") @db.Uuid
+  staffId        String?        @map("staff_id") @db.Uuid
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([kind, createdAt])
+  @@index([status, createdAt])
+  @@map("email_logs")
+  @@schema("public")
+}
+
 model PlatformSettings {
   id                  Int      @id @default(1)
   platformName        String   @default("ModaFlow") @map("platform_name") @db.VarChar(60)
@@ -1175,6 +1207,8 @@ model PlatformSettings {
   qrExpiresOn         DateTime? @map("qr_expires_on") @db.Date
   notificationEmails  String[] @map("notification_emails")
   emailTemplates      Json?    @map("email_templates")
+  /// Email kinds switched off from the admin panel (verification and password reset cannot be disabled).
+  disabledEmailKinds  String[] @default([]) @map("disabled_email_kinds")
   updatedById         String?  @map("updated_by_id") @db.Uuid
   updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

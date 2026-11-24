@@ -4,6 +4,7 @@ import { AppError } from '../common/app-error.js';
 import { generateToken, sha256 } from '../common/crypto.js';
 import { EnvironmentVariables } from '../config/env.validation.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { passwordChangedEmail, passwordResetEmail } from '../mail/account-emails.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { LoginDto, MeDto, RegisterDto } from './dto.js';
@@ -125,7 +126,7 @@ export class AuthService {
       }),
     ]);
     const url = `${this.webAppUrl}/restablecer-contrasena?token=${encodeURIComponent(token)}`;
-    await this.mail.sendPasswordReset({ userId: user.id, email: user.email, name: user.name }, url);
+    await this.mail.deliver(passwordResetEmail({ userId: user.id, email: user.email, name: user.name }, url));
   }
 
   async resetPassword(token: string, newPassword: string): Promise<void> {
@@ -158,6 +159,8 @@ export class AuthService {
       // A password reset signs the user out everywhere.
       await tx.session.deleteMany({ where: { userId: record.userId } });
     });
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: record.userId }, select: { id: true, email: true, name: true } });
+    await this.mail.deliver(passwordChangedEmail({ userId: user.id, email: user.email, name: user.name }, this.webAppUrl, new Date()));
   }
 
   private invalidCredentials() {

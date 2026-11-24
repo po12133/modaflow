@@ -21,7 +21,7 @@ import {
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
-import { ownerPrisma, testModule } from './support/db.js';
+import { ownerPrisma, testModule, verifyPending } from './support/db.js';
 
 const dbName = new URL(process.env['DATABASE_URL'] ?? 'postgresql://x/none').pathname.slice(1);
 if (!dbName.endsWith('_test')) throw new Error(`E2E tests must run on a *_test database (got "${dbName}").`);
@@ -103,6 +103,7 @@ describe('Catalog, inventory and AI (e2e)', () => {
     const a = agent();
     const email = `${name}.${run}.${ipCounter}@e2e.test`;
     await a.post('/auth/register').send({ name, email, password: PASSWORD }).expect(201);
+    await verifyPending();
     const res = await a
       .post('/onboarding')
       .send({ name: `Tienda ${name}`, whatsapp: `6${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, city: 'La Paz', primaryColor: '#6C4CF5' })
