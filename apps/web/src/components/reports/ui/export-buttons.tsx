@@ -16,7 +16,7 @@ export function ExportButtons({ query, advanced }: { query: Record<string, strin
   return (
     <div className="flex gap-2" role="group" aria-label="Exportar reporte">
       <a href={href("xlsx")} download className={cls}>
-        <FileSpreadsheet className="size-4 text-[#0b7a66]" aria-hidden="true" /> Excel
+        <FileSpreadsheet className="size-4 text-success-foreground" aria-hidden="true" /> Excel
       </a>
       <a href={href("pdf")} download className={cls}>
         <FileText className="size-4 text-destructive" aria-hidden="true" /> PDF

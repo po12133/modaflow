@@ -10,7 +10,7 @@ export function QuickActions({ productCount }: { productCount: number }) {
         <div className="grid grid-cols-2 gap-3">
           <Link
             href="/dashboard/productos/nuevo"
-            className="grid min-h-32 content-start gap-1 rounded-[20px] bg-brand-gradient p-4 text-white shadow-[0_16px_30px_-18px_rgba(22,19,43,0.6)] transition-transform active:scale-[0.98]"
+            className="grid min-h-32 content-start gap-1 rounded-[20px] bg-brand-gradient p-4 text-white shadow-[0_16px_30px_-18px_rgba(27,31,59,0.6)] transition-transform active:scale-[0.98]"
           >
             <span className="mb-1 grid size-12 place-items-center rounded-2xl bg-white/20">
               <Camera className="size-6" aria-hidden="true" />
@@ -20,7 +20,7 @@ export function QuickActions({ productCount }: { productCount: number }) {
           </Link>
           <Link
             href="/dashboard/ventas/nueva"
-            className="grid min-h-32 content-start gap-1 rounded-[20px] bg-gradient-to-br from-[#16132b] to-[#3b2f7a] p-4 text-white shadow-[0_16px_30px_-18px_rgba(22,19,43,0.6)] transition-transform active:scale-[0.98]"
+            className="grid min-h-32 content-start gap-1 rounded-[20px] bg-gradient-to-br from-night to-violet-strong p-4 text-white shadow-[0_16px_30px_-18px_rgba(27,31,59,0.6)] transition-transform active:scale-[0.98]"
           >
             <span className="mb-1 grid size-12 place-items-center rounded-2xl bg-white/20">
               <ShoppingCart className="size-6" aria-hidden="true" />

@@ -36,7 +36,7 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
   return (
     <div className="grid gap-5">
       {(query.nuevo === "1" || query.guardado === "1") && (
-        <p role="status" className="flex items-center gap-2 rounded-2xl bg-mint/10 px-4 py-3 text-sm font-semibold text-[#0b7a66]">
+        <p role="status" className="flex items-center gap-2 rounded-2xl bg-success/10 px-4 py-3 text-sm font-semibold text-success-foreground">
           <CircleCheck className="size-5" aria-hidden="true" />
           {query.nuevo === "1" ? "Prenda registrada. Ya aparece en tu inventario." : "Cambios guardados."}
         </p>

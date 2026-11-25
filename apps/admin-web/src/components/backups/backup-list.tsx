@@ -6,7 +6,7 @@ import { BackupActions } from "./backup-actions";
 
 const STATUS: Record<BackupItem["status"], [string, string]> = {
   RUNNING: ["En curso", "bg-[#e7efff] text-[#2357b8]"],
-  COMPLETED: ["Completo", "bg-mint/15 text-[#0b7a66]"],
+  COMPLETED: ["Completo", "bg-success/15 text-success-foreground"],
   FAILED: ["Falló", "bg-destructive/10 text-destructive"],
 };
 

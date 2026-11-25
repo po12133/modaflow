@@ -69,7 +69,7 @@ export default async function SaleDetailPage({ params }: PageProps<"/dashboard/v
                 <p className="text-xs text-muted-foreground">
                   {item.quantity} × {formatMoney(item.unitPrice)}
                   {Number(item.unitDiscount) > 0 && (
-                    <span className="text-[#0b7a66]">
+                    <span className="text-success-foreground">
                       {" "}− {formatMoney(item.unitDiscount)} c/u{item.discountType === "PERCENT" ? ` (${Number(item.discountValue)} %)` : ""}
                     </span>
                   )}
@@ -81,9 +81,9 @@ export default async function SaleDetailPage({ params }: PageProps<"/dashboard/v
         </ul>
         <dl className="mt-2 grid gap-1 border-t pt-3 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMoney(sale.subtotal)}</dd></div>
-          {Number(sale.itemsDiscount) > 0 && <div className="flex justify-between text-[#0b7a66]"><dt>Descuentos por prenda</dt><dd>− {formatMoney(sale.itemsDiscount)}</dd></div>}
+          {Number(sale.itemsDiscount) > 0 && <div className="flex justify-between text-success-foreground"><dt>Descuentos por prenda</dt><dd>− {formatMoney(sale.itemsDiscount)}</dd></div>}
           {Number(sale.discountAmount) > 0 && (
-            <div className="flex justify-between text-[#0b7a66]">
+            <div className="flex justify-between text-success-foreground">
               <dt>Descuento general{sale.discountType === "PERCENT" ? ` (${Number(sale.discountValue)} %)` : ""}</dt>
               <dd>− {formatMoney(sale.discountAmount)}</dd>
             </div>

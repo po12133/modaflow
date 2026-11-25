@@ -12,7 +12,7 @@ function StateBadge({ s }: { s: StaffMember }) {
   if (s.status === "DISABLED") return <span className={cn(badge, "bg-muted text-ink-2")}>Desactivado</span>;
   if (!s.hasPassword) return <span className={cn(badge, "bg-amber/15 text-[#8a5a00]")}>Invitación pendiente</span>;
   if (s.lockedUntil && new Date(s.lockedUntil) > new Date()) return <span className={cn(badge, "bg-destructive/10 text-destructive")}>Bloqueado temporalmente</span>;
-  return <span className={cn(badge, "bg-mint/15 text-[#0b7a66]")}>Activo</span>;
+  return <span className={cn(badge, "bg-success/15 text-success-foreground")}>Activo</span>;
 }
 
 export function StaffRow({ s, isMe, canEdit }: { s: StaffMember; isMe: boolean; canEdit: boolean }) {

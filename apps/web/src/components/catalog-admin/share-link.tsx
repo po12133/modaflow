@@ -39,7 +39,7 @@ export function ShareLink({ url, storeName, published }: { url: string; storeNam
           <ExternalLink className="size-4" aria-hidden="true" /> Ver
         </a>
         <button type="button" onClick={copy} className={btn}>
-          {copied ? <Check className="size-4 text-[#0b7a66]" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />} {copied ? "Copiado" : "Copiar"}
+          {copied ? <Check className="size-4 text-success-foreground" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />} {copied ? "Copiado" : "Copiar"}
         </button>
         <button type="button" onClick={share} className={btn}>
           <Share2 className="size-4" aria-hidden="true" /> Compartir

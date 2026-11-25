@@ -4,7 +4,7 @@ import { Download } from "lucide-react";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 
-const options = { margin: 2, errorCorrectionLevel: "M" as const, color: { dark: "#16132b", light: "#ffffff" } };
+const options = { margin: 2, errorCorrectionLevel: "M" as const, color: { dark: "#1b1f3b", light: "#ffffff" } };
 
 function download(href: string, name: string) {
   const a = document.createElement("a");

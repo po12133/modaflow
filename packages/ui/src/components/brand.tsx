@@ -1,36 +1,45 @@
+import Image from "next/image";
 import Link from "next/link";
+import { BRAND_ASSETS, BRAND_NAME, type BrandAsset } from "../config/brand";
 import { cn } from "../lib/utils";
 
 export function LogoMark({ className }: { className?: string }) {
+  const { src, width, height } = BRAND_ASSETS.appIcon;
   return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("size-8 shrink-0", className)}>
-      <defs>
-        <linearGradient id="mf-logo-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#7C5CFF" />
-          <stop offset="1" stopColor="#FF5C8A" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="9" fill="url(#mf-logo-g)" />
-      <path
-        d="M9 22V11l7 7 7-7v11"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <Image
+      src={src}
+      width={width}
+      height={height}
+      alt=""
+      aria-hidden="true"
+      className={cn("size-8 shrink-0 rounded-[22%]", className)}
+    />
+  );
+}
+
+interface BrandLogoProps {
+  asset?: BrandAsset;
+  className?: string;
+  priority?: boolean;
+}
+
+export function BrandLogo({ asset = BRAND_ASSETS.horizontalCompact, className, priority }: BrandLogoProps) {
+  return (
+    <Image
+      src={asset.src}
+      width={asset.width}
+      height={asset.height}
+      alt={BRAND_NAME}
+      priority={priority}
+      className={cn("h-auto w-[180px] max-w-full", className)}
+    />
   );
 }
 
 export function Brand({ href = "/", className }: { href?: string; className?: string }) {
   return (
-    <Link
-      href={href}
-      className={cn("inline-flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-foreground", className)}
-    >
-      <LogoMark />
-      ModaFlow
+    <Link href={href} className={cn("inline-flex shrink-0 items-center", className)}>
+      <BrandLogo priority />
     </Link>
   );
 }

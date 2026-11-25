@@ -24,7 +24,7 @@ export const MODEL_LABELS: Record<string, string> = {
 export const modelLabel = (model: string | null) => (model ? (MODEL_LABELS[model] ?? model) : "—");
 
 export const AI_STATUS: Record<string, { label: string; tone: string }> = {
-  SUCCEEDED: { label: "Correcto", tone: "bg-mint/15 text-[#0b7a66]" },
+  SUCCEEDED: { label: "Correcto", tone: "bg-success/15 text-success-foreground" },
   FAILED: { label: "Falló (sin cobro)", tone: "bg-destructive/10 text-destructive" },
   PENDING: { label: "En curso", tone: "bg-amber/15 text-[#7a4f00]" },
 };

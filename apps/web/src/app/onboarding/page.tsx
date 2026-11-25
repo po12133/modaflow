@@ -28,7 +28,7 @@ async function OnboardingContent() {
           Con estos datos creamos tu tienda. Podrás cambiarlos cuando quieras.
         </p>
       </header>
-      <div className="mb-6 flex items-start gap-3 rounded-2xl bg-gradient-to-r from-[#efeaff] to-[#ffe9f1] p-4 text-sm text-violet-strong">
+      <div className="mb-6 flex items-start gap-3 rounded-2xl bg-gradient-to-r from-secondary to-pink/10 p-4 text-sm text-violet-strong">
         <Gift className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         <p>
           Al terminar se activa tu <strong>prueba gratuita de 14 días</strong> con el plan Gratis: hasta 30

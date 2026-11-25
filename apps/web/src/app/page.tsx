@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Camera, ChartColumn, ShoppingBag } from "lucide-react";
-import { Brand } from "@modaflow/ui/components/brand";
+import { Brand, BrandLogo } from "@modaflow/ui/components/brand";
+import { BRAND_ASSETS } from "@modaflow/ui/config/brand";
 import { PlanCards } from "@/components/plans/plan-cards";
 import { Button } from "@modaflow/ui/components/ui/button";
 import { getPlans } from "@/lib/dal";
@@ -100,7 +101,7 @@ export default function Home() {
 
       <footer className="border-t py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-sm text-muted-foreground">
-          <Brand className="text-base" />
+          <BrandLogo asset={BRAND_ASSETS.horizontal} className="w-[200px]" />
           <p>Precios en bolivianos. Sujetos a las condiciones del servicio.</p>
         </div>
       </footer>

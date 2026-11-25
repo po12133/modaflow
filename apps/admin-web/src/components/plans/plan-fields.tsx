@@ -13,7 +13,7 @@ function Num({ name, label, value, step }: { name: string; label: string; value:
 function Check({ name, label, value }: { name: string; label: string; value: boolean }) {
   return (
     <label className="flex items-center gap-2 text-sm">
-      <input type="checkbox" name={name} defaultChecked={value} className="size-5 accent-[#6c4cf5]" />
+      <input type="checkbox" name={name} defaultChecked={value} className="size-5 accent-primary" />
       {label}
     </label>
   );

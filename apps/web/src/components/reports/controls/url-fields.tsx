@@ -65,7 +65,7 @@ export function UrlToggle({ name, label, checked }: { name: string; label: strin
   const { update } = useUrlUpdate();
   return (
     <label className="flex items-center gap-2 text-sm font-semibold text-ink-2">
-      <input type="checkbox" checked={checked} onChange={(e) => update({ [name]: e.target.checked ? "true" : undefined })} className="size-5 accent-[#6c4cf5]" />
+      <input type="checkbox" checked={checked} onChange={(e) => update({ [name]: e.target.checked ? "true" : undefined })} className="size-5 accent-primary" />
       {label}
     </label>
   );

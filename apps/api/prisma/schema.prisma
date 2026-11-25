@@ -45,14 +45,14 @@ model User {
   emailVerification   EmailVerificationCode?
   trialGrant          TrialGrant?
   planChangeRequests  PlanChangeRequest[]
-  productsCreated     Product[]             @relation("ProductCreatedBy")
-  productsDeleted     Product[]             @relation("ProductDeletedBy")
+  productsCreated     Product[]              @relation("ProductCreatedBy")
+  productsDeleted     Product[]              @relation("ProductDeletedBy")
   inventoryMovements  InventoryMovement[]
   productImages       ProductImage[]
   aiAnalyses          AiAnalysis[]
-  sales               Sale[]                @relation("SaleSeller")
+  sales               Sale[]                 @relation("SaleSeller")
   subscriptionHistory SubscriptionHistory[]
-  saleCancellations   SaleCancellation[]    @relation("SaleCanceler")
+  saleCancellations   SaleCancellation[]     @relation("SaleCanceler")
 
   @@map("users")
   @@schema("public")
@@ -186,8 +186,8 @@ model Store {
   whatsapp     String   @db.VarChar(20)
   city         String   @db.VarChar(80)
   address      String?  @db.VarChar(200)
-  /// Hex color, e.g. #6C4CF5.
-  primaryColor String   @default("#6C4CF5") @map("primary_color") @db.Char(7)
+  /// Hex color, e.g. #5B3DF5.
+  primaryColor String   @default("#5B3DF5") @map("primary_color") @db.Char(7)
   /// Pending until durable object storage is configured.
   logoUrl      String?  @map("logo_url") @db.VarChar(500)
   /// IANA time zone used for business days in reports (e.g. America/La_Paz).
@@ -265,11 +265,6 @@ model Plan {
 
   /// Marketing bullet points shown in plan cards.
   highlights String[]
-
-  /// Bank QR for this plan's exact price; falls back to the general QR in platform settings.
-  paymentQrKey String? @map("payment_qr_key") @db.VarChar(300)
-  /// Last day the bank QR is valid; once past, subscribers no longer see it.
-  paymentQrExpiresOn DateTime? @map("payment_qr_expires_on") @db.Date
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -863,7 +858,7 @@ model CatalogSettings {
   tenantId       String         @map("tenant_id") @db.Uuid
   storeId        String         @unique @map("store_id") @db.Uuid
   status         CatalogStatus  @default(PUBLISHED)
-  secondaryColor String         @default("#FF5C8A") @map("secondary_color") @db.Char(7)
+  secondaryColor String         @default("#F24B8A") @map("secondary_color") @db.Char(7)
   logoKey        String?        @map("logo_key") @db.VarChar(300)
   coverKey       String?        @map("cover_key") @db.VarChar(300)
   welcomeMessage String?        @map("welcome_message") @db.VarChar(300)
@@ -1039,6 +1034,10 @@ model PlanVersion {
   onlineCatalog      CatalogAccess @map("online_catalog")
   advancedManagement Boolean       @map("advanced_management")
   isTrial            Boolean       @map("is_trial")
+  /// Bank QR for this version's exact price; falls back to the general QR in platform settings.
+  paymentQrKey       String?       @map("payment_qr_key") @db.VarChar(300)
+  /// Last day the bank QR is valid; once past, subscribers no longer see it.
+  paymentQrExpiresOn DateTime?     @map("payment_qr_expires_on") @db.Date
   createdById        String?       @map("created_by_id") @db.Uuid
   createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
 
@@ -1184,33 +1183,33 @@ model EmailLog {
 }
 
 model PlatformSettings {
-  id                  Int      @id @default(1)
-  platformName        String   @default("ModaFlow") @map("platform_name") @db.VarChar(60)
-  contactEmail        String?  @map("contact_email") @db.VarChar(254)
-  supportWhatsapp     String?  @map("support_whatsapp") @db.VarChar(20)
-  currency            String   @default("BOB") @db.Char(3)
-  timezone            String   @default("America/La_Paz") @db.VarChar(64)
-  trialDays           Int      @default(14) @map("trial_days")
-  renewalNoticeDays   Int      @default(5) @map("renewal_notice_days")
+  id                  Int       @id @default(1)
+  platformName        String    @default("ModaFlow") @map("platform_name") @db.VarChar(60)
+  contactEmail        String?   @map("contact_email") @db.VarChar(254)
+  supportWhatsapp     String?   @map("support_whatsapp") @db.VarChar(20)
+  currency            String    @default("BOB") @db.Char(3)
+  timezone            String    @default("America/La_Paz") @db.VarChar(64)
+  trialDays           Int       @default(14) @map("trial_days")
+  renewalNoticeDays   Int       @default(5) @map("renewal_notice_days")
   /// Minimum days of notice before subscribers on an old plan version stop keeping their price.
-  priceNoticeDays     Int      @default(30) @map("price_notice_days")
-  renewalPolicy       String?  @map("renewal_policy") @db.VarChar(1000)
-  dataRetentionDays   Int      @default(30) @map("data_retention_days")
-  qrEnabled           Boolean  @default(false) @map("qr_enabled")
-  transferEnabled     Boolean  @default(false) @map("transfer_enabled")
-  accountHolder       String?  @map("account_holder") @db.VarChar(120)
-  bankName            String?  @map("bank_name") @db.VarChar(80)
-  accountNumber       String?  @map("account_number") @db.VarChar(40)
-  accountType         String?  @map("account_type") @db.VarChar(40)
-  paymentInstructions String?  @map("payment_instructions") @db.VarChar(1000)
-  qrImageKey          String?  @map("qr_image_key") @db.VarChar(300)
+  priceNoticeDays     Int       @default(30) @map("price_notice_days")
+  renewalPolicy       String?   @map("renewal_policy") @db.VarChar(1000)
+  dataRetentionDays   Int       @default(30) @map("data_retention_days")
+  qrEnabled           Boolean   @default(false) @map("qr_enabled")
+  transferEnabled     Boolean   @default(false) @map("transfer_enabled")
+  accountHolder       String?   @map("account_holder") @db.VarChar(120)
+  bankName            String?   @map("bank_name") @db.VarChar(80)
+  accountNumber       String?   @map("account_number") @db.VarChar(40)
+  accountType         String?   @map("account_type") @db.VarChar(40)
+  paymentInstructions String?   @map("payment_instructions") @db.VarChar(1000)
+  qrImageKey          String?   @map("qr_image_key") @db.VarChar(300)
   qrExpiresOn         DateTime? @map("qr_expires_on") @db.Date
-  notificationEmails  String[] @map("notification_emails")
-  emailTemplates      Json?    @map("email_templates")
+  notificationEmails  String[]  @map("notification_emails")
+  emailTemplates      Json?     @map("email_templates")
   /// Email kinds switched off from the admin panel (verification and password reset cannot be disabled).
-  disabledEmailKinds  String[] @default([]) @map("disabled_email_kinds")
-  updatedById         String?  @map("updated_by_id") @db.Uuid
-  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  disabledEmailKinds  String[]  @default([]) @map("disabled_email_kinds")
+  updatedById         String?   @map("updated_by_id") @db.Uuid
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   updatedBy Staff? @relation(fields: [updatedById], references: [id], onDelete: Restrict)
 
@@ -1405,12 +1404,12 @@ model PlatformExpense {
   currency         ExpenseCurrency @default(BOB)
   exchangeRate     Decimal?        @map("exchange_rate") @db.Decimal(10, 4)
   amountBob        Decimal?        @map("amount_bob") @db.Decimal(12, 2)
-  note         String?         @db.VarChar(500)
-  receiptKey   String?         @map("receipt_key") @db.VarChar(300)
-  receiptType  String?         @map("receipt_type") @db.VarChar(40)
-  createdById  String          @map("created_by_id") @db.Uuid
-  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  note             String?         @db.VarChar(500)
+  receiptKey       String?         @map("receipt_key") @db.VarChar(300)
+  receiptType      String?         @map("receipt_type") @db.VarChar(40)
+  createdById      String          @map("created_by_id") @db.Uuid
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   createdBy Staff @relation(fields: [createdById], references: [id], onDelete: Restrict)
 

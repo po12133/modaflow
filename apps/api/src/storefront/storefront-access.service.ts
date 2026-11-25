@@ -56,7 +56,7 @@ export class StorefrontAccessService {
       address: store.address,
       whatsapp: store.whatsapp,
       primaryColor: store.primaryColor,
-      secondaryColor: settings?.secondaryColor ?? '#FF5C8A',
+      secondaryColor: settings?.secondaryColor ?? '#F24B8A',
       welcomeMessage: settings?.welcomeMessage ?? null,
       hideOutOfStock: settings?.outOfStock === 'HIDE',
       logoKey: settings?.logoKey ?? null,

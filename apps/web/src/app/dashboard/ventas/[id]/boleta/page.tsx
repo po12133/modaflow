@@ -32,7 +32,7 @@ export default async function ReceiptPage({ params, searchParams }: PageProps<"/
   return (
     <div className="mx-auto grid w-full max-w-sm gap-4 print:max-w-none">
       {query.nueva === "1" && (
-        <div role="status" className="grid gap-1 rounded-2xl bg-mint/10 p-4 text-[#0b7a66] print:hidden">
+        <div role="status" className="grid gap-1 rounded-2xl bg-success/10 p-4 text-success-foreground print:hidden">
           <p className="flex items-center gap-2 text-lg font-extrabold">
             <CircleCheck className="size-6" aria-hidden="true" /> Venta registrada
           </p>

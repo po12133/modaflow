@@ -260,7 +260,7 @@ export function ProductForm({ mode, product, categories, aiUsage, productLimit, 
             role={aiNote.tone === "error" ? "alert" : "status"}
             className={cn(
               "flex items-start gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold",
-              aiNote.tone === "ok" && "bg-mint/10 text-[#0b7a66]",
+              aiNote.tone === "ok" && "bg-success/10 text-success-foreground",
               aiNote.tone === "warn" && "bg-amber/10 text-[#7a4f00]",
               aiNote.tone === "error" && "bg-destructive/5 text-destructive",
             )}

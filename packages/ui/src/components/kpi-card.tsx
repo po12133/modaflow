@@ -25,7 +25,7 @@ export function KpiCard({
         <p
           className={cn(
             "flex items-center gap-1 text-xs font-bold",
-            change === null ? "font-semibold text-muted-foreground" : change > 0 ? "text-[#0b7a66]" : change < 0 ? "text-destructive" : "text-muted-foreground",
+            change === null ? "font-semibold text-muted-foreground" : change > 0 ? "text-success-foreground" : change < 0 ? "text-destructive" : "text-muted-foreground",
           )}
         >
           {change === null ? null : change > 0 ? <ArrowUpRight className="size-3.5" aria-hidden="true" /> : change < 0 ? <ArrowDownRight className="size-3.5" aria-hidden="true" /> : <Minus className="size-3.5" aria-hidden="true" />}

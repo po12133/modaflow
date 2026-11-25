@@ -6,13 +6,13 @@ import { cn } from "@modaflow/ui/lib/utils";
 
 const yes = (
   <>
-    <Check className="mx-auto size-5 text-mint" aria-hidden="true" />
+    <Check className="mx-auto size-5 text-success-foreground" aria-hidden="true" />
     <span className="sr-only">Sí</span>
   </>
 );
 const no = (
   <>
-    <Minus className="mx-auto size-5 text-[#c9c5d8]" aria-hidden="true" />
+    <Minus className="mx-auto size-5 text-muted-foreground/50" aria-hidden="true" />
     <span className="sr-only">No</span>
   </>
 );
@@ -45,8 +45,8 @@ export function PlansTable({ plans, currentPlanCode }: { plans: Plan[]; currentP
       <table className="w-full min-w-[560px] border-collapse text-sm">
         <caption className="sr-only">Comparación de planes de ModaFlow</caption>
         <thead>
-          <tr className="border-b bg-[#fbfaff]">
-            <th scope="col" className="sticky left-0 bg-[#fbfaff] px-3 py-3 text-left text-xs font-extrabold tracking-wide text-muted-foreground uppercase">
+          <tr className="border-b bg-background">
+            <th scope="col" className="sticky left-0 bg-background px-3 py-3 text-left text-xs font-extrabold tracking-wide text-muted-foreground uppercase">
               Función
             </th>
             {plans.map((p) => (

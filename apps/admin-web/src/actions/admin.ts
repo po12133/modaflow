@@ -81,7 +81,6 @@ export async function markAdminNotificationReadAction(id: string): Promise<void>
   if (uuid.safeParse(id).success) await mutate(`/admin/notifications/${id}/read`, "POST", {});
 }
 
-export async function removePlanQrAction(code: string): Promise<Result> {
-  const v = check(z.object({ code: z.string().regex(/^[a-z0-9-]{2,32}$/) }), { code });
-  return v.ok ? mutate(`/admin/settings/plan-qrs/${code}`, "DELETE") : v;
+export async function removePlanQrAction(versionId: string): Promise<Result> {
+  return uuid.safeParse(versionId).success ? mutate(`/admin/settings/plan-qrs/${versionId}`, "DELETE") : { ok: false, message: "Versión no válida." };
 }

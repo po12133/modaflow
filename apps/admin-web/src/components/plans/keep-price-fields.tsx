@@ -18,11 +18,11 @@ export function KeepPriceFields({ name, noticeDays, initial = "FOREVER", until }
     <fieldset className="grid gap-2">
       <legend className="mb-1 text-xs font-semibold">Tiendas con el precio anterior</legend>
       <label className={choice}>
-        <input type="radio" name={name} value="FOREVER" checked={keep === "FOREVER"} onChange={() => setKeep("FOREVER")} className="accent-[#6c4cf5]" />
+        <input type="radio" name={name} value="FOREVER" checked={keep === "FOREVER"} onChange={() => setKeep("FOREVER")} className="accent-primary" />
         Conservan su precio para siempre
       </label>
       <label className={choice}>
-        <input type="radio" name={name} value="UNTIL" checked={keep === "UNTIL"} onChange={() => setKeep("UNTIL")} className="accent-[#6c4cf5]" />
+        <input type="radio" name={name} value="UNTIL" checked={keep === "UNTIL"} onChange={() => setKeep("UNTIL")} className="accent-primary" />
         Conservan su precio hasta una fecha
       </label>
       {keep === "UNTIL" && (

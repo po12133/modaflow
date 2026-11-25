@@ -4,7 +4,7 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = { PENDING: "
 
 export const PAYMENT_STATUS_TONES: Record<PaymentStatus, string> = {
   PENDING: "bg-amber/15 text-[#7a4f00]",
-  APPROVED: "bg-mint/15 text-[#0b7a66]",
+  APPROVED: "bg-success/15 text-success-foreground",
   REJECTED: "bg-destructive/10 text-destructive",
   CANCELED: "bg-muted text-ink-2",
 };

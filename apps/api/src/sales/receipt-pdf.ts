@@ -40,8 +40,8 @@ export const PAYMENT_LABELS: Record<ReceiptData['paymentMethod'], string> = {
 const WIDTH = 226.77; // 80 mm
 const MARGIN = 14;
 const INNER = WIDTH - MARGIN * 2;
-const INK = '#16132b';
-const MUTED = '#6c6889';
+const INK = '#1b1f3b';
+const MUTED = '#6b7280';
 
 const dateFmt = new Intl.DateTimeFormat('es-BO', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/La_Paz' });
 const timeFmt = new Intl.DateTimeFormat('es-BO', { hour: '2-digit', minute: '2-digit', timeZone: 'America/La_Paz' });
@@ -54,7 +54,7 @@ export function bs(amount: string): string {
 
 /** Draws the receipt and returns the final y position (used to size the page). */
 function draw(doc: PDFKit.PDFDocument, r: ReceiptData): number {
-  const accent = /^#[0-9a-f]{6}$/i.test(r.store.primaryColor) ? r.store.primaryColor : '#6c4cf5';
+  const accent = /^#[0-9a-f]{6}$/i.test(r.store.primaryColor) ? r.store.primaryColor : '#5b3df5';
   let y = MARGIN;
   const text = (s: string, opts: PDFKit.Mixins.TextOptions & { size?: number; color?: string; bold?: boolean } = {}) => {
     const { size = 8, color = INK, bold = false, ...rest } = opts;

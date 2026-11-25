@@ -15,7 +15,7 @@ export function SubscriptionStrip({ subscription }: { subscription: Entitlements
       role={expired ? "alert" : "status"}
       className={cn(
         "flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b px-4 py-2.5 text-sm lg:px-6",
-        expired ? "bg-[#fdeeee] text-[#9b1f26]" : "bg-gradient-to-r from-[#efeaff] to-[#ffe9f1] text-violet-strong",
+        expired ? "bg-[#fdeeee] text-[#9b1f26]" : "bg-gradient-to-r from-secondary to-pink/10 text-violet-strong",
       )}
     >
       {expired ? <CircleAlert className="size-4 shrink-0" aria-hidden="true" /> : <Sparkles className="size-4 shrink-0" aria-hidden="true" />}

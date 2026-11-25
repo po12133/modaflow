@@ -84,7 +84,7 @@ export function AddToCart({ product, storeName, whatsapp, productUrl, cartHref }
       </div>
       {added && (
         <p role="status" className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold">
-          <Check className="size-4 text-[#0b7a66]" aria-hidden="true" /> {added}
+          <Check className="size-4 text-success-foreground" aria-hidden="true" /> {added}
           <Link href={cartHref} className="ml-auto font-bold underline">
             Ver carrito
           </Link>

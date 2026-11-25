@@ -51,7 +51,7 @@ export function BackupToolbar({ canCreate, canImport }: { canCreate: boolean; ca
         </button>
         <input ref={input} type="file" accept=".mfbackup,application/octet-stream" className="hidden" onChange={pick} />
       </div>
-      {message && <p role="status" className={message.ok ? "text-sm font-semibold text-[#0b7a66]" : "text-sm font-semibold text-destructive"}>{message.text}</p>}
+      {message && <p role="status" className={message.ok ? "text-sm font-semibold text-success-foreground" : "text-sm font-semibold text-destructive"}>{message.text}</p>}
     </div>
   );
 }

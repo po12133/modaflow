@@ -7,8 +7,8 @@ export interface Column {
   align?: 'left' | 'right';
 }
 
-const INK = '#16132b';
-const MUTED = '#6c6889';
+const INK = '#1b1f3b';
+const MUTED = '#6b7280';
 const LINE = '#e6e3f2';
 
 export class PdfWriter {

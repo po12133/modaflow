@@ -112,7 +112,7 @@ export function FormMessage({ state }: { state?: FormState }) {
     <Alert
       role={ok ? "status" : "alert"}
       className={cn(
-        ok ? "border-mint/30 bg-mint/10 text-[#0b7a66]" : "border-destructive/30 bg-destructive/5 text-destructive",
+        ok ? "border-success/30 bg-success/10 text-success-foreground" : "border-destructive/30 bg-destructive/5 text-destructive",
       )}
     >
       {ok ? <CircleCheck aria-hidden="true" /> : <CircleAlert aria-hidden="true" />}

@@ -59,6 +59,7 @@ export interface ExpenseReminders {
 export interface QrReminder {
   scope: "PLAN" | "GENERAL";
   planCode: string | null;
+  versionCode: string | null;
   name: string;
   expiresOn: string | null;
   daysLeft: number | null;

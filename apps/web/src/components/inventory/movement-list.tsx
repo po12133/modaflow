@@ -26,7 +26,7 @@ export function MovementList({ movements, showProduct = true }: { movements: Mov
         const increase = m.stockAfter > m.stockBefore;
         return (
           <li key={m.id} className="flex items-start gap-3 px-3.5 py-3">
-            <span className={cn("mt-0.5 grid min-w-12 place-items-center rounded-lg px-1.5 py-1 text-sm font-extrabold", increase ? "bg-mint/15 text-[#0b7a66]" : "bg-destructive/10 text-destructive")}>
+            <span className={cn("mt-0.5 grid min-w-12 place-items-center rounded-lg px-1.5 py-1 text-sm font-extrabold", increase ? "bg-success/15 text-success-foreground" : "bg-destructive/10 text-destructive")}>
               {increase ? "+" : "−"}
               {m.quantity}
             </span>

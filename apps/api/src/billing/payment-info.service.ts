@@ -1,9 +1,21 @@
 import { Injectable } from '@nestjs/common';
 import { imageKeys } from '../images/image-processing.js';
-import { formatLocalDate, localDateOf } from '../common/zoned-time.js';
+import { DEFAULT_TIMEZONE, formatLocalDate, localDateOf } from '../common/zoned-time.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
+import { chargeableVersion, latestVersion } from './plan-versions.js';
 import { qrUsable } from './qr-validity.js';
+
+export interface PaymentQrTarget {
+  tenantId: string;
+  planCode?: string;
+  requestId?: string;
+}
+
+interface VersionQr {
+  paymentQrKey: string | null;
+  paymentQrExpiresOn: Date | null;
+}
 
 @Injectable()
 export class PaymentInfoService {
@@ -12,13 +24,10 @@ export class PaymentInfoService {
     private readonly storage: StorageService,
   ) {}
 
-  async paymentInfo(planCode?: string) {
-    const [s, plan] = await Promise.all([
-      this.prisma.platformSettings.findUniqueOrThrow({ where: { id: 1 } }),
-      planCode ? this.prisma.plan.findUnique({ where: { code: planCode }, select: { paymentQrKey: true, paymentQrExpiresOn: true } }) : null,
-    ]);
+  async paymentInfo(target?: PaymentQrTarget) {
+    const [s, version] = await Promise.all([this.prisma.platformSettings.findUniqueOrThrow({ where: { id: 1 } }), target ? this.versionQr(target) : null]);
     const today = formatLocalDate(localDateOf(new Date(), s.timezone));
-    const qrKey = plan && qrUsable(plan.paymentQrKey, plan.paymentQrExpiresOn, today) ? plan.paymentQrKey : qrUsable(s.qrImageKey, s.qrExpiresOn, today) ? s.qrImageKey : null;
+    const qrKey = version && qrUsable(version.paymentQrKey, version.paymentQrExpiresOn, today) ? version.paymentQrKey : qrUsable(s.qrImageKey, s.qrExpiresOn, today) ? s.qrImageKey : null;
     return {
       methods: [...(s.qrEnabled ? ['QR' as const] : []), ...(s.transferEnabled ? ['TRANSFER' as const] : [])],
       accountHolder: s.accountHolder,
@@ -30,5 +39,24 @@ export class PaymentInfoService {
       supportWhatsapp: s.supportWhatsapp,
       currency: s.currency,
     };
+  }
+
+  private async versionQr({ tenantId, planCode, requestId }: PaymentQrTarget): Promise<VersionQr | null> {
+    if (requestId) {
+      const request = await this.prisma.planChangeRequest.findFirst({
+        where: { id: requestId, tenantId },
+        select: { planVersion: { select: { paymentQrKey: true, paymentQrExpiresOn: true } }, toPlan: { select: { code: true } } },
+      });
+      if (request?.planVersion) return request.planVersion;
+      planCode = request?.toPlan.code;
+    }
+    if (!planCode) return null;
+    const [plan, sub] = await Promise.all([
+      this.prisma.plan.findUnique({ where: { code: planCode }, select: { id: true } }),
+      this.prisma.subscription.findUnique({ where: { tenantId }, select: { planVersion: true } }),
+    ]);
+    if (!plan) return null;
+    const today = formatLocalDate(localDateOf(new Date(), DEFAULT_TIMEZONE));
+    return chargeableVersion(sub?.planVersion ?? null, plan.id, await latestVersion(this.prisma, plan.id), today);
   }
 }

@@ -1,8 +1,8 @@
 export const CHART_COLORS = {
-  current: "#6C4CF5",
-  previous: "#D63C74",
-  grid: "#ebe9f3",
-  axis: "#6c6889",
-  label: "#3b3657",
-  ink: "#16132b",
+  current: "#5B3DF5",
+  previous: "#F24B8A",
+  grid: "#E5E7EF",
+  axis: "#6B7280",
+  label: "#3B4060",
+  ink: "#1B1F3B",
 } as const;

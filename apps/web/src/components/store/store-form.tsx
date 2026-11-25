@@ -8,14 +8,14 @@ import { STORE_TIMEZONES } from "@/lib/validation";
 import { cn } from "@modaflow/ui/lib/utils";
 
 const COLOR_PRESETS = [
-  { value: "#6C4CF5", name: "Violeta" },
-  { value: "#FF5C8A", name: "Rosa" },
-  { value: "#B04CF0", name: "Orquídea" },
+  { value: "#5B3DF5", name: "Morado" },
+  { value: "#F24B8A", name: "Coral" },
+  { value: "#A52CC0", name: "Orquídea" },
   { value: "#12A88F", name: "Menta" },
   { value: "#2F7CF6", name: "Azul" },
   { value: "#E8970C", name: "Ámbar" },
   { value: "#E0444B", name: "Rojo" },
-  { value: "#16132B", name: "Noche" },
+  { value: "#1B1F3B", name: "Noche" },
 ];
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
@@ -29,7 +29,7 @@ interface StoreFormProps {
 
 export function StoreForm({ action, store, submitLabel, pendingText }: StoreFormProps) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
-  const [color, setColor] = useState((state.values?.primaryColor ?? store?.primaryColor ?? "#6C4CF5").toUpperCase());
+  const [color, setColor] = useState((state.values?.primaryColor ?? store?.primaryColor ?? "#5B3DF5").toUpperCase());
 
   return (
     <form action={formAction} className="grid gap-5">

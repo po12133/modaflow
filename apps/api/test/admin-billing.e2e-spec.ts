@@ -176,27 +176,56 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     expect(await prisma.adminAuditLog.count({ where: { entityId: id, action: { in: ['BACKUP_IMPORTED', 'BACKUP_DOWNLOADED', 'BACKUP_DELETED'] } } })).toBe(3);
   });
 
-  it('shows each plan its own payment QR and falls back to the general one', async () => {
-    await prisma.plan.update({ where: { code: 'premium' }, data: { paymentQrKey: null } });
+  it('shows each plan version its own payment QR and falls back to the general one', async () => {
+    type VersionQr = { id: string; code: string; planCode: string; isCurrent: boolean; qrImageUrl: string | null };
+    const premium = await prisma.plan.findUniqueOrThrow({ where: { code: 'premium' } });
+    await prisma.planVersion.updateMany({ where: { planId: premium.id }, data: { paymentQrKey: null, paymentQrExpiresOn: null } });
+    const old = await prisma.planVersion.findFirstOrThrow({ where: { planId: premium.id }, orderBy: { version: 'desc' } });
+    const trial = await prisma.planVersion.findFirstOrThrow({ where: { isTrial: true } });
     const general = (await prisma.platformSettings.findUniqueOrThrow({ where: { id: 1 } })).qrImageKey;
     const support = await staff('qrsoporte', 'SUPPORT');
-    await support.a.post('/admin/settings/plan-qrs/premium').attach('file', receipt, 'qr.png').expect(403);
-    await admin.a.post('/admin/settings/plan-qrs/gratis').attach('file', receipt, 'qr.png').expect(404);
+    await support.a.post(`/admin/settings/plan-qrs/${old.id}`).attach('file', receipt, 'qr.png').expect(403);
+    await admin.a.post(`/admin/settings/plan-qrs/${trial.id}`).attach('file', receipt, 'qr.png').expect(404);
+    await admin.a.post('/admin/settings/plan-qrs/premium').attach('file', receipt, 'qr.png').expect(400);
 
-    const list = (await admin.a.post('/admin/settings/plan-qrs/premium').attach('file', receipt, 'qr.png').expect(201)).body as { code: string; qrImageUrl: string | null }[];
-    expect(list.find((p) => p.code === 'premium')?.qrImageUrl).toContain('qr-premium-');
-    expect(list.some((p) => p.code === 'gratis')).toBe(false);
-    expect(await prisma.adminAuditLog.count({ where: { action: 'PLAN_PAYMENT_QR_UPDATED' } })).toBeGreaterThan(0);
+    const list = (await admin.a.post(`/admin/settings/plan-qrs/${old.id}`).attach('file', receipt, 'qr.png').expect(201)).body as VersionQr[];
+    const oldQr = `qr-${old.code.toLowerCase()}-`;
+    expect(list.find((v) => v.id === old.id)?.qrImageUrl).toContain(oldQr);
+    expect(list.some((v) => v.planCode === 'gratis')).toBe(false);
+    expect(await prisma.adminAuditLog.count({ where: { action: 'PLAN_PAYMENT_QR_UPDATED', entityId: old.id } })).toBeGreaterThan(0);
 
-    const shop = await store('qrplan');
-    expect((await shop.a.get('/subscription/payment-info?plan=premium').expect(200)).body.qrImageUrl).toContain('qr-premium-');
-    const fallback = (await shop.a.get('/subscription/payment-info?plan=basico').expect(200)).body.qrImageUrl as string | null;
+    const loyal = await store('qrfiel');
+    expect((await loyal.a.get('/subscription/payment-info?plan=premium').expect(200)).body.qrImageUrl).toContain(oldQr);
+    const fallback = (await loyal.a.get('/subscription/payment-info?plan=basico').expect(200)).body.qrImageUrl as string | null;
     expect(Boolean(fallback)).toBe(Boolean(general));
-    if (fallback) expect(fallback).not.toContain('qr-premium-');
+    if (fallback) expect(fallback).not.toContain(oldQr);
+    await admin.a.post(`/admin/payments/${(await payment(loyal.a, 'premium')).id}/approve`).send({ amountVerified: true }).expect(200);
 
-    await admin.a.delete('/admin/settings/plan-qrs/premium').expect(200);
-    expect((await prisma.plan.findUniqueOrThrow({ where: { code: 'premium' } })).paymentQrKey).toBeNull();
-    expect(Boolean((await shop.a.get('/subscription/payment-info?plan=premium').expect(200)).body.qrImageUrl)).toBe(Boolean(general));
+    try {
+      await admin.a.post(`/admin/plans/${premium.id}/versions`).send({ priceCents: premium.priceCents + 1000, reason: 'Nuevo precio de lista', keepPrevious: 'FOREVER' }).expect(201);
+      const current = await prisma.planVersion.findFirstOrThrow({ where: { planId: premium.id }, orderBy: { version: 'desc' } });
+      const versions = (await admin.a.get('/admin/settings/plan-qrs').expect(200)).body as VersionQr[];
+      expect(versions.find((v) => v.id === current.id)).toMatchObject({ isCurrent: true, qrImageUrl: null });
+      expect(versions.find((v) => v.id === old.id)).toMatchObject({ isCurrent: false });
+
+      const newcomer = await store('qrnuevo');
+      expect(Boolean((await newcomer.a.get('/subscription/payment-info?plan=premium').expect(200)).body.qrImageUrl)).toBe(Boolean(general));
+      expect((await loyal.a.get('/subscription/payment-info?plan=premium').expect(200)).body.qrImageUrl).toContain(oldQr);
+
+      await admin.a.post(`/admin/settings/plan-qrs/${current.id}`).attach('file', receipt, 'qr.png').expect(201);
+      const newQr = `qr-${current.code.toLowerCase()}-`;
+      const request = (await newcomer.a.post('/subscription/payment-requests').send({ planCode: 'premium', method: 'QR' }).expect(201)).body;
+      expect((await newcomer.a.get(`/subscription/payment-info?request=${request.id}`).expect(200)).body.qrImageUrl).toContain(newQr);
+      expect((await loyal.a.get(`/subscription/payment-info?request=${request.id}`).expect(200)).body.qrImageUrl ?? '').not.toContain(newQr);
+      expect((await loyal.a.get('/subscription/payment-info?plan=premium').expect(200)).body.qrImageUrl).toContain(oldQr);
+
+      await admin.a.delete(`/admin/settings/plan-qrs/${old.id}`).expect(200);
+      expect((await prisma.planVersion.findUniqueOrThrow({ where: { id: old.id } })).paymentQrKey).toBeNull();
+      expect(Boolean((await loyal.a.get('/subscription/payment-info?plan=premium').expect(200)).body.qrImageUrl)).toBe(Boolean(general));
+      await newcomer.a.post(`/subscription/payment-requests/${request.id}/cancel`).expect(200);
+    } finally {
+      await admin.a.patch(`/admin/plans/${premium.id}`).send({ priceCents: premium.priceCents, reason: 'Volver al precio de prueba' }).expect(200);
+    }
   });
 
   it('payment request → receipt → concurrent approval activates exactly once', async () => {

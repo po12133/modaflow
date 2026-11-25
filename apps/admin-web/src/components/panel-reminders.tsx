@@ -15,7 +15,7 @@ interface Item {
 
 function items(data: Data): Item[] {
   const qrs = data.qrs.map((q) => ({
-    key: `qr-${q.planCode ?? "general"}`,
+    key: `qr-${q.versionCode ?? "general"}`,
     title: q.scope === "PLAN" ? `QR del plan ${q.name}` : "QR general",
     detail: q.daysLeft === null ? "Sin fecha de vencimiento" : `${dueText(q.daysLeft)} (${q.expiresOn})`,
     daysLeft: q.daysLeft,

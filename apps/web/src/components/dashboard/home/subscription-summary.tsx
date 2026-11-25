@@ -18,7 +18,7 @@ export function SubscriptionSummary({ subscription }: { subscription: Entitlemen
               <span
                 className={cn(
                   "ml-1 rounded-full px-2 py-0.5 align-middle text-xs font-bold",
-                  subscription.isOperational ? "bg-mint/15 text-[#0b7a66]" : "bg-destructive/10 text-destructive",
+                  subscription.isOperational ? "bg-success/15 text-success-foreground" : "bg-destructive/10 text-destructive",
                 )}
               >
                 {STATUS_LABELS[subscription.status]}

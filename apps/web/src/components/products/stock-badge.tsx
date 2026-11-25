@@ -2,7 +2,7 @@ import type { StockStatus } from "@/lib/types";
 import { cn } from "@modaflow/ui/lib/utils";
 
 const STYLES: Record<StockStatus, { label: string; className: string }> = {
-  in_stock: { label: "Disponible", className: "bg-mint/15 text-[#0b7a66]" },
+  in_stock: { label: "Disponible", className: "bg-success/15 text-success-foreground" },
   low_stock: { label: "Stock bajo", className: "bg-amber/15 text-[#a2620a]" },
   out_of_stock: { label: "Agotado", className: "bg-destructive/10 text-destructive" },
 };

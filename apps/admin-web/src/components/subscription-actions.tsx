@@ -23,7 +23,7 @@ function PaymentFields({ plans }: { plans?: AdminPlan[] }) {
         </select>
       </label>
       <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="amountVerified" required className="mt-0.5 size-5 accent-[#6c4cf5]" />
+        <input type="checkbox" name="amountVerified" required className="mt-0.5 size-5 accent-primary" />
         Verifiqué que el importe del plan ingresó a la cuenta de ModaFlow.
       </label>
     </>

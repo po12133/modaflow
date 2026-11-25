@@ -37,7 +37,7 @@ export function StoreNav({ base, variant }: { base: string; variant: "top" | "bo
             <Link
               href={`${base}${path}`}
               aria-current={active(path) ? "page" : undefined}
-              className={cn("relative flex h-full flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold", active(path) ? "text-foreground" : "text-[#8a85a3]")}
+              className={cn("relative flex h-full flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold", active(path) ? "text-foreground" : "text-muted-foreground")}
             >
               <Icon className="size-[22px]" aria-hidden="true" />
               {label}

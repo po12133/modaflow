@@ -19,7 +19,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navegación principal"
-      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 shadow-[0_-6px_20px_-14px_rgba(22,19,43,0.3)] backdrop-blur lg:hidden print:hidden"
+      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 shadow-[0_-6px_20px_-14px_rgba(27,31,59,0.3)] backdrop-blur lg:hidden print:hidden"
     >
       <ul className="mx-auto grid h-16 max-w-lg grid-cols-5 items-end px-1">
         {items.map((item) => {
@@ -33,7 +33,7 @@ export function BottomNav() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex h-full flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold",
-                  active ? "text-violet-strong" : "text-[#8a85a3]",
+                  active ? "text-violet-strong" : "text-muted-foreground",
                 )}
               >
                 {isMain ? (

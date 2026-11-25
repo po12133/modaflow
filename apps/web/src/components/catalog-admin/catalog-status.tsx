@@ -16,7 +16,7 @@ export function CatalogStatus({ settings, origin }: { settings: CatalogSettings;
         <p className="flex items-center gap-2">
           <Globe className="size-5 text-primary" aria-hidden="true" />
           <b>Tu catálogo</b>
-          <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", settings.isPublic ? "bg-mint/15 text-[#0b7a66]" : "bg-muted text-ink-2")}>{label}</span>
+          <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", settings.isPublic ? "bg-success/15 text-success-foreground" : "bg-muted text-ink-2")}>{label}</span>
         </p>
         <ShareLink url={url} storeName={settings.name} published={settings.isPublic} />
         <p className="text-xs text-muted-foreground">

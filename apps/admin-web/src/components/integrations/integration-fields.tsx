@@ -87,7 +87,7 @@ export function SecretField({ name, label, help, state, disabled }: { name: stri
       {state.unreadable && <span role="alert" className="text-xs font-semibold text-destructive">No se puede leer la llave guardada (¿cambió SETTINGS_ENCRYPTION_KEY?). Vuelve a ingresarla.</span>}
       {state.source === "panel" && (
         <span className="flex items-center gap-2 text-xs font-normal">
-          <input type="checkbox" name={`clear:${name}`} className="size-4 accent-[#6c4cf5]" />
+          <input type="checkbox" name={`clear:${name}`} className="size-4 accent-primary" />
           Quitar del panel y usar la variable de entorno
         </span>
       )}

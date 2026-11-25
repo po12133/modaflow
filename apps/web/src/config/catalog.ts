@@ -17,7 +17,7 @@ export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
 export const REQUEST_STATUS_TONES: Record<RequestStatus, string> = {
   CREATED: "bg-muted text-ink-2",
   WHATSAPP_OPENED: "bg-[#e7efff] text-[#2357b8]",
-  ATTENDED: "bg-mint/15 text-[#0b7a66]",
+  ATTENDED: "bg-success/15 text-success-foreground",
   CANCELED: "bg-destructive/10 text-destructive",
 };
 

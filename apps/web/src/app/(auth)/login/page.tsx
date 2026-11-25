@@ -14,7 +14,7 @@ async function ResetNotice({ searchParams }: { searchParams: PageProps<"/login">
   if (params.google) return <GoogleNoticeMessage notice={params.google} />;
   if (params.restablecida !== "1") return null;
   return (
-    <p role="status" className="mb-4 flex items-center gap-2 rounded-xl bg-mint/10 px-3 py-2.5 text-sm font-semibold text-[#0b7a66]">
+    <p role="status" className="mb-4 flex items-center gap-2 rounded-xl bg-success/10 px-3 py-2.5 text-sm font-semibold text-success-foreground">
       <CircleCheck className="size-4" aria-hidden="true" />
       Contraseña actualizada. Ya puedes iniciar sesión.
     </p>

@@ -6,7 +6,7 @@ export function SaleStatusBadge({ status, className }: { status: SaleStatus; cla
     <span
       className={cn(
         "inline-flex rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap",
-        status === "COMPLETED" ? "bg-mint/15 text-[#0b7a66]" : "bg-destructive/10 text-destructive",
+        status === "COMPLETED" ? "bg-success/15 text-success-foreground" : "bg-destructive/10 text-destructive",
         className,
       )}
     >

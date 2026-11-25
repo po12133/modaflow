@@ -21,8 +21,8 @@ export class PaymentRequestsController {
 
   @Get('payment-info')
   @ApiOperation({ summary: 'Métodos de pago de ModaFlow disponibles (QR bancario y transferencia) e instrucciones' })
-  info(@Query() q: PaymentInfoQueryDto) {
-    return this.settings.paymentInfo(q.plan);
+  info(@CurrentTenant() t: TenantContext, @Query() q: PaymentInfoQueryDto) {
+    return this.settings.paymentInfo({ tenantId: t.tenantId, planCode: q.plan, requestId: q.request });
   }
 
   @Get('payment-requests')

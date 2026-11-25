@@ -37,10 +37,10 @@ export class StoreFieldsDto {
   @MaxLength(200, { message: 'La dirección no puede superar 200 caracteres.' })
   address?: string | null;
 
-  @ApiProperty({ example: '#6C4CF5' })
+  @ApiProperty({ example: '#5B3DF5' })
   @UppercaseHex()
   @IsString()
-  @Matches(HEX_COLOR, { message: 'El color debe tener formato hexadecimal, por ejemplo #6C4CF5.' })
+  @Matches(HEX_COLOR, { message: 'El color debe tener formato hexadecimal, por ejemplo #5B3DF5.' })
   primaryColor!: string;
 }
 

@@ -78,7 +78,7 @@ export default async function SalesPage({ searchParams }: PageProps<"/dashboard/
           <div className="hidden overflow-hidden rounded-2xl border bg-card shadow-sm lg:block">
             <table className="w-full text-sm">
               <caption className="sr-only">Ventas</caption>
-              <thead className="bg-[#fbfaff] text-left text-xs font-extrabold tracking-wide text-muted-foreground uppercase">
+              <thead className="bg-background text-left text-xs font-extrabold tracking-wide text-muted-foreground uppercase">
                 <tr>
                   <th scope="col" className="px-4 py-3">N.º</th>
                   <th scope="col" className="px-3 py-3">Fecha</th>

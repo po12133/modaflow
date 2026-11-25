@@ -27,7 +27,7 @@ export function MovementsPanel({ movements }: { movements: NonNullable<Inventory
                 <span
                   className={cn(
                     "grid min-w-14 place-items-center rounded-lg px-1.5 py-1 text-sm font-extrabold",
-                    m.units === 0 ? "bg-muted text-muted-foreground" : increase ? "bg-mint/15 text-[#0b7a66]" : "bg-destructive/10 text-destructive",
+                    m.units === 0 ? "bg-muted text-muted-foreground" : increase ? "bg-success/15 text-success-foreground" : "bg-destructive/10 text-destructive",
                   )}
                 >
                   {m.units === 0 ? "0" : `${increase ? "+" : "−"}${m.units}`}

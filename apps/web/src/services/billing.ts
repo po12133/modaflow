@@ -2,8 +2,10 @@ import "server-only";
 import { api } from "@/lib/api";
 import type { NotificationPage, PaymentInfo, PaymentRequest, SubscriptionPeriodRow } from "@modaflow/ui/types/billing";
 
-export const getPaymentInfo = (planCode?: string) =>
-  api<PaymentInfo>(`/subscription/payment-info${planCode ? `?plan=${encodeURIComponent(planCode)}` : ""}`);
+export const getPaymentInfo = (target?: { plan?: string; request?: string }) => {
+  const query = new URLSearchParams(Object.entries(target ?? {}).filter((e): e is [string, string] => Boolean(e[1]))).toString();
+  return api<PaymentInfo>(`/subscription/payment-info${query ? `?${query}` : ""}`);
+};
 
 export const getPaymentRequests = () => api<PaymentRequest[]>("/subscription/payment-requests");
 

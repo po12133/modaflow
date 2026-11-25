@@ -17,7 +17,7 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
         active ? "bg-secondary text-violet-strong" : "text-ink-2 hover:bg-muted hover:text-foreground",
       )}
     >
-      <Icon className={cn("size-[18px]", active ? "text-primary" : "text-[#8f8aa8]")} aria-hidden="true" />
+      <Icon className={cn("size-[18px]", active ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
       {item.label}
       {item.soon && (
         <span className="ml-auto rounded-full bg-muted px-1.5 py-0.5 text-[0.62rem] font-bold text-muted-foreground">
@@ -33,13 +33,13 @@ export function SidebarNav() {
   return (
     <nav aria-label="Secciones del panel" className="grid gap-5">
       <div className="grid gap-0.5">
-        <p className="px-2.5 pb-1 text-[0.68rem] font-extrabold tracking-widest text-[#a29dbb] uppercase">Principal</p>
+        <p className="px-2.5 pb-1 text-[0.68rem] font-extrabold tracking-widest text-muted-foreground uppercase">Principal</p>
         {MAIN_NAV.map((item) => (
           <NavLink key={item.href} item={item} pathname={pathname} />
         ))}
       </div>
       <div className="grid gap-0.5">
-        <p className="px-2.5 pb-1 text-[0.68rem] font-extrabold tracking-widest text-[#a29dbb] uppercase">Tu cuenta</p>
+        <p className="px-2.5 pb-1 text-[0.68rem] font-extrabold tracking-widest text-muted-foreground uppercase">Tu cuenta</p>
         {ACCOUNT_NAV.map((item) => (
           <NavLink key={item.href} item={item} pathname={pathname} />
         ))}

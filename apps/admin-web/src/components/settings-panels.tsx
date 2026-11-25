@@ -8,7 +8,7 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 const Input = (props: React.InputHTMLAttributes<HTMLInputElement>) => <input {...props} className={dialogField} />;
 const Area = (props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea rows={3} {...props} className={`${dialogField} h-auto py-2`} />;
 const Check = ({ name, label, value }: { name: string; label: string; value: boolean }) => (
-  <label className="flex items-center gap-2 text-sm"><input type="checkbox" name={name} defaultChecked={value} className="size-5 accent-[#6c4cf5]" />{label}</label>
+  <label className="flex items-center gap-2 text-sm"><input type="checkbox" name={name} defaultChecked={value} className="size-5 accent-primary" />{label}</label>
 );
 
 export function SettingsPanel({ tab, s, canEdit, planQrs = [] }: { tab: string; s: PlatformSettingsView; canEdit: boolean; planQrs?: PlanQr[] }) {

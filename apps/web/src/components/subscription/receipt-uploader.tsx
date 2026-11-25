@@ -45,7 +45,7 @@ export function ReceiptUploader({ request }: { request: PaymentRequest }) {
         {request.hasReceipt ? "Cambiar comprobante" : "Subir comprobante"}
       </button>
       <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} disabled={!request.hasReceipt} className="mt-0.5 size-5 accent-[#6c4cf5]" />
+        <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} disabled={!request.hasReceipt} className="mt-0.5 size-5 accent-primary" />
         Confirmo que realicé el pago y que el comprobante corresponde a esta solicitud.
       </label>
       <button type="button" disabled={!request.hasReceipt || !confirmed || pending} onClick={() => run(() => submitPaymentAction(request.id))} className="h-12 rounded-xl bg-primary text-sm font-bold text-white disabled:opacity-50">

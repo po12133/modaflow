@@ -41,10 +41,10 @@ async function PublicReceipt({ params }: { params: PageProps<"/boleta/[token]">[
 /** Public receipt opened by the customer from a shared link (no login). */
 export default function PublicReceiptPage({ params }: PageProps<"/boleta/[token]">) {
   return (
-    <main className="grid min-h-dvh content-start gap-4 bg-[#f6f5fb] px-4 py-6">
+    <main className="grid min-h-dvh content-start gap-4 bg-background px-4 py-6">
       <PublicReceipt params={params} />
       <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground print:hidden">
-        <LogoMark className="size-4" /> Generado con ModaFlow
+        <LogoMark className="size-6" /> Generado con ModaFlow
       </p>
     </main>
   );

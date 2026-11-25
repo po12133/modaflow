@@ -13,8 +13,8 @@ export function SetupLinkBox({ link }: { link: SetupLink }) {
     setTimeout(() => setCopied(false), 1500);
   }
   return (
-    <div role="status" className="grid gap-2 rounded-xl bg-mint/10 p-3 text-sm">
-      <b className="text-[#0b7a66]">Enlace listo. Se muestra una sola vez.</b>
+    <div role="status" className="grid gap-2 rounded-xl bg-success/10 p-3 text-sm">
+      <b className="text-success-foreground">Enlace listo. Se muestra una sola vez.</b>
       <div className="flex gap-2">
         <input readOnly value={link.setupUrl} aria-label="Enlace para definir la contraseña" onFocus={(e) => e.currentTarget.select()} className="h-10 min-w-0 flex-1 rounded-lg border bg-card px-2 font-mono text-xs" />
         <button type="button" onClick={copy} className="inline-flex h-10 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-bold text-white">

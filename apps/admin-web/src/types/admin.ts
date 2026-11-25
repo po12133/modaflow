@@ -202,12 +202,20 @@ export interface PlatformSettingsView {
 }
 
 export interface PlanQr {
+  id: string;
   code: string;
+  version: number;
   name: string;
+  planCode: string;
+  planName: string;
   priceCents: number;
   currency: string;
   billingPeriod: string;
   isActive: boolean;
+  isCurrent: boolean;
+  isChargeable: boolean;
+  honoredUntil: string | null;
+  subscriptions: number;
   qrImageUrl: string | null;
   qrExpiresOn: string | null;
 }

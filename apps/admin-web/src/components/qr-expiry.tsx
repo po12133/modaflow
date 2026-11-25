@@ -15,7 +15,7 @@ function status(expiresOn: string | null): { text: string; tone: string } {
   return { text: `${dueText(days)} (${expiresOn}).`, tone: days <= QR_WARNING_DAYS ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground" };
 }
 
-export function QrExpiry({ plan, expiresOn, disabled }: { plan: string | null; expiresOn: string | null; disabled: boolean }) {
+export function QrExpiry({ version, expiresOn, disabled }: { version: string | null; expiresOn: string | null; disabled: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const s = status(expiresOn);
@@ -24,7 +24,7 @@ export function QrExpiry({ plan, expiresOn, disabled }: { plan: string | null; e
       action={(form) =>
         start(async () => {
           setError(null);
-          const res = await setQrExpiryAction(plan, form);
+          const res = await setQrExpiryAction(version, form);
           if (!res.ok) setError(res.message);
         })
       }

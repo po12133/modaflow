@@ -30,7 +30,7 @@ export const ADMIN_PERIODS: [string, string][] = [
 
 export const SUBSCRIPTION_STATUS_TONES: Record<string, string> = {
   TRIALING: "bg-[#e7efff] text-[#2357b8]",
-  ACTIVE: "bg-mint/15 text-[#0b7a66]",
+  ACTIVE: "bg-success/15 text-success-foreground",
   EXPIRED: "bg-amber/15 text-[#7a4f00]",
   SUSPENDED: "bg-destructive/10 text-destructive",
   CANCELED: "bg-muted text-ink-2",

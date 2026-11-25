@@ -267,7 +267,7 @@ export function PosClient({
             type="checkbox"
             checked={showOut}
             onChange={(e) => setShowOut(e.target.checked)}
-            className="size-4 accent-[#6c4cf5]"
+            className="size-4 accent-primary"
           />
           Mostrar agotados
         </label>
@@ -536,7 +536,7 @@ function CartPanel({
                     {lineResult && lineResult.unitDiscountCents > 0 && (
                       <>
                         {" "}
-                        → <b className="text-mint">{formatMoney(fromCents(lineResult.finalUnitPriceCents))}</b>
+                        → <b className="text-success-foreground">{formatMoney(fromCents(lineResult.finalUnitPriceCents))}</b>
                       </>
                     )}
                   </p>
@@ -585,7 +585,7 @@ function CartPanel({
                   aria-expanded={openDiscount === line.variantId}
                   className={cn(
                     "inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-bold",
-                    line.discount ? "bg-mint/10 text-[#0b7a66]" : "text-primary",
+                    line.discount ? "bg-success/10 text-success-foreground" : "text-primary",
                   )}
                 >
                   <Tag className="size-3.5" aria-hidden="true" />
@@ -624,7 +624,7 @@ function CartPanel({
           <dd>{totals ? formatMoney(fromCents(totals.subtotalCents)) : "—"}</dd>
         </div>
         {totals && totals.itemsDiscountCents + totals.discountCents > 0 && (
-          <div className="flex justify-between text-[#0b7a66]">
+          <div className="flex justify-between text-success-foreground">
             <dt>Descuentos</dt>
             <dd>- {formatMoney(fromCents(totals.itemsDiscountCents + totals.discountCents))}</dd>
           </div>

@@ -35,7 +35,7 @@ export function PaymentReview({ payment, canReview }: { payment: AdminPaymentDet
           <div className="flex flex-wrap gap-2">
             <ActionDialog trigger="Aprobar pago" title="Aprobar pago" description={`Se activará o renovará el plan ${payment.toPlan.name}. Esta acción no se puede repetir.`} confirm="Aprobar y activar" requireReason={false} action={approvePaymentAction.bind(null, payment.id)}>
               <label className="flex items-start gap-2 text-sm">
-                <input type="checkbox" name="amountVerified" required className="mt-0.5 size-5 accent-[#6c4cf5]" />
+                <input type="checkbox" name="amountVerified" required className="mt-0.5 size-5 accent-primary" />
                 Verifiqué que {payment.amountExpected ? formatMoney(payment.amountExpected) : "el importe"} ingresó a la cuenta de ModaFlow.
               </label>
               <label className="grid gap-1 text-sm font-semibold">

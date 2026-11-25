@@ -57,7 +57,7 @@ export function readableText(hex: string): string {
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   });
   const luminance = 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-  return luminance > 0.4 ? "#16132b" : "#ffffff";
+  return luminance > 0.4 ? "#1b1f3b" : "#ffffff";
 }
 
 export function typedStoreSlug(raw: string): string | null {

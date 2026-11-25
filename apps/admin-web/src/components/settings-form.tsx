@@ -25,12 +25,12 @@ export function SettingsForm({ section, children, disabled }: { section: string;
           Guardar
         </button>
       </fieldset>
-      {message && <p role="status" className={message.ok ? "text-sm font-semibold text-[#0b7a66]" : "text-sm font-semibold text-destructive"}>{message.text}</p>}
+      {message && <p role="status" className={message.ok ? "text-sm font-semibold text-success-foreground" : "text-sm font-semibold text-destructive"}>{message.text}</p>}
     </form>
   );
 }
 
-export function QrUpload({ url, disabled, plan, alt }: { url: string | null; disabled: boolean; plan?: string; alt: string }) {
+export function QrUpload({ url, disabled, version, alt }: { url: string | null; disabled: boolean; version?: string; alt: string }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,16 +40,16 @@ export function QrUpload({ url, disabled, plan, alt }: { url: string | null; dis
     start(async () => {
       const body = new FormData();
       body.append("file", file);
-      const res = await fetch(`/api/payment-qr${plan ? `?plan=${plan}` : ""}`, { method: "POST", body });
+      const res = await fetch(`/api/payment-qr${version ? `?version=${version}` : ""}`, { method: "POST", body });
       if (res.ok) router.refresh();
       else setError(((await res.json().catch(() => null)) as { message?: string } | null)?.message ?? "No se pudo subir el QR.");
     });
   }
   function remove() {
-    if (!plan) return;
+    if (!version) return;
     setError(null);
     start(async () => {
-      const res = await removePlanQrAction(plan);
+      const res = await removePlanQrAction(version);
       if (!res.ok) setError(res.message);
     });
   }
@@ -63,7 +63,7 @@ export function QrUpload({ url, disabled, plan, alt }: { url: string | null; dis
         <button type="button" disabled={disabled || pending} onClick={() => input.current?.click()} className={btn}>
           {pending ? "Procesando…" : url ? "Cambiar QR" : "Subir QR"}
         </button>
-        {plan && url && (
+        {version && url && (
           <button type="button" disabled={disabled || pending} onClick={remove} className={`${btn} text-destructive`}>
             Quitar
           </button>

@@ -145,8 +145,8 @@ export function CheckoutDialog({
             )}
             <dl className="grid gap-1 rounded-xl bg-muted/60 p-3 text-sm">
               <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMoney(preview.subtotal)}</dd></div>
-              {Number(preview.itemsDiscount) > 0 && <div className="flex justify-between text-[#0b7a66]"><dt>Descuentos por prenda</dt><dd>- {formatMoney(preview.itemsDiscount)}</dd></div>}
-              {Number(preview.discountAmount) > 0 && <div className="flex justify-between text-[#0b7a66]"><dt>Descuento general</dt><dd>- {formatMoney(preview.discountAmount)}</dd></div>}
+              {Number(preview.itemsDiscount) > 0 && <div className="flex justify-between text-success-foreground"><dt>Descuentos por prenda</dt><dd>- {formatMoney(preview.itemsDiscount)}</dd></div>}
+              {Number(preview.discountAmount) > 0 && <div className="flex justify-between text-success-foreground"><dt>Descuento general</dt><dd>- {formatMoney(preview.discountAmount)}</dd></div>}
               <div className="flex justify-between border-t pt-1.5 text-xl font-extrabold"><dt>Total</dt><dd>{formatMoney(preview.total)}</dd></div>
             </dl>
 
@@ -185,7 +185,7 @@ export function CheckoutDialog({
                 </div>
                 {cashInvalid && <p className="text-xs font-semibold text-destructive">El monto recibido es menor al total.</p>}
                 {change !== null && (
-                  <p className="rounded-xl bg-mint/10 px-3 py-2 text-base font-extrabold text-[#0b7a66]" aria-live="polite">
+                  <p className="rounded-xl bg-success/10 px-3 py-2 text-base font-extrabold text-success-foreground" aria-live="polite">
                     Cambio: {formatMoney(fromCents(change))}
                   </p>
                 )}
@@ -205,7 +205,7 @@ export function CheckoutDialog({
             )}
 
             <label className="flex items-start gap-3 rounded-xl border p-3 text-sm font-semibold">
-              <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-5 accent-[#6c4cf5]" />
+              <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-5 accent-primary" />
               Confirmo que recibí el pago de {formatMoney(preview.total)}.
             </label>
 

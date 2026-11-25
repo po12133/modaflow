@@ -20,7 +20,7 @@ export default async function PaymentPage({ params }: PageProps<"/dashboard/susc
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
-  const info = await getPaymentInfo(request.toPlan.code);
+  const info = await getPaymentInfo({ request: request.id });
   const editable = request.status === "PENDING" && !request.submittedAt;
 
   return (
@@ -38,7 +38,7 @@ export default async function PaymentPage({ params }: PageProps<"/dashboard/susc
         </p>
       )}
       {request.status === "APPROVED" && request.period && (
-        <p role="status" className="rounded-xl bg-mint/10 px-3 py-2 text-sm font-semibold text-[#0b7a66]">
+        <p role="status" className="rounded-xl bg-success/10 px-3 py-2 text-sm font-semibold text-success-foreground">
           Pago aprobado. Tu plan {request.toPlan.name} está activo hasta el {formatDate(request.period.periodEnd)}.
         </p>
       )}

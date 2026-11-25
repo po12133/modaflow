@@ -40,7 +40,7 @@ export function LogoutButton({ className }: { className?: string }) {
           className,
         )}
       >
-        <LogOut className="size-[18px] text-[#8f8aa8]" aria-hidden="true" />
+        <LogOut className="size-[18px] text-muted-foreground" aria-hidden="true" />
         Cerrar sesión
       </button>
     </form>

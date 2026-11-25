@@ -365,7 +365,7 @@ calendario:
 - Una suscripción `SUSPENDED` no admite pagos ni cambios hasta reactivarla. Cada cambio se valida, se guarda en
   `subscription_history` y en la auditoría; cada pago aprobado crea un `subscription_periods` (único por solicitud).
 
-**Pagos manuales** (sin pasarela): QR bancario de ModaFlow (imagen en S3; uno por plan con su monto exacto, y un QR general para los planes sin QR propio) y transferencia, configurados en
+**Pagos manuales** (sin pasarela): QR bancario de ModaFlow (imagen en S3; uno por **versión de plan** con su monto exacto, y un QR general para las versiones sin QR propio. Cada tienda ve el QR de la versión que se le cobra: la vigente o la anterior cuyo precio conserva) y transferencia, configurados en
 `/configuracion?tab=pagos` del panel admin. Flujo del suscriptor en `/dashboard/suscripcion`: crear solicitud → ver instrucciones
 con el importe → subir comprobante → confirmar → revisión. El importe lo calcula siempre el servidor desde la versión
 vigente del plan (nunca del navegador). La aprobación es transaccional: bloquea la fila, exige estado `PENDING` y
@@ -490,6 +490,22 @@ producto, S3, la llave de Claude y el SMTP se pueden cambiar desde el panel en t
 `GET|POST /admin/staff`, `POST /admin/staff/:id/setup-link`, `PATCH /admin/staff/:id` (rol o estado, con motivo),
 `GET /admin/integrations`, `PATCH /admin/integrations/storage|ai|email`, `POST /admin/integrations/storage|ai|email/test`
 y `POST /admin/integrations/:section/reset`.
+
+## Identidad visual
+
+Sigue el *Manual de Identidad Corporativa ModaFlow* (noviembre 2026). Eslogan: **Tu negocio fluye.**
+
+- **Paleta** (tokens en [globals.css](packages/ui/src/styles/globals.css) y constantes en
+  [brand.ts](packages/ui/src/config/brand.ts)): Morado Moda `#5B3DF5` (principal), Coral Flow `#F24B8A`
+  (secundario), Azul Noche `#1B1F3B` (textos y fondos oscuros), Gris Neutro `#6B7280` (textos secundarios),
+  Blanco Suave `#F8F9FC` (fondos) y Verde Éxito `#22C55E` (confirmaciones; para texto se usa `#15803D` por contraste).
+  Degradado institucional `#5B3DF5 → #A52CC0 → #F24B8A` (`bg-brand-gradient`).
+- **Tipografía**: Poppins (500-700) en títulos `h1`-`h4` (`font-heading`); Plus Jakarta Sans en el resto. Botones en
+  SemiBold 600.
+- **Logotipo**: los archivos de `public/brand/` (en ambas webs) se exportan del arte maestro aprobado, sin redibujarlo.
+  Horizontal sin eslogan en encabezados (180 px de ancho), horizontal con eslogan en el pie de la landing, vertical
+  negativa sobre Azul Noche, isotipo de app en favicon e íconos (mínimo 24 px). No deformar, recolorear ni reconstruir.
+- Los colores de cada tienda (catálogo y boletas) siguen siendo personalizables; solo cambian los valores por defecto.
 
 ## Backups
 

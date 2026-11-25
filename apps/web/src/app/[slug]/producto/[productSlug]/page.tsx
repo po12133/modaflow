@@ -45,7 +45,7 @@ export default async function ProductPage({ params }: Props) {
           {product.category && <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{product.category}</p>}
           <h1 className="text-2xl font-extrabold tracking-tight">{product.name}</h1>
           <p className="text-2xl font-extrabold text-[color-mix(in_srgb,var(--brand)_80%,black)]">{formatMoney(product.price)}</p>
-          <p className={product.available ? "text-sm font-semibold text-[#0b7a66]" : "text-sm font-semibold text-destructive"}>{product.available ? "Disponible" : "Agotado"}</p>
+          <p className={product.available ? "text-sm font-semibold text-success-foreground" : "text-sm font-semibold text-destructive"}>{product.available ? "Disponible" : "Agotado"}</p>
         </header>
         {product.color && <p className="text-sm"><b>Color:</b> {product.color}</p>}
         {product.description && <p className="text-sm leading-relaxed whitespace-pre-line text-ink-2">{product.description}</p>}

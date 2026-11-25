@@ -64,7 +64,7 @@ export function IntegrationForm({ section, state, version, canEdit, encryptionRe
       <header className="grid gap-1">
         <h2 className="flex flex-wrap items-center gap-2 text-lg font-extrabold">
           {def.title}
-          <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", state.active ? "bg-mint/15 text-[#0b7a66]" : "bg-amber/15 text-[#8a5a00]")}>{state.active ? "En uso" : "Desactivado"}</span>
+          <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", state.active ? "bg-success/15 text-success-foreground" : "bg-amber/15 text-[#8a5a00]")}>{state.active ? "En uso" : "Desactivado"}</span>
         </h2>
         <p className="text-sm text-muted-foreground">{def.description}</p>
       </header>
@@ -92,7 +92,7 @@ export function IntegrationForm({ section, state, version, canEdit, encryptionRe
         <p className="text-xs text-muted-foreground">Tu rol de soporte solo permite consultar esta configuración.</p>
       )}
       {message && (
-        <p role="status" className={cn("flex items-start gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold", message.ok ? "bg-mint/10 text-[#0b7a66]" : "bg-destructive/10 text-destructive")}>
+        <p role="status" className={cn("flex items-start gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold", message.ok ? "bg-success/10 text-success-foreground" : "bg-destructive/10 text-destructive")}>
           {message.ok ? <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> : <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}
           {message.text}
         </p>

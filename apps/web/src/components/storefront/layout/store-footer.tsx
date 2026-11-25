@@ -12,7 +12,7 @@ export function StoreFooter({ store }: { store: PublicStore }) {
         </p>
         <p>Los precios son referenciales. La disponibilidad se confirma por WhatsApp con la tienda.</p>
         <Link href="/" className="inline-flex items-center gap-1.5 text-xs">
-          <LogoMark className="size-4" /> Catálogo creado con ModaFlow
+          <LogoMark className="size-6" /> Catálogo creado con ModaFlow
         </Link>
       </div>
     </footer>

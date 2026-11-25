@@ -126,7 +126,7 @@ export function PhotoUploader({ productId, photos, onChange, primaryKey, onPrima
           type="button"
           disabled={disabled || remaining <= 0}
           onClick={() => cameraRef.current?.click()}
-          className="flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-2xl bg-brand-gradient p-3 font-bold text-white shadow-[0_16px_30px_-18px_rgba(22,19,43,0.6)] active:scale-[0.98] disabled:opacity-50"
+          className="flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-2xl bg-brand-gradient p-3 font-bold text-white shadow-[0_16px_30px_-18px_rgba(27,31,59,0.6)] active:scale-[0.98] disabled:opacity-50"
         >
           <Camera className="size-7" aria-hidden="true" />
           Tomar fotografía

@@ -38,7 +38,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/usuarios">
                 <span className="block truncate text-xs text-muted-foreground">{u.email} · registro {formatDate(u.createdAt)}</span>
                 <span className="block truncate text-xs text-ink-2">{u.memberships.map((m) => `${m.tenant.name} (${m.role})`).join(", ") || "Sin negocio"}</span>
               </span>
-              <span className={u.status === "SUSPENDED" ? "text-xs font-bold text-destructive" : "text-xs font-bold text-[#0b7a66]"}>{u.status === "SUSPENDED" ? "Suspendido" : "Activo"}</span>
+              <span className={u.status === "SUSPENDED" ? "text-xs font-bold text-destructive" : "text-xs font-bold text-success-foreground"}>{u.status === "SUSPENDED" ? "Suspendido" : "Activo"}</span>
             </Link>
           </li>
         ))}

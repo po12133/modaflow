@@ -59,7 +59,7 @@ export function PlanCards({
             <ul className="mt-4 grid gap-1.5 text-sm">
               {plan.highlights.map((h) => (
                 <li key={h} className="flex gap-2">
-                  <Check className="mt-0.5 size-4 shrink-0 text-mint" aria-hidden="true" />
+                  <Check className="mt-0.5 size-4 shrink-0 text-success-foreground" aria-hidden="true" />
                   {h}
                 </li>
               ))}

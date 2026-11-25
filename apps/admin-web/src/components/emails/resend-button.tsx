@@ -25,7 +25,7 @@ export function ResendButton({ id }: { id: string }) {
       >
         {pending ? "Reenviando…" : "Reenviar"}
       </button>
-      {message && <span role="status" className={message.error ? "text-xs font-semibold text-destructive" : "text-xs font-semibold text-[#0b7a66]"}>{message.text}</span>}
+      {message && <span role="status" className={message.error ? "text-xs font-semibold text-destructive" : "text-xs font-semibold text-success-foreground"}>{message.text}</span>}
     </span>
   );
 }
