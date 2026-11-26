@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Check, Crown } from "lucide-react";
-import { formatNumber, formatPrice } from "@modaflow/ui/lib/format";
+import { formatDate, formatNumber, formatPrice } from "@modaflow/ui/lib/format";
 import type { Plan } from "@/lib/types";
 import { cn } from "@modaflow/ui/lib/utils";
 
@@ -19,6 +19,8 @@ export function PlanCards({
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {plans.map((plan) => {
         const current = plan.code === currentPlanCode;
+        const keepsOldPrice = current && currentPriceCents !== undefined;
+        const promo = keepsOldPrice ? null : plan.promo;
         return (
           <li
             key={plan.id}
@@ -37,8 +39,15 @@ export function PlanCards({
               {current && <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold text-violet-strong">Tu plan</span>}
             </div>
             <p className="mt-1 min-h-10 text-sm text-muted-foreground">{plan.tagline}</p>
-            <p className="mt-3 flex items-baseline gap-1">
-              <span className="text-3xl font-extrabold tracking-tight">{formatPrice(current && currentPriceCents !== undefined ? currentPriceCents : plan.priceCents)}</span>
+            {promo && (
+              <p className="mt-3 flex flex-wrap items-center gap-2 text-xs font-bold">
+                <span className="rounded-full bg-pink px-2 py-0.5 text-white">{promo.label}</span>
+                <span className="text-muted-foreground line-through">{formatPrice(plan.priceCents)}</span>
+                <span className="text-muted-foreground">hasta el {formatDate(`${promo.endsOn}T12:00:00Z`)}</span>
+              </p>
+            )}
+            <p className={cn("flex items-baseline gap-1", promo ? "mt-1" : "mt-3")}>
+              <span className="text-3xl font-extrabold tracking-tight">{formatPrice(promo ? promo.priceCents : keepsOldPrice ? currentPriceCents : plan.priceCents)}</span>
               <span className="text-sm font-semibold text-muted-foreground">
                 {plan.isTrial ? `· ${plan.durationDays} días` : "/mes"}
               </span>

@@ -20,6 +20,12 @@ export function PaymentInstructions({ info, request }: { info: PaymentInfo; requ
       <div className="grid content-start gap-3">
         <p className="text-sm text-muted-foreground">Importe a pagar</p>
         <p className="text-3xl font-extrabold text-primary">{request.amountExpected ? formatMoney(request.amountExpected) : "—"}</p>
+        {request.listAmount && (
+          <p className="text-sm">
+            <span className="text-muted-foreground line-through">{formatMoney(request.listAmount)}</span> · <b className="text-success-foreground">{request.discountLabel}</b>
+            {request.method === "QR" && <span className="block text-xs text-muted-foreground">Con descuento, escribe el importe exacto al pagar con el QR.</span>}
+          </p>
+        )}
         <p className="text-sm">
           Plan <b>{request.toPlan.name}</b> · 1 mes
         </p>

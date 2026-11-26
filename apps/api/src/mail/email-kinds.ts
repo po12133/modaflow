@@ -33,6 +33,7 @@ export const EMAIL_KINDS: EmailKindInfo[] = [
   kind('SUBSCRIPTION_EXPIRED', 'Suscripción vencida', 'SUBSCRIPTION'),
   kind('PRICE_CHANGE_SCHEDULED', 'Cambio de precio programado', 'SUBSCRIPTION'),
   kind('PRICE_CHANGE_REMINDER', 'Recordatorio de cambio de precio', 'SUBSCRIPTION'),
+  kind('REFERRAL_REWARDED', 'Recompensa por invitar a otra tienda', 'SUBSCRIPTION'),
   kind('ADMIN_PAYMENT_SUBMITTED', 'Nuevo comprobante (aviso al equipo)', 'TEAM'),
 ];
 

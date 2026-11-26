@@ -365,12 +365,28 @@ calendario:
 - Una suscripción `SUSPENDED` no admite pagos ni cambios hasta reactivarla. Cada cambio se valida, se guarda en
   `subscription_history` y en la auditoría; cada pago aprobado crea un `subscription_periods` (único por solicitud).
 
-**Pagos manuales** (sin pasarela): QR bancario de ModaFlow (imagen en S3; uno por **versión de plan** con su monto exacto, y un QR general para las versiones sin QR propio. Cada tienda ve el QR de la versión que se le cobra: la vigente o la anterior cuyo precio conserva) y transferencia, configurados en
-`/configuracion?tab=pagos` del panel admin. Flujo del suscriptor en `/dashboard/suscripcion`: crear solicitud → ver instrucciones
+**Pagos manuales** (sin pasarela): QR bancario de ModaFlow (imagen en S3; uno por **versión de plan** con su monto exacto, y un QR general para las versiones sin QR propio. Cada tienda ve el QR de la versión que se le cobra: la vigente o la anterior cuyo precio conserva) y transferencia. El QR de cada versión se carga en `/planes` (botón "QR de pago" de la versión);
+el QR general y los datos de transferencia, en `/configuracion?tab=pagos` del panel admin. Flujo del suscriptor en `/dashboard/suscripcion`: crear solicitud → ver instrucciones
 con el importe → subir comprobante → confirmar → revisión. El importe lo calcula siempre el servidor desde la versión
 vigente del plan (nunca del navegador). La aprobación es transaccional: bloquea la fila, exige estado `PENDING` y
 comprobante enviado; una segunda aprobación responde 409 `PAYMENT_ALREADY_REVIEWED`. Solo se admite una solicitud
 pendiente por negocio. Los registros financieros no se pueden borrar desde la interfaz.
+
+**Descuentos y referidos** (`/descuentos` y `/planes` del panel admin; la tienda los ve en `/dashboard/suscripcion`):
+- *Descuento programado*: porcentaje (1-99) o monto fijo entre dos fechas, solo en la **versión vigente** de un plan
+  (botón "Descuento"). Aplica a quienes pagan en esas fechas, también renovaciones; las tiendas que conservan un precio
+  anterior no lo reciben. La página pública de planes lo muestra (`promo` en `GET /plans`).
+- *Código de descuento*: el equipo lo crea con plan opcional, pagos con descuento por tienda (o todos), máximo de tiendas
+  y fechas de canje. Cada tienda lo canjea una vez (`POST /subscription/discounts/redeem`).
+- *Referidos*: cada tienda tiene `tenants.referral_code`. La tienda invitada lo canjea antes de su primer pago y recibe el
+  descuento configurado; al aprobarse su primer pago, la que invitó suma días gratis (periodo `EXTENSION`, acción
+  `REFERRAL_REWARDED` y notificación). Una tienda suspendida o cancelada no recibe los días.
+- Los descuentos **no se suman**: se aplica el mayor y un pago nunca baja de Bs 1. El importe con descuento queda fijo en
+  la solicitud (`list_amount`, `discount_label`) y se consume un pago del código al aprobarla. Con descuento la tienda ve
+  el **QR general** (de monto libre), porque el QR de la versión tiene el precio completo.
+- Endpoints admin: `GET|POST /admin/discount-codes`, `PATCH /admin/discount-codes/:id`, `GET /admin/referrals`,
+  `POST /admin/plans/:id/versions/:versionId/discounts`, `POST /admin/plan-discounts/:id/cancel`; la configuración de
+  referidos va por `PATCH /admin/settings` (`referral*`).
 
 **Ingresos y métricas** (inicio y `/estadisticas` del panel admin): ingresos = suma de `amount_confirmed` de pagos aprobados;
 MRR = precios mensuales de las versiones contratadas de suscripciones de pago activas; ARPU = MRR / negocios que pagan;

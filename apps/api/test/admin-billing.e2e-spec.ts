@@ -7,6 +7,7 @@ import { encryptBackup, packBackup } from './../src/admin/backups/backup-format.
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
 import { generateToken, sha256 } from './../src/common/crypto.js';
+import { DEFAULT_TIMEZONE, formatLocalDate, localDateOf } from './../src/common/zoned-time.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { ownerPrisma, testModule, verifyPending } from './support/db.js';
 
@@ -372,5 +373,68 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     expect(JSON.stringify(stats.usage)).not.toMatch(/total|profit|amount/i);
     const audit = (await admin.a.get('/admin/audit?action=PAYMENT_APPROVED').expect(200)).body;
     expect(audit.items[0].actor).toMatchObject({ name: 'admin Equipo' });
+  });
+  it('applies scheduled discounts, discount codes and referrals: the largest wins and the referrer earns days', async () => {
+    const basico = await prisma.plan.findUniqueOrThrow({ where: { code: 'basico' } });
+    const pro = await prisma.plan.findUniqueOrThrow({ where: { code: 'pro' } });
+    const current = await prisma.planVersion.findFirstOrThrow({ where: { planId: basico.id }, orderBy: { version: 'desc' } });
+    const today = formatLocalDate(localDateOf(new Date(), DEFAULT_TIMEZONE));
+    const later = formatLocalDate(localDateOf(new Date(Date.now() + 10 * DAY), DEFAULT_TIMEZONE));
+    const support = await staff('descsoporte', 'SUPPORT');
+    const promo = { kind: 'PERCENT', value: 20, label: 'Promo e2e', startsOn: today, endsOn: later };
+    await support.a.post(`/admin/plans/${basico.id}/versions/${current.id}/discounts`).send(promo).expect(403);
+    expect((await admin.a.post(`/admin/plans/${basico.id}/versions/${current.id}/discounts`).send({ ...promo, value: 100 }).expect(400)).body.message).toMatch(/99/);
+    const scheduled = (await admin.a.post(`/admin/plans/${basico.id}/versions/${current.id}/discounts`).send(promo).expect(201)).body as { id: string };
+    const code = `E2E${run}`.toUpperCase().slice(0, 30);
+    try {
+      const plans = (await agent().get('/plans').expect(200)).body as { code: string; promo: { priceCents: number; label: string } | null }[];
+      expect(plans.find((p) => p.code === 'basico')?.promo).toMatchObject({ priceCents: basico.priceCents - Math.round(basico.priceCents * 0.2), label: 'Promo e2e' });
+
+      await admin.a.post('/admin/discount-codes').send({ code: code.toLowerCase(), kind: 'AMOUNT', value: 1500, maxPayments: 2, maxRedemptions: 1 }).expect(201);
+      expect((await admin.a.post('/admin/discount-codes').send({ code, kind: 'AMOUNT', value: 1500 }).expect(409)).body.code).toBe('DISCOUNT_CODE_TAKEN');
+      const shopA = await store('descuento');
+      const shopB = await store('sincupo');
+      await shopA.a.post('/subscription/discounts/redeem').send({ code: code.toLowerCase() }).expect(200);
+      expect((await shopA.a.post('/subscription/discounts/redeem').send({ code }).expect(400)).body.message).toMatch(/Ya usaste/);
+      expect((await shopB.a.post('/subscription/discounts/redeem').send({ code }).expect(400)).body.message).toMatch(/límite/);
+      expect((await shopB.a.post('/subscription/discounts/redeem').send({ code: 'NOEXISTE' }).expect(400)).body.code).toBe('DISCOUNT_CODE_INVALID');
+
+      const best = Math.max(Math.round(basico.priceCents * 0.2), Math.min(1500, basico.priceCents - 100));
+      const paid = await payment(shopA.a, 'basico');
+      const detail = (await shopA.a.get(`/subscription/payment-requests/${paid.id}`).expect(200)).body;
+      expect(detail).toMatchObject({ amountExpected: ((basico.priceCents - best) / 100).toFixed(2), listAmount: (basico.priceCents / 100).toFixed(2) });
+      await prisma.planVersion.update({ where: { id: current.id }, data: { paymentQrKey: 'platform/payments/qr-version-e2e' } });
+      expect((await shopA.a.get(`/subscription/payment-info?request=${paid.id}`).expect(200)).body.qrImageUrl ?? '').not.toContain('qr-version-e2e');
+      await prisma.planVersion.update({ where: { id: current.id }, data: { paymentQrKey: null } });
+      await admin.a.post(`/admin/payments/${paid.id}/approve`).send({ amountVerified: true }).expect(200);
+      const period = await prisma.subscriptionPeriod.findUniqueOrThrow({ where: { paymentRequestId: paid.id } });
+      expect(period.amount.toFixed(2)).toBe(detail.amountExpected);
+      if (best === 1500) expect(await prisma.tenantDiscount.findFirstOrThrow({ where: { tenantId: shopA.tenantId } })).toMatchObject({ paymentsLeft: 1, usedPayments: 1 });
+
+      await admin.a.patch('/admin/settings').send({ referralEnabled: true, referralDiscountKind: 'PERCENT', referralDiscountValue: 50, referralPayments: 1, referralRewardDays: 30 }).expect(200);
+      const mine = (await shopA.a.get('/subscription/discounts').expect(200)).body;
+      expect(mine).toMatchObject({ canUseReferral: false, referral: { discount: '50 %', rewardDays: 30, invited: 0 } });
+      const referralCode = mine.referral.code as string;
+      expect((await shopA.a.post('/subscription/discounts/redeem').send({ code: referralCode }).expect(400)).body.message).toMatch(/propio/);
+      const shopC = await store('invitada');
+      await shopC.a.post('/subscription/discounts/redeem').send({ code: referralCode.toLowerCase() }).expect(200);
+      expect((await shopC.a.post('/subscription/discounts/redeem').send({ code: referralCode }).expect(400)).body.message).toMatch(/invitación/);
+      const before = (await prisma.subscription.findUniqueOrThrow({ where: { tenantId: shopA.tenantId } })).currentPeriodEnd;
+      const invitedPayment = await payment(shopC.a, 'pro');
+      expect(invitedPayment.amountExpected).toBe((Math.round(pro.priceCents / 2) / 100).toFixed(2));
+      await admin.a.post(`/admin/payments/${invitedPayment.id}/approve`).send({ amountVerified: true }).expect(200);
+      const after = (await prisma.subscription.findUniqueOrThrow({ where: { tenantId: shopA.tenantId } })).currentPeriodEnd;
+      expect(after.getTime() - before.getTime()).toBe(30 * DAY);
+      expect(await prisma.notification.count({ where: { tenantId: shopA.tenantId, type: 'REFERRAL_REWARDED' } })).toBe(1);
+      expect((await shopA.a.get('/subscription/discounts').expect(200)).body.referral).toMatchObject({ invited: 1, rewarded: 1 });
+      expect((await admin.a.get('/admin/referrals').expect(200)).body[0]).toMatchObject({ referrerRewardDays: 30, referrer: { id: shopA.tenantId } });
+      const listed = (await admin.a.get('/admin/discount-codes').expect(200)).body as { code: string; redemptions: number }[];
+      expect(listed.find((c) => c.code === code)).toMatchObject({ redemptions: 1 });
+    } finally {
+      await admin.a.post(`/admin/plan-discounts/${scheduled.id}/cancel`).expect(201);
+      await admin.a.patch('/admin/settings').send({ referralEnabled: false }).expect(200);
+    }
+    const plans = (await agent().get('/plans').expect(200)).body as { code: string; promo: unknown }[];
+    expect(plans.find((p) => p.code === 'basico')?.promo).toBeNull();
   });
 });

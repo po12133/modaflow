@@ -4,18 +4,19 @@ import { PageHeader } from "@/components/dashboard/common";
 import { PlanCards } from "@/components/plans/plan-cards";
 import { PlansTable } from "@/components/plans/plans-table";
 import { CurrentPlanCard } from "@/components/subscription/current-plan-card";
+import { DiscountsCard } from "@/components/subscription/discounts-card";
 import { PayPlanButton } from "@/components/subscription/pay-plan-button";
 import { PaymentHistory } from "@/components/subscription/payment-history";
 import { UsageCard } from "@/components/subscription/usage-card";
 import { getDashboardContext, getPlans } from "@/lib/dal";
-import { getPaymentInfo, getPaymentRequests, getSubscriptionPeriods } from "@/services/billing";
+import { getDiscounts, getPaymentInfo, getPaymentRequests, getSubscriptionPeriods } from "@/services/billing";
 
 export const metadata: Metadata = { title: "Suscripción" };
 
 export const instant = false;
 
 export default async function SubscriptionPage() {
-  const [{ me, subscription: sub }, plans, info, payments, periods] = await Promise.all([getDashboardContext(), getPlans(), getPaymentInfo(), getPaymentRequests(), getSubscriptionPeriods()]);
+  const [{ me, subscription: sub }, plans, info, payments, periods, discounts] = await Promise.all([getDashboardContext(), getPlans(), getPaymentInfo(), getPaymentRequests(), getSubscriptionPeriods(), getDiscounts()]);
   const pending = payments.find((p) => p.status === "PENDING");
   const isOwner = me.membership.role === "OWNER";
   const canPay = isOwner && sub.status !== "SUSPENDED" && !pending;
@@ -32,6 +33,7 @@ export default async function SubscriptionPage() {
           {pending.submittedAt ? `Tu comprobante para el plan ${pending.toPlan.name} está en revisión.` : `Tienes un pago pendiente para el plan ${pending.toPlan.name}. Toca para completarlo.`}
         </Link>
       )}
+      <DiscountsCard view={discounts} isOwner={isOwner} />
       <section aria-labelledby="plans-title" className="grid gap-4">
         <h2 id="plans-title" className="text-lg font-extrabold">Planes</h2>
         <PlanCards

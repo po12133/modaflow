@@ -1,10 +1,11 @@
-import { BarChart3, DatabaseBackup, Gauge, Bell, Building2, ClipboardList, CreditCard, LayoutDashboard, Layers, Mail, Receipt, Settings, Tags, UserCog, Users, Wallet, type LucideIcon } from "lucide-react";
+import { BarChart3, DatabaseBackup, Gauge, Bell, Building2, ClipboardList, CreditCard, LayoutDashboard, Layers, Mail, Percent, Receipt, Settings, Tags, UserCog, Users, Wallet, type LucideIcon } from "lucide-react";
 
 export const ADMIN_NAV: [string, string, LucideIcon][] = [
   ["/", "Dashboard", LayoutDashboard],
   ["/negocios", "Negocios", Building2],
   ["/usuarios", "Usuarios", Users],
   ["/planes", "Planes", Layers],
+  ["/descuentos", "Descuentos", Percent],
   ["/categorias", "Categorías", Tags],
   ["/suscripciones", "Suscripciones", CreditCard],
   ["/pagos", "Pagos", Receipt],
@@ -46,4 +47,5 @@ export const HISTORY_LABELS: Record<string, string> = {
   REACTIVATED: "Reactivación",
   CANCELED: "Cancelación",
   EXPIRED: "Vencimiento",
+  REFERRAL_REWARDED: "Días gratis por invitación",
 };

@@ -40,9 +40,12 @@ import { ExpenseBillsService } from './expenses/expense-bills.service.js';
 import { AdminEmailsController } from './emails/admin-emails.controller.js';
 import { AdminEmailsService } from './emails/admin-emails.service.js';
 import { MailModule } from '../mail/mail.module.js';
+import { AdminDiscountCodesService } from './discounts/admin-discount-codes.service.js';
+import { AdminDiscountsController } from './discounts/admin-discounts.controller.js';
+import { AdminPlanDiscountsService } from './discounts/admin-plan-discounts.service.js';
 @Module({
   imports: [AuditModule, AdminBillingModule, NotificationsCoreModule, MailModule],
-  controllers: [AdminConsumptionController, AdminOverviewController, AdminAccountsController, AdminBillingController, AdminPaymentQrController, AdminBackupsController, AdminStaffController, AdminIntegrationsController, AdminCategoriesController, AdminExpensesController, AdminRemindersController, AdminEmailsController],
-  providers: [AdminEmailsService, BackupsService, BackupRestoreService, AdminConsumptionService, AdminCategoriesService, AdminExpensesService, ExpenseReceiptsService, ExpenseRemindersService, ExpenseBillsService, QrRemindersService, AiCreditsService, StaffRolesGuard, SubscriptionExpiryService, AdminDashboardService, AdminStatsService, AdminTenantsService, AdminUsersService, AdminPlansService, AdminPlanVersionsService, PriceNoticesService, AdminSubscriptionsService, AdminStaffService, AdminIntegrationsService, PasswordService],
+  controllers: [AdminConsumptionController, AdminOverviewController, AdminAccountsController, AdminBillingController, AdminPaymentQrController, AdminBackupsController, AdminStaffController, AdminIntegrationsController, AdminCategoriesController, AdminExpensesController, AdminRemindersController, AdminEmailsController, AdminDiscountsController],
+  providers: [AdminDiscountCodesService, AdminPlanDiscountsService, AdminEmailsService, BackupsService, BackupRestoreService, AdminConsumptionService, AdminCategoriesService, AdminExpensesService, ExpenseReceiptsService, ExpenseRemindersService, ExpenseBillsService, QrRemindersService, AiCreditsService, StaffRolesGuard, SubscriptionExpiryService, AdminDashboardService, AdminStatsService, AdminTenantsService, AdminUsersService, AdminPlansService, AdminPlanVersionsService, PriceNoticesService, AdminSubscriptionsService, AdminStaffService, AdminIntegrationsService, PasswordService],
 })
 export class AdminModule {}

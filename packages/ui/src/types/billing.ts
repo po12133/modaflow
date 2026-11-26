@@ -20,6 +20,8 @@ export interface PaymentRequest {
   method: PlatformMethod | null;
   amountExpected: string | null;
   amountConfirmed: string | null;
+  listAmount: string | null;
+  discountLabel: string | null;
   hasReceipt: boolean;
   receiptUrl: string | null;
   receiptUploadedAt: string | null;
@@ -30,6 +32,24 @@ export interface PaymentRequest {
   toPlan: { code: string; name: string };
   fromPlan: { name: string };
   period: { kind: PeriodKind; periodStart: string; periodEnd: string } | null;
+}
+
+export interface DiscountGrant {
+  id: string;
+  source: "CODE" | "REFERRAL";
+  label: string;
+  description: string | null;
+  terms: string;
+  planName: string | null;
+  paymentsLeft: number | null;
+  usedPayments: number;
+  createdAt: string;
+}
+
+export interface DiscountsView {
+  referral: { code: string; discount: string; payments: number; rewardDays: number; invited: number; rewarded: number } | null;
+  canUseReferral: boolean;
+  grants: DiscountGrant[];
 }
 
 export interface SubscriptionPeriodRow {

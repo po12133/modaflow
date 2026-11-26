@@ -10,6 +10,7 @@ import { StorageService } from '../storage/storage.service.js';
 import { effectiveStatus } from '../subscriptions/entitlement-rules.js';
 import type { CreatePaymentRequestDto } from './dto/payments.dto.js';
 import { DEFAULT_TIMEZONE, formatLocalDate, localDateOf } from '../common/zoned-time.js';
+import { quoteFor } from './discount-quote.js';
 import { chargeableVersion, latestVersion } from './plan-versions.js';
 import { PaymentInfoService } from './payment-info.service.js';
 
@@ -19,6 +20,8 @@ export const PAYMENT_SELECT = {
   method: true,
   amountExpected: true,
   amountConfirmed: true,
+  listAmount: true,
+  discountLabel: true,
   receiptKey: true,
   receiptUploadedAt: true,
   submittedAt: true,
@@ -47,6 +50,7 @@ export class PaymentRequestsService {
       ...rest,
       amountExpected: rest.amountExpected?.toFixed(2) ?? null,
       amountConfirmed: rest.amountConfirmed?.toFixed(2) ?? null,
+      listAmount: rest.listAmount?.toFixed(2) ?? null,
       hasReceipt: Boolean(receiptKey),
       receiptUrl: receiptKey ? await this.storage.privateFileUrl(imageKeys(receiptKey).main).catch(() => null) : null,
     };
@@ -72,6 +76,8 @@ export class PaymentRequestsService {
       const row = await this.prisma.$transaction(async (tx) => {
         const today = formatLocalDate(localDateOf(new Date(), DEFAULT_TIMEZONE));
         const version = chargeableVersion(sub.planVersion, plan.id, await latestVersion(tx, plan.id), today);
+        const quote = await quoteFor(tx, tenantId, version, today);
+        const d = quote.discount;
         return tx.planChangeRequest.create({
           data: {
             tenantId,
@@ -79,8 +85,9 @@ export class PaymentRequestsService {
             fromPlanId: sub.planId,
             toPlanId: plan.id,
             planVersionId: version.id,
-            amountExpected: fromCents(version.priceCents),
+            amountExpected: fromCents(quote.amountCents),
             method: dto.method,
+            ...(d ? { listAmount: fromCents(quote.listCents), discountSource: d.source, discountLabel: d.label, planDiscountId: d.planDiscountId ?? null, tenantDiscountId: d.tenantDiscountId ?? null } : {}),
           },
           select: PAYMENT_SELECT,
         });

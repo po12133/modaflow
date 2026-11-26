@@ -1,0 +1,35 @@
+import type { Prisma } from '../generated/prisma/client.js';
+import { bestQuote, grantApplies, type DiscountCandidate, type Quote } from './discount-rules.js';
+
+type Db = Prisma.TransactionClient;
+
+export interface QuotedVersion {
+  id: string;
+  planId: string;
+  priceCents: number;
+  supersededAt: Date | null;
+}
+
+export const REFERRAL_LABEL = 'Descuento por invitación';
+export const codeLabel = (code: string) => `Código ${code}`;
+
+/** Price to charge a shop for a version today: scheduled discounts only while the version is the current one. */
+export async function quoteFor(db: Db, tenantId: string, version: QuotedVersion, today: string): Promise<Quote> {
+  const day = new Date(`${today}T00:00:00Z`);
+  const [scheduled, grants] = await Promise.all([
+    version.supersededAt
+      ? Promise.resolve([])
+      : db.planDiscount.findMany({ where: { planVersionId: version.id, canceledAt: null, startsOn: { lte: day }, endsOn: { gte: day } }, select: { id: true, kind: true, value: true, label: true } }),
+    db.tenantDiscount.findMany({
+      where: { tenantId, OR: [{ planId: null }, { planId: version.planId }] },
+      select: { id: true, source: true, kind: true, value: true, planId: true, paymentsLeft: true, discountCode: { select: { code: true } } },
+    }),
+  ]);
+  const candidates: DiscountCandidate[] = [
+    ...scheduled.map((d) => ({ source: 'SCHEDULED' as const, kind: d.kind, value: d.value, label: d.label, planDiscountId: d.id })),
+    ...grants
+      .filter((g) => grantApplies(g, version.planId))
+      .map((g) => ({ source: g.source, kind: g.kind, value: g.value, label: g.discountCode ? codeLabel(g.discountCode.code) : REFERRAL_LABEL, tenantDiscountId: g.id })),
+  ];
+  return bestQuote(version.priceCents, candidates);
+}

@@ -1,5 +1,5 @@
 import { STORE_TIMEZONES } from "@modaflow/ui/config/timezones";
-import type { PlanQr, PlatformSettingsView } from "@/types/admin";
+import type { PlatformSettingsView } from "@/types/admin";
 import { dialogField } from "./action-dialog";
 import { PaymentQrs } from "./payment-qrs";
 import { SettingsForm } from "./settings-form";
@@ -11,7 +11,7 @@ const Check = ({ name, label, value }: { name: string; label: string; value: boo
   <label className="flex items-center gap-2 text-sm"><input type="checkbox" name={name} defaultChecked={value} className="size-5 accent-primary" />{label}</label>
 );
 
-export function SettingsPanel({ tab, s, canEdit, planQrs = [] }: { tab: string; s: PlatformSettingsView; canEdit: boolean; planQrs?: PlanQr[] }) {
+export function SettingsPanel({ tab, s, canEdit }: { tab: string; s: PlatformSettingsView; canEdit: boolean }) {
   if (tab === "suscripciones") {
     return (
       <SettingsForm section="subscriptions" disabled={!canEdit}>
@@ -35,7 +35,7 @@ export function SettingsPanel({ tab, s, canEdit, planQrs = [] }: { tab: string; 
           <Field label="Tipo de cuenta"><Input name="accountType" maxLength={40} defaultValue={s.accountType ?? ""} /></Field>
           <Field label="Instrucciones de pago"><Area name="paymentInstructions" maxLength={1000} defaultValue={s.paymentInstructions ?? ""} /></Field>
         </SettingsForm>
-        <PaymentQrs general={s.qrImageUrl} generalExpiresOn={s.qrExpiresOn} plans={planQrs} canEdit={canEdit} />
+        <PaymentQrs general={s.qrImageUrl} generalExpiresOn={s.qrExpiresOn} canEdit={canEdit} />
       </div>
     );
   }

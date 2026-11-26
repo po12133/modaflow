@@ -47,6 +47,8 @@ export function notificationTemplate(type: NotificationType, audience: 'TENANT' 
       return { title: 'Cambio en el precio de tu plan', body: `Tu plan ${d.planName} mantiene su precio de ${bs(d.amount)} hasta el ${d.date}. Las renovaciones después de esa fecha serán de ${bs(d.newAmount)}.`, link: subscription };
     case 'PRICE_CHANGE_REMINDER':
       return { title: 'Tu precio actual termina pronto', body: `El ${d.date} termina tu precio de ${bs(d.amount)} del plan ${d.planName}. Si renuevas hasta esa fecha lo conservas; después será de ${bs(d.newAmount)}.`, link: subscription };
+    case 'REFERRAL_REWARDED':
+      return { title: 'Ganaste días gratis', body: `${d.tenantName ?? 'Una tienda'} pagó su plan con tu código de invitación: sumamos ${d.days} días a tu plan ${d.planName}, ahora vence el ${d.date}.`, link: subscription };
     case 'SUBSCRIPTION_EXPIRED':
       return { title: 'Tu suscripción venció', body: `Tu plan ${d.planName} venció. Tus datos siguen guardados; renueva para volver a operar.`, link: subscription };
   }

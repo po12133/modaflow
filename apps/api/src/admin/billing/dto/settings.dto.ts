@@ -24,6 +24,11 @@ export class UpdatePlatformSettingsDto {
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @TrimToNull() @IsString() @MaxLength(40) accountType?: string | null;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @TrimToNull() @IsString() @MaxLength(1000) paymentInstructions?: string | null;
   @ApiPropertyOptional({ type: [String] }) @IsOptional() @IsArray() @ArrayMaxSize(10) @IsEmail({}, { each: true }) notificationEmails?: string[];
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() referralEnabled?: boolean;
+  @ApiPropertyOptional({ enum: ['PERCENT', 'AMOUNT'] }) @IsOptional() @IsIn(['PERCENT', 'AMOUNT']) referralDiscountKind?: 'PERCENT' | 'AMOUNT';
+  @ApiPropertyOptional({ description: 'Porcentaje (1-99) o centavos, según referralDiscountKind' }) @IsOptional() @IsInt() @Min(1) @Max(10_000_000) referralDiscountValue?: number;
+  @ApiPropertyOptional({ minimum: 1, maximum: 24, description: 'Pagos con descuento para la tienda invitada' }) @IsOptional() @IsInt() @Min(1) @Max(24) referralPayments?: number;
+  @ApiPropertyOptional({ minimum: 0, maximum: 365, description: 'Días gratis para la tienda que invitó' }) @IsOptional() @IsInt() @Min(0) @Max(365) referralRewardDays?: number;
 }
 
 export class QrExpiryDto {

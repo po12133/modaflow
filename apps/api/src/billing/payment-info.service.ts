@@ -3,6 +3,7 @@ import { imageKeys } from '../images/image-processing.js';
 import { DEFAULT_TIMEZONE, formatLocalDate, localDateOf } from '../common/zoned-time.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
+import { quoteFor } from './discount-quote.js';
 import { chargeableVersion, latestVersion } from './plan-versions.js';
 import { qrUsable } from './qr-validity.js';
 
@@ -45,8 +46,9 @@ export class PaymentInfoService {
     if (requestId) {
       const request = await this.prisma.planChangeRequest.findFirst({
         where: { id: requestId, tenantId },
-        select: { planVersion: { select: { paymentQrKey: true, paymentQrExpiresOn: true } }, toPlan: { select: { code: true } } },
+        select: { discountSource: true, planVersion: { select: { paymentQrKey: true, paymentQrExpiresOn: true } }, toPlan: { select: { code: true } } },
       });
+      if (request?.discountSource) return null;
       if (request?.planVersion) return request.planVersion;
       planCode = request?.toPlan.code;
     }
@@ -57,6 +59,7 @@ export class PaymentInfoService {
     ]);
     if (!plan) return null;
     const today = formatLocalDate(localDateOf(new Date(), DEFAULT_TIMEZONE));
-    return chargeableVersion(sub?.planVersion ?? null, plan.id, await latestVersion(this.prisma, plan.id), today);
+    const version = chargeableVersion(sub?.planVersion ?? null, plan.id, await latestVersion(this.prisma, plan.id), today);
+    return (await quoteFor(this.prisma, tenantId, version, today)).discount ? null : version;
   }
 }

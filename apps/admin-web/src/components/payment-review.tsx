@@ -21,6 +21,7 @@ export function PaymentReview({ payment, canReview }: { payment: AdminPaymentDet
         <Panel title="Solicitud">
           <dl className="grid gap-1.5 text-sm">
             <div className="flex justify-between"><dt>Importe esperado</dt><dd className="text-lg font-extrabold">{payment.amountExpected ? formatMoney(payment.amountExpected) : "—"}</dd></div>
+            {payment.listAmount && <div className="flex justify-between"><dt>Descuento</dt><dd>{payment.discountLabel} · precio {formatMoney(payment.listAmount)}</dd></div>}
             <div className="flex justify-between"><dt>Plan</dt><dd>{payment.fromPlan.name} → <b>{payment.toPlan.name}</b>{payment.planVersion ? ` (${payment.planVersion.code})` : ""}</dd></div>
             <div className="flex justify-between"><dt>Método</dt><dd>{payment.method ? METHOD_LABELS[payment.method] : "—"}</dd></div>
             <div className="flex justify-between"><dt>Solicitado por</dt><dd>{payment.requestedBy.name}</dd></div>

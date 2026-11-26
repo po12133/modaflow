@@ -8,6 +8,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { localDateStart } from '../../sales/sale-dates.js';
 import { StorageService } from '../../storage/storage.service.js';
 import type { ListPaymentsQueryDto } from './dto/payment-review.dto.js';
+import { DiscountUsageService } from './discount-usage.service.js';
 import { SubscriptionLifecycleService } from './subscription-lifecycle.service.js';
 
 const dateText = (d: Date) => new Intl.DateTimeFormat('es-BO', { dateStyle: 'long', timeZone: 'America/La_Paz' }).format(d);
@@ -20,6 +21,7 @@ export class PaymentReviewService {
     private readonly lifecycle: SubscriptionLifecycleService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
+    private readonly discounts: DiscountUsageService,
   ) {}
 
   async list(q: ListPaymentsQueryDto) {
@@ -38,7 +40,7 @@ export class PaymentReviewService {
         orderBy: [{ status: 'asc' }, { submittedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
-        select: { id: true, status: true, method: true, amountExpected: true, amountConfirmed: true, submittedAt: true, createdAt: true, reviewedAt: true, receiptKey: true, tenant: { select: { id: true, name: true } }, toPlan: { select: { name: true } } },
+        select: { id: true, status: true, method: true, amountExpected: true, amountConfirmed: true, discountLabel: true, submittedAt: true, createdAt: true, reviewedAt: true, receiptKey: true, tenant: { select: { id: true, name: true } }, toPlan: { select: { name: true } } },
       }),
       this.prisma.planChangeRequest.count({ where }),
       this.prisma.planChangeRequest.count({ where: { status: 'PENDING', submittedAt: { not: null } } }),
@@ -66,6 +68,7 @@ export class PaymentReviewService {
       ...rest,
       amountExpected: rest.amountExpected?.toFixed(2) ?? null,
       amountConfirmed: rest.amountConfirmed?.toFixed(2) ?? null,
+      listAmount: rest.listAmount?.toFixed(2) ?? null,
       period: rest.period ? { ...rest.period, amount: rest.period.amount.toFixed(2) } : null,
       receiptUrl: receiptKey ? await this.storage.privateFileUrl(imageKeys(receiptKey).main).catch(() => null) : null,
     };
@@ -84,8 +87,9 @@ export class PaymentReviewService {
         data: { status: 'APPROVED', reviewedById: actorId, reviewedAt: now, reviewNote: note, amountConfirmed: request.amountExpected },
       });
       const { period, previous } = await this.lifecycle.applyPayment(tx, approved, actorId, now);
+      const referral = await this.discounts.onApproved(tx, approved, actorId, now);
       await this.audit.record(
-        { actorId, action: 'PAYMENT_APPROVED', entityType: 'PaymentRequest', entityId: id, before: { requestStatus: 'PENDING', subscriptionStatus: previous.status, planId: previous.planId, currentPeriodEnd: previous.currentPeriodEnd }, after: { status: 'APPROVED', amountConfirmed: approved.amountConfirmed?.toFixed(2), periodKind: period.kind, periodStart: period.periodStart, periodEnd: period.periodEnd }, reason: note, ip },
+        { actorId, action: 'PAYMENT_APPROVED', entityType: 'PaymentRequest', entityId: id, before: { requestStatus: 'PENDING', subscriptionStatus: previous.status, planId: previous.planId, currentPeriodEnd: previous.currentPeriodEnd }, after: { status: 'APPROVED', amountConfirmed: approved.amountConfirmed?.toFixed(2), periodKind: period.kind, periodStart: period.periodStart, periodEnd: period.periodEnd, discount: approved.discountLabel, referral }, reason: note, ip },
         tx,
       );
       const data = { planName: request.toPlan.name, amount: approved.amountConfirmed?.toFixed(2), date: dateText(period.periodEnd) };

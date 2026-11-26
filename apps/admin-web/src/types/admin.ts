@@ -1,4 +1,5 @@
 import type { Paginated, SubscriptionStatus } from "@modaflow/ui/types/common";
+import type { PlanDiscountRow, ReferralSettings } from "./discounts";
 import type { PaymentStatus, PeriodKind, PlatformMethod } from "@modaflow/ui/types/billing";
 
 export type StaffRole = "SUPERADMIN" | "SUPPORT";
@@ -122,6 +123,7 @@ export interface AdminPlanVersion {
   createdAt: string;
   createdBy: { name: string } | null;
   _count: { subscriptions: number };
+  discounts: PlanDiscountRow[];
 }
 
 export interface AdminSubscriptionRow {
@@ -161,6 +163,8 @@ export interface AdminPaymentDetail extends Omit<AdminPaymentRow, "hasReceipt" |
   requestedBy: { name: string; email: string };
   reviewedBy: { name: string } | null;
   planVersion: { version: number; code: string; priceCents: number; honoredUntil: string | null; supersededAt: string | null } | null;
+  listAmount: string | null;
+  discountLabel: string | null;
   period: { kind: PeriodKind; periodStart: string; periodEnd: string; amount: string } | null;
 }
 
@@ -177,7 +181,7 @@ export interface AuditRow {
   actor: { id: string; name: string; email: string } | null;
 }
 
-export interface PlatformSettingsView {
+export interface PlatformSettingsView extends ReferralSettings {
   platformName: string;
   contactEmail: string | null;
   supportWhatsapp: string | null;

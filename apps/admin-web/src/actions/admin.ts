@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import type { ActionResult } from "@modaflow/ui/types/actions";
+import { referralBody } from "@/lib/referral-form";
 import { check, mutate, reason, text, uuid } from "@/lib/actions";
 import { invalidPrice, planBody } from "@/lib/plan-form";
 
@@ -67,6 +68,7 @@ export async function updateSettingsAction(section: string, form: FormData): Pro
     subscriptions: { trialDays: int("trialDays"), renewalNoticeDays: int("renewalNoticeDays"), priceNoticeDays: int("priceNoticeDays"), dataRetentionDays: int("dataRetentionDays"), renewalPolicy: opt("renewalPolicy") },
     payments: { qrEnabled: bool("qrEnabled"), transferEnabled: bool("transferEnabled"), accountHolder: opt("accountHolder"), bankName: opt("bankName"), accountNumber: opt("accountNumber"), accountType: opt("accountType"), paymentInstructions: opt("paymentInstructions") },
     notifications: { notificationEmails: text(form, "notificationEmails").split(/[\s,;]+/).map((e) => e.trim()).filter(Boolean) },
+    referrals: referralBody(form),
   };
   const body = bodies[section];
   if (!body) return { ok: false, message: "Sección no válida." };

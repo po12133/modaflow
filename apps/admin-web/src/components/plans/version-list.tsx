@@ -2,8 +2,11 @@ import { formatDate, formatMoney } from "@modaflow/ui/lib/format";
 import { cn } from "@modaflow/ui/lib/utils";
 import { setVersionHonorAction } from "@/actions/plan-versions";
 import { ActionDialog } from "@/components/action-dialog";
-import type { AdminPlanVersion } from "@/types/admin";
+import type { AdminPlanVersion, PlanQr } from "@/types/admin";
 import { KeepPriceFields } from "./keep-price-fields";
+import { PlanDiscountDialog } from "./plan-discount-dialog";
+import { VersionDiscounts } from "./version-discounts";
+import { VersionQrDialog } from "./version-qr-dialog";
 
 function stateText(v: AdminPlanVersion, today: string) {
   if (!v.supersededAt) return { text: "Vigente: precio para nuevas contrataciones", tone: "text-primary" };
@@ -15,16 +18,18 @@ function stateText(v: AdminPlanVersion, today: string) {
 interface Props {
   planId: string;
   versions: AdminPlanVersion[];
+  qrs: Map<string, PlanQr>;
   today: string;
   noticeDays: number;
   canEdit: boolean;
 }
 
-export function VersionList({ planId, versions, today, noticeDays, canEdit }: Props) {
+export function VersionList({ planId, versions, qrs, today, noticeDays, canEdit }: Props) {
   return (
     <ul className="grid gap-2">
       {versions.map((v) => {
         const s = stateText(v, today);
+        const qr = qrs.get(v.id);
         return (
           <li key={v.id} className="flex flex-wrap items-center gap-3 rounded-xl border px-3 py-2">
             <div className="grid min-w-0 flex-1 gap-0.5">
@@ -32,10 +37,14 @@ export function VersionList({ planId, versions, today, noticeDays, canEdit }: Pr
                 <span className="font-mono text-xs">{v.code}</span> · {formatMoney(v.priceCents / 100)} · {v._count.subscriptions} tiendas
               </span>
               <span className={cn("text-xs font-bold", s.tone)}>{s.text}</span>
+              {qr?.isChargeable && <span className="text-xs text-muted-foreground">{qr.qrImageUrl ? `QR propio${qr.qrExpiresOn ? ` · vence el ${qr.qrExpiresOn}` : ""}` : "Sin QR propio: se muestra el QR general"}</span>}
+              <VersionDiscounts discounts={v.discounts} priceCents={v.priceCents} today={today} canEdit={canEdit} />
               <span className="text-xs text-muted-foreground">
                 Creada el {formatDate(v.createdAt)}{v.createdBy ? ` por ${v.createdBy.name}` : ""} · {v.maxProducts} productos · {v.aiAnalysesLimit} IA · {v.maxUsers} usuarios
               </span>
             </div>
+            {canEdit && !v.supersededAt && v.priceCents > 0 && <PlanDiscountDialog planId={planId} versionId={v.id} code={v.code} today={today} />}
+            {canEdit && qr && <VersionQrDialog version={qr} />}
             {canEdit && v.supersededAt && (
               <ActionDialog
                 trigger="Cambiar"

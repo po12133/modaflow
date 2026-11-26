@@ -1,0 +1,54 @@
+import { bestQuote, codeProblem, discountCents, grantApplies, inWindow, normalizeCode, termsText, validTerms } from './discount-rules.js';
+
+const d = (v: string) => new Date(`${v}T00:00:00Z`);
+
+describe('discount rules', () => {
+  it('computes percent and fixed discounts, keeping a minimum charge', () => {
+    expect(discountCents(6900, { kind: 'PERCENT', value: 20 })).toBe(1380);
+    expect(discountCents(6900, { kind: 'AMOUNT', value: 1000 })).toBe(1000);
+    expect(discountCents(6900, { kind: 'AMOUNT', value: 9000 })).toBe(6800);
+    expect(discountCents(6900, { kind: 'PERCENT', value: 150 })).toBe(6800);
+    expect(discountCents(69000, { kind: 'PERCENT', value: 150 })).toBe(68310);
+    expect(discountCents(80, { kind: 'PERCENT', value: 50 })).toBe(0);
+  });
+
+  it('applies only the largest discount', () => {
+    const q = bestQuote(6900, [
+      { source: 'SCHEDULED', kind: 'PERCENT', value: 10, label: 'Promo' },
+      { source: 'CODE', kind: 'AMOUNT', value: 1500, label: 'Código X' },
+      { source: 'REFERRAL', kind: 'PERCENT', value: 20, label: 'Invitación' },
+    ]);
+    expect(q).toMatchObject({ listCents: 6900, amountCents: 5400, discount: { source: 'CODE', cents: 1500 } });
+    expect(bestQuote(6900, [])).toEqual({ listCents: 6900, amountCents: 6900, discount: null });
+  });
+
+  it('checks date windows inclusively', () => {
+    expect(inWindow({ startsOn: d('2026-12-01'), endsOn: d('2026-12-31') }, '2026-12-31')).toBe(true);
+    expect(inWindow({ startsOn: d('2026-12-01'), endsOn: d('2026-12-31') }, '2026-11-30')).toBe(false);
+    expect(inWindow({ startsOn: null, endsOn: null }, '2030-01-01')).toBe(true);
+  });
+
+  it('uses a grant only for its plan and while it has payments left', () => {
+    expect(grantApplies({ planId: null, paymentsLeft: null }, 'p')).toBe(true);
+    expect(grantApplies({ planId: 'q', paymentsLeft: 3 }, 'p')).toBe(false);
+    expect(grantApplies({ planId: 'p', paymentsLeft: 0 }, 'p')).toBe(false);
+  });
+
+  it('explains why a code cannot be redeemed', () => {
+    const code = { isActive: true, maxRedemptions: 2, startsOn: d('2026-12-01'), endsOn: d('2026-12-31') };
+    expect(codeProblem(code, 0, '2026-12-10')).toBeNull();
+    expect(codeProblem(code, 2, '2026-12-10')).toMatch(/límite/);
+    expect(codeProblem(code, 0, '2027-01-01')).toMatch(/venció/);
+    expect(codeProblem(code, 0, '2026-11-01')).toMatch(/desde/);
+    expect(codeProblem({ ...code, isActive: false }, 0, '2026-12-10')).toMatch(/disponible/);
+  });
+
+  it('formats and validates terms', () => {
+    expect(normalizeCode('  verano-26 ')).toBe('VERANO-26');
+    expect(termsText({ kind: 'PERCENT', value: 15 })).toBe('15 %');
+    expect(termsText({ kind: 'AMOUNT', value: 1050 })).toBe('Bs 10.50');
+    expect(validTerms({ kind: 'PERCENT', value: 100 })).toMatch(/99/);
+    expect(validTerms({ kind: 'AMOUNT', value: 0 })).toMatch(/mayor/);
+    expect(validTerms({ kind: 'AMOUNT', value: 500 })).toBeNull();
+  });
+});

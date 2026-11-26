@@ -63,6 +63,7 @@ export interface Plan {
     advancedManagement: boolean;
   };
   highlights: string[];
+  promo: { priceCents: number; label: string; endsOn: string } | null;
 }
 
 export interface LimitUsage {

@@ -8,6 +8,7 @@ import { StorageService } from '../../storage/storage.service.js';
 import type { UpdatePlatformSettingsDto } from './dto/settings.dto.js';
 import { isoDay, isRealDay } from '../../billing/qr-validity.js';
 import { AppError } from '../../common/app-error.js';
+import { MAX_PERCENT } from '../../billing/discount-rules.js';
 
 @Injectable()
 export class PlatformSettingsService {
@@ -28,6 +29,9 @@ export class PlatformSettingsService {
 
   async update(dto: UpdatePlatformSettingsDto, actorId: string, ip: string | null) {
     const before = await this.get();
+    const kind = dto.referralDiscountKind ?? before.referralDiscountKind;
+    const value = dto.referralDiscountValue ?? before.referralDiscountValue;
+    if (kind === 'PERCENT' && value > MAX_PERCENT) throw new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', `El porcentaje máximo es ${MAX_PERCENT} %.`, { errors: { referralDiscountValue: [`El porcentaje máximo es ${MAX_PERCENT} %.`] } });
     const data: Prisma.PlatformSettingsUpdateInput = Object.assign({ updatedById: actorId }, dto);
     const after = await this.prisma.platformSettings.update({ where: { id: 1 }, data });
     const changed = Object.keys(dto) as (keyof PlatformSettings)[];

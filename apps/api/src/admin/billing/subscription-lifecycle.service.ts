@@ -47,7 +47,7 @@ export class SubscriptionLifecycleService {
         kind: planned.kind,
         periodStart: planned.start,
         periodEnd: planned.end,
-        amount: fromCents(version.priceCents),
+        amount: request.amountExpected ?? fromCents(version.priceCents),
         paymentRequestId: request.id,
         createdById: actorId,
       },
