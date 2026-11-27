@@ -6,25 +6,8 @@ import { StorageService } from '../../storage/storage.service.js';
 import type { AdminEnvironmentVariables } from '../admin-env.js';
 import { AuditService } from '../audit/audit.service.js';
 import { backupFileName, decryptBackup, encryptBackup, packBackup, unpackBackup } from './backup-format.js';
+import { BACKUP_SELECT as SELECT, num, storageKeyFor } from './backup-records.js';
 import { pgDump, pgDumpVersion } from './backup-runner.js';
-
-const SELECT = {
-  id: true,
-  status: true,
-  source: true,
-  sizeBytes: true,
-  databaseBytes: true,
-  fileCount: true,
-  filesBytes: true,
-  errorMessage: true,
-  startedAt: true,
-  finishedAt: true,
-  storageKey: true,
-  createdByEmail: true,
-  createdBy: { select: { name: true, email: true } },
-} as const;
-const storageKeyFor = (id: string) => `backups/${id}.mfbackup`;
-const num = (v: bigint | null) => (v === null ? null : Number(v));
 
 @Injectable()
 export class BackupsService implements OnModuleInit {

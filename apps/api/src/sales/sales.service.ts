@@ -6,11 +6,10 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { EntitlementsService } from '../subscriptions/entitlements.service.js';
 import type { CancelSaleDto, CartDto, CreateSaleDto } from './dto.js';
 import { allocateGeneralDiscount, formatSaleNumber, fromCents, toCents } from './sale-math.js';
+import { nextSaleNumber } from './sale-numbering.js';
 import { assertUniqueVariants, changeFor, computeTotals, insufficientStock, previewIssues, saleNotFound, unavailable } from './sale-rules.js';
 import { type PricedLine, saleItemRows, totalsView } from './sale-views.js';
 import { SalesQueryService } from './sales-query.service.js';
-
-type Tx = Prisma.TransactionClient;
 
 export const SALE_CANCEL_ROLES = ['OWNER'] as const;
 
@@ -97,7 +96,7 @@ export class SalesService {
         const short = lines.find((line) => line.variant.stock < line.quantity);
         if (short) throw insufficientStock(short);
 
-        const number = await this.nextSaleNumber(tx, tenantId);
+        const number = await nextSaleNumber(tx, tenantId);
         const store = await tx.store.findFirst({ where: { tenantId }, orderBy: { createdAt: 'asc' }, select: { id: true } });
         if (!store) throw new AppError(HttpStatus.NOT_FOUND, 'STORE_NOT_FOUND', 'No se encontró la tienda.');
 
@@ -193,11 +192,5 @@ export class SalesService {
       });
     });
     return this.query.get(tenantId, id);
-  }
-
-  private async nextSaleNumber(tx: Tx, tenantId: string): Promise<number> {
-    const rows = await tx.$queryRaw<{ sale_seq: number }[]>`
-      UPDATE tenants SET sale_seq = sale_seq + 1 WHERE id = ${tenantId}::uuid RETURNING sale_seq`;
-    return rows[0]!.sale_seq;
   }
 }

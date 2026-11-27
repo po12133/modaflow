@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { EmailStatusBadge } from "@/components/emails/email-status-badge";
+import { EmailDetails } from "@/components/emails/email-details";
 import { ResendButton } from "@/components/emails/resend-button";
-import { formatDateTime } from "@modaflow/ui/lib/format";
 import { ApiError } from "@/lib/api";
 import { getMe } from "@/lib/dal";
 import { getEmailLog } from "@/services/admin";
@@ -33,54 +32,7 @@ export default async function EmailDetailPage({ params }: PageProps<"/correos/[i
         <h1 className="text-2xl font-extrabold tracking-tight">{email.label}</h1>
         {me?.role === "SUPERADMIN" && email.resendable && <ResendButton id={email.id} />}
       </div>
-      <dl className="grid gap-2 rounded-2xl border bg-card p-4 text-sm shadow-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-xs text-muted-foreground">Estado</dt>
-          <dd>
-            <EmailStatusBadge status={email.status} />
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs text-muted-foreground">Fecha</dt>
-          <dd>{formatDateTime(email.createdAt)}</dd>
-        </div>
-        <div className="sm:col-span-2">
-          <dt className="text-xs text-muted-foreground">Para</dt>
-          <dd className="break-all">{email.recipients.join(", ")}</dd>
-        </div>
-        {email.tenant && (
-          <div>
-            <dt className="text-xs text-muted-foreground">Negocio</dt>
-            <dd>
-              <Link href={`/negocios/${email.tenant.id}`} className="font-semibold text-primary hover:underline">
-                {email.tenant.name}
-              </Link>
-            </dd>
-          </div>
-        )}
-        {email.user && (
-          <div>
-            <dt className="text-xs text-muted-foreground">Usuario</dt>
-            <dd>
-              <Link href={`/usuarios/${email.user.id}`} className="font-semibold text-primary hover:underline">
-                {email.user.name}
-              </Link>
-            </dd>
-          </div>
-        )}
-        {email.staff && (
-          <div>
-            <dt className="text-xs text-muted-foreground">Reenviado por</dt>
-            <dd>{email.staff.name}</dd>
-          </div>
-        )}
-        {email.error && (
-          <div className="sm:col-span-2">
-            <dt className="text-xs text-muted-foreground">Error</dt>
-            <dd className="break-all font-semibold text-destructive">{email.error}</dd>
-          </div>
-        )}
-      </dl>
+      <EmailDetails email={email} />
       <div className="grid gap-2 rounded-2xl border bg-card p-4 shadow-sm">
         <b>{email.subject}</b>
         {email.body ? (

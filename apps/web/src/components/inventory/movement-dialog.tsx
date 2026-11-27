@@ -10,17 +10,8 @@ import { Label } from "@modaflow/ui/components/ui/label";
 import { variantLabel } from "@modaflow/ui/lib/format";
 import type { Variant } from "@/types";
 import { cn } from "@modaflow/ui/lib/utils";
+import { type MovementKind, MovementKindPicker } from "./movement-kind-picker";
 
-type Kind = "entry" | "exit" | "adjust_in" | "adjust_out";
-
-const KINDS: { value: Kind; label: string; admin?: boolean }[] = [
-  { value: "entry", label: "Entrada" },
-  { value: "exit", label: "Salida" },
-  { value: "adjust_in", label: "Ajuste +", admin: true },
-  { value: "adjust_out", label: "Ajuste −", admin: true },
-];
-
-/** Registers an inventory movement for one variant. Stock is never edited directly. */
 export function MovementDialog({
   variants,
   defaultVariantId,
@@ -31,13 +22,13 @@ export function MovementDialog({
 }: {
   variants: Variant[];
   defaultVariantId?: string;
-  defaultKind?: Kind;
+  defaultKind?: MovementKind;
   canAdjust: boolean;
   trigger: React.ReactNode;
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [kind, setKind] = useState<Kind>(defaultKind);
+  const [kind, setKind] = useState<MovementKind>(defaultKind);
   const [variantId, setVariantId] = useState(defaultVariantId ?? variants[0]?.id ?? "");
   const [quantity, setQuantity] = useState(1);
   const [reason, setReason] = useState("");
@@ -93,24 +84,7 @@ export function MovementDialog({
             <DialogDescription>Queda registrado en el historial con tu nombre y la fecha.</DialogDescription>
           </DialogHeader>
 
-          <div
-            className={cn("grid gap-1 rounded-xl bg-muted p-1", canAdjust ? "grid-cols-4" : "grid-cols-2")}
-            role="radiogroup"
-            aria-label="Tipo de movimiento"
-          >
-            {KINDS.filter((k) => canAdjust || !k.admin).map((k) => (
-              <button
-                key={k.value}
-                type="button"
-                role="radio"
-                aria-checked={kind === k.value}
-                onClick={() => setKind(k.value)}
-                className={cn("rounded-lg px-1 py-2 text-xs font-bold sm:text-sm", kind === k.value ? "bg-white text-violet-strong shadow-sm" : "text-ink-2")}
-              >
-                {k.label}
-              </button>
-            ))}
-          </div>
+          <MovementKindPicker value={kind} onChange={setKind} canAdjust={canAdjust} />
 
           {variants.length > 1 && (
             <div className="grid gap-1.5">

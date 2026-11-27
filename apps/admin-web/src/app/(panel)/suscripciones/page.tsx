@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { FilterBar, FilterField, filterField } from "@/components/filter-bar";
-import { SubscriptionBadge } from "@/components/status-badge";
+import { SubscriptionsTable } from "@/components/subscriptions/subscriptions-table";
 import { Pagination } from "@modaflow/ui/components/pagination";
-import { formatDate, formatMoney, STATUS_LABELS } from "@modaflow/ui/lib/format";
+import { STATUS_LABELS } from "@modaflow/ui/lib/format";
 import { searchParam as one } from "@modaflow/ui/lib/search-params";
 import { getAdminPlans, getAdminSubscriptions } from "@/services/admin";
 
@@ -43,41 +42,7 @@ export default async function SubscriptionsPage({ searchParams }: PageProps<"/su
           </select>
         </FilterField>
       </FilterBar>
-      <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
-        <table className="w-full min-w-[760px] text-sm">
-          <thead className="bg-muted/60 text-left text-xs text-muted-foreground">
-            <tr>
-              {["Negocio", "Plan", "Estado", "Inicio", "Vence", "Precio del periodo", "Último pago", "Próxima renovación"].map((h) => (
-                <th key={h} className="px-3 py-2.5 font-semibold">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {data.items.map((s) => (
-              <tr key={s.id} className="hover:bg-muted/40">
-                <td className="px-3 py-2.5 font-bold">
-                  <Link href={`/negocios/${s.tenant.id}`} className="text-primary hover:underline">
-                    {s.tenant.name}
-                  </Link>
-                </td>
-                <td className="px-3 py-2.5">{s.plan.name}</td>
-                <td className="px-3 py-2.5">
-                  <SubscriptionBadge status={s.effectiveStatus} />
-                </td>
-                <td className="px-3 py-2.5 whitespace-nowrap">{formatDate(s.startedAt)}</td>
-                <td className="px-3 py-2.5 whitespace-nowrap">{formatDate(s.currentPeriodEnd)}</td>
-                <td className="px-3 py-2.5">{s.periodPrice ? formatMoney(s.periodPrice) : "—"}</td>
-                <td className="px-3 py-2.5 whitespace-nowrap">
-                  {s.lastPayment ? `${formatMoney(s.lastPayment.amount)} · ${formatDate(s.lastPayment.date)}` : "—"}
-                </td>
-                <td className="px-3 py-2.5 whitespace-nowrap">{s.nextRenewal ? formatDate(s.nextRenewal) : "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <SubscriptionsTable items={data.items} />
       <Pagination basePath="/suscripciones" params={f} page={data.page} totalPages={data.totalPages} total={data.total} noun="suscripciones" />
     </div>
   );
