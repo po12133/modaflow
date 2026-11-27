@@ -26,9 +26,7 @@ export default function MorePage() {
             <ChevronRight className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />
           </Link>
         ))}
-        <div className="rounded-2xl border bg-card p-2 shadow-sm">
-          <LogoutButton />
-        </div>
+        <LogoutButton className="mt-4 min-h-14 justify-center rounded-2xl border border-destructive/30 bg-destructive/5 px-4 font-bold text-destructive hover:bg-destructive/10 [&>svg]:text-destructive" />
       </nav>
     </>
   );

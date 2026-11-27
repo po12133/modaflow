@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 import { CancelSaleDialog } from "@/components/sales/cancel-sale-dialog";
 import { SaleStatusBadge } from "@/components/sales/sale-status-badge";
 import { MOVEMENT_LABELS } from "@/components/inventory/movement-list";
@@ -10,6 +10,7 @@ import { api, ApiError } from "@/lib/api";
 import { getDashboardContext } from "@/lib/dal";
 import { formatDateTime, formatMoney, PAYMENT_LABELS, variantLabel } from "@modaflow/ui/lib/format";
 import type { SaleDetail } from "@/lib/types";
+import { Breadcrumbs } from "@/components/dashboard/breadcrumbs";
 
 export const metadata: Metadata = { title: "Detalle de venta" };
 
@@ -34,9 +35,7 @@ export default async function SaleDetailPage({ params }: PageProps<"/dashboard/v
 
   return (
     <div className="grid gap-5">
-      <Link href="/dashboard/ventas" className="inline-flex items-center gap-1 justify-self-start text-sm font-semibold text-primary">
-        <ChevronLeft className="size-4" aria-hidden="true" /> Ventas
-      </Link>
+      <Breadcrumbs items={[{ label: "Ventas", href: "/dashboard/ventas" }, { label: `Venta ${sale.number}` }]} />
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight">Venta {sale.number}</h1>

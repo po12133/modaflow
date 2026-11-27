@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
 import { PaymentStatusBadge } from "@modaflow/ui/components/payment-status-badge";
 import { PaymentInstructions } from "@/components/subscription/payment-instructions";
 import { ReceiptUploader } from "@/components/subscription/receipt-uploader";
 import { ApiError } from "@/lib/api";
 import { formatDate, formatDateTime } from "@modaflow/ui/lib/format";
 import { getPaymentInfo, getPaymentRequest } from "@/services/billing";
+import { Breadcrumbs } from "@/components/dashboard/breadcrumbs";
 
 export const metadata: Metadata = { title: "Pago de suscripción" };
 
@@ -25,9 +24,7 @@ export default async function PaymentPage({ params }: PageProps<"/dashboard/susc
 
   return (
     <div className="grid max-w-3xl gap-4">
-      <Link href="/dashboard/suscripcion" className="inline-flex items-center gap-1 justify-self-start text-sm font-semibold text-primary">
-        <ChevronLeft className="size-4" aria-hidden="true" /> Suscripción
-      </Link>
+      <Breadcrumbs items={[{ label: "Suscripción", href: "/dashboard/suscripcion" }, { label: `Pago del plan ${request.toPlan.name}` }]} />
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-extrabold tracking-tight">Pago del plan {request.toPlan.name}</h1>
         <PaymentStatusBadge status={request.status} />

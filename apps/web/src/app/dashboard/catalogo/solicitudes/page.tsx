@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
 import { RequestList } from "@/components/catalog-admin/request-list";
 import { PageHeader } from "@/components/dashboard/common";
 import { Pagination } from "@modaflow/ui/components/pagination";
@@ -8,6 +7,7 @@ import { REQUEST_STATUS_LABELS } from "@/config/catalog";
 import { searchParam as one } from "@modaflow/ui/lib/search-params";
 import { cn } from "@modaflow/ui/lib/utils";
 import { getOrderRequests } from "@/services/catalog";
+import { Breadcrumbs } from "@/components/dashboard/breadcrumbs";
 
 export const metadata: Metadata = { title: "Solicitudes del catálogo" };
 
@@ -21,9 +21,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/dashboa
   const tabs: [string, string][] = [["", "Todas"], ...(Object.entries(REQUEST_STATUS_LABELS) as [string, string][])];
   return (
     <div className="grid gap-4">
-      <Link href="/dashboard/catalogo" className="inline-flex items-center gap-1 justify-self-start text-sm font-semibold text-primary">
-        <ChevronLeft className="size-4" aria-hidden="true" /> Catálogo
-      </Link>
+      <Breadcrumbs items={[{ label: "Catálogo", href: "/dashboard/catalogo" }, { label: "Solicitudes" }]} />
       <PageHeader title="Solicitudes de pedido" description="Consultas preparadas desde tu catálogo. No son ventas: regístralas en el punto de venta cuando se concreten." />
       <nav aria-label="Estado" className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
         {tabs.map(([v, l]) => (

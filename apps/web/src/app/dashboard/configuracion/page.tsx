@@ -8,7 +8,7 @@ import { getCatalogSettings } from "@/services/catalog";
 import { siteOrigin } from "@/services/site";
 import { formatDate } from "@modaflow/ui/lib/format";
 
-export const metadata: Metadata = { title: "Configuración de la tienda" };
+export const metadata: Metadata = { title: "Ajustes de la tienda" };
 
 // Per-request page (reads the session through the API).
 export const instant = false;
@@ -20,7 +20,7 @@ export default async function StoreSettingsPage() {
   return (
     <div className="grid gap-5">
       <PageHeader
-        title="Configuración de la tienda"
+        title="Ajustes de la tienda"
         description={`Última actualización: ${formatDate(store.updatedAt)}`}
       />
       <StoreIdentity settings={settings} origin={origin} canEdit={canEdit} />

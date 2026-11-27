@@ -6,24 +6,23 @@ import { PlansTable } from "@/components/plans/plans-table";
 import { CurrentPlanCard } from "@/components/subscription/current-plan-card";
 import { DiscountsCard } from "@/components/subscription/discounts-card";
 import { PayPlanButton } from "@/components/subscription/pay-plan-button";
-import { PaymentHistory } from "@/components/subscription/payment-history";
 import { UsageCard } from "@/components/subscription/usage-card";
 import { getDashboardContext, getPlans } from "@/lib/dal";
-import { getDiscounts, getPaymentInfo, getPaymentRequests, getSubscriptionPeriods } from "@/services/billing";
+import { getDiscounts, getPaymentInfo, getPaymentRequests } from "@/services/billing";
 
 export const metadata: Metadata = { title: "Suscripción" };
 
 export const instant = false;
 
 export default async function SubscriptionPage() {
-  const [{ me, subscription: sub }, plans, info, payments, periods, discounts] = await Promise.all([getDashboardContext(), getPlans(), getPaymentInfo(), getPaymentRequests(), getSubscriptionPeriods(), getDiscounts()]);
+  const [{ me, subscription: sub }, plans, info, payments, discounts] = await Promise.all([getDashboardContext(), getPlans(), getPaymentInfo(), getPaymentRequests(), getDiscounts()]);
   const pending = payments.find((p) => p.status === "PENDING");
   const isOwner = me.membership.role === "OWNER";
   const canPay = isOwner && sub.status !== "SUSPENDED" && !pending;
 
   return (
     <div className="grid min-w-0 gap-6 *:min-w-0">
-      <PageHeader title="Suscripción" description="Tu plan, su consumo, tus pagos y los planes disponibles." />
+      <PageHeader title="Suscripción" description="Tu plan, su consumo y los planes disponibles." />
       <section className="grid gap-4 lg:grid-cols-2">
         <CurrentPlanCard sub={sub} />
         <UsageCard sub={sub} />
@@ -49,7 +48,6 @@ export default async function SubscriptionPage() {
         {!isOwner && <p className="text-sm text-muted-foreground">Solo el propietario puede pagar o cambiar el plan.</p>}
         <PlansTable plans={plans} />
       </section>
-      <PaymentHistory payments={payments} periods={periods} />
     </div>
   );
 }

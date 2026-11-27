@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
 import { PublishList } from "@/components/catalog-admin/publish-list";
 import { PageHeader } from "@/components/dashboard/common";
 import { Pagination } from "@modaflow/ui/components/pagination";
@@ -8,6 +7,7 @@ import { getDashboardContext } from "@/lib/dal";
 import { searchParam as one } from "@modaflow/ui/lib/search-params";
 import { cn } from "@modaflow/ui/lib/utils";
 import { getCatalogProducts, getCatalogSettings } from "@/services/catalog";
+import { Breadcrumbs } from "@/components/dashboard/breadcrumbs";
 
 export const metadata: Metadata = { title: "Productos del catálogo" };
 
@@ -23,9 +23,7 @@ export default async function CatalogProductsPage({ searchParams }: PageProps<"/
   const canEdit = settings.planAllowsCatalog && me.membership.role !== "SELLER";
   return (
     <div className="grid gap-4">
-      <Link href="/dashboard/catalogo" className="inline-flex items-center gap-1 justify-self-start text-sm font-semibold text-primary">
-        <ChevronLeft className="size-4" aria-hidden="true" /> Catálogo
-      </Link>
+      <Breadcrumbs items={[{ label: "Catálogo", href: "/dashboard/catalogo" }, { label: "Productos" }]} />
       <PageHeader title="Productos del catálogo" description="Publicar u ocultar no cambia el stock ni el estado del producto." />
       <nav aria-label="Filtrar" className="flex gap-2">
         {TABS.map(([v, l]) => (

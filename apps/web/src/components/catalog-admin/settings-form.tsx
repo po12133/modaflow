@@ -8,14 +8,6 @@ import type { CatalogSettings } from "@/types/catalog";
 
 const select = "h-11 w-full rounded-xl border border-input bg-card px-3 text-base md:text-sm";
 
-function ColorInput({ name, label, value, state }: { name: string; label: string; value: string; state: FormState }) {
-  return (
-    <Field label={label} name={name} state={state}>
-      {(a11y) => <input {...a11y} type="color" name={name} defaultValue={value} className="h-11 w-full cursor-pointer rounded-xl border border-input bg-card p-1" />}
-    </Field>
-  );
-}
-
 export function SettingsForm({ settings, disabled }: { settings: CatalogSettings; disabled: boolean }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateCatalogSettingsAction, {});
   const v = (key: keyof CatalogSettings) => state.values?.[key] ?? String(settings[key] ?? "");
@@ -26,11 +18,6 @@ export function SettingsForm({ settings, disabled }: { settings: CatalogSettings
       <fieldset disabled={disabled} className="grid gap-4 disabled:opacity-60">
         <TextField label="Nombre visible" name="name" defaultValue={v("name")} maxLength={80} required state={state} hint="Tu enlace cambia con el nombre. El enlace permanente y el QR siguen funcionando." />
         <TextAreaField label="Descripción" name="description" optional defaultValue={v("description")} maxLength={280} state={state} />
-        <TextField label="WhatsApp de la tienda" name="whatsapp" defaultValue={v("whatsapp")} inputMode="tel" state={state} hint="Aquí llegarán los pedidos del catálogo." />
-        <div className="grid grid-cols-2 gap-3">
-          <ColorInput name="primaryColor" label="Color principal" value={v("primaryColor")} state={state} />
-          <ColorInput name="secondaryColor" label="Color secundario" value={v("secondaryColor")} state={state} />
-        </div>
         <TextAreaField
           label="Mensaje predeterminado"
           name="welcomeMessage"

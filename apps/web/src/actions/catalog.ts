@@ -9,15 +9,11 @@ import type { FormState } from "@/lib/types";
 import { formValues } from "@/lib/validation";
 import type { ActionResult } from "@modaflow/ui/types/actions";
 
-const HEX = /^#[0-9A-Fa-f]{6}$/;
 const nullable = (max: number) => z.string().trim().max(max).transform((v) => v || null);
 
 const settingsSchema = z.object({
   name: z.string().trim().min(2, { error: "Escribe el nombre de la tienda." }).max(80),
   description: nullable(280),
-  whatsapp: z.string().trim().min(7, { error: "Escribe el WhatsApp de la tienda." }).max(20),
-  primaryColor: z.string().regex(HEX),
-  secondaryColor: z.string().regex(HEX),
   welcomeMessage: nullable(300),
   outOfStock: z.enum(["SHOW", "HIDE"]),
   status: z.enum(["PUBLISHED", "HIDDEN"]),

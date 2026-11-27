@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, History } from "lucide-react";
+import { History } from "lucide-react";
 import { PosClient } from "@/components/sales/pos-client";
 import { api } from "@/lib/api";
 import { getCategories, getDashboardContext } from "@/lib/dal";
@@ -21,9 +21,6 @@ export default async function NewSalePage() {
   return (
     <div className="grid gap-3">
       <header className="flex items-center gap-3">
-        <Link href="/dashboard" className="grid size-10 shrink-0 place-items-center rounded-xl border bg-card" aria-label="Volver al inicio">
-          <ChevronLeft className="size-5" aria-hidden="true" />
-        </Link>
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs text-muted-foreground">{store.name}</p>
           <h1 className="text-xl font-extrabold tracking-tight">Nueva venta</h1>

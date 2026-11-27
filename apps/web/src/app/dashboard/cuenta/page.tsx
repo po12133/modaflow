@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ChangePasswordForm, ProfileForm } from "@/components/account/account-forms";
-import { LogoutButton, PageHeader } from "@/components/dashboard/common";
+import { PageHeader } from "@/components/dashboard/common";
 import { getDashboardContext } from "@/lib/dal";
 import { formatDate, ROLE_LABELS } from "@modaflow/ui/lib/format";
 
@@ -30,9 +30,6 @@ export default async function AccountPage() {
         </h2>
         <p className="mb-4 text-sm text-muted-foreground">Al cambiarla cerraremos tus sesiones en otros dispositivos.</p>
         <ChangePasswordForm />
-      </section>
-      <section className="rounded-2xl border bg-card p-2 shadow-sm lg:hidden">
-        <LogoutButton />
       </section>
     </div>
   );

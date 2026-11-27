@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
 import { RequestActions } from "@/components/catalog-admin/request-actions";
 import { RequestStatusBadge } from "@/components/catalog-admin/request-list";
 import { ApiError } from "@/lib/api";
 import { formatDateTime, formatMoney, variantLabel } from "@modaflow/ui/lib/format";
 import { getOrderRequest } from "@/services/catalog";
+import { Breadcrumbs } from "@/components/dashboard/breadcrumbs";
 
 export const metadata: Metadata = { title: "Solicitud del catálogo" };
 
@@ -21,9 +21,7 @@ export default async function RequestPage({ params }: PageProps<"/dashboard/cata
   });
   return (
     <div className="grid gap-4">
-      <Link href="/dashboard/catalogo/solicitudes" className="inline-flex items-center gap-1 justify-self-start text-sm font-semibold text-primary">
-        <ChevronLeft className="size-4" aria-hidden="true" /> Solicitudes
-      </Link>
+      <Breadcrumbs items={[{ label: "Catálogo", href: "/dashboard/catalogo" }, { label: "Solicitudes", href: "/dashboard/catalogo/solicitudes" }, { label: request.code }]} />
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="font-mono text-2xl font-extrabold">{request.code}</h1>
         <RequestStatusBadge status={request.status} />

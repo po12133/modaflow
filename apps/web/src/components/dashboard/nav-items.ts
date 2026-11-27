@@ -1,4 +1,4 @@
-import { Bell, Camera, ChartLine, CreditCard, Globe, House, Menu, Package, ReceiptText, Settings, ShoppingCart, UserRound, type LucideIcon } from "lucide-react";
+import { Bell, Camera, ChartLine, CreditCard, Globe, GraduationCap, History, House, Menu, Package, ReceiptText, Settings, ShoppingCart, UserRound, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -24,9 +24,11 @@ export const MAIN_NAV: NavItem[] = [
 
 export const ACCOUNT_NAV: NavItem[] = [
   { href: "/dashboard/suscripcion", label: "Suscripción", icon: CreditCard },
+  { href: "/dashboard/pagos", label: "Historial de pagos", icon: History },
   { href: "/dashboard/notificaciones", label: "Notificaciones", icon: Bell },
-  { href: "/dashboard/configuracion", label: "Configuración", icon: Settings },
+  { href: "/dashboard/configuracion", label: "Ajustes de la tienda", icon: Settings },
   { href: "/dashboard/cuenta", label: "Mi cuenta", icon: UserRound },
+  { href: "/dashboard/tutoriales", label: "Tutoriales", icon: GraduationCap },
 ];
 
 export const MORE_ITEM: NavItem = { href: "/dashboard/mas", label: "Más", icon: Menu };
