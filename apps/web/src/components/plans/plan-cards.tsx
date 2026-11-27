@@ -56,8 +56,6 @@ export function PlanCards({
               {[
                 ["Productos", formatNumber(plan.limits.products)],
                 [plan.limits.aiAnalysesPeriod === "TOTAL" ? "IA en total" : "IA / mes", formatNumber(plan.limits.aiAnalyses)],
-                ["Usuarios", formatNumber(plan.limits.users)],
-                ["Sucursales", formatNumber(plan.limits.branches)],
               ].map(([label, value]) => (
                 <div key={label} className="rounded-xl bg-muted/70 px-2.5 py-2">
                   <dt className="text-[0.68rem] font-bold tracking-wide text-muted-foreground uppercase">{label}</dt>

@@ -24,8 +24,6 @@ const ROWS: { label: string; value: (p: Plan) => ReactNode }[] = [
     label: "Análisis con IA",
     value: (p) => `${formatNumber(p.limits.aiAnalyses)} ${p.limits.aiAnalysesPeriod === "TOTAL" ? "en total" : "al mes"}`,
   },
-  { label: "Usuarios", value: (p) => formatNumber(p.limits.users) },
-  { label: "Sucursales", value: (p) => formatNumber(p.limits.branches) },
   { label: "Inventario y ventas", value: (p) => (p.features.inventoryAndSales ? yes : no) },
   { label: "Reportes avanzados", value: (p) => (p.features.advancedReports ? yes : no) },
   {

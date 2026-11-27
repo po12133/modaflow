@@ -286,7 +286,7 @@ pantalla; el navegador descarga por `/api/reports/export` con la cookie de sesi�
 y siguen legibles con la suscripción vencida. Los avanzados (ganancia, comparación, gráficos, productos, valor del
 inventario, movimientos y exportaciones) requieren `advancedReports` (Gratis durante la prueba, Pro y Premium); la API
 responde `FEATURE_NOT_IN_PLAN` o `SUBSCRIPTION_INACTIVE`. Solo propietario y administrador ven reportes
-(`FORBIDDEN_ROLE` para vendedores). No hay reportes por sucursal todavía.
+(`FORBIDDEN_ROLE` para vendedores). Cada plan incluye un usuario y una tienda.
 
 **Endpoints**: `GET /reports/summary`, `/reports/sales`, `/reports/inventory`, `/reports/products`,
 `/reports/sales-chart`, `/reports/categories`, `/reports/payment-methods`, `/reports/export/excel`,

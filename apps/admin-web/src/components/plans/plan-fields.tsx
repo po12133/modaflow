@@ -29,8 +29,6 @@ export function PlanFields({ plan }: { plan: AdminPlan }) {
         <Num name="sortOrder" label="Orden" value={plan.sortOrder} />
         <Num name="maxProducts" label="Productos" value={plan.maxProducts} />
         <Num name="aiAnalysesLimit" label="Créditos IA" value={plan.aiAnalysesLimit} />
-        <Num name="maxUsers" label="Usuarios" value={plan.maxUsers} />
-        <Num name="maxBranches" label="Sucursales" value={plan.maxBranches} />
       </div>
       <label className="grid gap-1 text-xs font-semibold">
         Catálogo online

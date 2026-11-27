@@ -4,6 +4,7 @@ import type { BillingPeriod, CatalogAccess, UsagePeriod } from '../generated/pri
  * Plan catalog loaded into the database by the Prisma seed (upsert by `code`).
  * At runtime, limits and features are always read from the `plans` table.
  * Prices and limits are the initial commercial proposal for ModaFlow.
+ * Every plan is one user and one store: maxUsers and maxBranches stay at 1.
  */
 export interface PlanDefinition {
   code: string;
@@ -100,7 +101,7 @@ export const PLAN_CATALOG: readonly PlanDefinition[] = [
     maxProducts: 1000,
     aiAnalysesLimit: 100,
     aiAnalysesPeriod: 'MONTHLY',
-    maxUsers: 3,
+    maxUsers: 1,
     maxBranches: 1,
     inventoryAndSales: true,
     advancedReports: true,
@@ -109,7 +110,6 @@ export const PLAN_CATALOG: readonly PlanDefinition[] = [
     highlights: [
       'Hasta 1.000 productos',
       '100 análisis con IA al mes',
-      'Hasta 3 usuarios',
       'Reportes avanzados: ganancias, gráficos, comparaciones y Excel/PDF',
       'Catálogo online con pedidos por WhatsApp',
     ],
@@ -117,7 +117,7 @@ export const PLAN_CATALOG: readonly PlanDefinition[] = [
   {
     code: 'premium',
     name: 'Premium',
-    tagline: 'Para tiendas con sucursales y equipo.',
+    tagline: 'Para tiendas con mucho inventario y gestión completa.',
     priceCents: 11900,
     billingPeriod: 'MONTHLY',
     durationDays: null,
@@ -127,8 +127,8 @@ export const PLAN_CATALOG: readonly PlanDefinition[] = [
     maxProducts: 5000,
     aiAnalysesLimit: 300,
     aiAnalysesPeriod: 'MONTHLY',
-    maxUsers: 10,
-    maxBranches: 3,
+    maxUsers: 1,
+    maxBranches: 1,
     inventoryAndSales: true,
     advancedReports: true,
     onlineCatalog: 'FULL',
@@ -136,7 +136,6 @@ export const PLAN_CATALOG: readonly PlanDefinition[] = [
     highlights: [
       'Hasta 5.000 productos',
       '300 análisis con IA al mes',
-      'Hasta 10 usuarios y 3 sucursales',
       'Todos los reportes avanzados',
       'Gestión avanzada: proveedores, compras y gastos',
       'Catálogo online con pedidos por WhatsApp',

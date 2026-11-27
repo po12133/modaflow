@@ -36,8 +36,8 @@ describe('plan catalog', () => {
     expect(rows).toEqual([
       ['gratis', 0, 30, 10, 1, 1],
       ['basico', 3000, 150, 20, 1, 1],
-      ['pro', 6900, 1000, 100, 3, 1],
-      ['premium', 11900, 5000, 300, 10, 3],
+      ['pro', 6900, 1000, 100, 1, 1],
+      ['premium', 11900, 5000, 300, 1, 1],
     ]);
     expect(plan('gratis').aiAnalysesPeriod).toBe('TOTAL');
     expect(plan('basico').aiAnalysesPeriod).toBe('MONTHLY');
@@ -107,8 +107,8 @@ describe('isFeatureEnabled', () => {
 
 describe('limits', () => {
   it('reads limits from the plan', () => {
-    expect(limitFor(plan('premium'), 'branches')).toBe(3);
-    expect(limitFor(plan('pro'), 'users')).toBe(3);
+    expect(limitFor(plan('premium'), 'branches')).toBe(1);
+    expect(limitFor(plan('pro'), 'users')).toBe(1);
     expect(limitFor(plan('gratis'), 'products')).toBe(30);
   });
 

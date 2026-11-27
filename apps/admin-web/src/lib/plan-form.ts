@@ -9,8 +9,6 @@ export function planBody(form: FormData) {
     priceCents: num("price") === undefined ? undefined : Math.round(num("price")! * 100),
     maxProducts: num("maxProducts"),
     aiAnalysesLimit: num("aiAnalysesLimit"),
-    maxUsers: num("maxUsers"),
-    maxBranches: num("maxBranches"),
     sortOrder: num("sortOrder"),
     inventoryAndSales: bool("inventoryAndSales"),
     advancedReports: bool("advancedReports"),

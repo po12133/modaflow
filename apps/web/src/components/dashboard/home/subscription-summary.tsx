@@ -48,8 +48,6 @@ export function SubscriptionSummary({ subscription }: { subscription: Entitlemen
             limit={subscription.limits.aiAnalyses.limit}
             detail={subscription.limits.aiAnalyses.period === "TOTAL" ? "Total de la prueba" : "Se renuevan cada mes"}
           />
-          <UsageMeter label="Usuarios" used={subscription.limits.users.used} limit={subscription.limits.users.limit} capacity />
-          <UsageMeter label="Sucursales" used={subscription.limits.branches.used} limit={subscription.limits.branches.limit} capacity />
         </div>
         <Link
           href="/dashboard/suscripcion"

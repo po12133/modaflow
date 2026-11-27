@@ -15,8 +15,6 @@ export function UsageCard({ sub }: { sub: Entitlements }) {
           limit={ai.limit}
           detail={ai.period === "TOTAL" ? "Total durante la prueba gratuita" : `Periodo ${formatShortDate(ai.periodStart)} – ${formatShortDate(ai.periodEnd)}`}
         />
-        <UsageMeter label="Usuarios" used={sub.limits.users.used} limit={sub.limits.users.limit} capacity />
-        <UsageMeter label="Sucursales" used={sub.limits.branches.used} limit={sub.limits.branches.limit} capacity />
       </div>
     </div>
   );
