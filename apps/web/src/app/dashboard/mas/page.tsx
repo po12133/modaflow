@@ -2,24 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { LogoutButton, PageHeader } from "@/components/dashboard/common";
-import { ACCOUNT_NAV, navItem } from "@/components/dashboard/nav-items";
+import { MENU_ITEMS } from "@/components/dashboard/nav-items";
 
 export const metadata: Metadata = { title: "Más" };
 
-// Per-request page (reads the session through the API).
 export const instant = false;
 
-/** Mobile "Más" menu (top bar): sections that don't fit in the bottom bar. */
 export default function MorePage() {
   return (
     <>
       <PageHeader title="Más opciones" />
       <nav aria-label="Más opciones" className="grid gap-2">
-        {[
-          { ...navItem("/dashboard/ventas"), label: "Historial de ventas" },
-          { ...navItem("/dashboard/catalogo"), label: "Catálogo online" },
-          ...ACCOUNT_NAV,
-        ].map(({ href, label, icon: Icon }) => (
+        {MENU_ITEMS.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}

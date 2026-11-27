@@ -61,3 +61,19 @@ export function itemActive(pathname: string, item: NavItem): boolean {
 }
 
 export const navItem = (href: string): NavItem => MAIN_NAV.find((i) => i.href === href)!;
+
+export const MENU_ITEMS: NavItem[] = [
+  { ...navItem("/dashboard/ventas"), label: "Historial de ventas" },
+  { ...navItem("/dashboard/catalogo"), label: "Catálogo online" },
+  ...ACCOUNT_NAV,
+];
+
+export const TAB_ROOTS = [
+  "/dashboard",
+  "/dashboard/productos",
+  "/dashboard/inventario",
+  "/dashboard/inventario/movimientos",
+  REGISTER_ITEM.href,
+  "/dashboard/ventas/nueva",
+  "/dashboard/reportes",
+];

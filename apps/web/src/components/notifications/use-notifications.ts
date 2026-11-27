@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AppNotification, NotificationPage } from "@modaflow/ui/types/billing";
-import { loadNotificationsAction, markNotificationReadAction } from "@/actions/notifications";
-import { allMarkedRead, markedRead, newArrivals } from "@/lib/notifications";
+import { deleteNotificationAction, loadNotificationsAction, markNotificationReadAction } from "@/actions/notifications";
+import { allMarkedRead, emptied, markedRead, newArrivals, withoutNotification } from "@/lib/notifications";
 
 const POLL_MS = 60_000;
 
@@ -49,10 +49,22 @@ export function useNotifications() {
     void markNotificationReadAction(id);
   }
 
+  function remove(id: string) {
+    setArrivals((list) => list.filter((n) => n.id !== id));
+    setPage((p) => (p ? withoutNotification(p, id) : p));
+    void deleteNotificationAction(id);
+  }
+
+  function removeAll() {
+    setArrivals([]);
+    setPage((p) => (p ? emptied(p) : p));
+    void deleteNotificationAction("all");
+  }
+
   function markAll() {
     setPage((p) => (p ? allMarkedRead(p) : p));
     void markNotificationReadAction("all");
   }
 
-  return { page, unread: page?.unread ?? 0, arrivals, dismissArrivals, reload, markRead, markAll };
+  return { page, unread: page?.unread ?? 0, arrivals, dismissArrivals, remove, removeAll, reload, markRead, markAll };
 }

@@ -24,3 +24,16 @@ export function newArrivals(previous: NotificationPage | null, next: Notificatio
   const known = new Set(previous.items.map((n) => n.id));
   return next.items.filter((n) => !n.readAt && !known.has(n.id));
 }
+
+export function withoutNotification(page: NotificationPage, id: string): NotificationPage {
+  const target = page.items.find((n) => n.id === id);
+  if (!target) return page;
+  return {
+    ...page,
+    total: Math.max(0, page.total - 1),
+    unread: target.readAt ? page.unread : Math.max(0, page.unread - 1),
+    items: page.items.filter((n) => n.id !== id),
+  };
+}
+
+export const emptied = (page: NotificationPage): NotificationPage => ({ ...page, items: [], total: 0, unread: 0, totalPages: 1 });

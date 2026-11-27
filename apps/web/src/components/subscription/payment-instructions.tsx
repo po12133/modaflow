@@ -1,5 +1,6 @@
 import { formatMoney } from "@modaflow/ui/lib/format";
 import type { PaymentInfo, PaymentRequest } from "@modaflow/ui/types/billing";
+import { CopyButton } from "@/components/common/copy-button";
 
 export function PaymentInstructions({ info, request }: { info: PaymentInfo; request: PaymentRequest }) {
   const rows: [string, string | null][] = [
@@ -40,9 +41,10 @@ export function PaymentInstructions({ info, request }: { info: PaymentInfo; requ
           {rows
             .filter(([, v]) => v)
             .map(([k, v]) => (
-              <div key={k} className="flex gap-2">
+              <div key={k} className="flex flex-wrap items-center gap-2">
                 <dt className="text-muted-foreground">{k}:</dt>
                 <dd className="font-semibold">{v}</dd>
+                {k === "Cuenta" && v && <CopyButton value={v.replace(/\s/g, "")} label="Copiar número de cuenta" />}
               </div>
             ))}
         </dl>

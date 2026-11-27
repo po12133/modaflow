@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AppNotification, NotificationPage } from "@modaflow/ui/types/billing";
-import { allMarkedRead, badgeText, markedRead, newArrivals } from "./notifications";
+import { allMarkedRead, badgeText, emptied, markedRead, newArrivals, withoutNotification } from "./notifications";
 
 const item = (id: string, readAt: string | null = null): AppNotification => ({
   id,
@@ -52,5 +52,15 @@ describe("new arrivals", () => {
     expect(newArrivals(null, first)).toEqual([]);
     const next = page([item("c"), item("b", "read"), item("a")]);
     expect(newArrivals(first, next).map((n) => n.id)).toEqual(["c"]);
+  });
+});
+
+describe("deleting notifications", () => {
+  it("removes one and adjusts the counters", () => {
+    const start = page([item("a"), item("b", "read")]);
+    expect(withoutNotification(start, "a")).toMatchObject({ total: 1, unread: 0 });
+    expect(withoutNotification(start, "b")).toMatchObject({ total: 1, unread: 1 });
+    expect(withoutNotification(start, "x")).toBe(start);
+    expect(emptied(start)).toMatchObject({ items: [], total: 0, unread: 0 });
   });
 });

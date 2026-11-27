@@ -103,7 +103,7 @@ export class NotificationsService {
   }
 
   async listForTenant(tenantId: string, page = 1) {
-    const where = { audience: 'TENANT' as const, tenantId };
+    const where = { audience: 'TENANT' as const, tenantId, dismissedAt: null };
     const [items, total, unread] = await this.prisma.$transaction([
       this.prisma.notification.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (page - 1) * 20, take: 20 }),
       this.prisma.notification.count({ where }),
@@ -122,6 +122,10 @@ export class NotificationsService {
     return { items: items.map(strip), total, unread, page, pageSize: 30, totalPages: Math.max(1, Math.ceil(total / 30)) };
   }
 
+  dismiss(tenantId: string, id: string) {
+    return dismissTenantNotification(this.prisma, tenantId, id);
+  }
+
   async markRead(scope: { audience: 'TENANT'; tenantId: string } | { audience: 'ADMIN' }, id: string) {
     const where: Prisma.NotificationWhereInput = {
       audience: scope.audience,
@@ -138,6 +142,14 @@ export class NotificationsService {
       if (!exists) throw new AppError(HttpStatus.NOT_FOUND, 'NOTIFICATION_NOT_FOUND', 'No se encontró la notificación.');
     }
   }
+}
+
+export async function dismissTenantNotification(prisma: PrismaService, tenantId: string, id: string): Promise<void> {
+  const now = new Date();
+  const where: Prisma.NotificationWhereInput = { audience: 'TENANT', tenantId, dismissedAt: null, ...(id === 'all' ? {} : { id }) };
+  await prisma.notification.updateMany({ where: { ...where, readAt: null }, data: { readAt: now } });
+  const result = await prisma.notification.updateMany({ where, data: { dismissedAt: now } });
+  if (id !== 'all' && result.count === 0) throw new AppError(HttpStatus.NOT_FOUND, 'NOTIFICATION_NOT_FOUND', 'No se encontró la notificación.');
 }
 
 function strip<T extends { dedupeKey: string; tenantId: string | null }>(n: T) {

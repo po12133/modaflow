@@ -24,3 +24,14 @@ export async function markNotificationReadAction(id: string): Promise<void> {
   }
   refresh();
 }
+
+export async function deleteNotificationAction(id: string): Promise<boolean> {
+  if (!target.safeParse(id).success) return false;
+  try {
+    await api(id === "all" ? "/notifications" : `/notifications/${id}`, { method: "DELETE" });
+  } catch {
+    return false;
+  }
+  refresh();
+  return true;
+}

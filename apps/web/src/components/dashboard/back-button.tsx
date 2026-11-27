@@ -3,7 +3,11 @@
 import { ArrowLeft } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { parentPath } from "@/lib/back-navigation";
+import { showsBackButton } from "@/lib/menu-session";
+import { MORE_ITEM, TAB_ROOTS } from "./nav-items";
 import { previousPageFor, useRecordPageHistory } from "./use-page-history";
+
+const NO_BACK = [...TAB_ROOTS, MORE_ITEM.href];
 
 export function BackButton() {
   const pathname = usePathname();
@@ -11,7 +15,7 @@ export function BackButton() {
   useRecordPageHistory();
 
   const parent = parentPath(pathname);
-  if (!parent) return null;
+  if (!parent || !showsBackButton(pathname, parent, NO_BACK)) return null;
   const fallback = parent;
 
   return (

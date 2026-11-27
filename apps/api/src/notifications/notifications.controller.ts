@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { TenantContext } from '../common/request-context.js';
 import { PageQueryDto } from '../common/page-query.dto.js';
@@ -29,5 +29,19 @@ export class NotificationsController {
   @ApiOperation({ summary: 'Marcar una notificación como leída' })
   async read(@CurrentTenant() t: TenantContext, @Param('id', new ParseUUIDPipe()) id: string) {
     await this.notifications.markRead({ audience: 'TENANT', tenantId: t.tenantId }, id);
+  }
+
+  @Delete()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Borrar todas las notificaciones (dejan de mostrarse; no se vuelven a enviar)' })
+  async dismissAll(@CurrentTenant() t: TenantContext) {
+    await this.notifications.dismiss(t.tenantId, 'all');
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Borrar una notificación' })
+  async dismiss(@CurrentTenant() t: TenantContext, @Param('id', new ParseUUIDPipe()) id: string) {
+    await this.notifications.dismiss(t.tenantId, id);
   }
 }

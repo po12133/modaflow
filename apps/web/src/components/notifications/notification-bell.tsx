@@ -4,12 +4,13 @@ import Link from "next/link";
 import { Bell } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { badgeText, BELL_LIMIT } from "@/lib/notifications";
+import { NotificationActions } from "./notification-actions";
 import { NotificationItems } from "./notification-items";
 import { NotificationToast } from "./notification-toast";
 import { useNotifications } from "./use-notifications";
 
 export function NotificationBell() {
-  const { page, unread, arrivals, dismissArrivals, markRead, markAll } = useNotifications();
+  const { page, unread, arrivals, dismissArrivals, markRead, markAll, remove, removeAll } = useNotifications();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const badge = badgeText(unread);
@@ -52,15 +53,11 @@ export function NotificationBell() {
         >
           <div className="flex items-center justify-between gap-2 border-b px-3.5 py-2.5">
             <p className="font-extrabold">Notificaciones</p>
-            {unread > 0 && (
-              <button type="button" onClick={markAll} className="text-xs font-bold text-primary">
-                Marcar todas como leídas
-              </button>
-            )}
+            <NotificationActions unread={unread} count={page?.items.length ?? 0} onMarkAll={markAll} onDeleteAll={removeAll} />
           </div>
           <div className="max-h-[60dvh] overflow-y-auto">
             {page ? (
-              <NotificationItems items={page.items.slice(0, BELL_LIMIT)} onRead={markRead} onNavigate={() => setOpen(false)} compact />
+              <NotificationItems items={page.items.slice(0, BELL_LIMIT)} onRead={markRead} onDelete={remove} onNavigate={() => setOpen(false)} compact />
             ) : (
               <p className="p-6 text-center text-sm text-muted-foreground">Cargando…</p>
             )}

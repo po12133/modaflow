@@ -1162,6 +1162,7 @@ model Notification {
   link        String?              @db.VarChar(300)
   dedupeKey   String               @unique @map("dedupe_key") @db.VarChar(200)
   readAt      DateTime?            @map("read_at") @db.Timestamptz(3)
+  dismissedAt DateTime?            @map("dismissed_at") @db.Timestamptz(3)
   emailStatus EmailStatus          @default(PENDING) @map("email_status")
   pushStatus  EmailStatus          @default(NOT_APPLICABLE) @map("push_status")
   createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
