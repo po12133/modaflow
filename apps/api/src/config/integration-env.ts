@@ -2,12 +2,27 @@ import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, Min } from 'class-validator';
 import { AI_PROVIDER_IDS } from '../integrations/ai-providers.js';
 
-/** Compose passes unset optional variables as "" — treat them as missing. */
-export const emptyToUndefined = ({ value }: { value: unknown }): unknown =>
-  typeof value === 'string' && value.trim() === '' ? undefined : value;
+interface TransformArgs {
+  value: unknown;
+  key?: string;
+  obj?: Record<string, unknown>;
+}
 
-export const toBoolean = ({ value }: { value: unknown }): unknown =>
-  typeof value === 'string' ? value.trim().toLowerCase() === 'true' : value;
+const rawValue = ({ value, key, obj }: TransformArgs): unknown => (obj && key && key in obj ? obj[key] : value);
+
+/** Compose passes unset optional variables as "" — treat them as missing. */
+export const emptyToUndefined = (args: TransformArgs): unknown => {
+  const raw = rawValue(args);
+  return typeof raw === 'string' && raw.trim() === '' ? undefined : args.value;
+};
+
+export const toBoolean = (args: TransformArgs): unknown => {
+  const raw = rawValue(args);
+  return typeof raw === 'string' ? raw.trim().toLowerCase() === 'true' : raw;
+};
+
+export const toOptionalBoolean = (args: TransformArgs): unknown =>
+  emptyToUndefined(args) === undefined ? undefined : toBoolean(args);
 
 /** Defaults for S3, Claude and SMTP. Values saved in the admin panel take precedence. */
 export class IntegrationEnvironmentVariables {
@@ -82,13 +97,13 @@ export class IntegrationEnvironmentVariables {
 
   /** Path-style URLs. Empty = automatic: only for local endpoints (localhost, IPs, Docker service names). */
   @IsOptional()
-  @Transform((p: { value: unknown }) => toBoolean({ value: emptyToUndefined(p) }))
+  @Transform(toOptionalBoolean)
   @IsBoolean()
   S3_FORCE_PATH_STYLE?: boolean;
 
   /** Public bucket: images use short direct URLs instead of signed ones (payment receipts stay signed). */
   @IsOptional()
-  @Transform((p: { value: unknown }) => toBoolean({ value: emptyToUndefined(p) }))
+  @Transform(toOptionalBoolean)
   @IsBoolean()
   S3_PUBLIC_URLS?: boolean;
 
