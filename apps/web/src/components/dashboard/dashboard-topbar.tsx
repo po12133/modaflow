@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackButton } from "@/components/dashboard/back-button";
 import { StoreAvatar } from "@/components/dashboard/common";
 import { MoreButton } from "@/components/dashboard/more-button";
 import type { DashboardContext } from "@/lib/dal";
@@ -8,6 +9,7 @@ import { cn } from "@modaflow/ui/lib/utils";
 export function DashboardTopbar({ me, store, subscription }: DashboardContext) {
   return (
     <header className="sticky top-0 z-30 flex print:hidden items-center gap-3 border-b bg-background/90 px-4 py-3 backdrop-blur lg:px-6">
+      <BackButton />
       <Link href="/dashboard" aria-label="Ir al inicio" className="flex min-w-0 items-center gap-2.5 rounded-xl lg:hidden">
         <StoreAvatar name={store.name} color={store.primaryColor} className="size-9" />
         <div className="min-w-0">
