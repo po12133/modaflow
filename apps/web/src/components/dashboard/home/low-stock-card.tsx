@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { plural } from "@modaflow/ui/lib/format";
-import type { SalesSummary } from "@/lib/types";
+import type { SalesSummary } from "@/types";
 
 export function LowStockCard({ lowStock }: { lowStock: SalesSummary["lowStock"] }) {
   return (

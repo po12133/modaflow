@@ -1,4 +1,4 @@
-import type { StockStatus } from "@/lib/types";
+import type { StockStatus } from "@/types";
 import { cn } from "@modaflow/ui/lib/utils";
 
 const STYLES: Record<StockStatus, { label: string; className: string }> = {

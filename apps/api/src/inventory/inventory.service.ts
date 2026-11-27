@@ -3,62 +3,20 @@ import { AppError } from '../common/app-error.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { InventoryMovementType } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { ProductsService } from '../products/products.service.js';
-import { stockStatus } from '../products/product-rules.js';
 import { EntitlementsService } from '../subscriptions/entitlements.service.js';
-import type { InventoryQueryDto, MovementsQueryDto } from './dto.js';
+import { InventoryQueryService } from './inventory-query.service.js';
+import type { LockedVariant, MovementInput, StockChange } from './inventory-types.js';
+
+export type { LockedVariant, MovementInput, StockChange } from './inventory-types.js';
 
 const INCREASES: ReadonlySet<InventoryMovementType> = new Set(['INITIAL', 'STOCK_IN', 'ADJUSTMENT_IN', 'SALE_CANCEL']);
-
-export interface MovementInput {
-  variantId: string;
-  type: Exclude<InventoryMovementType, 'INITIAL' | 'SALE' | 'SALE_CANCEL'>;
-  quantity: number;
-  reason?: string | null;
-  reference?: string | null;
-  idempotencyKey: string;
-}
-
-/** A variant row locked FOR UPDATE inside the current transaction. */
-export interface LockedVariant {
-  id: string;
-  productId: string;
-  stock: number;
-  sku: string;
-  size: string | null;
-  color: string | null;
-  productStatus: string;
-  productName: string;
-  /** Current sale price as a decimal string ("69.50"). */
-  salePrice: string;
-  purchasePrice: string | null;
-  categoryId: string | null;
-  categoryName: string | null;
-}
-
-export interface StockChange {
-  type: InventoryMovementType;
-  quantity: number;
-  reason?: string | null;
-  reference?: string | null;
-  idempotencyKey?: string | null;
-  saleId?: string | null;
-}
-
-const MOVEMENT_INCLUDE = {
-  product: { select: { id: true, name: true, sku: true } },
-  variant: { select: { id: true, sku: true, size: true, color: true } },
-  user: { select: { name: true } },
-} satisfies Prisma.InventoryMovementInclude;
-
-type MovementRow = Prisma.InventoryMovementGetPayload<{ include: typeof MOVEMENT_INCLUDE }>;
 
 @Injectable()
 export class InventoryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly entitlements: EntitlementsService,
-    private readonly products: ProductsService,
+    private readonly query: InventoryQueryService,
   ) {}
 
   /**
@@ -88,7 +46,7 @@ export class InventoryService {
         }
         return this.applyLocked(tx, tenantId, userId, variant, input);
       });
-      return this.getMovement(tenantId, id);
+      return this.query.getMovement(tenantId, id);
     } catch (error) {
       // Two simultaneous retries with the same key: the loser returns the winner's movement.
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
@@ -96,7 +54,7 @@ export class InventoryService {
           where: { tenantId_idempotencyKey: { tenantId, idempotencyKey: input.idempotencyKey } },
           select: { id: true },
         });
-        if (existing) return this.getMovement(tenantId, existing.id);
+        if (existing) return this.query.getMovement(tenantId, existing.id);
       }
       throw error;
     }
@@ -190,108 +148,4 @@ export class InventoryService {
     variant.stock = stockAfter;
     return movement.id;
   }
-
-  /** Stock per product (with its variants) plus store-wide counters. */
-  async stock(tenantId: string, q: InventoryQueryDto) {
-    const page = q.page ?? 1;
-    const pageSize = q.pageSize ?? 20;
-    const where = this.products.buildWhere(tenantId, {
-      search: q.search,
-      categoryId: q.categoryId,
-      availability: q.availability,
-    });
-    const active = { tenantId, status: 'ACTIVE' as const };
-    const [total, rows, units, outOfStock, lowStock, productCount] = await this.prisma.$transaction([
-      this.prisma.product.count({ where }),
-      this.prisma.product.findMany({
-        where,
-        orderBy: [{ totalStock: 'asc' }, { name: 'asc' }],
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        select: {
-          id: true,
-          sku: true,
-          name: true,
-          totalStock: true,
-          lowStockThreshold: true,
-          category: { select: { name: true } },
-          variants: { select: { id: true, sku: true, size: true, color: true, stock: true }, orderBy: { createdAt: 'asc' } },
-        },
-      }),
-      this.prisma.product.aggregate({ where: active, _sum: { totalStock: true } }),
-      this.prisma.product.count({ where: { ...active, totalStock: 0 } }),
-      this.prisma.product.count({
-        where: { ...active, lowStockThreshold: { gt: 0 }, totalStock: { gt: 0, lte: this.prisma.product.fields.lowStockThreshold } },
-      }),
-      this.prisma.product.count({ where: active }),
-    ]);
-    return {
-      summary: { products: productCount, units: units._sum.totalStock ?? 0, lowStock, outOfStock },
-      items: rows.map((r) => ({
-        id: r.id,
-        sku: r.sku,
-        name: r.name,
-        category: r.category?.name ?? null,
-        totalStock: r.totalStock,
-        lowStockThreshold: r.lowStockThreshold,
-        stockStatus: stockStatus(r.totalStock, r.lowStockThreshold),
-        variants: r.variants,
-      })),
-      total,
-      page,
-      pageSize,
-      totalPages: Math.max(1, Math.ceil(total / pageSize)),
-    };
-  }
-
-  async movements(tenantId: string, q: MovementsQueryDto) {
-    const page = q.page ?? 1;
-    const pageSize = q.pageSize ?? 30;
-    const where: Prisma.InventoryMovementWhereInput = {
-      tenantId,
-      ...(q.productId ? { productId: q.productId } : {}),
-      ...(q.variantId ? { variantId: q.variantId } : {}),
-      ...(q.type ? { type: q.type } : {}),
-      ...(q.from || q.to
-        ? { createdAt: { ...(q.from ? { gte: new Date(q.from) } : {}), ...(q.to ? { lte: endOfDay(q.to) } : {}) } }
-        : {}),
-    };
-    const [total, rows] = await this.prisma.$transaction([
-      this.prisma.inventoryMovement.count({ where }),
-      this.prisma.inventoryMovement.findMany({
-        where,
-        include: MOVEMENT_INCLUDE,
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      }),
-    ]);
-    return { items: rows.map(toMovementView), total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) };
-  }
-
-  private async getMovement(tenantId: string, id: string) {
-    const row = await this.prisma.inventoryMovement.findFirstOrThrow({ where: { id, tenantId }, include: MOVEMENT_INCLUDE });
-    return toMovementView(row);
-  }
-}
-
-function endOfDay(date: string): Date {
-  const d = new Date(date);
-  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(d.getTime() + 24 * 60 * 60 * 1000 - 1) : d;
-}
-
-function toMovementView(m: MovementRow) {
-  return {
-    id: m.id,
-    type: m.type,
-    quantity: m.quantity,
-    stockBefore: m.stockBefore,
-    stockAfter: m.stockAfter,
-    reason: m.reason,
-    reference: m.reference,
-    product: m.product,
-    variant: m.variant,
-    user: m.user.name,
-    createdAt: m.createdAt,
-  };
 }

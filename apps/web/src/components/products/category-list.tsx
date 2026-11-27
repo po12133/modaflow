@@ -1,4 +1,4 @@
-import type { Category } from "@/lib/types";
+import type { Category } from "@/types";
 
 export function CategoryList({ categories }: { categories: Category[] }) {
   return (

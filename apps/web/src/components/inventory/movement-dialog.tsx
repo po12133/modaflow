@@ -2,7 +2,7 @@
 
 import { ArrowDownToLine, ArrowUpFromLine, LoaderCircle, Scale } from "lucide-react";
 import { useState, useTransition } from "react";
-import { stockMovementAction } from "@/actions/products";
+import { stockMovementAction } from "@/actions/inventory";
 import { Button } from "@modaflow/ui/components/ui/button";
 import {
   Dialog,
@@ -16,7 +16,7 @@ import {
 import { Input } from "@modaflow/ui/components/ui/input";
 import { Label } from "@modaflow/ui/components/ui/label";
 import { variantLabel } from "@modaflow/ui/lib/format";
-import type { Variant } from "@/lib/types";
+import type { Variant } from "@/types";
 import { cn } from "@modaflow/ui/lib/utils";
 
 type Kind = "entry" | "exit" | "adjust_in" | "adjust_out";

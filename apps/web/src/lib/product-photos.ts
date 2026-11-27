@@ -1,4 +1,4 @@
-import type { ProductImage } from "@/lib/types";
+import type { ProductImage } from "@/types";
 import type { Photo } from "@/types/product-photos";
 
 export function photosFromImages(images: ProductImage[]): Photo[] {

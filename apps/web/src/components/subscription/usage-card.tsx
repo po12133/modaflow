@@ -1,6 +1,6 @@
 import { UsageMeter } from "@/components/dashboard/usage-meter";
 import { formatShortDate } from "@modaflow/ui/lib/format";
-import type { Entitlements } from "@/lib/types";
+import type { Entitlements } from "@/types";
 
 export function UsageCard({ sub }: { sub: Entitlements }) {
   const ai = sub.limits.aiAnalyses;

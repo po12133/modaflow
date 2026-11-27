@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CircleAlert, Sparkles } from "lucide-react";
 import { formatDate, plural } from "@modaflow/ui/lib/format";
-import type { Entitlements } from "@/lib/types";
+import type { Entitlements } from "@/types";
 import { cn } from "@modaflow/ui/lib/utils";
 
 /** Persistent subscription notice under the top bar (trial countdown or read-only warning). */

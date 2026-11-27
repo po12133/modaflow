@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { apiFailure, zodFailure } from "@modaflow/ui/lib/action-errors";
 import { api, ApiError } from "@/lib/api";
-import type { FormState } from "@/lib/types";
+import type { FormState } from "@/types";
 import { changePasswordSchema, formValues, profileSchema } from "@/lib/validation";
 
 export async function updateProfileAction(_prev: FormState, formData: FormData): Promise<FormState> {

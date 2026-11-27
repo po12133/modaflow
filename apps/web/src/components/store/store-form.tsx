@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, type ReactNode } from "react";
 import { Field, FormMessage, SubmitButton, TextAreaField, TextField } from "@modaflow/ui/components/form";
 import { ColorField } from "@/components/store/color-field";
 import { WhatsappField } from "@/components/store/whatsapp-field";
-import type { FormState, Store } from "@/lib/types";
+import type { FormState, Store } from "@/types";
 import { STORE_TIMEZONES } from "@/lib/validation";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;

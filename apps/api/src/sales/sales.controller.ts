@@ -17,6 +17,9 @@ import { RequireActiveSubscription, RequireFeature } from '../subscriptions/subs
 import { CurrentTenant, TenantRoles, TenantScoped } from '../tenancy/decorators.js';
 import { CancelSaleDto, CartDto, CreateSaleDto, ListSalesQueryDto, PosProductsQueryDto } from './dto.js';
 import { renderReceiptPdf } from './receipt-pdf.js';
+import { PosProductsService } from './pos-products.service.js';
+import { ReceiptsService } from './receipts.service.js';
+import { SalesQueryService } from './sales-query.service.js';
 import { SALE_CANCEL_ROLES, SalesService } from './sales.service.js';
 
 async function sendPdf(res: Response, receipt: Parameters<typeof renderReceiptPdf>[0], filename: string) {
@@ -31,12 +34,15 @@ async function sendPdf(res: Response, receipt: Parameters<typeof renderReceiptPd
 @TenantScoped()
 @Controller('pos')
 export class PosController {
-  constructor(private readonly sales: SalesService) {}
+  constructor(
+    private readonly sales: SalesService,
+    private readonly pos: PosProductsService,
+  ) {}
 
   @Get('products')
   @ApiOperation({ summary: 'Prendas activas para vender (búsqueda por nombre, SKU, categoría, etiqueta, color o talla)' })
   products(@CurrentTenant() tenant: TenantContext, @Query() q: PosProductsQueryDto) {
-    return this.sales.posProducts(tenant.tenantId, q);
+    return this.pos.list(tenant.tenantId, q);
   }
 
   @Post('preview')
@@ -52,12 +58,16 @@ export class PosController {
 @TenantScoped()
 @Controller('sales')
 export class SalesController {
-  constructor(private readonly sales: SalesService) {}
+  constructor(
+    private readonly sales: SalesService,
+    private readonly query: SalesQueryService,
+    private readonly receipts: ReceiptsService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Historial de ventas (paginado; filtros por periodo, estado, método de pago y número)' })
   list(@CurrentTenant() tenant: TenantContext, @Query() q: ListSalesQueryDto) {
-    return this.sales.list(tenant.tenantId, q);
+    return this.query.list(tenant.tenantId, q);
   }
 
   @Post()
@@ -77,7 +87,7 @@ export class SalesController {
   @Get(':id')
   @ApiOperation({ summary: 'Detalle de la venta con sus movimientos de inventario' })
   get(@CurrentTenant() tenant: TenantContext, @Param('id', new ParseUUIDPipe()) id: string) {
-    return this.sales.get(tenant.tenantId, id);
+    return this.query.get(tenant.tenantId, id);
   }
 
   @Post(':id/cancel')
@@ -98,14 +108,14 @@ export class SalesController {
   @Get(':id/receipt')
   @ApiOperation({ summary: 'Datos de la boleta digital (comprobante interno, no factura fiscal)' })
   receipt(@CurrentTenant() tenant: TenantContext, @Param('id', new ParseUUIDPipe()) id: string) {
-    return this.sales.receipt(tenant.tenantId, id);
+    return this.receipts.receipt(tenant.tenantId, id);
   }
 
   @Get(':id/receipt/pdf')
   @ApiProduces('application/pdf')
   @ApiOperation({ summary: 'Boleta en PDF (80 mm)' })
   async receiptPdf(@CurrentTenant() tenant: TenantContext, @Param('id', new ParseUUIDPipe()) id: string, @Res() res: Response) {
-    const receipt = await this.sales.receipt(tenant.tenantId, id);
+    const receipt = await this.receipts.receipt(tenant.tenantId, id);
     await sendPdf(res, receipt, `boleta-${receipt.number}.pdf`);
   }
 
@@ -113,7 +123,7 @@ export class SalesController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Crear (o devolver) el enlace público aleatorio para compartir la boleta' })
   receiptLink(@CurrentTenant() tenant: TenantContext, @Param('id', new ParseUUIDPipe()) id: string) {
-    return this.sales.createReceiptLink(tenant.tenantId, id);
+    return this.receipts.createReceiptLink(tenant.tenantId, id);
   }
 
   @Delete(':id/receipt-link')
@@ -122,7 +132,7 @@ export class SalesController {
   @ApiOperation({ summary: 'Desactivar el enlace público de la boleta' })
   @ApiNoContentResponse()
   async revokeReceiptLink(@CurrentTenant() tenant: TenantContext, @Param('id', new ParseUUIDPipe()) id: string) {
-    await this.sales.revokeReceiptLink(tenant.tenantId, id);
+    await this.receipts.revokeReceiptLink(tenant.tenantId, id);
   }
 }
 
@@ -132,19 +142,19 @@ export class SalesController {
 @Throttle({ default: { limit: 60, ttl: 60_000 } })
 @Controller('receipts')
 export class PublicReceiptsController {
-  constructor(private readonly sales: SalesService) {}
+  constructor(private readonly receipts: ReceiptsService) {}
 
   @Get(':token')
   @ApiOperation({ summary: 'Boleta pública por enlace (token aleatorio y revocable)' })
   @ApiOkResponse({ description: 'Datos de la boleta, sin identificadores internos' })
   receipt(@Param('token') token: string) {
-    return this.sales.publicReceipt(token);
+    return this.receipts.publicReceipt(token);
   }
 
   @Get(':token/pdf')
   @ApiProduces('application/pdf')
   async pdf(@Param('token') token: string, @Res() res: Response) {
-    const receipt = await this.sales.publicReceipt(token);
+    const receipt = await this.receipts.publicReceipt(token);
     await sendPdf(res, receipt, `boleta-${receipt.number}.pdf`);
   }
 }

@@ -1,0 +1,9 @@
+node_modules
+.next
+dist
+coverage
+apps/api/src/generated
+apps/api/prisma/migrations
+package-lock.json
+*.html
+.claude

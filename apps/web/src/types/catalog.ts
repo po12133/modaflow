@@ -1,4 +1,4 @@
-import type { Paginated } from "@/lib/types";
+import type { Paginated } from "@/types";
 
 export type CatalogStatus = "PUBLISHED" | "HIDDEN";
 export type OutOfStockMode = "SHOW" | "HIDE";

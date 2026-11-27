@@ -1,7 +1,7 @@
 import "server-only";
 import { api } from "@/lib/api";
 import { catalogQuery } from "@/lib/catalog";
-import type { Paginated } from "@/lib/types";
+import type { Paginated } from "@/types";
 import type { CatalogProductRow, CatalogSettings, CatalogSummary, OrderRequestDetail, OrderRequestRow } from "@/types/catalog";
 
 type Query = Record<string, string | number | undefined>;

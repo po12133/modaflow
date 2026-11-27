@@ -2,20 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { History } from "lucide-react";
 import { PosClient } from "@/components/sales/pos-client";
-import { api } from "@/lib/api";
 import { getCategories, getDashboardContext } from "@/lib/dal";
-import type { Paginated, PosProduct } from "@/lib/types";
+import { getPosProducts } from "@/services/sales";
 
 export const metadata: Metadata = { title: "Nueva venta" };
 
-// Per-request page (reads the session through the API).
 export const instant = false;
 
 export default async function NewSalePage() {
   const [{ store, subscription }, categories, initial] = await Promise.all([
     getDashboardContext(),
     getCategories(),
-    api<Paginated<PosProduct>>("/pos/products?pageSize=24"),
+    getPosProducts(),
   ]);
 
   return (

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { X } from "lucide-react";
 import { PRODUCT_SORTS } from "@/config/reports";
-import type { Category } from "@/lib/types";
+import type { Category } from "@/types";
 import { UrlChips, UrlSearch, UrlSelect } from "../controls/url-fields";
 
 export interface ProductFilterValues {

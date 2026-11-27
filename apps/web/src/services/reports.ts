@@ -1,7 +1,7 @@
 import "server-only";
 import { api } from "@/lib/api";
 import { toQuery } from "@modaflow/ui/lib/query";
-import type { SalesSummary } from "@/lib/types";
+import type { SalesSummary } from "@/types";
 import type {
   CategoryRow,
   InventoryReport,

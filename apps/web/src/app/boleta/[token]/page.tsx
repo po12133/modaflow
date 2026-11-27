@@ -3,8 +3,7 @@ import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
 import { LogoMark } from "@modaflow/ui/components/brand";
 import { ReceiptView } from "@/components/sales/receipt-view";
-import { api, ApiError } from "@/lib/api";
-import type { Receipt } from "@/lib/types";
+import { getPublicReceipt } from "@/services/sales";
 
 export const metadata: Metadata = {
   title: "Comprobante de venta",
@@ -18,13 +17,8 @@ export const instant = false;
 async function PublicReceipt({ params }: { params: PageProps<"/boleta/[token]">["params"] }) {
   const { token } = await params;
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) notFound();
-  let receipt: Receipt;
-  try {
-    receipt = await api<Receipt>(`/receipts/${token}`, { auth: false });
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) notFound();
-    throw error;
-  }
+  const receipt = await getPublicReceipt(token);
+  if (!receipt) notFound();
   return (
     <>
       <ReceiptView receipt={receipt} />

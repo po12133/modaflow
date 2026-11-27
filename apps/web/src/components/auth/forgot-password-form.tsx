@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { forgotPasswordAction } from "@/actions/auth";
 import { FormMessage, SubmitButton, TextField } from "@modaflow/ui/components/form";
-import type { FormState } from "@/lib/types";
+import type { FormState } from "@/types";
 
 export function ForgotPasswordForm() {
   const [attempt, setAttempt] = useState(0);

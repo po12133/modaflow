@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { resendCodeAction, verifyEmailAction } from "@/actions/verification";
 import { FormMessage, SubmitButton, TextField } from "@modaflow/ui/components/form";
-import type { FormState } from "@/lib/types";
+import type { FormState } from "@/types";
 
 export function VerifyEmailForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(verifyEmailAction, {});

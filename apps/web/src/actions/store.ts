@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { apiFailure, zodFailure } from "@modaflow/ui/lib/action-errors";
 import { api, ApiError } from "@/lib/api";
-import type { FormState } from "@/lib/types";
+import type { FormState } from "@/types";
 import { formValues, storeSchema, STORE_TIMEZONES } from "@/lib/validation";
 
 /** Initial setup: creates the business, the first store and starts the 14-day trial. */

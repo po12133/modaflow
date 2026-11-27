@@ -7,7 +7,7 @@ import { Input } from "@modaflow/ui/components/ui/input";
 import { CountryFlag } from "@/components/common/country-flag";
 import { PHONE_COUNTRIES } from "@/config/phone-countries";
 import { findPhoneCountry, splitPhone } from "@/lib/phone";
-import type { FormState } from "@/lib/types";
+import type { FormState } from "@/types";
 
 interface WhatsappFieldProps {
   state: FormState;

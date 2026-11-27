@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { updateCatalogSettingsAction } from "@/actions/catalog";
 import { Field, FormMessage, SubmitButton, TextAreaField, TextField } from "@modaflow/ui/components/form";
-import type { FormState } from "@/lib/types";
+import type { FormState } from "@/types";
 import type { CatalogSettings } from "@/types/catalog";
 
 const select = "h-11 w-full rounded-xl border border-input bg-card px-3 text-base md:text-sm";

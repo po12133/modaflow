@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { loginAction } from "@/actions/auth";
 import { FormMessage, SubmitButton, TextField } from "@modaflow/ui/components/form";
 import { PasswordField } from "@modaflow/ui/components/password-field";
-import type { FormState } from "@/lib/types";
+import type { FormState } from "@/types";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(loginAction, {});

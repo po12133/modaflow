@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Field } from "@modaflow/ui/components/form";
 import { BRAND_COLORS } from "@modaflow/ui/config/brand";
 import { cn } from "@modaflow/ui/lib/utils";
-import type { FormState } from "@/lib/types";
+import type { FormState } from "@/types";
 
 const COLOR_PRESETS = [
   { value: "#F24B8A", name: "Coral" },

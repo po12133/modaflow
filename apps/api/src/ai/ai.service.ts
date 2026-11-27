@@ -1,13 +1,14 @@
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CategoriesService } from '../catalog/categories.service.js';
-import { AppError } from '../common/app-error.js';
 import { EnvironmentVariables } from '../config/env.validation.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { ImagesService } from '../images/images.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
 import { EntitlementsService } from '../subscriptions/entitlements.service.js';
+import { AiCreditLedgerService } from './ai-credit-ledger.service.js';
+import { aiNotConfigured, analysisInProgress, failureCode, imageMissing, recognitionFailure } from './ai-errors.js';
 import { GarmentRecognizer, RecognitionError } from './garment-recognizer.js';
 import { type SuggestionView, toSuggestionView } from './suggestion.js';
 
@@ -22,18 +23,9 @@ export interface AnalysisView {
   createdAt: Date;
 }
 
-/**
- * AI garment analysis with plan credits.
- *
- * Credit lifecycle: reserve (atomic, cannot exceed the limit) -> PENDING ->
- * SUCCEEDED (credit consumed) or FAILED (credit refunded). Failures before a
- * valid result never cost a credit, and a request retried with the same
- * idempotency key returns the stored result without charging again.
- */
 @Injectable()
 export class AiService {
   private readonly logger = new Logger(AiService.name);
-  /** A PENDING analysis older than this is considered lost (crash) and refunded. */
   private readonly staleAfterMs: number;
 
   constructor(
@@ -43,39 +35,30 @@ export class AiService {
     private readonly images: ImagesService,
     private readonly storage: StorageService,
     private readonly categories: CategoriesService,
+    private readonly ledger: AiCreditLedgerService,
     config: ConfigService<EnvironmentVariables, true>,
   ) {
     this.staleAfterMs = (config.get('AI_TIMEOUT_MS', { infer: true }) ?? 60_000) * 2 + 30_000;
   }
 
   async analyzeGarment(tenantId: string, userId: string, imageIds: string[], idempotencyKey: string): Promise<AnalysisView> {
-    if (!this.recognizer.configured) {
-      throw new AppError(
-        HttpStatus.SERVICE_UNAVAILABLE,
-        'AI_NOT_CONFIGURED',
-        'El análisis con IA todavía no está disponible. Registra la prenda manualmente.',
-      );
-    }
+    if (!this.recognizer.configured) throw aiNotConfigured();
     this.storage.assertConfigured();
     const ids = [...new Set(imageIds)];
     const images = await this.prisma.productImage.findMany({
       where: { id: { in: ids }, tenantId },
       select: { id: true, storageKey: true },
     });
-    if (images.length !== ids.length) {
-      throw new AppError(HttpStatus.NOT_FOUND, 'IMAGE_NOT_FOUND', 'Una de las fotos ya no está disponible.');
-    }
+    if (images.length !== ids.length) throw imageMissing();
     const ordered = ids.map((id) => images.find((img) => img.id === id)!);
 
     const existing = await this.prisma.aiAnalysis.findUnique({
       where: { tenantId_idempotencyKey: { tenantId, idempotencyKey } },
     });
     if (existing?.status === 'SUCCEEDED') return this.view(tenantId, existing);
-    if (existing?.status === 'PENDING' && Date.now() - existing.createdAt.getTime() < this.staleAfterMs) {
-      throw new AppError(HttpStatus.CONFLICT, 'ANALYSIS_IN_PROGRESS', 'El análisis de estas fotos ya está en curso.');
-    }
+    if (existing?.status === 'PENDING' && Date.now() - existing.createdAt.getTime() < this.staleAfterMs) throw analysisInProgress();
 
-    await this.releaseStale(tenantId);
+    await this.ledger.releaseStale(tenantId, this.staleAfterMs);
     const credit = await this.entitlements.reserveAiCredit(tenantId);
 
     let analysisId: string;
@@ -100,9 +83,7 @@ export class AiService {
       await this.prisma.productImage.updateMany({ where: { tenantId, id: { in: ids } }, data: { aiScanned: true } });
     } catch (error) {
       await this.entitlements.refundAiCredit(tenantId, credit.periodStart);
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new AppError(HttpStatus.CONFLICT, 'ANALYSIS_IN_PROGRESS', 'El análisis de estas fotos ya está en curso.');
-      }
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw analysisInProgress();
       throw error;
     }
 
@@ -135,21 +116,10 @@ export class AiService {
       );
       return this.view(tenantId, saved);
     } catch (error) {
-      const code = error instanceof RecognitionError ? error.code : 'AI_UNAVAILABLE';
-      await this.failAndRefund(tenantId, analysisId, code);
+      const code = failureCode(error);
+      await this.ledger.failAndRefund(tenantId, analysisId, code);
       this.logger.warn(`AI analysis ${analysisId} failed (${code}${error instanceof RecognitionError ? `: ${error.message}` : ''}); credit refunded`);
-      if (error instanceof RecognitionError && error.code === 'AI_INVALID_RESPONSE') {
-        throw new AppError(
-          HttpStatus.BAD_GATEWAY,
-          'AI_INVALID_RESPONSE',
-          'La IA no pudo analizar estas fotos. No se descontó ningún crédito; prueba con otra foto o completa los datos manualmente.',
-        );
-      }
-      throw new AppError(
-        HttpStatus.SERVICE_UNAVAILABLE,
-        'AI_UNAVAILABLE',
-        'El servicio de IA no respondió. No se descontó ningún crédito; intenta de nuevo o completa los datos manualmente.',
-      );
+      throw recognitionFailure(error);
     }
   }
 
@@ -175,32 +145,6 @@ export class AiService {
       periodEnd: ai.periodEnd,
       recent,
     };
-  }
-
-  /** Marks a PENDING analysis as FAILED and refunds its credit exactly once. */
-  private async failAndRefund(tenantId: string, analysisId: string, errorCode: string) {
-    await this.prisma.$transaction(async (tx) => {
-      const marked = await tx.aiAnalysis.updateMany({
-        where: { id: analysisId, tenantId, status: 'PENDING', creditsCharged: 1 },
-        data: { status: 'FAILED', creditsCharged: 0, errorCode, completedAt: new Date() },
-      });
-      if (marked.count === 0) return;
-      const analysis = await tx.aiAnalysis.findUniqueOrThrow({ where: { id: analysisId }, select: { usagePeriodStart: true } });
-      await tx.subscriptionUsage.updateMany({
-        where: { tenantId, metric: 'AI_ANALYSES', periodStart: analysis.usagePeriodStart, used: { gt: 0 } },
-        data: { used: { decrement: 1 } },
-      });
-    });
-  }
-
-  /** Refunds analyses left PENDING by a crash or restart. */
-  private async releaseStale(tenantId: string) {
-    const stale = await this.prisma.aiAnalysis.findMany({
-      where: { tenantId, status: 'PENDING', createdAt: { lt: new Date(Date.now() - this.staleAfterMs) } },
-      select: { id: true },
-      take: 20,
-    });
-    for (const a of stale) await this.failAndRefund(tenantId, a.id, 'STALE_PENDING');
   }
 
   private async view(

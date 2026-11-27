@@ -1,6 +1,6 @@
 import { Check, Minus } from "lucide-react";
 import { formatDate, STATUS_LABELS } from "@modaflow/ui/lib/format";
-import type { Entitlements } from "@/lib/types";
+import type { Entitlements } from "@/types";
 import { PriceNotice } from "./price-notice";
 import { cn } from "@modaflow/ui/lib/utils";
 

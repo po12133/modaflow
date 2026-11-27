@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { changePasswordAction, updateProfileAction } from "@/actions/account";
 import { FormMessage, SubmitButton, TextField } from "@modaflow/ui/components/form";
-import type { FormState } from "@/lib/types";
+import type { FormState } from "@/types";
 import { PASSWORD_HINT } from "@/lib/validation";
 
 export function ProfileForm({ name, email }: { name: string; email: string }) {

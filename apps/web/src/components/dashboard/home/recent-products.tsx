@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight, Shirt } from "lucide-react";
 import { StockBadge } from "@/components/products/stock-badge";
 import { formatMoney } from "@modaflow/ui/lib/format";
-import type { ProductListItem } from "@/lib/types";
+import type { ProductListItem } from "@/types";
 
 function ProductRow({ product }: { product: ProductListItem }) {
   const thumb = product.image?.thumbUrl ?? product.image?.url;

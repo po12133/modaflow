@@ -10,6 +10,7 @@ import { CurrentAuth } from '../auth/decorators.js';
 import type { AuthContext, TenantContext } from '../common/request-context.js';
 import { CurrentTenant, TenantRoles, TenantScoped } from '../tenancy/decorators.js';
 import { InventoryQueryDto, MovementsQueryDto, StockAdjustmentDto, StockEntryDto, StockExitDto } from './dto.js';
+import { InventoryQueryService } from './inventory-query.service.js';
 import { InventoryService, type MovementInput } from './inventory.service.js';
 
 function movementInput(dto: StockEntryDto | StockExitDto | StockAdjustmentDto, type: MovementInput['type']): MovementInput {
@@ -27,19 +28,22 @@ function movementInput(dto: StockEntryDto | StockExitDto | StockAdjustmentDto, t
 @TenantScoped()
 @Controller('inventory')
 export class InventoryController {
-  constructor(private readonly inventory: InventoryService) {}
+  constructor(
+    private readonly inventory: InventoryService,
+    private readonly query: InventoryQueryService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Stock por producto y variante, con totales (unidades, stock bajo, agotados)' })
   @ApiOkResponse({ description: '{ summary, items, total, page, pageSize, totalPages }' })
   stock(@CurrentTenant() tenant: TenantContext, @Query() query: InventoryQueryDto) {
-    return this.inventory.stock(tenant.tenantId, query);
+    return this.query.stock(tenant.tenantId, query);
   }
 
   @Get('movements')
   @ApiOperation({ summary: 'Historial de movimientos (filtros por producto, variante, tipo y fechas)' })
   movements(@CurrentTenant() tenant: TenantContext, @Query() query: MovementsQueryDto) {
-    return this.inventory.movements(tenant.tenantId, query);
+    return this.query.movements(tenant.tenantId, query);
   }
 
   @Post('entries')

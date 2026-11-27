@@ -1,4 +1,4 @@
-import type { Category } from "@/lib/types";
+import type { Category } from "@/types";
 
 type Option = Pick<Category, "id" | "name">;
 

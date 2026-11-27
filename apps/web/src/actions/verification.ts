@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { apiFailure, zodFailure } from "@modaflow/ui/lib/action-errors";
 import { api } from "@/lib/api";
 import { homeFor } from "@/lib/dal";
-import type { FormState, Me } from "@/lib/types";
+import type { FormState, Me } from "@/types";
 import { formValues, verifyCodeSchema } from "@/lib/validation";
 
 export async function verifyEmailAction(_prev: FormState, formData: FormData): Promise<FormState> {

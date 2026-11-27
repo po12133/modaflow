@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatDate, variantLabel } from "@modaflow/ui/lib/format";
-import type { Movement, MovementType } from "@/lib/types";
+import type { Movement, MovementType } from "@/types";
 import { cn } from "@modaflow/ui/lib/utils";
 
 export const MOVEMENT_LABELS: Record<MovementType, string> = {

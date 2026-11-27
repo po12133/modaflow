@@ -1,23 +1,17 @@
 "use client";
 
-import { Banknote, CircleAlert, CreditCard, LoaderCircle, QrCode, Send, Wallet } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createSaleAction, previewSaleAction } from "@/actions/sales";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@modaflow/ui/components/ui/dialog";
-import { Input } from "@modaflow/ui/components/ui/input";
-import { formatMoney, PAYMENT_LABELS, variantLabel } from "@modaflow/ui/lib/format";
-import { fromCents, toCents } from "@/lib/sale-math";
-import type { Discount, PaymentMethod, SalePreview } from "@/lib/types";
-import { cn } from "@modaflow/ui/lib/utils";
-import type { CartLine } from "./pos-client";
-
-const METHODS: { value: PaymentMethod; icon: typeof Banknote }[] = [
-  { value: "CASH", icon: Banknote },
-  { value: "QR", icon: QrCode },
-  { value: "TRANSFER", icon: Send },
-  { value: "OTHER", icon: Wallet },
-];
+import { formatMoney } from "@modaflow/ui/lib/format";
+import { cashState } from "@/lib/cash";
+import { toCents } from "@/lib/sale-math";
+import type { Discount, PaymentMethod, SalePreview } from "@/types";
+import { CheckoutSummary } from "./checkout-summary";
+import { PaymentMethodPicker } from "./payment-method-picker";
+import type { PosCartLine } from "@/types/pos";
 
 export function CheckoutDialog({
   open,
@@ -30,7 +24,7 @@ export function CheckoutDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  cart: CartLine[];
+  cart: PosCartLine[];
   general: Discount | null;
   storeName: string;
   onSold: () => void;
@@ -45,7 +39,6 @@ export function CheckoutDialog({
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
-  /** One key per checkout (the dialog mounts per opening): retries never create a second sale. */
   const idempotencyKey = useRef(crypto.randomUUID().replace(/-/g, ""));
 
   const items = cart.map((l) => ({
@@ -64,15 +57,10 @@ export function CheckoutDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- server preview once per opening
   }, []);
 
+
   const totalCents = preview ? toCents(preview.total) : 0;
-  let receivedCents: number | null = null;
-  try {
-    receivedCents = received.trim() ? toCents(received) : null;
-  } catch {
-    receivedCents = -1;
-  }
-  const cashInvalid = method === "CASH" && receivedCents !== null && (receivedCents < 0 || receivedCents < totalCents);
-  const change = method === "CASH" && receivedCents !== null && receivedCents >= totalCents ? receivedCents - totalCents : null;
+  const cash = cashState(received, totalCents);
+  const cashInvalid = method === "CASH" && cash.invalid;
   const canConfirm = Boolean(preview?.canConfirm && method && confirmed && !cashInvalid && !saving);
 
   function confirm() {
@@ -115,95 +103,11 @@ export function CheckoutDialog({
         )}
         {previewError && <p role="alert" className="rounded-xl bg-destructive/5 px-3 py-2 text-sm font-semibold text-destructive">{previewError}</p>}
 
+
         {preview && (
           <div className="grid gap-4">
-            <ul className="grid gap-1.5 text-sm">
-              {preview.items.map((item) => (
-                <li key={item.variantId} className="flex justify-between gap-2">
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold">
-                      {item.quantity} × {item.productName}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {variantLabel(item)}
-                      {Number(item.unitDiscount) > 0 && ` · desc. ${formatMoney(item.unitDiscount)} c/u`}
-                    </span>
-                  </span>
-                  <b>{formatMoney(item.lineTotal)}</b>
-                </li>
-              ))}
-            </ul>
-            {preview.issues.length > 0 && (
-              <div role="alert" className="grid gap-1 rounded-xl bg-destructive/5 px-3 py-2 text-sm font-semibold text-destructive">
-                {preview.issues.map((i) => (
-                  <p key={i.variantId} className="flex gap-2">
-                    <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {i.message}
-                  </p>
-                ))}
-                <p className="font-normal">Ajusta la venta antes de confirmar.</p>
-              </div>
-            )}
-            <dl className="grid gap-1 rounded-xl bg-muted/60 p-3 text-sm">
-              <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMoney(preview.subtotal)}</dd></div>
-              {Number(preview.itemsDiscount) > 0 && <div className="flex justify-between text-success-foreground"><dt>Descuentos por prenda</dt><dd>- {formatMoney(preview.itemsDiscount)}</dd></div>}
-              {Number(preview.discountAmount) > 0 && <div className="flex justify-between text-success-foreground"><dt>Descuento general</dt><dd>- {formatMoney(preview.discountAmount)}</dd></div>}
-              <div className="flex justify-between border-t pt-1.5 text-xl font-extrabold"><dt>Total</dt><dd>{formatMoney(preview.total)}</dd></div>
-            </dl>
-
-            <fieldset className="grid gap-2">
-              <legend className="mb-1 text-sm font-semibold text-ink-2">Método de pago</legend>
-              <div className="grid grid-cols-2 gap-2">
-                {METHODS.map(({ value, icon: Icon }) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setMethod(value)}
-                    aria-pressed={method === value}
-                    className={cn(
-                      "flex h-14 items-center justify-center gap-2 rounded-xl border text-sm font-bold",
-                      method === value ? "border-primary bg-secondary text-violet-strong" : "bg-card text-ink-2",
-                    )}
-                  >
-                    <Icon className="size-5" aria-hidden="true" /> {PAYMENT_LABELS[value]}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-
-            {method === "CASH" && (
-              <div className="grid gap-2">
-                <label htmlFor="received" className="text-sm font-semibold text-ink-2">
-                  Monto recibido <span className="font-normal text-muted-foreground">(opcional)</span>
-                </label>
-                <Input id="received" inputMode="decimal" value={received} onChange={(e) => setReceived(e.target.value)} placeholder={fromCents(totalCents)} aria-invalid={cashInvalid} className="h-12 text-lg font-bold" />
-                <div className="flex flex-wrap gap-2">
-                  {[totalCents, 5000, 10000, 20000].filter((v, i, a) => v >= totalCents && a.indexOf(v) === i).map((v) => (
-                    <button key={v} type="button" onClick={() => setReceived(fromCents(v))} className="h-9 rounded-lg border bg-card px-3 text-sm font-semibold">
-                      {v === totalCents ? "Exacto" : formatMoney(fromCents(v))}
-                    </button>
-                  ))}
-                </div>
-                {cashInvalid && <p className="text-xs font-semibold text-destructive">El monto recibido es menor al total.</p>}
-                {change !== null && (
-                  <p className="rounded-xl bg-success/10 px-3 py-2 text-base font-extrabold text-success-foreground" aria-live="polite">
-                    Cambio: {formatMoney(fromCents(change))}
-                  </p>
-                )}
-              </div>
-            )}
-            {method === "QR" && (
-              <p className="flex items-start gap-2 rounded-xl bg-[#e7efff] px-3 py-2 text-sm text-[#2357b8]">
-                <QrCode className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                Muestra el QR de tu banco y verifica en tu celular que el pago llegó antes de confirmar.
-              </p>
-            )}
-            {method === "TRANSFER" && (
-              <p className="flex items-start gap-2 rounded-xl bg-[#e7efff] px-3 py-2 text-sm text-[#2357b8]">
-                <CreditCard className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                Verifica que la transferencia llegó a tu cuenta antes de confirmar.
-              </p>
-            )}
-
+            <CheckoutSummary preview={preview} />
+            <PaymentMethodPicker method={method} onMethodChange={setMethod} totalCents={totalCents} received={received} onReceivedChange={setReceived} cash={cash} />
             <label className="flex items-start gap-3 rounded-xl border p-3 text-sm font-semibold">
               <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-5 accent-primary" />
               Confirmo que recibí el pago de {formatMoney(preview.total)}.

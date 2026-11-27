@@ -4,7 +4,6 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
-  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -18,46 +17,11 @@ import {
 } from 'class-validator';
 import { Trim, TrimToNull } from '../common/validation.js';
 import { MAX_IMAGES_PER_PRODUCT } from '../images/image-processing.js';
+import { MONEY, SKU, SKU_MESSAGE, toMoneyString, toUpper, VariantInputDto } from './dto-fields.js';
 
-/** Money as a decimal string with up to 2 decimals ("69", "69.5", "69.50"). Never floats. */
-const MONEY = /^\d{1,9}(\.\d{1,2})?$/;
-const toMoneyString = ({ value }: { value: unknown }): unknown => {
-  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
-  if (typeof value === 'string') return value.trim().replace(',', '.');
-  return value;
-};
-const SKU = /^[A-Za-z0-9][A-Za-z0-9._-]{1,47}$/;
-const SKU_MESSAGE = 'El código solo puede tener letras, números, puntos, guiones y guiones bajos (2 a 48 caracteres).';
-const toUpper = ({ value }: { value: unknown }): unknown => (typeof value === 'string' ? value.trim().toUpperCase() : value);
-
-export class VariantInputDto {
-  @ApiPropertyOptional({ example: 'M', nullable: true, description: 'Vacío para talla única' })
-  @TrimToNull()
-  @IsOptional()
-  @IsString()
-  @MaxLength(20)
-  size?: string | null;
-
-  @ApiPropertyOptional({ example: 'Rojo', nullable: true, description: 'Vacío = color del producto' })
-  @TrimToNull()
-  @IsOptional()
-  @IsString()
-  @MaxLength(40)
-  color?: string | null;
-
-  @ApiProperty({ example: 3, description: 'Stock inicial (se registra como movimiento "Entrada inicial")' })
-  @Type(() => Number)
-  @IsInt({ message: 'La cantidad debe ser un número entero.' })
-  @Min(0, { message: 'La cantidad no puede ser negativa.' })
-  @Max(100_000)
-  quantity!: number;
-
-  @ApiPropertyOptional({ example: 'P00012-M', description: 'Se genera automáticamente si se omite' })
-  @IsOptional()
-  @Transform(toUpper)
-  @Matches(SKU, { message: SKU_MESSAGE })
-  sku?: string;
-}
+export { VariantInputDto } from './dto-fields.js';
+export * from './list-products.dto.js';
+export * from './update-product.dto.js';
 
 class ProductFieldsDto {
   @ApiProperty({ example: 'Blusa roja de manga larga' })
@@ -173,104 +137,4 @@ export class CreateProductDto extends ProductFieldsDto {
   @IsOptional()
   @IsUUID('4')
   aiAnalysisId?: string;
-}
-
-class VariantUpdateDto {
-  @ApiProperty()
-  @IsUUID('4')
-  id!: string;
-
-  @ApiPropertyOptional({ nullable: true })
-  @TrimToNull()
-  @IsOptional()
-  @IsString()
-  @MaxLength(20)
-  size?: string | null;
-
-  @ApiPropertyOptional({ nullable: true })
-  @TrimToNull()
-  @IsOptional()
-  @IsString()
-  @MaxLength(40)
-  color?: string | null;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @Transform(toUpper)
-  @Matches(SKU, { message: SKU_MESSAGE })
-  sku?: string;
-}
-
-class ImagesUpdateDto {
-  @ApiProperty({ type: [String], description: 'Fotos finales en orden; las que falten se eliminan' })
-  @IsArray()
-  @ArrayMaxSize(MAX_IMAGES_PER_PRODUCT, { message: `Cada prenda puede tener hasta ${MAX_IMAGES_PER_PRODUCT} fotos.` })
-  @IsUUID('4', { each: true })
-  imageIds!: string[];
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsUUID('4')
-  primaryImageId?: string;
-}
-
-/** Partial update. Stock is never edited here: use inventory movements. */
-export class UpdateProductDto {
-  @ApiPropertyOptional() @Trim() @IsOptional() @IsString() @Length(2, 120) name?: string;
-  @ApiPropertyOptional({ nullable: true }) @TrimToNull() @IsOptional() @IsString() @MaxLength(500) description?: string | null;
-  @ApiPropertyOptional({ nullable: true }) @TrimToNull() @IsOptional() @IsString() @MaxLength(60) garmentType?: string | null;
-  @ApiPropertyOptional({ nullable: true }) @TrimToNull() @IsOptional() @IsString() @MaxLength(40) color?: string | null;
-  @ApiPropertyOptional({ type: [String] })
-  @IsOptional() @IsArray() @ArrayMaxSize(5) @IsString({ each: true }) @MaxLength(40, { each: true })
-  secondaryColors?: string[];
-  @ApiPropertyOptional({ nullable: true }) @TrimToNull() @IsOptional() @IsString() @MaxLength(60) style?: string | null;
-  @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsUUID('4') categoryId?: string | null;
-  @ApiPropertyOptional({ type: [String], description: 'Reemplaza las etiquetas' })
-  @IsOptional() @IsArray() @ArrayMaxSize(20) @IsString({ each: true }) @MaxLength(40, { each: true })
-  tags?: string[];
-  @ApiPropertyOptional({ example: '69.00' })
-  @IsOptional() @Transform(toMoneyString) @Matches(MONEY, { message: 'Ingresa un precio válido, por ejemplo 69 o 69.50.' })
-  salePrice?: string;
-  @ApiPropertyOptional({ nullable: true })
-  @Transform(({ value }: { value: unknown }) => (value === '' ? null : toMoneyString({ value })))
-  @IsOptional() @Matches(MONEY, { message: 'Ingresa un precio de compra válido o déjalo vacío.' })
-  purchasePrice?: string | null;
-  @ApiPropertyOptional() @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(10_000) lowStockThreshold?: number;
-  @ApiPropertyOptional() @IsOptional() @Transform(toUpper) @Matches(SKU, { message: SKU_MESSAGE }) sku?: string;
-
-  @ApiPropertyOptional({ type: ImagesUpdateDto })
-  @IsOptional() @ValidateNested() @Type(() => ImagesUpdateDto)
-  images?: ImagesUpdateDto;
-
-  @ApiPropertyOptional({ type: [VariantUpdateDto], description: 'Cambiar talla, color o código de variantes existentes' })
-  @IsOptional() @IsArray() @ArrayMaxSize(50) @ValidateNested({ each: true }) @Type(() => VariantUpdateDto)
-  variantsUpdate?: VariantUpdateDto[];
-
-  @ApiPropertyOptional({ type: [VariantInputDto], description: 'Nuevas variantes con su stock inicial' })
-  @IsOptional() @IsArray() @ArrayMaxSize(50) @ValidateNested({ each: true }) @Type(() => VariantInputDto)
-  variantsAdd?: VariantInputDto[];
-}
-
-export const AVAILABILITY = ['all', 'in_stock', 'low_stock', 'out_of_stock'] as const;
-export const PRODUCT_SORTS = ['newest', 'oldest', 'price_asc', 'price_desc', 'name'] as const;
-
-export class ListProductsQueryDto {
-  @ApiPropertyOptional({ description: 'Nombre, código/SKU o etiqueta' })
-  @IsOptional() @IsString() @MaxLength(80)
-  search?: string;
-
-  @ApiPropertyOptional() @IsOptional() @IsUUID('4') categoryId?: string;
-  @ApiPropertyOptional({ example: 'Rojo' }) @IsOptional() @IsString() @MaxLength(40) color?: string;
-  @ApiPropertyOptional({ example: 'M' }) @IsOptional() @IsString() @MaxLength(20) size?: string;
-
-  @ApiPropertyOptional({ enum: AVAILABILITY, default: 'all' })
-  @IsOptional() @IsIn(AVAILABILITY)
-  availability?: (typeof AVAILABILITY)[number];
-
-  @ApiPropertyOptional({ enum: PRODUCT_SORTS, default: 'newest' })
-  @IsOptional() @IsIn(PRODUCT_SORTS)
-  sort?: (typeof PRODUCT_SORTS)[number];
-
-  @ApiPropertyOptional({ default: 1 }) @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(10_000) page?: number;
-  @ApiPropertyOptional({ default: 20, maximum: 50 }) @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(50) pageSize?: number;
 }

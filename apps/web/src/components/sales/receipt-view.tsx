@@ -1,6 +1,6 @@
 import { BRAND_COLORS } from "@modaflow/ui/config/brand";
 import { formatDateTime, formatMoney, PAYMENT_LABELS, variantLabel } from "@modaflow/ui/lib/format";
-import type { Receipt } from "@/lib/types";
+import type { Receipt } from "@/types";
 
 /** Digital receipt (internal sale voucher, not a tax invoice). Server component; print-friendly. */
 export function ReceiptView({ receipt }: { receipt: Receipt }) {

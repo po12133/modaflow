@@ -1,5 +1,5 @@
 import { formatDate, formatPrice } from "@modaflow/ui/lib/format";
-import type { Entitlements } from "@/lib/types";
+import type { Entitlements } from "@/types";
 
 export function PriceNotice({ sub }: { sub: Entitlements }) {
   const p = sub.pricing;

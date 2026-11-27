@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 import { ApiError, api, apiRequest, persistSessionFromResponse } from "@/lib/api";
 import { homeFor } from "@/lib/dal";
 import { flowCookie, GOOGLE_COOKIE, type GoogleNotice, parseFlow } from "@/lib/google-flow";
-import type { Me } from "@/lib/types";
+import type { Me } from "@/types";
 
 async function signIn(code: string, flow: { nonce: string; verifier: string }): Promise<GoogleNotice | null> {
   try {

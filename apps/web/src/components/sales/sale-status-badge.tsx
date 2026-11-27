@@ -1,4 +1,4 @@
-import type { SaleStatus } from "@/lib/types";
+import type { SaleStatus } from "@/types";
 import { cn } from "@modaflow/ui/lib/utils";
 
 export function SaleStatusBadge({ status, className }: { status: SaleStatus; className?: string }) {

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Check, Minus } from "lucide-react";
 import { formatNumber, formatPrice } from "@modaflow/ui/lib/format";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/types";
 import { cn } from "@modaflow/ui/lib/utils";
 
 const yes = (

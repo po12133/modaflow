@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { apiFailure } from "@modaflow/ui/lib/action-errors";
 import { api, ApiError } from "@/lib/api";
-import type { FormState } from "@/lib/types";
+import type { FormState } from "@/types";
 import { formValues } from "@/lib/validation";
 import type { ActionResult } from "@modaflow/ui/types/actions";
 

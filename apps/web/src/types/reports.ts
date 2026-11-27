@@ -1,4 +1,4 @@
-import type { MovementType, PaymentMethod, SaleStatus } from "@/lib/types";
+import type { MovementType, PaymentMethod, SaleStatus } from "@/types";
 import type { ReportPeriodKey } from "@/config/reports";
 
 export interface PeriodParams {

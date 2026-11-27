@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { registerAction } from "@/actions/auth";
 import { FormMessage, SubmitButton, TextField } from "@modaflow/ui/components/form";
 import { PasswordField } from "@modaflow/ui/components/password-field";
-import type { FormState } from "@/lib/types";
+import type { FormState } from "@/types";
 import { PASSWORD_HINT } from "@/lib/validation";
 
 export function RegisterForm() {

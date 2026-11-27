@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { resetPasswordAction } from "@/actions/auth";
 import { FormMessage, SubmitButton, TextField } from "@modaflow/ui/components/form";
-import type { FormState } from "@/lib/types";
+import type { FormState } from "@/types";
 import { PASSWORD_HINT } from "@/lib/validation";
 
 export function ResetPasswordForm({ token }: { token: string }) {

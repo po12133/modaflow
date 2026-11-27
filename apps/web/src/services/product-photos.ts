@@ -1,4 +1,4 @@
-import type { ProductImage } from "@/lib/types";
+import type { ProductImage } from "@/types";
 
 export async function uploadProductPhoto(productId: string, blob: Blob): Promise<ProductImage> {
   const form = new FormData();

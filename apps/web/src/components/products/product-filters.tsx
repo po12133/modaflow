@@ -4,7 +4,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Input } from "@modaflow/ui/components/ui/input";
-import type { Category } from "@/lib/types";
+import type { Category } from "@/types";
 import { cn } from "@modaflow/ui/lib/utils";
 
 export interface FilterValues {

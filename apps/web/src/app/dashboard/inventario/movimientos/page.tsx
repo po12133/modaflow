@@ -4,29 +4,24 @@ import { PageHeader } from "@/components/dashboard/common";
 import { MOVEMENT_LABELS, MovementList } from "@/components/inventory/movement-list";
 import { Pagination } from "@modaflow/ui/components/pagination";
 import { InventoryTabs } from "@/components/products/inventory-tabs";
-import { api } from "@/lib/api";
-import type { Movement, MovementType, Paginated } from "@/lib/types";
+import { isUuid } from "@/lib/query";
+import { getMovements } from "@/services/inventory";
+import type { MovementType } from "@/types";
 import { cn } from "@modaflow/ui/lib/utils";
 
 export const metadata: Metadata = { title: "Movimientos" };
 
-// Per-request page (reads the session through the API).
 export const instant = false;
 
 const TYPES = Object.keys(MOVEMENT_LABELS) as MovementType[];
-const UUID = /^[0-9a-f-]{36}$/i;
 
 export default async function MovementsPage({ searchParams }: PageProps<"/dashboard/inventario/movimientos">) {
   const raw = await searchParams;
   const type = typeof raw.type === "string" && TYPES.includes(raw.type as MovementType) ? raw.type : undefined;
-  const productId = typeof raw.productId === "string" && UUID.test(raw.productId) ? raw.productId : undefined;
+  const productId = typeof raw.productId === "string" && isUuid(raw.productId) ? raw.productId : undefined;
   const page = typeof raw.page === "string" && /^\d+$/.test(raw.page) ? raw.page : undefined;
 
-  const qs = new URLSearchParams({ pageSize: "30" });
-  if (type) qs.set("type", type);
-  if (productId) qs.set("productId", productId);
-  if (page) qs.set("page", page);
-  const list = await api<Paginated<Movement>>(`/inventory/movements?${qs}`);
+  const list = await getMovements({ type, productId, page }, 30);
 
   const chip = (value: string | undefined, label: string) => {
     const p = new URLSearchParams();

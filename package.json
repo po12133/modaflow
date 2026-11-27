@@ -27,7 +27,11 @@
     "docker:dev:logs": "docker compose -f deploy/development/compose.yaml --env-file .env logs -f",
     "dev:admin-web": "npm run dev -w @modaflow/admin-web",
     "dev:admin-api": "npm run start:admin -w @modaflow/api",
-    "build:admin-web": "npm run build -w @modaflow/admin-web"
+    "build:admin-web": "npm run build -w @modaflow/admin-web",
+    "test": "npm run test -w @modaflow/api && npm run test -w @modaflow/web && npm run test -w @modaflow/admin-web",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky || true"
   },
   "allowScripts": {
     "prisma@7.10.1": true,
@@ -42,5 +46,10 @@
     "exceljs": {
       "uuid": "^11.1.1"
     }
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.10.1"
   }
 }

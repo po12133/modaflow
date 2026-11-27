@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { api, ApiError } from "@/lib/api";
-import type { Paginated, PosProduct, SaleDetail, SalePreview } from "@/lib/types";
+import type { Paginated, PosProduct, SaleDetail, SalePreview } from "@/types";
 
 export type SaleActionResult<T> =
   | { ok: true; data: T }
