@@ -19,5 +19,9 @@ describe("qr targets", () => {
     expect(isQrSlot("otros")).toBe(false);
     expect(validQrTarget({ version: "x" })).toBe(false);
     expect(validQrTarget({ version })).toBe(true);
+    expect(validQrTarget({ slot: "discounts" })).toBe(true);
+    expect(validQrTarget(undefined)).toBe(false);
+    expect(validQrTarget(null)).toBe(false);
+    expect(validQrTarget({ slot: 5 })).toBe(false);
   });
 });

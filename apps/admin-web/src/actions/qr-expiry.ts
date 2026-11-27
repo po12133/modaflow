@@ -7,9 +7,9 @@ import { check, mutate, text } from "@/lib/actions";
 import { qrApiPath, validQrTarget } from "@/lib/qr-target";
 
 const expiry = z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Fecha de vencimiento no válida." })]);
-const INVALID: ActionResult<null> = { ok: false, message: "QR no válido." };
+const INVALID: ActionResult<null> = { ok: false, message: "QR no válido. Recarga la página e intenta de nuevo." };
 
-export async function setQrExpiryAction(target: QrTarget, form: FormData): Promise<ActionResult<null>> {
+export async function setQrExpiryAction(target: QrTarget | undefined, form: FormData): Promise<ActionResult<null>> {
   if (!validQrTarget(target)) return INVALID;
   const v = check(z.object({ expiresOn: expiry }), { expiresOn: text(form, "expiresOn") });
   if (!v.ok) return v;
@@ -17,7 +17,7 @@ export async function setQrExpiryAction(target: QrTarget, form: FormData): Promi
   return res.ok ? { ok: true, data: null } : res;
 }
 
-export async function removeQrAction(target: QrTarget): Promise<ActionResult<null>> {
+export async function removeQrAction(target: QrTarget | undefined): Promise<ActionResult<null>> {
   if (!validQrTarget(target)) return INVALID;
   const res = await mutate(qrApiPath(target), "DELETE");
   return res.ok ? { ok: true, data: null } : res;

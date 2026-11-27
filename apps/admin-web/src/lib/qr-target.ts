@@ -6,8 +6,10 @@ export function isQrSlot(value: string): value is SettingsQrSlot {
   return (SETTINGS_QR_SLOTS as readonly string[]).includes(value);
 }
 
-export function validQrTarget(target: QrTarget): boolean {
-  return "version" in target ? UUID.test(target.version) : isQrSlot(target.slot);
+export function validQrTarget(target: unknown): target is QrTarget {
+  if (typeof target !== "object" || target === null) return false;
+  if ("version" in target) return typeof target.version === "string" && UUID.test(target.version);
+  return "slot" in target && typeof target.slot === "string" && isQrSlot(target.slot);
 }
 
 export function qrApiPath(target: QrTarget): string {
