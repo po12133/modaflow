@@ -7,7 +7,8 @@ import { CurrentStaff, type StaffContext } from '../auth/staff-context.js';
 import { AdminArea, SuperadminOnly } from '../staff-roles.guard.js';
 import { AdminDiscountCodesService } from './admin-discount-codes.service.js';
 import { AdminPlanDiscountsService } from './admin-plan-discounts.service.js';
-import { CreateDiscountCodeDto, CreatePlanDiscountDto, SetCodeActiveDto } from './dto.js';
+import { CreateDiscountCodeDto, CreatePromotionDto, SetCodeActiveDto } from './dto.js';
+import { AdminCodeUsageService } from './admin-code-usage.service.js';
 
 @ApiTags('admin')
 @AdminArea()
@@ -17,6 +18,7 @@ export class AdminDiscountsController {
   constructor(
     private readonly codes: AdminDiscountCodesService,
     private readonly planDiscounts: AdminPlanDiscountsService,
+    private readonly codeUsage: AdminCodeUsageService,
   ) {}
 
   @Get('discount-codes')
@@ -39,28 +41,28 @@ export class AdminDiscountsController {
     return this.codes.setActive(id, dto.isActive, a.staffId, clientIp(req));
   }
 
-  @Get('referrals')
-  @ApiOperation({ summary: 'Tiendas invitadas con el código de otra tienda y su recompensa' })
-  referrals() {
-    return this.codes.referrals();
+  @Get('code-usage')
+  @ApiOperation({ summary: 'Códigos usados por las tiendas: descuentos, invitaciones y tiempo gratis' })
+  usage() {
+    return this.codeUsage.list();
   }
 
-  @Post('plans/:id/versions/:versionId/discounts')
+  @Get('promotions')
+  @ApiOperation({ summary: 'Promociones: descuentos con fecha en la versión vigente de uno o más planes' })
+  promotions() {
+    return this.planDiscounts.list();
+  }
+
+  @Post('promotions')
   @SuperadminOnly()
-  @ApiOperation({ summary: 'Programar un descuento temporal en la versión vigente de un plan' })
-  createPlanDiscount(
-    @Param('id', new ParseUUIDPipe()) id: string,
-    @Param('versionId', new ParseUUIDPipe()) versionId: string,
-    @Body() dto: CreatePlanDiscountDto,
-    @CurrentStaff() a: StaffContext,
-    @Req() req: Request,
-  ) {
-    return this.planDiscounts.create(id, versionId, dto, a.staffId, clientIp(req));
+  @ApiOperation({ summary: 'Crear una promoción para uno o más planes de pago' })
+  createPromotion(@Body() dto: CreatePromotionDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
+    return this.planDiscounts.create(dto, a.staffId, clientIp(req));
   }
 
   @Post('plan-discounts/:id/cancel')
   @SuperadminOnly()
-  @ApiOperation({ summary: 'Cancelar un descuento programado (las solicitudes ya creadas mantienen su monto)' })
+  @ApiOperation({ summary: 'Cancelar una promoción (las solicitudes ya creadas mantienen su monto)' })
   cancelPlanDiscount(@Param('id', new ParseUUIDPipe()) id: string, @CurrentStaff() a: StaffContext, @Req() req: Request) {
     return this.planDiscounts.cancel(id, a.staffId, clientIp(req));
   }

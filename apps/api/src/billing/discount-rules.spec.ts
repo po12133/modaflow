@@ -29,9 +29,10 @@ describe('discount rules', () => {
   });
 
   it('uses a grant only for its plan and while it has payments left', () => {
-    expect(grantApplies({ planId: null, paymentsLeft: null }, 'p')).toBe(true);
-    expect(grantApplies({ planId: 'q', paymentsLeft: 3 }, 'p')).toBe(false);
-    expect(grantApplies({ planId: 'p', paymentsLeft: 0 }, 'p')).toBe(false);
+    expect(grantApplies({ planIds: [], paymentsLeft: null }, 'p')).toBe(true);
+    expect(grantApplies({ planIds: ['q', 'p'], paymentsLeft: 1 }, 'p')).toBe(true);
+    expect(grantApplies({ planIds: ['q'], paymentsLeft: 3 }, 'p')).toBe(false);
+    expect(grantApplies({ planIds: ['p'], paymentsLeft: 0 }, 'p')).toBe(false);
   });
 
   it('explains why a code cannot be redeemed', () => {

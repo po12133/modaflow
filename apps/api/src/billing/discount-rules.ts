@@ -51,8 +51,8 @@ export function inWindow(w: DateWindow, today: string): boolean {
   return (!w.startsOn || day(w.startsOn) <= today) && (!w.endsOn || day(w.endsOn) >= today);
 }
 
-export function grantApplies(g: { planId: string | null; paymentsLeft: number | null }, planId: string): boolean {
-  return (!g.planId || g.planId === planId) && (g.paymentsLeft === null || g.paymentsLeft > 0);
+export function grantApplies(g: { planIds: readonly string[]; paymentsLeft: number | null }, planId: string): boolean {
+  return (g.planIds.length === 0 || g.planIds.includes(planId)) && (g.paymentsLeft === null || g.paymentsLeft > 0);
 }
 
 export interface RedeemableCode extends DateWindow {

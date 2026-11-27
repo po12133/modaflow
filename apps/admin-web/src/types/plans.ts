@@ -1,5 +1,3 @@
-import type { PlanDiscountRow } from "./discounts";
-
 export interface AdminPlan {
   id: string;
   code: string;
@@ -40,7 +38,6 @@ export interface AdminPlanVersion {
   createdAt: string;
   createdBy: { name: string } | null;
   _count: { subscriptions: number };
-  discounts: PlanDiscountRow[];
 }
 
 export interface PlanQr {

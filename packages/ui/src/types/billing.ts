@@ -1,6 +1,6 @@
 export type PaymentStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELED";
 export type PlatformMethod = "QR" | "TRANSFER";
-export type PeriodKind = "TRIAL" | "ACTIVATION" | "RENEWAL" | "PLAN_CHANGE" | "EXTENSION";
+export type PeriodKind = "TRIAL" | "ACTIVATION" | "RENEWAL" | "PLAN_CHANGE" | "EXTENSION" | "GIFT";
 export type ChargeKind = "FULL" | "PRORATED_UPGRADE" | "SCHEDULED_DOWNGRADE";
 
 export interface PaymentInfo {
@@ -42,16 +42,33 @@ export interface DiscountGrant {
   label: string;
   description: string | null;
   terms: string;
-  planName: string | null;
+  planNames: string[];
   paymentsLeft: number | null;
   usedPayments: number;
   createdAt: string;
 }
 
+export type RedemptionStatus = "PENDING" | "APPLIED" | "REJECTED";
+
+export interface DiscountGift {
+  id: string;
+  code: string;
+  gift: string;
+  status: RedemptionStatus;
+  note: string | null;
+  createdAt: string;
+  appliedAt: string | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+}
+
+export type RedeemedKind = "DISCOUNT" | "REFERRAL" | "GIFT";
+
 export interface DiscountsView {
   referral: { code: string; discount: string; payments: number; rewardDays: number; invited: number; rewarded: number } | null;
   canUseReferral: boolean;
   grants: DiscountGrant[];
+  gifts: DiscountGift[];
 }
 
 export interface SubscriptionPeriodRow {

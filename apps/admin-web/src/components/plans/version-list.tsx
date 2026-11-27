@@ -4,8 +4,6 @@ import { setVersionHonorAction } from "@/actions/plan-versions";
 import { ActionDialog } from "@/components/action-dialog";
 import type { AdminPlanVersion, PlanQr } from "@/types/admin";
 import { KeepPriceFields } from "./keep-price-fields";
-import { PlanDiscountDialog } from "./plan-discount-dialog";
-import { VersionDiscounts } from "./version-discounts";
 import { VersionQrDialog } from "./version-qr-dialog";
 
 function stateText(v: AdminPlanVersion, today: string) {
@@ -42,13 +40,11 @@ export function VersionList({ planId, versions, qrs, today, noticeDays, canEdit 
                   {qr.qrImageUrl ? `QR propio${qr.qrExpiresOn ? ` · vence el ${qr.qrExpiresOn}` : ""}` : "Sin QR propio: se muestra el QR general"}
                 </span>
               )}
-              <VersionDiscounts discounts={v.discounts} priceCents={v.priceCents} today={today} canEdit={canEdit} />
               <span className="text-xs text-muted-foreground">
                 Creada el {formatDate(v.createdAt)}
                 {v.createdBy ? ` por ${v.createdBy.name}` : ""} · {v.maxProducts} productos · {v.aiAnalysesLimit} IA
               </span>
             </div>
-            {canEdit && !v.supersededAt && v.priceCents > 0 && <PlanDiscountDialog planId={planId} versionId={v.id} code={v.code} today={today} />}
             {canEdit && qr && <VersionQrDialog version={qr} />}
             {canEdit && v.supersededAt && (
               <ActionDialog

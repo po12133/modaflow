@@ -29,7 +29,7 @@ export interface CurrentSubscription {
 }
 
 export interface PlannedPeriod {
-  kind: Exclude<PeriodKind, 'TRIAL' | 'EXTENSION'>;
+  kind: Exclude<PeriodKind, 'TRIAL' | 'EXTENSION' | 'GIFT'>;
   start: Date;
   end: Date;
   deferred: boolean;

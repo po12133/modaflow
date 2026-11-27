@@ -13,8 +13,9 @@ export async function applyScheduledPlanChanges(tx: Tx, now: Date): Promise<numb
     const clear = { scheduledPlanId: null, scheduledPlanVersionId: null, scheduledFrom: null };
     if (!sub.scheduledPlanId) continue;
     const target = sub.scheduledPlanVersion ?? (await latestVersion(tx, sub.scheduledPlanId));
+    const settledByStaff = sub.scheduledPlanVersionId !== null;
     const cheaper = monthlyRecurringCents(target) < monthlyRecurringCents(sub.planVersion ?? sub.plan);
-    if (!cheaper || target.planId !== sub.scheduledPlanId) {
+    if ((!settledByStaff && !cheaper) || target.planId !== sub.scheduledPlanId) {
       await tx.subscription.update({ where: { id }, data: clear });
       continue;
     }

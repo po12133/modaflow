@@ -161,6 +161,7 @@ model Tenant {
   referrals           Tenant[]                  @relation("Referrals")
   discounts           TenantDiscount[]          @relation("TenantDiscounts")
   referralGrants      TenantDiscount[]          @relation("ReferralGrants")
+  codeRedemptions     CodeRedemption[]
 
   @@index([referredById])
   @@map("tenants")
@@ -285,8 +286,7 @@ model Plan {
   periods            SubscriptionPeriod[]
   changeRequestsFrom PlanChangeRequest[]  @relation("ChangeFromPlan")
   changeRequestsTo   PlanChangeRequest[]  @relation("ChangeToPlan")
-  discountCodes      DiscountCode[]
-  tenantDiscounts    TenantDiscount[]
+  giftCodes          DiscountCode[]       @relation("GiftPlan")
 
   @@map("plans")
   @@schema("public")
@@ -991,6 +991,7 @@ enum PeriodKind {
   RENEWAL
   PLAN_CHANGE
   EXTENSION
+  GIFT
 
   @@schema("public")
 }
@@ -1006,6 +1007,7 @@ enum SubscriptionAction {
   CANCELED
   EXPIRED
   REFERRAL_REWARDED
+  CODE_REDEEMED
 
   @@schema("public")
 }
@@ -1036,6 +1038,7 @@ enum NotificationType {
   PRICE_CHANGE_SCHEDULED
   PRICE_CHANGE_REMINDER
   REFERRAL_REWARDED
+  CODE_APPLIED
 
   @@schema("public")
 }
@@ -1115,6 +1118,7 @@ model SubscriptionPeriod {
   plan           Plan               @relation(fields: [planId], references: [id], onDelete: Restrict)
   planVersion    PlanVersion?       @relation(fields: [planVersionId], references: [id], onDelete: Restrict)
   paymentRequest PlanChangeRequest? @relation(fields: [paymentRequestId], references: [id], onDelete: Restrict)
+  codeRedemption CodeRedemption?
   createdBy      Staff?             @relation(fields: [createdById], references: [id], onDelete: Restrict)
 
   @@index([tenantId, periodStart])
@@ -1585,29 +1589,73 @@ model PlanDiscount {
   @@schema("public")
 }
 
-/// Code created by the team. Each shop can redeem it once; it then discounts
-/// maxPayments payments (null = every payment).
+/// Code created by the team. DISCOUNT lowers maxPayments payments (null = every
+/// payment); FREE_DAYS adds giftDays to the current plan; FREE_PLAN gives giftDays
+/// or giftMonths of giftPlan. planIds limits the shop's current plan (empty = any).
 model DiscountCode {
-  id             String       @id @default(uuid()) @db.Uuid
-  code           String       @unique @db.VarChar(30)
-  description    String?      @db.VarChar(120)
-  kind           DiscountKind
-  value          Int
-  planId         String?      @map("plan_id") @db.Uuid
-  maxPayments    Int?         @map("max_payments")
-  maxRedemptions Int?         @map("max_redemptions")
-  startsOn       DateTime?    @map("starts_on") @db.Date
-  endsOn         DateTime?    @map("ends_on") @db.Date
-  isActive       Boolean      @default(true) @map("is_active")
-  createdById    String?      @map("created_by_id") @db.Uuid
-  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id             String        @id @default(uuid()) @db.Uuid
+  code           String        @unique @db.VarChar(30)
+  description    String?       @db.VarChar(120)
+  type           CodeType      @default(DISCOUNT)
+  kind           DiscountKind?
+  value          Int?
+  planIds        String[]      @default([]) @map("plan_ids") @db.Uuid
+  giftPlanId     String?       @map("gift_plan_id") @db.Uuid
+  giftDays       Int?          @map("gift_days")
+  giftMonths     Int?          @map("gift_months")
+  maxPayments    Int?          @map("max_payments")
+  maxRedemptions Int?          @map("max_redemptions")
+  startsOn       DateTime?     @map("starts_on") @db.Date
+  endsOn         DateTime?     @map("ends_on") @db.Date
+  isActive       Boolean       @default(true) @map("is_active")
+  createdById    String?       @map("created_by_id") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  plan      Plan?            @relation(fields: [planId], references: [id], onDelete: Restrict)
-  createdBy Staff?           @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  grants    TenantDiscount[]
+  giftPlan    Plan?            @relation("GiftPlan", fields: [giftPlanId], references: [id], onDelete: Restrict)
+  createdBy   Staff?           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  grants      TenantDiscount[]
+  redemptions CodeRedemption[]
 
   @@map("discount_codes")
+  @@schema("public")
+}
+
+enum CodeType {
+  DISCOUNT
+  FREE_DAYS
+  FREE_PLAN
+
+  @@schema("public")
+}
+
+enum RedemptionStatus {
+  PENDING
+  APPLIED
+  REJECTED
+
+  @@schema("public")
+}
+
+/// Free-time code redeemed by a shop. The subscriber API only records it; the
+/// admin API applies it to the subscription moments later.
+model CodeRedemption {
+  id             String           @id @default(uuid()) @db.Uuid
+  tenantId       String           @map("tenant_id") @db.Uuid
+  discountCodeId String           @map("discount_code_id") @db.Uuid
+  status         RedemptionStatus @default(PENDING)
+  note           String?          @db.VarChar(300)
+  periodId       String?          @unique @map("period_id") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  appliedAt      DateTime?        @map("applied_at") @db.Timestamptz(3)
+
+  tenant       Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  discountCode DiscountCode        @relation(fields: [discountCodeId], references: [id], onDelete: Restrict)
+  period       SubscriptionPeriod? @relation(fields: [periodId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, discountCodeId])
+  @@index([status, createdAt])
+  @@map("code_redemptions")
   @@schema("public")
 }
 
@@ -1620,7 +1668,7 @@ model TenantDiscount {
   referrerTenantId   String?        @map("referrer_tenant_id") @db.Uuid
   kind               DiscountKind
   value              Int
-  planId             String?        @map("plan_id") @db.Uuid
+  planIds            String[]       @default([]) @map("plan_ids") @db.Uuid
   /// Payments still discounted; null = every payment.
   paymentsLeft       Int?           @map("payments_left")
   usedPayments       Int            @default(0) @map("used_payments")
@@ -1631,7 +1679,6 @@ model TenantDiscount {
   tenant       Tenant              @relation("TenantDiscounts", fields: [tenantId], references: [id], onDelete: Cascade)
   referrer     Tenant?             @relation("ReferralGrants", fields: [referrerTenantId], references: [id], onDelete: SetNull)
   discountCode DiscountCode?       @relation(fields: [discountCodeId], references: [id], onDelete: Restrict)
-  plan         Plan?               @relation(fields: [planId], references: [id], onDelete: Restrict)
   requests     PlanChangeRequest[]
 
   @@unique([tenantId, discountCodeId])

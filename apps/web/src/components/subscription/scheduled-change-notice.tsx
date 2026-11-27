@@ -27,7 +27,7 @@ export function ScheduledChangeNotice({ sub, isOwner }: { sub: Entitlements; isO
         <CalendarClock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
         <span>
           Tu plan cambiará a <b>{change.name}</b> el {formatDate(change.from)}.{" "}
-          {change.paid ? "Ya está pagado." : `Puedes pagarlo por adelantado o hacerlo cuando venza ${sub.plan.name}.`}
+          {change.paid ? "Ya está cubierto." : `Puedes pagarlo por adelantado o hacerlo cuando venza ${sub.plan.name}.`}
         </span>
       </p>
       {exceedsProducts(sub.limits.products.used, change.maxProducts) && (

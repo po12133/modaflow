@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { text } from "@/lib/actions";
+import { text } from "@/lib/form-data";
 import type { DiscountKind } from "@/types/discounts";
 
 export const dateField = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Indica la fecha." });

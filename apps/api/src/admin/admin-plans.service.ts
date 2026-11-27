@@ -49,18 +49,9 @@ export class AdminPlansService {
       include: {
         createdBy: { select: { name: true } },
         _count: { select: { subscriptions: true } },
-        discounts: {
-          where: { canceledAt: null, endsOn: { gte: new Date(Date.now() - 86_400_000) } },
-          orderBy: { startsOn: 'asc' },
-          select: { id: true, kind: true, value: true, label: true, startsOn: true, endsOn: true },
-        },
       },
     });
-    return rows.map((v) => ({
-      ...v,
-      honoredUntil: isoDay(v.honoredUntil),
-      discounts: v.discounts.map((d) => ({ ...d, startsOn: isoDay(d.startsOn), endsOn: isoDay(d.endsOn) })),
-    }));
+    return rows.map((v) => ({ ...v, honoredUntil: isoDay(v.honoredUntil) }));
   }
 
   async update(id: string, dto: UpdatePlanDto, actorId: string, ip: string | null) {

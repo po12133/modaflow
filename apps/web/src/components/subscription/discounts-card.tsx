@@ -1,5 +1,6 @@
 import { BRAND_NAME } from "@modaflow/ui/config/brand";
 import type { DiscountGrant, DiscountsView } from "@modaflow/ui/types/billing";
+import { GiftList } from "./gift-list";
 import { RedeemCodeForm } from "./redeem-code-form";
 import { ReferralShare } from "./referral-share";
 
@@ -9,7 +10,9 @@ const payments = (n: number) => (n === 1 ? "su primer pago" : `sus primeros ${n}
 
 export function DiscountsCard({ view, isOwner }: { view: DiscountsView; isOwner: boolean }) {
   const { referral, grants, canUseReferral } = view;
-  const hint = canUseReferral ? "Sirve un código de descuento o el código de invitación de otra tienda." : "Escribe un código de descuento de ModaFlow.";
+  const hint = canUseReferral
+    ? "Sirve un código de descuento, de días gratis o el código de invitación de otra tienda."
+    : "Escribe un código de descuento o de días gratis de ModaFlow.";
   return (
     <section aria-labelledby="discounts-title" className="grid gap-4 rounded-2xl border bg-card p-4 shadow-sm lg:grid-cols-2">
       <div className="grid content-start gap-3">
@@ -21,13 +24,14 @@ export function DiscountsCard({ view, isOwner }: { view: DiscountsView; isOwner:
             {grants.map((g) => (
               <li key={g.id} className="rounded-xl bg-success/10 px-3 py-2 text-sm">
                 <b>{g.label}</b>: −{g.terms} {left(g)}
-                {g.planName ? ` del plan ${g.planName}` : ""}.
+                {g.planNames.length > 0 ? ` en ${g.planNames.length === 1 ? "el plan" : "los planes"} ${g.planNames.join(", ")}` : ""}.
               </li>
             ))}
           </ul>
         ) : (
           <p className="text-sm text-muted-foreground">No tienes descuentos activos.</p>
         )}
+        <GiftList gifts={view.gifts} />
         <p className="text-xs text-muted-foreground">
           Los descuentos no se suman: en cada pago se aplica el mayor. Si ya tienes un pago pendiente, cancélalo y vuelve a crearlo para aplicar un código
           nuevo.

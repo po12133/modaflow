@@ -21,6 +21,7 @@ import { AdminUsersService } from './admin-users.service.js';
 import { AuditModule } from './audit/audit.module.js';
 import { AdminBillingModule } from './billing/admin-billing.module.js';
 import { SubscriptionExpiryService } from './jobs/subscription-expiry.service.js';
+import { CodeRedemptionsService } from './jobs/code-redemptions.service.js';
 import { StaffRolesGuard } from './staff-roles.guard.js';
 import { AdminIntegrationsController } from './integrations/admin-integrations.controller.js';
 import { AdminIntegrationsService } from './integrations/admin-integrations.service.js';
@@ -44,6 +45,7 @@ import { MailModule } from '../mail/mail.module.js';
 import { AdminDiscountCodesService } from './discounts/admin-discount-codes.service.js';
 import { AdminDiscountsController } from './discounts/admin-discounts.controller.js';
 import { AdminPlanDiscountsService } from './discounts/admin-plan-discounts.service.js';
+import { AdminCodeUsageService } from './discounts/admin-code-usage.service.js';
 @Module({
   imports: [AuditModule, AdminBillingModule, NotificationsCoreModule, MailModule],
   controllers: [
@@ -65,6 +67,7 @@ import { AdminPlanDiscountsService } from './discounts/admin-plan-discounts.serv
   providers: [
     AdminDiscountCodesService,
     AdminPlanDiscountsService,
+    AdminCodeUsageService,
     AdminEmailsService,
     BackupsService,
     BackupRestoreService,
@@ -78,6 +81,7 @@ import { AdminPlanDiscountsService } from './discounts/admin-plan-discounts.serv
     AiCreditsService,
     StaffRolesGuard,
     SubscriptionExpiryService,
+    CodeRedemptionsService,
     AdminDashboardService,
     AdminStatsService,
     AdminTenantsService,

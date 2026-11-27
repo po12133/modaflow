@@ -1,5 +1,6 @@
 import { formatDate } from "@modaflow/ui/lib/format";
 import { cn } from "@modaflow/ui/lib/utils";
+import { CODE_TYPE_LABELS } from "@/config/discounts";
 import type { DiscountCodeRow } from "@/types/discounts";
 import { CodeToggle } from "./code-toggle";
 
@@ -10,10 +11,15 @@ function validity(c: DiscountCodeRow) {
   return "sin fecha límite";
 }
 
-const payments = (n: number | null) => (n ? `${n} ${n === 1 ? "pago" : "pagos"}` : "todos los pagos");
+function scope(c: DiscountCodeRow) {
+  const plans = c.planNames.length > 0 ? c.planNames.join(", ") : "cualquier plan";
+  if (c.type !== "DISCOUNT") return `para tiendas con ${plans}`;
+  const payments = c.maxPayments ? `${c.maxPayments} ${c.maxPayments === 1 ? "pago" : "pagos"}` : "todos los pagos";
+  return `${payments} · ${plans}`;
+}
 
 export function CodesTable({ codes, canEdit }: { codes: DiscountCodeRow[]; canEdit: boolean }) {
-  if (codes.length === 0) return <p className="text-sm text-muted-foreground">Todavía no hay códigos de descuento.</p>;
+  if (codes.length === 0) return <p className="text-sm text-muted-foreground">Todavía no hay códigos.</p>;
   return (
     <ul className="grid gap-2">
       {codes.map((c) => (
@@ -21,16 +27,17 @@ export function CodesTable({ codes, canEdit }: { codes: DiscountCodeRow[]; canEd
           <div className="grid min-w-0 flex-1 gap-0.5">
             <span className="flex flex-wrap items-baseline gap-2">
               <b className="font-mono">{c.code}</b>
-              <span className="text-sm font-bold text-primary">−{c.terms}</span>
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold">{CODE_TYPE_LABELS[c.type]}</span>
+              <span className="text-sm font-bold text-primary">{c.benefit}</span>
               {!c.isActive && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-bold">desactivado</span>}
             </span>
             <span className="text-xs text-muted-foreground">
-              {payments(c.maxPayments)} · {c.planName ?? "cualquier plan"} · {validity(c)}
+              {scope(c)} · {validity(c)}
             </span>
             <span className="text-xs text-muted-foreground">
               {c.redemptions}
-              {c.maxRedemptions ? ` de ${c.maxRedemptions}` : ""} tiendas lo canjearon · {c.paidPayments} pagos aprobados con descuento · creado el{" "}
-              {formatDate(c.createdAt)}
+              {c.maxRedemptions ? ` de ${c.maxRedemptions}` : ""} tiendas lo canjearon
+              {c.type === "DISCOUNT" ? ` · ${c.paidPayments} pagos aprobados con descuento` : ""} · creado el {formatDate(c.createdAt)}
               {c.createdBy ? ` por ${c.createdBy}` : ""}
               {c.description ? ` · ${c.description}` : ""}
             </span>

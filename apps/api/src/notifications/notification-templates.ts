@@ -10,6 +10,8 @@ export interface TemplateData {
   reason?: string;
   requestId?: string;
   replaced?: boolean;
+  code?: string;
+  gift?: string;
 }
 
 interface Rendered {
@@ -72,6 +74,14 @@ export function notificationTemplate(type: NotificationType, audience: 'TENANT' 
         body: `El ${d.date} termina tu precio de ${bs(d.amount)} del plan ${d.planName}. Si renuevas hasta esa fecha lo conservas; después será de ${bs(d.newAmount)}.`,
         link: subscription,
       };
+    case 'CODE_APPLIED':
+      return d.reason
+        ? { title: `No pudimos aplicar el código ${d.code ?? ''}`.trim(), body: d.reason, link: subscription }
+        : {
+            title: 'Código aplicado',
+            body: `Canjeaste ${d.code ?? 'tu código'}: ${d.gift ?? ''}. Tu plan ${d.planName} vence el ${d.date}.`,
+            link: subscription,
+          };
     case 'REFERRAL_REWARDED':
       return {
         title: 'Ganaste días gratis',

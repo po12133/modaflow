@@ -22,6 +22,7 @@ export const PERIOD_KIND_LABELS: Record<PeriodKind, string> = {
   RENEWAL: "Renovación",
   PLAN_CHANGE: "Cambio de plan",
   EXTENSION: "Extensión de prueba",
+  GIFT: "Regalo por código",
 };
 
 export const CHARGE_KIND_NOTES: Record<ChargeKind, string | null> = {

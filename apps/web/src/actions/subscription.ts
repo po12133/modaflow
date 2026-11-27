@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { api, ApiError } from "@/lib/api";
 import type { ActionResult } from "@modaflow/ui/types/actions";
-import type { PaymentRequest } from "@modaflow/ui/types/billing";
+import type { PaymentRequest, RedeemedKind } from "@modaflow/ui/types/billing";
 
 const uuid = z.string().uuid();
 
@@ -50,18 +50,19 @@ export async function cancelPaymentAction(id: string): Promise<ActionResult<null
   return { ok: true, data: null };
 }
 
-export async function redeemCodeAction(form: FormData): Promise<ActionResult<null>> {
+export async function redeemCodeAction(form: FormData): Promise<ActionResult<RedeemedKind>> {
   const parsed = z
     .string()
     .trim()
     .regex(/^[A-Za-z0-9_-]{3,30}$/)
     .safeParse(String(form.get("code") ?? ""));
   if (!parsed.success) return { ok: false, message: "Escribe un código válido: letras, números, guion o guion bajo." };
+  let redeemed: RedeemedKind;
   try {
-    await api("/subscription/discounts/redeem", { method: "POST", body: { code: parsed.data } });
+    ({ redeemed } = await api<{ redeemed: RedeemedKind }>("/subscription/discounts/redeem", { method: "POST", body: { code: parsed.data } }));
   } catch (error) {
     return fail(error);
   }
   refresh();
-  return { ok: true, data: null };
+  return { ok: true, data: redeemed };
 }

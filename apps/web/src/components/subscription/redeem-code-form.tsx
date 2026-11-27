@@ -3,6 +3,13 @@
 import { LoaderCircle } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { redeemCodeAction } from "@/actions/subscription";
+import type { RedeemedKind } from "@modaflow/ui/types/billing";
+
+const DONE: Record<RedeemedKind, string> = {
+  DISCOUNT: "Código aplicado: el descuento se usa en tu próximo pago.",
+  REFERRAL: "Código de invitación aplicado: el descuento se usa en tu próximo pago.",
+  GIFT: "Código canjeado: lo aplicamos a tu plan en unos segundos. Te avisaremos en Notificaciones.",
+};
 
 export function RedeemCodeForm({ hint }: { hint: string }) {
   const form = useRef<HTMLFormElement>(null);
@@ -12,7 +19,7 @@ export function RedeemCodeForm({ hint }: { hint: string }) {
     setMessage(null);
     start(async () => {
       const res = await redeemCodeAction(data);
-      setMessage(res.ok ? { ok: true, text: "Código aplicado: el descuento se usa en tu próximo pago." } : { ok: false, text: res.message });
+      setMessage(res.ok ? { ok: true, text: DONE[res.data] } : { ok: false, text: res.message });
       if (res.ok) form.current?.reset();
     });
   }

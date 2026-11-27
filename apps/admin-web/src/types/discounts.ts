@@ -1,23 +1,14 @@
 export type DiscountKind = "PERCENT" | "AMOUNT";
-
-export interface PlanDiscountRow {
-  id: string;
-  kind: DiscountKind;
-  value: number;
-  label: string;
-  startsOn: string;
-  endsOn: string;
-}
+export type CodeType = "DISCOUNT" | "FREE_DAYS" | "FREE_PLAN";
 
 export interface DiscountCodeRow {
   id: string;
   code: string;
   description: string | null;
-  kind: DiscountKind;
-  value: number;
-  terms: string;
-  planId: string | null;
-  planName: string | null;
+  type: CodeType;
+  benefit: string;
+  planIds: string[];
+  planNames: string[];
   maxPayments: number | null;
   maxRedemptions: number | null;
   startsOn: string | null;
@@ -29,14 +20,33 @@ export interface DiscountCodeRow {
   paidPayments: number;
 }
 
-export interface ReferralRow {
+export interface PromotionRow {
   id: string;
+  kind: DiscountKind;
+  value: number;
+  terms: string;
+  label: string;
+  startsOn: string;
+  endsOn: string;
+  canceledAt: string | null;
+  planName: string;
+  versionCode: string;
+  priceCents: number;
+  versionReplaced: boolean;
+  requests: number;
+}
+
+export type UsageKind = "DISCOUNT" | "REFERRAL" | "GIFT";
+
+export interface CodeUsageRow {
+  id: string;
+  kind: UsageKind;
+  code: string;
+  benefit: string;
   createdAt: string;
-  usedPayments: number;
-  referrerRewardedAt: string | null;
-  referrerRewardDays: number | null;
   tenant: { id: string; name: string };
   referrer: { id: string; name: string } | null;
+  status: string;
 }
 
 export interface ReferralSettings {

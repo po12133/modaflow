@@ -24,8 +24,8 @@ export async function quoteFor(db: Db, tenantId: string, version: QuotedVersion,
           select: { id: true, kind: true, value: true, label: true },
         }),
     db.tenantDiscount.findMany({
-      where: { tenantId, OR: [{ planId: null }, { planId: version.planId }] },
-      select: { id: true, source: true, kind: true, value: true, planId: true, paymentsLeft: true, discountCode: { select: { code: true } } },
+      where: { tenantId, OR: [{ planIds: { isEmpty: true } }, { planIds: { has: version.planId } }] },
+      select: { id: true, source: true, kind: true, value: true, planIds: true, paymentsLeft: true, discountCode: { select: { code: true } } },
     }),
   ]);
   const candidates: DiscountCandidate[] = [
