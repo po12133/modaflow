@@ -1,3 +1,4 @@
+import { planHighlights } from './plan-highlights.js';
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { Public } from '../auth/decorators.js';
@@ -95,7 +96,7 @@ export class PlansController {
         onlineCatalog: p.onlineCatalog,
         advancedManagement: p.advancedManagement,
       },
-      highlights: p.highlights,
+      highlights: planHighlights(p),
       promo: p.isTrial ? null : promo(p.id, p.priceCents),
     }));
   }

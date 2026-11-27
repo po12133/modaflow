@@ -1,0 +1,38 @@
+import type { CatalogAccess, UsagePeriod } from '../generated/prisma/enums.js';
+
+export interface HighlightSource {
+  maxProducts: number;
+  aiAnalysesLimit: number;
+  aiAnalysesPeriod: UsagePeriod;
+  maxUsers: number;
+  maxBranches: number;
+  inventoryAndSales: boolean;
+  advancedReports: boolean;
+  onlineCatalog: CatalogAccess;
+  advancedManagement: boolean;
+}
+
+const count = (n: number) => n.toLocaleString('es-BO');
+const plural = (n: number, one: string, many: string) => `${count(n)} ${n === 1 ? one : many}`;
+
+const CATALOG: Record<CatalogAccess, string | null> = {
+  NONE: null,
+  TEMPORARY: 'Catálogo online durante la prueba',
+  FULL: 'Catálogo online',
+};
+
+/** Selling points shown on plan cards, always derived from the plan's limits and features. */
+export function planHighlights(p: HighlightSource): string[] {
+  const scans =
+    p.aiAnalysesLimit > 0 ? `${plural(p.aiAnalysesLimit, 'escaneo', 'escaneos')} con IA ${p.aiAnalysesPeriod === 'TOTAL' ? 'en total' : 'al mes'}` : null;
+  return [
+    `Hasta ${plural(p.maxProducts, 'producto', 'productos')}`,
+    scans,
+    p.maxUsers > 1 ? `Hasta ${count(p.maxUsers)} usuarios` : null,
+    p.maxBranches > 1 ? `Hasta ${count(p.maxBranches)} sucursales` : null,
+    p.inventoryAndSales ? 'Inventario y ventas' : null,
+    p.advancedReports ? 'Reportes avanzados, gráficos y exportación' : 'Reportes básicos',
+    CATALOG[p.onlineCatalog],
+    p.advancedManagement ? 'Gestión avanzada' : null,
+  ].filter((h): h is string => h !== null);
+}

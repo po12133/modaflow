@@ -21,7 +21,7 @@ const ROWS: { label: string; value: (p: Plan) => ReactNode }[] = [
   { label: "Precio", value: (p) => (p.isTrial ? `${formatPrice(p.priceCents)} · ${p.durationDays} días` : `${formatPrice(p.priceCents)}/mes`) },
   { label: "Productos", value: (p) => formatNumber(p.limits.products) },
   {
-    label: "Análisis con IA",
+    label: "Escaneos con IA",
     value: (p) => `${formatNumber(p.limits.aiAnalyses)} ${p.limits.aiAnalysesPeriod === "TOTAL" ? "en total" : "al mes"}`,
   },
   { label: "Inventario y ventas", value: (p) => (p.features.inventoryAndSales ? yes : no) },

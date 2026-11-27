@@ -34,7 +34,7 @@ export function PlanFields({ plan }: { plan: AdminPlan }) {
         <Num name="price" label="Precio (Bs)" value={plan.priceCents / 100} step="0.01" />
         <Num name="sortOrder" label="Orden" value={plan.sortOrder} />
         <Num name="maxProducts" label="Productos" value={plan.maxProducts} />
-        <Num name="aiAnalysesLimit" label="Créditos IA" value={plan.aiAnalysesLimit} />
+        <Num name="aiAnalysesLimit" label="Escaneos con IA" value={plan.aiAnalysesLimit} />
       </div>
       <label className="grid gap-1 text-xs font-semibold">
         Catálogo online
@@ -49,10 +49,15 @@ export function PlanFields({ plan }: { plan: AdminPlan }) {
       <Check name="advancedManagement" label="Gestión avanzada" value={plan.advancedManagement} />
       <Check name="isActive" label="Disponible para contratar" value={plan.isActive} />
       <Check name="isRecommended" label="Recomendado" value={plan.isRecommended} />
-      <label className="grid gap-1 text-xs font-semibold">
-        Puntos destacados (uno por línea)
-        <textarea name="highlights" rows={4} defaultValue={plan.highlights.join("\n")} className={`${dialogField} h-auto py-2`} />
-      </label>
+      <div className="grid gap-1 rounded-xl bg-muted/60 p-3 text-xs">
+        <b>Puntos destacados</b>
+        <p className="text-muted-foreground">Se generan solos a partir de esta configuración. Así se ven ahora:</p>
+        <ul className="list-inside list-disc">
+          {plan.highlights.map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
+      </div>
     </>
   );
 }

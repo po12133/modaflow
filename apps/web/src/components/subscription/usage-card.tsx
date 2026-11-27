@@ -10,7 +10,7 @@ export function UsageCard({ sub }: { sub: Entitlements }) {
       <div className="mt-4 grid gap-4">
         <UsageMeter label="Productos registrados" used={sub.limits.products.used} limit={sub.limits.products.limit} />
         <UsageMeter
-          label="Análisis con IA"
+          label="Escaneos con IA"
           used={ai.used}
           limit={ai.limit}
           detail={ai.period === "TOTAL" ? "Total durante la prueba gratuita" : `Periodo ${formatShortDate(ai.periodStart)} – ${formatShortDate(ai.periodEnd)}`}

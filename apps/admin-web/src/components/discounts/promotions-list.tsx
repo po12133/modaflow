@@ -3,6 +3,8 @@ import { cn } from "@modaflow/ui/lib/utils";
 import { cancelPlanDiscountAction } from "@/actions/discounts";
 import { ActionDialog } from "@/components/action-dialog";
 import type { PromotionRow } from "@/types/discounts";
+import type { AdminPlan } from "@/types/plans";
+import { PromotionDialog } from "./promotion-dialog";
 
 const MIN_CHARGE_CENTS = 100;
 
@@ -14,7 +16,14 @@ function state(p: PromotionRow, today: string) {
   return `vigente hasta el ${p.endsOn}`;
 }
 
-export function PromotionsList({ rows, today, canEdit }: { rows: PromotionRow[]; today: string; canEdit: boolean }) {
+interface Props {
+  rows: PromotionRow[];
+  today: string;
+  canEdit: boolean;
+  plans: AdminPlan[];
+}
+
+export function PromotionsList({ rows, today, canEdit, plans }: Props) {
   if (rows.length === 0) return <p className="text-sm text-muted-foreground">No hay promociones.</p>;
   return (
     <ul className="grid gap-2">
@@ -35,6 +44,7 @@ export function PromotionsList({ rows, today, canEdit }: { rows: PromotionRow[];
                 Queda en {formatMoney(Math.max(p.priceCents - cents, MIN_CHARGE_CENTS) / 100)} · {state(p, today)} · {p.requests} pagos la usaron
               </span>
             </div>
+            {canEdit && active && <PromotionDialog plans={plans} today={today} promotion={p} />}
             {canEdit && active && (
               <ActionDialog
                 trigger="Cancelar"

@@ -5,7 +5,7 @@ import { formatLocalDate, localDateOf } from '../../common/zoned-time.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { checkRange, checkTerms, dbDay, invalidDiscount } from './discount-checks.js';
-import type { CreatePromotionDto } from './dto.js';
+import type { CreatePlanDiscountDto, CreatePromotionDto } from './dto.js';
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -91,6 +91,40 @@ export class AdminPlanDiscountsService {
         tx,
       );
       return created;
+    });
+  }
+
+  /** Payment requests already created keep their amount; the new terms apply to later payments. */
+  async update(id: string, dto: CreatePlanDiscountDto, actorId: string, ip: string | null) {
+    const settings = await this.prisma.platformSettings.findUniqueOrThrow({ where: { id: 1 }, select: { timezone: true } });
+    checkTerms(dto);
+    checkRange(dto.startsOn, dto.endsOn, formatLocalDate(localDateOf(new Date(), settings.timezone)));
+    return this.prisma.$transaction(async (tx) => {
+      const before = await tx.planDiscount.findUnique({
+        where: { id },
+        include: { planVersion: { select: { code: true, priceCents: true, supersededAt: true } } },
+      });
+      if (!before) throw new AppError(HttpStatus.NOT_FOUND, 'DISCOUNT_NOT_FOUND', 'No se encontró la promoción.');
+      if (before.canceledAt) throw invalidDiscount('id', 'La promoción está cancelada. Crea una nueva.');
+      if (before.planVersion.supersededAt) throw invalidDiscount('id', 'El plan tiene una versión nueva: crea la promoción otra vez.');
+      if (dto.kind === 'AMOUNT' && dto.value >= before.planVersion.priceCents)
+        throw invalidDiscount('value', `El descuento debe ser menor al precio de ${before.planVersion.code}.`);
+      const data = { kind: dto.kind, value: dto.value, label: dto.label, startsOn: dbDay(dto.startsOn)!, endsOn: dbDay(dto.endsOn)! };
+      await tx.planDiscount.update({ where: { id }, data });
+      await this.audit.record(
+        {
+          actorId,
+          action: 'PLAN_DISCOUNT_UPDATED',
+          entityType: 'PlanDiscount',
+          entityId: id,
+          before: { kind: before.kind, value: before.value, label: before.label, startsOn: iso(before.startsOn), endsOn: iso(before.endsOn) },
+          after: { ...data, startsOn: dto.startsOn, endsOn: dto.endsOn },
+          reason: dto.reason ?? null,
+          ip,
+        },
+        tx,
+      );
+      return { id };
     });
   }
 

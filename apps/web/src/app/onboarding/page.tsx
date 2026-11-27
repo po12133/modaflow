@@ -27,7 +27,7 @@ async function OnboardingContent() {
       <div className="mb-6 flex items-start gap-3 rounded-2xl bg-gradient-to-r from-secondary to-pink/10 p-4 text-sm text-violet-strong">
         <Gift className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         <p>
-          Al terminar se activa tu <strong>prueba gratuita de 14 días</strong> con el plan Gratis: hasta 30 productos y 10 análisis con IA. Sin tarjeta.
+          Al terminar se activa tu <strong>prueba gratuita de 14 días</strong> con el plan Gratis: con escaneos de prendas con IA incluidos. Sin tarjeta.
         </p>
       </div>
       <div className="rounded-2xl border bg-card p-4 shadow-sm sm:p-6">

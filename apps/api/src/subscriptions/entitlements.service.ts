@@ -29,7 +29,7 @@ const FEATURE_LABELS: Record<FeatureKey, string> = {
 
 const LIMIT_LABELS: Record<LimitKey, string> = {
   products: 'productos',
-  aiAnalyses: 'análisis con IA',
+  aiAnalyses: 'escaneos con IA',
   users: 'usuarios',
   branches: 'sucursales',
 };
@@ -150,7 +150,7 @@ export class EntitlementsService {
       throw new AppError(
         HttpStatus.FORBIDDEN,
         'PLAN_LIMIT_REACHED',
-        `Usaste los ${limit} análisis con IA de tu plan ${ent.plan.name}. Puedes registrar la prenda manualmente.`,
+        `Usaste los ${limit} escaneos con IA de tu plan ${ent.plan.name}. Puedes registrar la prenda manualmente.`,
         { limit: 'aiAnalyses', max: limit },
       );
     }

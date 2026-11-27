@@ -6,6 +6,11 @@ export interface DiscountCodeRow {
   code: string;
   description: string | null;
   type: CodeType;
+  kind: DiscountKind | null;
+  value: number | null;
+  giftPlanId: string | null;
+  giftDays: number | null;
+  giftMonths: number | null;
   benefit: string;
   planIds: string[];
   planNames: string[];

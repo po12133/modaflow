@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, MaxLength, Min } from 'class-validator';
 import { Trim } from '../common/validation.js';
 import { PLATFORM_METHODS } from '../billing/dto/payments.dto.js';
 import { PageQueryDto } from '../common/page-query.dto.js';
@@ -79,13 +79,6 @@ export class UpdatePlanDto {
   @ApiPropertyOptional() @IsOptional() @IsBoolean() isActive?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() isRecommended?: boolean;
   @ApiPropertyOptional() @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(100) sortOrder?: number;
-  @ApiPropertyOptional({ type: [String] })
-  @IsOptional()
-  @IsArray()
-  @ArrayMaxSize(10)
-  @IsString({ each: true })
-  @MaxLength(120, { each: true })
-  highlights?: string[];
   @ApiProperty({ description: 'Motivo del cambio' }) @Trim() @IsString() @Length(5, 500) reason!: string;
 }
 

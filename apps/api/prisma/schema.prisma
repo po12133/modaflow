@@ -274,8 +274,6 @@ model Plan {
   onlineCatalog      CatalogAccess @map("online_catalog")
   advancedManagement Boolean       @map("advanced_management")
 
-  /// Marketing bullet points shown in plan cards.
-  highlights String[]
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)

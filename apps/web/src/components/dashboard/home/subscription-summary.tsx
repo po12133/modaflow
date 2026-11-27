@@ -39,7 +39,7 @@ export function SubscriptionSummary({ subscription }: { subscription: Entitlemen
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <UsageMeter label="Productos" used={subscription.limits.products.used} limit={subscription.limits.products.limit} />
         <UsageMeter
-          label="Análisis con IA"
+          label="Escaneos con IA"
           used={subscription.limits.aiAnalyses.used}
           limit={subscription.limits.aiAnalyses.limit}
           detail={subscription.limits.aiAnalyses.period === "TOTAL" ? "Total de la prueba" : "Se renuevan cada mes"}

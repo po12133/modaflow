@@ -20,7 +20,7 @@ export function DashboardSidebar({ store, subscription }: Pick<DashboardContext,
       <div className="mt-auto grid gap-3 border-t pt-4">
         <div className="grid gap-3 px-1">
           <UsageMeter label="Productos" used={limits.products.used} limit={limits.products.limit} />
-          <UsageMeter label="Análisis con IA" used={limits.aiAnalyses.used} limit={limits.aiAnalyses.limit} />
+          <UsageMeter label="Escaneos con IA" used={limits.aiAnalyses.used} limit={limits.aiAnalyses.limit} />
         </div>
         <LogoutButton />
       </div>

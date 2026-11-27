@@ -35,12 +35,12 @@ export default async function DiscountsPage() {
       </p>
       <div className="grid gap-4 lg:grid-cols-[1fr_380px] lg:items-start">
         <DiscountsSection title="Códigos" action={canEdit && <CodeDialog plans={plans} today={today} />}>
-          <CodesTable codes={codes} canEdit={canEdit} />
+          <CodesTable codes={codes} canEdit={canEdit} plans={plans} today={today} />
         </DiscountsSection>
         <ReferralSettings s={settings} canEdit={canEdit} />
       </div>
       <DiscountsSection title="Promociones" action={canEdit && <PromotionDialog plans={plans} today={today} />}>
-        <PromotionsList rows={promotions} today={today} canEdit={canEdit} />
+        <PromotionsList rows={promotions} today={today} canEdit={canEdit} plans={plans} />
       </DiscountsSection>
       <DiscountsSection title="Códigos usados">
         <CodeUsageList rows={usage} />

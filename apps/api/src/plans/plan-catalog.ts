@@ -24,7 +24,6 @@ export interface PlanDefinition {
   advancedReports: boolean;
   onlineCatalog: CatalogAccess;
   advancedManagement: boolean;
-  highlights: string[];
 }
 
 export const TRIAL_PLAN_CODE = 'gratis';
@@ -52,13 +51,6 @@ export const PLAN_CATALOG: readonly PlanDefinition[] = [
     advancedReports: true,
     onlineCatalog: 'TEMPORARY',
     advancedManagement: false,
-    highlights: [
-      'Hasta 30 productos',
-      '10 análisis con IA en total',
-      'Inventario y ventas',
-      'Reportes avanzados, gráficos y exportación',
-      'Catálogo online temporal',
-    ],
   },
   {
     code: 'basico',
@@ -79,13 +71,6 @@ export const PLAN_CATALOG: readonly PlanDefinition[] = [
     advancedReports: false,
     onlineCatalog: 'NONE',
     advancedManagement: false,
-    highlights: [
-      'Hasta 150 productos',
-      '20 análisis con IA al mes',
-      'Inventario por tallas y colores',
-      'Ventas ilimitadas',
-      'Reportes básicos: resumen e historial de ventas',
-    ],
   },
   {
     code: 'pro',
@@ -106,12 +91,6 @@ export const PLAN_CATALOG: readonly PlanDefinition[] = [
     advancedReports: true,
     onlineCatalog: 'FULL',
     advancedManagement: false,
-    highlights: [
-      'Hasta 1.000 productos',
-      '100 análisis con IA al mes',
-      'Reportes avanzados: ganancias, gráficos, comparaciones y Excel/PDF',
-      'Catálogo online con pedidos por WhatsApp',
-    ],
   },
   {
     code: 'premium',
@@ -132,12 +111,5 @@ export const PLAN_CATALOG: readonly PlanDefinition[] = [
     advancedReports: true,
     onlineCatalog: 'FULL',
     advancedManagement: true,
-    highlights: [
-      'Hasta 5.000 productos',
-      '300 análisis con IA al mes',
-      'Todos los reportes avanzados',
-      'Gestión avanzada: proveedores, compras y gastos',
-      'Catálogo online con pedidos por WhatsApp',
-    ],
   },
 ];

@@ -2,6 +2,8 @@ import { formatDate } from "@modaflow/ui/lib/format";
 import { cn } from "@modaflow/ui/lib/utils";
 import { CODE_TYPE_LABELS } from "@/config/discounts";
 import type { DiscountCodeRow } from "@/types/discounts";
+import type { AdminPlan } from "@/types/plans";
+import { CodeDialog } from "./code-dialog";
 import { CodeToggle } from "./code-toggle";
 
 function validity(c: DiscountCodeRow) {
@@ -18,7 +20,14 @@ function scope(c: DiscountCodeRow) {
   return `${payments} · ${plans}`;
 }
 
-export function CodesTable({ codes, canEdit }: { codes: DiscountCodeRow[]; canEdit: boolean }) {
+interface Props {
+  codes: DiscountCodeRow[];
+  canEdit: boolean;
+  plans: AdminPlan[];
+  today: string;
+}
+
+export function CodesTable({ codes, canEdit, plans, today }: Props) {
   if (codes.length === 0) return <p className="text-sm text-muted-foreground">Todavía no hay códigos.</p>;
   return (
     <ul className="grid gap-2">
@@ -42,7 +51,12 @@ export function CodesTable({ codes, canEdit }: { codes: DiscountCodeRow[]; canEd
               {c.description ? ` · ${c.description}` : ""}
             </span>
           </div>
-          {canEdit && <CodeToggle id={c.id} isActive={c.isActive} />}
+          {canEdit && (
+            <div className="flex gap-2">
+              <CodeDialog plans={plans} today={today} code={c} />
+              <CodeToggle id={c.id} isActive={c.isActive} />
+            </div>
+          )}
         </li>
       ))}
     </ul>

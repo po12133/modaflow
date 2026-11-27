@@ -39,7 +39,7 @@ export function suggestionNote(s: GarmentSuggestion): AiNote {
 
 export function aiBlockedReason(usage: AiUsage | null): string | null {
   if (!usage?.available) return "La IA no está disponible por ahora. Completa los datos manualmente.";
-  if (usage.remaining <= 0) return "Ya usaste tus análisis con IA de este periodo. Puedes registrar la prenda manualmente.";
+  if (usage.remaining <= 0) return "Ya usaste tus escaneos con IA de este periodo. Puedes registrar la prenda manualmente.";
   return null;
 }
 

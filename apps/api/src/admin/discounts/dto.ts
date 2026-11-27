@@ -48,11 +48,7 @@ const optionalInt = (max: number) =>
     Max(max),
   );
 
-export class CreateDiscountCodeDto {
-  @ApiProperty({ example: 'VERANO26' })
-  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
-  @Matches(/^[A-Z0-9_-]{3,30}$/, { message: 'El código usa de 3 a 30 letras, números, guion o guion bajo.' })
-  code!: string;
+export class CodeTermsDto {
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @TrimToNull() @IsString() @MaxLength(120) description?: string | null;
   @ApiProperty({ enum: CODE_TYPES, description: 'DISCOUNT: rebaja pagos · FREE_DAYS: suma días al plan actual · FREE_PLAN: regala días o meses de un plan' })
   @IsIn(CODE_TYPES, { message: 'Elige el tipo de código.' })
@@ -84,6 +80,13 @@ export class CreateDiscountCodeDto {
   maxRedemptions?: number | null;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @emptyToNull() @Matches(DATE, { message: 'Fecha de inicio no válida.' }) startsOn?: string | null;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @emptyToNull() @Matches(DATE, { message: 'Fecha de fin no válida.' }) endsOn?: string | null;
+}
+
+export class CreateDiscountCodeDto extends CodeTermsDto {
+  @ApiProperty({ example: 'VERANO26' })
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @Matches(/^[A-Z0-9_-]{3,30}$/, { message: 'El código usa de 3 a 30 letras, números, guion o guion bajo.' })
+  code!: string;
 }
 
 export class CreatePromotionDto extends CreatePlanDiscountDto {

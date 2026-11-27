@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Put, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
@@ -7,7 +7,7 @@ import { CurrentStaff, type StaffContext } from '../auth/staff-context.js';
 import { AdminArea, SuperadminOnly } from '../staff-roles.guard.js';
 import { AdminDiscountCodesService } from './admin-discount-codes.service.js';
 import { AdminPlanDiscountsService } from './admin-plan-discounts.service.js';
-import { CreateDiscountCodeDto, CreatePromotionDto, SetCodeActiveDto } from './dto.js';
+import { CodeTermsDto, CreateDiscountCodeDto, CreatePlanDiscountDto, CreatePromotionDto, SetCodeActiveDto } from './dto.js';
 import { AdminCodeUsageService } from './admin-code-usage.service.js';
 
 @ApiTags('admin')
@@ -34,6 +34,13 @@ export class AdminDiscountsController {
     return this.codes.create(dto, a.staffId, clientIp(req));
   }
 
+  @Put('discount-codes/:id')
+  @SuperadminOnly()
+  @ApiOperation({ summary: 'Editar un código (menos su texto y su tipo). Quien ya lo canjeó conserva sus condiciones' })
+  update(@Param('id', new ParseUUIDPipe()) id: string, @Body() dto: CodeTermsDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
+    return this.codes.update(id, dto, a.staffId, clientIp(req));
+  }
+
   @Patch('discount-codes/:id')
   @SuperadminOnly()
   @ApiOperation({ summary: 'Activar o desactivar un código (las tiendas que ya lo usaron conservan su descuento)' })
@@ -58,6 +65,13 @@ export class AdminDiscountsController {
   @ApiOperation({ summary: 'Crear una promoción para uno o más planes de pago' })
   createPromotion(@Body() dto: CreatePromotionDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
     return this.planDiscounts.create(dto, a.staffId, clientIp(req));
+  }
+
+  @Put('plan-discounts/:id')
+  @SuperadminOnly()
+  @ApiOperation({ summary: 'Editar una promoción. Las solicitudes de pago ya creadas conservan su monto' })
+  updatePromotion(@Param('id', new ParseUUIDPipe()) id: string, @Body() dto: CreatePlanDiscountDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
+    return this.planDiscounts.update(id, dto, a.staffId, clientIp(req));
   }
 
   @Post('plan-discounts/:id/cancel')

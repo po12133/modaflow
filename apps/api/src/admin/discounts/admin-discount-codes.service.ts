@@ -1,13 +1,14 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { codeShapeProblem, giftText } from '../../billing/code-rules.js';
+import { giftText } from '../../billing/code-rules.js';
 import { termsText } from '../../billing/discount-rules.js';
 import { AppError } from '../../common/app-error.js';
 import { formatLocalDate, localDateOf } from '../../common/zoned-time.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
-import { checkRange, dbDay, invalidDiscount } from './discount-checks.js';
-import type { CreateDiscountCodeDto } from './dto.js';
+import { checkCodeTerms, codeTermsData } from './code-data.js';
+import { invalidDiscount } from './discount-checks.js';
+import type { CodeTermsDto, CreateDiscountCodeDto } from './dto.js';
 
 const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
 
@@ -48,35 +49,12 @@ export class AdminDiscountCodesService {
   }
 
   async create(dto: CreateDiscountCodeDto, actorId: string, ip: string | null) {
-    const settings = await this.prisma.platformSettings.findUniqueOrThrow({ where: { id: 1 }, select: { timezone: true } });
-    const shape = codeShapeProblem(dto);
-    if (shape) throw invalidDiscount(shape.field, shape.message);
-    checkRange(dto.startsOn, dto.endsOn, formatLocalDate(localDateOf(new Date(), settings.timezone)));
+    const planIds = await checkCodeTerms(this.prisma, dto, await this.today());
     if (await this.prisma.tenant.findUnique({ where: { referralCode: dto.code }, select: { id: true } }))
       throw invalidDiscount('code', 'Ese código ya es el código de invitación de una tienda. Elige otro.');
-    const planIds = [...new Set(dto.planIds ?? [])];
-    await this.checkPlans(dto, planIds);
-    const discount = dto.type === 'DISCOUNT';
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const created = await tx.discountCode.create({
-          data: {
-            code: dto.code,
-            description: dto.description ?? null,
-            type: dto.type,
-            kind: discount ? dto.kind : null,
-            value: discount ? dto.value : null,
-            planIds,
-            giftPlanId: dto.type === 'FREE_PLAN' ? dto.giftPlanId : null,
-            giftDays: discount ? null : (dto.giftDays ?? null),
-            giftMonths: dto.type === 'FREE_PLAN' ? (dto.giftMonths ?? null) : null,
-            maxPayments: discount ? (dto.maxPayments ?? null) : null,
-            maxRedemptions: dto.maxRedemptions ?? null,
-            startsOn: dbDay(dto.startsOn),
-            endsOn: dbDay(dto.endsOn),
-            createdById: actorId,
-          },
-        });
+        const created = await tx.discountCode.create({ data: { code: dto.code, ...codeTermsData(dto, planIds), createdById: actorId } });
         await this.audit.record(
           { actorId, action: 'DISCOUNT_CODE_CREATED', entityType: 'DiscountCode', entityId: created.id, after: { ...dto, planIds }, ip },
           tx,
@@ -88,6 +66,38 @@ export class AdminDiscountCodesService {
         throw new AppError(HttpStatus.CONFLICT, 'DISCOUNT_CODE_TAKEN', 'Ya existe un código con ese nombre.');
       throw error;
     }
+  }
+
+  /** Shops that already redeemed the code keep the terms they got; the new terms apply to later redemptions. */
+  async update(id: string, dto: CodeTermsDto, actorId: string, ip: string | null) {
+    const before = await this.prisma.discountCode.findUnique({ where: { id } });
+    if (!before) throw new AppError(HttpStatus.NOT_FOUND, 'DISCOUNT_NOT_FOUND', 'No se encontró el código.');
+    if (before.type !== dto.type) throw invalidDiscount('type', 'El tipo de un código no se puede cambiar. Crea un código nuevo.');
+    const planIds = await checkCodeTerms(this.prisma, dto, await this.today());
+    const used =
+      before.type === 'DISCOUNT'
+        ? await this.prisma.tenantDiscount.count({ where: { discountCodeId: id } })
+        : await this.prisma.codeRedemption.count({ where: { discountCodeId: id, status: { not: 'REJECTED' } } });
+    if (dto.maxRedemptions && dto.maxRedemptions < used)
+      throw invalidDiscount('maxRedemptions', `Ya lo canjearon ${used} tiendas: el máximo no puede ser menor.`);
+    return this.prisma.$transaction(async (tx) => {
+      const data = codeTermsData(dto, planIds);
+      await tx.discountCode.update({ where: { id }, data });
+      const changed = (Object.keys(data) as (keyof typeof data)[]).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(data[k]));
+      await this.audit.record(
+        {
+          actorId,
+          action: 'DISCOUNT_CODE_UPDATED',
+          entityType: 'DiscountCode',
+          entityId: id,
+          before: Object.fromEntries(changed.map((k) => [k, before[k]])),
+          after: Object.fromEntries(changed.map((k) => [k, data[k]])),
+          ip,
+        },
+        tx,
+      );
+      return { id, code: before.code };
+    });
   }
 
   async setActive(id: string, isActive: boolean, actorId: string, ip: string | null) {
@@ -111,15 +121,8 @@ export class AdminDiscountCodesService {
     });
   }
 
-  private async checkPlans(dto: CreateDiscountCodeDto, planIds: string[]) {
-    const ids = dto.type === 'FREE_PLAN' && dto.giftPlanId ? [...planIds, dto.giftPlanId] : planIds;
-    const plans = await this.prisma.plan.findMany({ where: { id: { in: ids } }, select: { id: true, isTrial: true, isActive: true } });
-    const byId = new Map(plans.map((p) => [p.id, p]));
-    if (planIds.some((id) => !byId.has(id))) throw invalidDiscount('planIds', 'Uno de los planes elegidos no existe.');
-    if (dto.type === 'DISCOUNT' && planIds.some((id) => byId.get(id)?.isTrial)) throw invalidDiscount('planIds', 'Los descuentos son para planes de pago.');
-    if (dto.type === 'FREE_PLAN') {
-      const gift = dto.giftPlanId ? byId.get(dto.giftPlanId) : undefined;
-      if (!gift || gift.isTrial || !gift.isActive) throw invalidDiscount('giftPlanId', 'Elige un plan de pago activo para regalar.');
-    }
+  private async today() {
+    const settings = await this.prisma.platformSettings.findUniqueOrThrow({ where: { id: 1 }, select: { timezone: true } });
+    return formatLocalDate(localDateOf(new Date(), settings.timezone));
   }
 }

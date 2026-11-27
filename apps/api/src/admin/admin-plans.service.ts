@@ -1,3 +1,4 @@
+import { planHighlights } from '../plans/plan-highlights.js';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { AuditService } from './audit/audit.service.js';
 import { syncLatestVersion } from '../billing/plan-versions.js';
@@ -36,6 +37,7 @@ export class AdminPlansService {
     const byPlan = new Map(counts.map((c) => [c.planId, c._count]));
     return plans.map(({ versions, ...p }) => ({
       ...p,
+      highlights: planHighlights(p),
       currentVersion: versions[0]?.version ?? null,
       currentVersionCode: versions[0]?.code ?? null,
       subscriptions: byPlan.get(p.id) ?? 0,

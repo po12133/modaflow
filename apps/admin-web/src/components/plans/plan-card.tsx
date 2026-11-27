@@ -22,7 +22,7 @@ export function PlanCard({ plan: p, canEdit, noticeDays }: { plan: AdminPlan; ca
       <dl className="grid grid-cols-2 gap-1 text-xs">
         <dt className="text-muted-foreground">Productos</dt>
         <dd>{p.maxProducts}</dd>
-        <dt className="text-muted-foreground">Créditos IA</dt>
+        <dt className="text-muted-foreground">Escaneos con IA</dt>
         <dd>{p.aiAnalysesLimit}</dd>
         <dt className="text-muted-foreground">Reportes avanzados</dt>
         <dd>{p.advancedReports ? "Sí" : "No"}</dd>
