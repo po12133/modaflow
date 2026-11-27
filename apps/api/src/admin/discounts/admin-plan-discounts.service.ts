@@ -1,13 +1,55 @@
+import { randomUUID } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { termsText } from '../../billing/discount-rules.js';
 import { AppError } from '../../common/app-error.js';
 import { formatLocalDate, localDateOf } from '../../common/zoned-time.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { checkRange, checkTerms, dbDay, invalidDiscount } from './discount-checks.js';
 import type { CreatePlanDiscountDto, CreatePromotionDto } from './dto.js';
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
+const notFound = () => new AppError(HttpStatus.NOT_FOUND, 'DISCOUNT_NOT_FOUND', 'No se encontró la promoción.');
+
+const ROW_SELECT = {
+  id: true,
+  groupId: true,
+  kind: true,
+  value: true,
+  label: true,
+  startsOn: true,
+  endsOn: true,
+  canceledAt: true,
+  createdAt: true,
+  planVersion: { select: { code: true, priceCents: true, supersededAt: true, plan: { select: { name: true } } } },
+  _count: { select: { requests: true } },
+} as const;
+
+type Row = Prisma.PlanDiscountGetPayload<{ select: typeof ROW_SELECT }>;
+
+function promotionView(rows: Row[]) {
+  const first = rows[0]!;
+  return {
+    id: first.groupId,
+    kind: first.kind,
+    value: first.value,
+    label: first.label,
+    terms: termsText(first),
+    startsOn: iso(first.startsOn),
+    endsOn: iso(first.endsOn),
+    canceledAt: rows.every((r) => r.canceledAt) ? first.canceledAt : null,
+    createdAt: first.createdAt,
+    requests: rows.reduce((sum, r) => sum + r._count.requests, 0),
+    plans: rows.map((r) => ({
+      discountId: r.id,
+      planName: r.planVersion.plan.name,
+      versionCode: r.planVersion.code,
+      priceCents: r.planVersion.priceCents,
+      versionReplaced: r.planVersion.supersededAt !== null,
+    })),
+  };
+}
 
 @Injectable()
 export class AdminPlanDiscountsService {
@@ -17,127 +59,104 @@ export class AdminPlanDiscountsService {
   ) {}
 
   async list() {
-    const rows = await this.prisma.planDiscount.findMany({
-      orderBy: [{ canceledAt: { sort: 'desc', nulls: 'first' } }, { endsOn: 'desc' }],
-      take: 200,
-      select: {
-        id: true,
-        kind: true,
-        value: true,
-        label: true,
-        startsOn: true,
-        endsOn: true,
-        canceledAt: true,
-        createdAt: true,
-        planVersion: { select: { code: true, priceCents: true, supersededAt: true, plan: { select: { name: true } } } },
-        _count: { select: { requests: true } },
-      },
-    });
-    return rows.map(({ planVersion: v, _count, ...d }) => ({
-      ...d,
-      startsOn: iso(d.startsOn),
-      endsOn: iso(d.endsOn),
-      terms: termsText(d),
-      planName: v.plan.name,
-      versionCode: v.code,
-      priceCents: v.priceCents,
-      versionReplaced: v.supersededAt !== null,
-      requests: _count.requests,
-    }));
+    const rows = await this.prisma.planDiscount.findMany({ orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 300, select: ROW_SELECT });
+    const groups = new Map<string, Row[]>();
+    for (const r of rows) groups.set(r.groupId, [...(groups.get(r.groupId) ?? []), r]);
+    return [...groups.values()].map(promotionView);
   }
 
   async create(dto: CreatePromotionDto, actorId: string, ip: string | null) {
-    const settings = await this.prisma.platformSettings.findUniqueOrThrow({ where: { id: 1 }, select: { timezone: true } });
-    checkTerms(dto);
-    checkRange(dto.startsOn, dto.endsOn, formatLocalDate(localDateOf(new Date(), settings.timezone)));
+    await this.checkDates(dto);
     const planIds = [...new Set(dto.planIds)];
+    const groupId = randomUUID();
     return this.prisma.$transaction(async (tx) => {
       const versions = await tx.planVersion.findMany({
         where: { planId: { in: planIds }, supersededAt: null },
-        select: { id: true, planId: true, code: true, isTrial: true, priceCents: true },
+        select: { id: true, code: true, isTrial: true, priceCents: true },
       });
       if (versions.length !== planIds.length) throw invalidDiscount('planIds', 'Uno de los planes elegidos no existe.');
-      for (const v of versions) {
-        if (v.isTrial || v.priceCents <= 0) throw invalidDiscount('planIds', 'El plan de prueba no tiene promociones.');
-        if (dto.kind === 'AMOUNT' && dto.value >= v.priceCents) throw invalidDiscount('value', `El descuento debe ser menor al precio de ${v.code}.`);
-      }
-      const created = [];
-      for (const v of versions) {
-        const row = await tx.planDiscount.create({
-          data: {
-            planVersionId: v.id,
-            kind: dto.kind,
-            value: dto.value,
-            label: dto.label,
-            startsOn: dbDay(dto.startsOn)!,
-            endsOn: dbDay(dto.endsOn)!,
-            createdById: actorId,
-          },
-          select: { id: true },
-        });
-        created.push({ id: row.id, version: v.code });
-      }
+      if (versions.some((v) => v.isTrial || v.priceCents <= 0)) throw invalidDiscount('planIds', 'El plan de prueba no tiene promociones.');
+      this.checkAmount(dto, versions);
+      const data = {
+        groupId,
+        kind: dto.kind,
+        value: dto.value,
+        label: dto.label,
+        startsOn: dbDay(dto.startsOn)!,
+        endsOn: dbDay(dto.endsOn)!,
+        createdById: actorId,
+      };
+      await tx.planDiscount.createMany({ data: versions.map((v) => ({ ...data, planVersionId: v.id })) });
       const { reason, ...after } = dto;
       await this.audit.record(
         {
           actorId,
           action: 'PLAN_DISCOUNT_CREATED',
           entityType: 'PlanDiscount',
-          entityId: created[0]!.id,
-          after: { ...after, created },
+          entityId: groupId,
+          after: { ...after, versions: versions.map((v) => v.code) },
           reason: reason ?? null,
           ip,
         },
         tx,
       );
-      return created;
+      return { id: groupId };
     });
   }
 
   /** Payment requests already created keep their amount; the new terms apply to later payments. */
-  async update(id: string, dto: CreatePlanDiscountDto, actorId: string, ip: string | null) {
-    const settings = await this.prisma.platformSettings.findUniqueOrThrow({ where: { id: 1 }, select: { timezone: true } });
-    checkTerms(dto);
-    checkRange(dto.startsOn, dto.endsOn, formatLocalDate(localDateOf(new Date(), settings.timezone)));
+  async update(groupId: string, dto: CreatePlanDiscountDto, actorId: string, ip: string | null) {
+    await this.checkDates(dto);
     return this.prisma.$transaction(async (tx) => {
-      const before = await tx.planDiscount.findUnique({
-        where: { id },
-        include: { planVersion: { select: { code: true, priceCents: true, supersededAt: true } } },
-      });
-      if (!before) throw new AppError(HttpStatus.NOT_FOUND, 'DISCOUNT_NOT_FOUND', 'No se encontró la promoción.');
-      if (before.canceledAt) throw invalidDiscount('id', 'La promoción está cancelada. Crea una nueva.');
-      if (before.planVersion.supersededAt) throw invalidDiscount('id', 'El plan tiene una versión nueva: crea la promoción otra vez.');
-      if (dto.kind === 'AMOUNT' && dto.value >= before.planVersion.priceCents)
-        throw invalidDiscount('value', `El descuento debe ser menor al precio de ${before.planVersion.code}.`);
+      const rows = await tx.planDiscount.findMany({ where: { groupId }, select: ROW_SELECT });
+      if (rows.length === 0) throw notFound();
+      const open = rows.filter((r) => !r.canceledAt && !r.planVersion.supersededAt);
+      if (open.length === 0) throw invalidDiscount('id', 'La promoción está cancelada o sus planes tienen una versión nueva. Crea una nueva.');
+      this.checkAmount(
+        dto,
+        open.map((r) => r.planVersion),
+      );
       const data = { kind: dto.kind, value: dto.value, label: dto.label, startsOn: dbDay(dto.startsOn)!, endsOn: dbDay(dto.endsOn)! };
-      await tx.planDiscount.update({ where: { id }, data });
+      await tx.planDiscount.updateMany({ where: { id: { in: open.map((r) => r.id) } }, data });
+      const before = promotionView(rows);
       await this.audit.record(
         {
           actorId,
           action: 'PLAN_DISCOUNT_UPDATED',
           entityType: 'PlanDiscount',
-          entityId: id,
-          before: { kind: before.kind, value: before.value, label: before.label, startsOn: iso(before.startsOn), endsOn: iso(before.endsOn) },
+          entityId: groupId,
+          before: { kind: before.kind, value: before.value, label: before.label, startsOn: before.startsOn, endsOn: before.endsOn },
           after: { ...data, startsOn: dto.startsOn, endsOn: dto.endsOn },
           reason: dto.reason ?? null,
           ip,
         },
         tx,
       );
-      return { id };
+      return { id: groupId };
     });
   }
 
-  async cancel(id: string, actorId: string, ip: string | null) {
+  async cancel(groupId: string, actorId: string, ip: string | null) {
     return this.prisma.$transaction(async (tx) => {
-      const d = await tx.planDiscount.findUnique({ where: { id }, select: { canceledAt: true, planVersionId: true, label: true } });
-      if (!d) throw new AppError(HttpStatus.NOT_FOUND, 'DISCOUNT_NOT_FOUND', 'No se encontró la promoción.');
-      if (!d.canceledAt) await tx.planDiscount.update({ where: { id }, data: { canceledAt: new Date() } });
+      const first = await tx.planDiscount.findFirst({ where: { groupId }, select: { label: true } });
+      if (!first) throw notFound();
+      await tx.planDiscount.updateMany({ where: { groupId, canceledAt: null }, data: { canceledAt: new Date() } });
       await this.audit.record(
-        { actorId, action: 'PLAN_DISCOUNT_CANCELED', entityType: 'PlanVersion', entityId: d.planVersionId, before: { discountId: id, label: d.label }, ip },
+        { actorId, action: 'PLAN_DISCOUNT_CANCELED', entityType: 'PlanDiscount', entityId: groupId, before: { label: first.label }, ip },
         tx,
       );
-      return { id, canceled: true };
+      return { id: groupId, canceled: true };
     });
+  }
+
+  private async checkDates(dto: CreatePlanDiscountDto) {
+    const settings = await this.prisma.platformSettings.findUniqueOrThrow({ where: { id: 1 }, select: { timezone: true } });
+    checkTerms(dto);
+    checkRange(dto.startsOn, dto.endsOn, formatLocalDate(localDateOf(new Date(), settings.timezone)));
+  }
+
+  private checkAmount(dto: CreatePlanDiscountDto, versions: { code: string; priceCents: number }[]) {
+    const tooBig = versions.find((v) => dto.kind === 'AMOUNT' && dto.value >= v.priceCents);
+    if (tooBig) throw invalidDiscount('value', `El descuento debe ser menor al precio de ${tooBig.code}.`);
   }
 }

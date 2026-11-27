@@ -77,3 +77,8 @@ export function validTerms(t: DiscountTerms): string | null {
   if (t.kind === 'PERCENT' && t.value > MAX_PERCENT) return `El porcentaje máximo es ${MAX_PERCENT} %.`;
   return null;
 }
+
+/** A promotion is used once per shop: rows sharing a group with a pending or approved payment of the shop no longer apply. */
+export function unusedPromotions<T extends { groupId: string }>(rows: T[], usedGroups: ReadonlySet<string>): T[] {
+  return rows.filter((r) => !usedGroups.has(r.groupId));
+}

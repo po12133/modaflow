@@ -25,6 +25,14 @@ export interface DiscountCodeRow {
   paidPayments: number;
 }
 
+export interface PromotionPlan {
+  discountId: string;
+  planName: string;
+  versionCode: string;
+  priceCents: number;
+  versionReplaced: boolean;
+}
+
 export interface PromotionRow {
   id: string;
   kind: DiscountKind;
@@ -34,11 +42,8 @@ export interface PromotionRow {
   startsOn: string;
   endsOn: string;
   canceledAt: string | null;
-  planName: string;
-  versionCode: string;
-  priceCents: number;
-  versionReplaced: boolean;
   requests: number;
+  plans: PromotionPlan[];
 }
 
 export type UsageKind = "DISCOUNT" | "REFERRAL" | "GIFT";

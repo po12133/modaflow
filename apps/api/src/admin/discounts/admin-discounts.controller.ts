@@ -67,16 +67,16 @@ export class AdminDiscountsController {
     return this.planDiscounts.create(dto, a.staffId, clientIp(req));
   }
 
-  @Put('plan-discounts/:id')
+  @Put('promotions/:id')
   @SuperadminOnly()
-  @ApiOperation({ summary: 'Editar una promoción. Las solicitudes de pago ya creadas conservan su monto' })
+  @ApiOperation({ summary: 'Editar una promoción (todos sus planes). Las solicitudes de pago ya creadas conservan su monto' })
   updatePromotion(@Param('id', new ParseUUIDPipe()) id: string, @Body() dto: CreatePlanDiscountDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
     return this.planDiscounts.update(id, dto, a.staffId, clientIp(req));
   }
 
-  @Post('plan-discounts/:id/cancel')
+  @Post('promotions/:id/cancel')
   @SuperadminOnly()
-  @ApiOperation({ summary: 'Cancelar una promoción (las solicitudes ya creadas mantienen su monto)' })
+  @ApiOperation({ summary: 'Cancelar una promoción en todos sus planes (las solicitudes ya creadas mantienen su monto)' })
   cancelPlanDiscount(@Param('id', new ParseUUIDPipe()) id: string, @CurrentStaff() a: StaffContext, @Req() req: Request) {
     return this.planDiscounts.cancel(id, a.staffId, clientIp(req));
   }

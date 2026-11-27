@@ -274,7 +274,6 @@ model Plan {
   onlineCatalog      CatalogAccess @map("online_catalog")
   advancedManagement Boolean       @map("advanced_management")
 
-
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -1568,6 +1567,8 @@ enum DiscountSource {
 /// percent (1-99) or cents, depending on kind.
 model PlanDiscount {
   id            String       @id @default(uuid()) @db.Uuid
+  /// Rows created together for several plans share it: a shop can use the promotion once, on any one of them.
+  groupId       String       @default(uuid()) @map("group_id") @db.Uuid
   planVersionId String       @map("plan_version_id") @db.Uuid
   kind          DiscountKind
   value         Int
@@ -1583,6 +1584,7 @@ model PlanDiscount {
   requests    PlanChangeRequest[]
 
   @@index([planVersionId, endsOn])
+  @@index([groupId])
   @@map("plan_discounts")
   @@schema("public")
 }

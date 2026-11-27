@@ -1,4 +1,4 @@
-import { bestQuote, codeProblem, discountCents, grantApplies, inWindow, normalizeCode, termsText, validTerms } from './discount-rules.js';
+import { bestQuote, codeProblem, unusedPromotions, discountCents, grantApplies, inWindow, normalizeCode, termsText, validTerms } from './discount-rules.js';
 
 const d = (v: string) => new Date(`${v}T00:00:00Z`);
 
@@ -51,5 +51,15 @@ describe('discount rules', () => {
     expect(validTerms({ kind: 'PERCENT', value: 100 })).toMatch(/99/);
     expect(validTerms({ kind: 'AMOUNT', value: 0 })).toMatch(/mayor/);
     expect(validTerms({ kind: 'AMOUNT', value: 500 })).toBeNull();
+  });
+
+  it('drops promotions the shop already used on any plan', () => {
+    const rows = [
+      { id: 'a', groupId: 'g1' },
+      { id: 'b', groupId: 'g1' },
+      { id: 'c', groupId: 'g2' },
+    ];
+    expect(unusedPromotions(rows, new Set(['g1'])).map((r) => r.id)).toEqual(['c']);
+    expect(unusedPromotions(rows, new Set())).toHaveLength(3);
   });
 });

@@ -15,11 +15,11 @@ export function PromotionDialog({ plans, today, promotion: p }: Props) {
   return (
     <ActionDialog
       trigger={p ? "Editar" : "Nueva promoción"}
-      title={p ? `Editar "${p.label}" en ${p.planName}` : "Nueva promoción"}
+      title={p ? `Editar "${p.label}"` : "Nueva promoción"}
       description={
         p
-          ? "Los cambios valen para los pagos que se creen desde ahora; las solicitudes ya creadas conservan su monto."
-          : "Rebaja el precio de los planes elegidos entre dos fechas para todas las tiendas que paguen en ese tiempo, también en renovaciones. Las tiendas que conservan un precio anterior no la reciben."
+          ? "Los cambios valen para todos sus planes y para los pagos que se creen desde ahora; las solicitudes ya creadas conservan su monto."
+          : "Rebaja el precio de los planes elegidos entre dos fechas. Cada tienda la puede usar una sola vez, en uno de esos planes: si la usa en Básico, ya no la tiene para Pro ni para sus renovaciones. Las tiendas que conservan un precio anterior no la reciben."
       }
       confirm={p ? "Guardar cambios" : "Crear promoción"}
       requireReason={false}

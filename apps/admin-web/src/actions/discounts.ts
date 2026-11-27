@@ -23,7 +23,7 @@ export async function updatePromotionAction(id: string, form: FormData): Promise
   if (!terms.ok) return terms;
   const v = check(promotionTerms, promotionFields(form));
   if (!v.ok) return v;
-  return done(await mutate(`/admin/plan-discounts/${id}`, "PUT", { ...v.data, kind: terms.kind, value: terms.value }));
+  return done(await mutate(`/admin/promotions/${id}`, "PUT", { ...v.data, kind: terms.kind, value: terms.value }));
 }
 
 export async function createPromotionAction(form: FormData): Promise<Result> {
@@ -38,7 +38,7 @@ export async function createPromotionAction(form: FormData): Promise<Result> {
 }
 
 export async function cancelPlanDiscountAction(id: string): Promise<Result> {
-  return uuid.safeParse(id).success ? done(await mutate(`/admin/plan-discounts/${id}/cancel`, "POST", {})) : { ok: false, message: "Promoción no válida." };
+  return uuid.safeParse(id).success ? done(await mutate(`/admin/promotions/${id}/cancel`, "POST", {})) : { ok: false, message: "Promoción no válida." };
 }
 
 export async function createDiscountCodeAction(form: FormData): Promise<Result> {

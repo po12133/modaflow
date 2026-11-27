@@ -43,7 +43,7 @@ export function PlanCards({
               <p className="mt-3 flex flex-wrap items-center gap-2 text-xs font-bold">
                 <span className="rounded-full bg-pink px-2 py-0.5 text-white">{promo.label}</span>
                 <span className="text-muted-foreground line-through">{formatPrice(plan.priceCents)}</span>
-                <span className="text-muted-foreground">hasta el {formatDate(`${promo.endsOn}T12:00:00Z`)}</span>
+                <span className="text-muted-foreground">hasta el {formatDate(`${promo.endsOn}T12:00:00Z`)} · una vez por tienda</span>
               </p>
             )}
             <p className={cn("flex items-baseline gap-1", promo ? "mt-1" : "mt-3")}>
