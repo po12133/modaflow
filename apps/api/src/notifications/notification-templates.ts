@@ -12,6 +12,9 @@ export interface TemplateData {
   replaced?: boolean;
   code?: string;
   gift?: string;
+  subject?: string;
+  sender?: string;
+  origin?: string;
 }
 
 interface Rendered {
@@ -23,6 +26,13 @@ interface Rendered {
 const bs = (amount?: string) => (amount ? `Bs ${Number(amount).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '');
 
 export function notificationTemplate(type: NotificationType, audience: 'TENANT' | 'ADMIN', d: TemplateData): Rendered {
+  if (audience === 'ADMIN' && type === 'CONTACT_MESSAGE') {
+    return {
+      title: `Nuevo mensaje: ${d.subject ?? ''}`.trim(),
+      body: `${d.sender ?? 'Alguien'} escribió desde ${d.origin ?? 'el sitio web'}. Revísalo en Mensajes.`,
+      link: '/admin/mensajes',
+    };
+  }
   if (audience === 'ADMIN') {
     return {
       title: `${d.replaced ? 'Comprobante actualizado' : 'Nuevo comprobante'} de ${d.tenantName ?? 'un negocio'}`,
@@ -82,6 +92,8 @@ export function notificationTemplate(type: NotificationType, audience: 'TENANT' 
             body: `Canjeaste ${d.code ?? 'tu código'}: ${d.gift ?? ''}. Tu plan ${d.planName} vence el ${d.date}.`,
             link: subscription,
           };
+    case 'CONTACT_MESSAGE':
+      return { title: 'Recibimos tu mensaje', body: 'Te responderemos pronto por correo.', link: '/dashboard/soporte' };
     case 'REFERRAL_REWARDED':
       return {
         title: 'Ganaste días gratis',

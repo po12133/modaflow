@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Put, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Put, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
@@ -41,6 +41,13 @@ export class AdminDiscountsController {
     return this.codes.update(id, dto, a.staffId, clientIp(req));
   }
 
+  @Delete('discount-codes/:id')
+  @SuperadminOnly()
+  @ApiOperation({ summary: 'Eliminar un código que ninguna tienda canjeó' })
+  remove(@Param('id', new ParseUUIDPipe()) id: string, @CurrentStaff() a: StaffContext, @Req() req: Request) {
+    return this.codes.remove(id, a.staffId, clientIp(req));
+  }
+
   @Patch('discount-codes/:id')
   @SuperadminOnly()
   @ApiOperation({ summary: 'Activar o desactivar un código (las tiendas que ya lo usaron conservan su descuento)' })
@@ -72,6 +79,13 @@ export class AdminDiscountsController {
   @ApiOperation({ summary: 'Editar una promoción (todos sus planes). Las solicitudes de pago ya creadas conservan su monto' })
   updatePromotion(@Param('id', new ParseUUIDPipe()) id: string, @Body() dto: CreatePlanDiscountDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
     return this.planDiscounts.update(id, dto, a.staffId, clientIp(req));
+  }
+
+  @Delete('promotions/:id')
+  @SuperadminOnly()
+  @ApiOperation({ summary: 'Eliminar una promoción que ningún pago usó' })
+  removePromotion(@Param('id', new ParseUUIDPipe()) id: string, @CurrentStaff() a: StaffContext, @Req() req: Request) {
+    return this.planDiscounts.remove(id, a.staffId, clientIp(req));
   }
 
   @Post('promotions/:id/cancel')

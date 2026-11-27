@@ -6,6 +6,7 @@ import {
   Globe,
   GraduationCap,
   History,
+  LifeBuoy,
   House,
   Menu,
   Package,
@@ -45,6 +46,7 @@ export const ACCOUNT_NAV: NavItem[] = [
   { href: "/dashboard/configuracion", label: "Ajustes de la tienda", icon: Settings },
   { href: "/dashboard/cuenta", label: "Mi cuenta", icon: UserRound },
   { href: "/dashboard/tutoriales", label: "Tutoriales", icon: GraduationCap },
+  { href: "/dashboard/soporte", label: "Atención al cliente", icon: LifeBuoy },
 ];
 
 export const MORE_ITEM: NavItem = { href: "/dashboard/mas", label: "Más", icon: Menu };

@@ -162,6 +162,7 @@ model Tenant {
   discounts           TenantDiscount[]          @relation("TenantDiscounts")
   referralGrants      TenantDiscount[]          @relation("ReferralGrants")
   codeRedemptions     CodeRedemption[]
+  contactMessages     ContactMessage[]
 
   @@index([referredById])
   @@map("tenants")
@@ -1036,6 +1037,7 @@ enum NotificationType {
   PRICE_CHANGE_REMINDER
   REFERRAL_REWARDED
   CODE_APPLIED
+  CONTACT_MESSAGE
 
   @@schema("public")
 }
@@ -1384,6 +1386,7 @@ model Staff {
   expenses            PlatformExpense[]
   planDiscounts       PlanDiscount[]
   discountCodes       DiscountCode[]
+  attendedMessages    ContactMessage[]      @relation("ContactAttendant")
 
   @@map("staff")
   @@schema("admin")
@@ -1685,5 +1688,47 @@ model TenantDiscount {
   @@index([referrerTenantId])
   @@index([discountCodeId])
   @@map("tenant_discounts")
+  @@schema("public")
+}
+
+enum ContactSource {
+  /// Contact form on the public website.
+  PUBLIC
+  /// Customer support form inside a shop account.
+  CUSTOMER
+
+  @@schema("public")
+}
+
+enum ContactStatus {
+  NEW
+  ATTENDED
+
+  @@schema("public")
+}
+
+/// Messages sent from the public contact form or from a shop's support form.
+model ContactMessage {
+  id           String        @id @default(uuid()) @db.Uuid
+  source       ContactSource
+  status       ContactStatus @default(NEW)
+  tenantId     String?       @map("tenant_id") @db.Uuid
+  userId       String?       @map("user_id") @db.Uuid
+  name         String        @db.VarChar(80)
+  email        String        @db.VarChar(254)
+  phone        String?       @db.VarChar(30)
+  subject      String        @db.VarChar(120)
+  message      String        @db.VarChar(2000)
+  ip           String?       @db.VarChar(64)
+  attendedAt   DateTime?     @map("attended_at") @db.Timestamptz(3)
+  attendedById String?       @map("attended_by_id") @db.Uuid
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant     Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  attendedBy Staff?  @relation("ContactAttendant", fields: [attendedById], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([tenantId, createdAt])
+  @@map("contact_messages")
   @@schema("public")
 }

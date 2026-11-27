@@ -56,6 +56,14 @@ export async function updateDiscountCodeAction(id: string, form: FormData): Prom
   return done(await mutate(`/admin/discount-codes/${id}`, "PUT", body));
 }
 
+export async function deleteDiscountCodeAction(id: string): Promise<Result> {
+  return uuid.safeParse(id).success ? done(await mutate(`/admin/discount-codes/${id}`, "DELETE")) : { ok: false, message: "Código no válido." };
+}
+
+export async function deletePromotionAction(id: string): Promise<Result> {
+  return uuid.safeParse(id).success ? done(await mutate(`/admin/promotions/${id}`, "DELETE")) : { ok: false, message: "Promoción no válida." };
+}
+
 export async function setCodeActiveAction(id: string, isActive: boolean): Promise<Result> {
   return uuid.safeParse(id).success ? done(await mutate(`/admin/discount-codes/${id}`, "PATCH", { isActive })) : { ok: false, message: "Código no válido." };
 }

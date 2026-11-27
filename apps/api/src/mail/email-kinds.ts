@@ -36,6 +36,7 @@ export const EMAIL_KINDS: EmailKindInfo[] = [
   kind('REFERRAL_REWARDED', 'Recompensa por invitar a otra tienda', 'SUBSCRIPTION'),
   kind('CODE_APPLIED', 'Código de tiempo gratis aplicado', 'SUBSCRIPTION'),
   kind('ADMIN_PAYMENT_SUBMITTED', 'Nuevo comprobante (aviso al equipo)', 'TEAM'),
+  kind('ADMIN_CONTACT_MESSAGE', 'Nuevo mensaje de contacto (aviso al equipo)', 'TEAM'),
 ];
 
 const BY_KIND = new Map(EMAIL_KINDS.map((k) => [k.kind, k]));

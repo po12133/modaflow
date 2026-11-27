@@ -1,6 +1,6 @@
 import { formatMoney } from "@modaflow/ui/lib/format";
 import { cn } from "@modaflow/ui/lib/utils";
-import { cancelPlanDiscountAction } from "@/actions/discounts";
+import { cancelPlanDiscountAction, deletePromotionAction } from "@/actions/discounts";
 import { ActionDialog } from "@/components/action-dialog";
 import type { PromotionPlan, PromotionRow } from "@/types/discounts";
 import type { AdminPlan } from "@/types/plans";
@@ -48,18 +48,31 @@ export function PromotionsList({ rows, today, canEdit, plans }: Props) {
                 {state(p, open, today)} · {p.requests} pagos la usaron
               </span>
             </div>
-            {canEdit && active && (
-              <div className="flex gap-2">
-                <PromotionDialog plans={plans} today={today} promotion={p} />
-                <ActionDialog
-                  trigger="Cancelar"
-                  danger
-                  title={`Cancelar "${p.label}"`}
-                  description="Se cancela en todos sus planes. Las solicitudes de pago ya creadas conservan su monto con descuento; las nuevas se cobran al precio normal."
-                  confirm="Cancelar promoción"
-                  requireReason={false}
-                  action={cancelPlanDiscountAction.bind(null, p.id)}
-                />
+            {canEdit && (active || p.deletable) && (
+              <div className="flex flex-wrap gap-2">
+                {active && <PromotionDialog plans={plans} today={today} promotion={p} />}
+                {active && (
+                  <ActionDialog
+                    trigger="Cancelar"
+                    danger
+                    title={`Cancelar "${p.label}"`}
+                    description="Se cancela en todos sus planes. Las solicitudes de pago ya creadas conservan su monto con descuento; las nuevas se cobran al precio normal."
+                    confirm="Cancelar promoción"
+                    requireReason={false}
+                    action={cancelPlanDiscountAction.bind(null, p.id)}
+                  />
+                )}
+                {p.deletable && (
+                  <ActionDialog
+                    trigger="Eliminar"
+                    danger
+                    title={`Eliminar "${p.label}"`}
+                    description="Ningún pago la usó, así que se puede eliminar por completo en todos sus planes. Esta acción no se puede deshacer."
+                    confirm="Eliminar promoción"
+                    requireReason={false}
+                    action={deletePromotionAction.bind(null, p.id)}
+                  />
+                )}
               </div>
             )}
           </li>

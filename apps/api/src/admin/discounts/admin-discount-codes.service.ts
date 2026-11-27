@@ -24,7 +24,7 @@ export class AdminDiscountCodesService {
       this.prisma.discountCode.findMany({
         orderBy: { createdAt: 'desc' },
         take: 200,
-        include: { giftPlan: { select: { name: true } }, createdBy: { select: { name: true } }, _count: { select: { grants: true } } },
+        include: { giftPlan: { select: { name: true } }, createdBy: { select: { name: true } }, _count: { select: { grants: true, redemptions: true } } },
       }),
       this.prisma.plan.findMany({ select: { id: true, name: true } }),
       this.prisma.tenantDiscount.groupBy({ by: ['discountCodeId'], where: { discountCodeId: { not: null } }, _sum: { usedPayments: true } }),
@@ -44,6 +44,7 @@ export class AdminDiscountCodesService {
       planNames: c.planIds.map((id) => planName.get(id) ?? 'Plan eliminado'),
       createdBy: createdBy?.name ?? null,
       redemptions: c.type === 'DISCOUNT' ? _count.grants : (redeemed.get(c.id) ?? 0),
+      deletable: _count.grants + _count.redemptions === 0,
       paidPayments: paid.get(c.id) ?? 0,
     }));
   }
@@ -97,6 +98,20 @@ export class AdminDiscountCodesService {
         tx,
       );
       return { id, code: before.code };
+    });
+  }
+
+  /** Only codes no shop redeemed can be deleted; used ones are deactivated instead. */
+  async remove(id: string, actorId: string, ip: string | null) {
+    return this.prisma.$transaction(async (tx) => {
+      const code = await tx.discountCode.findUnique({ where: { id }, include: { _count: { select: { grants: true, redemptions: true } } } });
+      if (!code) throw new AppError(HttpStatus.NOT_FOUND, 'DISCOUNT_NOT_FOUND', 'No se encontró el código.');
+      if (code._count.grants + code._count.redemptions > 0)
+        throw new AppError(HttpStatus.CONFLICT, 'DISCOUNT_IN_USE', 'Este código ya fue canjeado: desactívalo en lugar de eliminarlo.');
+      await tx.discountCode.delete({ where: { id } });
+      const { _count, ...before } = code;
+      await this.audit.record({ actorId, action: 'DISCOUNT_CODE_DELETED', entityType: 'DiscountCode', entityId: id, before: { ...before }, ip }, tx);
+      return { id, deleted: true };
     });
   }
 

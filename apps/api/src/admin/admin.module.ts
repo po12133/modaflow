@@ -4,6 +4,8 @@ import { AdminAccountsController } from './admin-accounts.controller.js';
 import { AdminBillingController } from './admin-billing.controller.js';
 import { AdminPaymentQrController } from './admin-payment-qr.controller.js';
 import { AdminSettingsQrController } from './admin-settings-qr.controller.js';
+import { AdminContactController } from './contact/admin-contact.controller.js';
+import { AdminContactService } from './contact/admin-contact.service.js';
 import { AdminRemindersController } from './admin-reminders.controller.js';
 import { QrRemindersService } from './billing/qr-reminders.service.js';
 import { AdminBackupsController } from './backups/admin-backups.controller.js';
@@ -55,6 +57,7 @@ import { AdminCodeUsageService } from './discounts/admin-code-usage.service.js';
     AdminBillingController,
     AdminPaymentQrController,
     AdminSettingsQrController,
+    AdminContactController,
     AdminBackupsController,
     AdminStaffController,
     AdminIntegrationsController,
@@ -68,6 +71,7 @@ import { AdminCodeUsageService } from './discounts/admin-code-usage.service.js';
     AdminDiscountCodesService,
     AdminPlanDiscountsService,
     AdminCodeUsageService,
+    AdminContactService,
     AdminEmailsService,
     BackupsService,
     BackupRestoreService,

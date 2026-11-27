@@ -4,7 +4,10 @@ import { getSitemapData } from "@/services/storefront";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = await siteOrigin();
-  const home: MetadataRoute.Sitemap = [{ url: origin, changeFrequency: "weekly", priority: 1 }];
+  const home: MetadataRoute.Sitemap = [
+    { url: origin, changeFrequency: "weekly", priority: 1 },
+    ...["/contacto", "/terminos", "/seguridad"].map((path) => ({ url: `${origin}${path}`, changeFrequency: "monthly" as const, priority: 0.4 })),
+  ];
   try {
     const data = await getSitemapData();
     return [

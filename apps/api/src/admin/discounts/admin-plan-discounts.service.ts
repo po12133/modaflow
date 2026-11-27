@@ -41,6 +41,7 @@ function promotionView(rows: Row[]) {
     canceledAt: rows.every((r) => r.canceledAt) ? first.canceledAt : null,
     createdAt: first.createdAt,
     requests: rows.reduce((sum, r) => sum + r._count.requests, 0),
+    deletable: rows.every((r) => r._count.requests === 0),
     plans: rows.map((r) => ({
       discountId: r.id,
       planName: r.planVersion.plan.name,
@@ -146,6 +147,29 @@ export class AdminPlanDiscountsService {
         tx,
       );
       return { id: groupId, canceled: true };
+    });
+  }
+
+  /** Only promotions no payment request used can be deleted; used ones are canceled instead. */
+  async remove(groupId: string, actorId: string, ip: string | null) {
+    return this.prisma.$transaction(async (tx) => {
+      const rows = await tx.planDiscount.findMany({ where: { groupId }, select: ROW_SELECT });
+      if (rows.length === 0) throw notFound();
+      const view = promotionView(rows);
+      if (!view.deletable) throw new AppError(HttpStatus.CONFLICT, 'DISCOUNT_IN_USE', 'Esta promoción ya se usó en pagos: cancélala en lugar de eliminarla.');
+      await tx.planDiscount.deleteMany({ where: { groupId } });
+      await this.audit.record(
+        {
+          actorId,
+          action: 'PLAN_DISCOUNT_DELETED',
+          entityType: 'PlanDiscount',
+          entityId: groupId,
+          before: { label: view.label, terms: view.terms, startsOn: view.startsOn, endsOn: view.endsOn, versions: view.plans.map((p) => p.versionCode) },
+          ip,
+        },
+        tx,
+      );
+      return { id: groupId, deleted: true };
     });
   }
 

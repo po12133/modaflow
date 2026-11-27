@@ -3,6 +3,8 @@ import { cn } from "@modaflow/ui/lib/utils";
 import { CODE_TYPE_LABELS } from "@/config/discounts";
 import type { DiscountCodeRow } from "@/types/discounts";
 import type { AdminPlan } from "@/types/plans";
+import { deleteDiscountCodeAction } from "@/actions/discounts";
+import { ActionDialog } from "@/components/action-dialog";
 import { CodeDialog } from "./code-dialog";
 import { CodeToggle } from "./code-toggle";
 
@@ -52,9 +54,20 @@ export function CodesTable({ codes, canEdit, plans, today }: Props) {
             </span>
           </div>
           {canEdit && (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <CodeDialog plans={plans} today={today} code={c} />
               <CodeToggle id={c.id} isActive={c.isActive} />
+              {c.deletable && (
+                <ActionDialog
+                  trigger="Eliminar"
+                  danger
+                  title={`Eliminar ${c.code}`}
+                  description="Ninguna tienda lo canjeó, así que se puede eliminar por completo. Esta acción no se puede deshacer."
+                  confirm="Eliminar código"
+                  requireReason={false}
+                  action={deleteDiscountCodeAction.bind(null, c.id)}
+                />
+              )}
             </div>
           )}
         </li>

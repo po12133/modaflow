@@ -23,6 +23,7 @@ export interface DiscountCodeRow {
   createdAt: string;
   redemptions: number;
   paidPayments: number;
+  deletable: boolean;
 }
 
 export interface PromotionPlan {
@@ -43,6 +44,7 @@ export interface PromotionRow {
   endsOn: string;
   canceledAt: string | null;
   requests: number;
+  deletable: boolean;
   plans: PromotionPlan[];
 }
 
