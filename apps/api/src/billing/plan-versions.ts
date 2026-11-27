@@ -23,6 +23,8 @@ type VersionedFields = Pick<Plan, (typeof VERSIONED_FIELDS)[number]>;
 
 export const versionCode = (planCode: string, version: number) => `${planCode.toUpperCase()}-V${version}`;
 
+export const nextVersionNumber = (latest: number | null) => Math.floor(latest ?? 0) + 1;
+
 const versionedData = (plan: Plan) => Object.fromEntries(VERSIONED_FIELDS.map((f) => [f, plan[f]])) as VersionedFields;
 
 export async function latestVersion(db: Db, planId: string) {
@@ -31,7 +33,7 @@ export async function latestVersion(db: Db, planId: string) {
 
 export async function snapshotPlan(db: Db, plan: Plan, actorId: string | null) {
   const last = await db.planVersion.findFirst({ where: { planId: plan.id }, orderBy: { version: 'desc' }, select: { version: true } });
-  const version = (last?.version ?? 0) + 1;
+  const version = nextVersionNumber(last?.version ?? null);
   return db.planVersion.create({ data: { ...versionedData(plan), planId: plan.id, version, code: versionCode(plan.code, version), createdById: actorId } });
 }
 

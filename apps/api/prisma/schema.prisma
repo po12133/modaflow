@@ -1053,7 +1053,8 @@ enum EmailStatus {
 model PlanVersion {
   id                 String        @id @default(uuid()) @db.Uuid
   planId             String        @map("plan_id") @db.Uuid
-  version            Int
+  /// Current version is 1, 2, 3…; versions that existed before the 2026-11 cleanup are numbered 0.1, 0.2…
+  version            Float
   /// Internal code shown only in the admin panel, e.g. BASICO-V2.
   code               String        @unique @db.VarChar(40)
   /// Set when a newer version replaces this one for new subscriptions.

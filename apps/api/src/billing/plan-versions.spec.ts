@@ -1,4 +1,4 @@
-import { chargeableVersion, isHonored, minimumHonorDate, versionCode, versionPricing } from './plan-versions.js';
+import { chargeableVersion, isHonored, minimumHonorDate, nextVersionNumber, versionCode, versionPricing } from './plan-versions.js';
 
 const day = (v: string) => new Date(`${v}T00:00:00Z`);
 const v = (id: string, planId: string, supersededAt: Date | null, honoredUntil: Date | null) => ({ id, planId, supersededAt, honoredUntil });
@@ -6,6 +6,10 @@ const v = (id: string, planId: string, supersededAt: Date | null, honoredUntil: 
 describe('plan versions', () => {
   it('builds the internal version code', () => {
     expect(versionCode('basico', 3)).toBe('BASICO-V3');
+    expect(versionCode('pro', 0.2)).toBe('PRO-V0.2');
+    expect(nextVersionNumber(null)).toBe(1);
+    expect(nextVersionNumber(1)).toBe(2);
+    expect(nextVersionNumber(0.3)).toBe(1);
   });
 
   it('keeps a replaced price forever, until its last day, or not at all once past', () => {
