@@ -6,7 +6,13 @@ export function TooltipBox({ title, rows }: { title: string; rows: { label: stri
       <p className="mb-1 font-bold text-foreground">{title}</p>
       {rows.map((r) => (
         <p key={r.label} className="flex items-center gap-2 text-ink-2">
-          {r.color && <span aria-hidden="true" className={cn("inline-block h-0.5 w-3", r.dashed && "border-t-2 border-dashed bg-transparent")} style={r.dashed ? { borderColor: r.color } : { background: r.color, height: 8, borderRadius: 2 }} />}
+          {r.color && (
+            <span
+              aria-hidden="true"
+              className={cn("inline-block h-0.5 w-3", r.dashed && "border-t-2 border-dashed bg-transparent")}
+              style={r.dashed ? { borderColor: r.color } : { background: r.color, height: 8, borderRadius: 2 }}
+            />
+          )}
           <span>{r.label}</span>
           <b className="ml-auto pl-3 text-foreground">{r.value}</b>
         </p>

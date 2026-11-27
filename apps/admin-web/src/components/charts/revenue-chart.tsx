@@ -7,7 +7,8 @@ import { shortMoney } from "@modaflow/ui/lib/numbers";
 
 export function RevenueChart({ points, metric }: { points: { label: string; revenue: string; newTenants: number }[]; metric: "revenue" | "newTenants" }) {
   const data = points.map((p) => ({ label: p.label, value: metric === "revenue" ? Number(p.revenue) : p.newTenants }));
-  if (!data.some((d) => d.value > 0)) return <p className="grid min-h-28 place-items-center rounded-xl bg-muted/50 text-sm text-muted-foreground">Sin datos en este periodo.</p>;
+  if (!data.some((d) => d.value > 0))
+    return <p className="grid min-h-28 place-items-center rounded-xl bg-muted/50 text-sm text-muted-foreground">Sin datos en este periodo.</p>;
   const fmt = (v: number) => (metric === "revenue" ? formatMoney(v) : `${v} negocios`);
   return (
     <figure className="grid gap-2">
@@ -16,7 +17,14 @@ export function RevenueChart({ points, metric }: { points: { label: string; reve
           <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke={CHART_COLORS.grid} />
             <XAxis dataKey="label" tick={{ fontSize: 11, fill: CHART_COLORS.axis }} tickLine={false} axisLine={{ stroke: CHART_COLORS.grid }} minTickGap={12} />
-            <YAxis tick={{ fontSize: 11, fill: CHART_COLORS.axis }} tickLine={false} axisLine={false} width={58} allowDecimals={false} tickFormatter={(v: number) => (metric === "revenue" ? shortMoney(v) : String(v))} />
+            <YAxis
+              tick={{ fontSize: 11, fill: CHART_COLORS.axis }}
+              tickLine={false}
+              axisLine={false}
+              width={58}
+              allowDecimals={false}
+              tickFormatter={(v: number) => (metric === "revenue" ? shortMoney(v) : String(v))}
+            />
             <Tooltip
               cursor={{ fill: "rgba(108,76,245,0.08)" }}
               content={({ active, payload, label }) =>

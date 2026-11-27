@@ -14,24 +14,8 @@ export function RegisterForm() {
     <form action={action} className="grid gap-4">
       <FormMessage state={state} />
       <TextField label="Tu nombre o nombre de la tienda" name="name" autoComplete="name" autoFocus minLength={2} maxLength={120} state={state} />
-      <TextField
-        label="Correo electrónico"
-        name="email"
-        type="email"
-        autoComplete="email"
-        inputMode="email"
-        maxLength={254}
-        state={state}
-      />
-      <PasswordField
-        label="Contraseña"
-        name="password"
-        autoComplete="new-password"
-        minLength={8}
-        maxLength={128}
-        hint={PASSWORD_HINT}
-        state={state}
-      />
+      <TextField label="Correo electrónico" name="email" type="email" autoComplete="email" inputMode="email" maxLength={254} state={state} />
+      <PasswordField label="Contraseña" name="password" autoComplete="new-password" minLength={8} maxLength={128} hint={PASSWORD_HINT} state={state} />
       <SubmitButton pending={pending} pendingText="Creando cuenta…" className="w-full">
         Crear cuenta
       </SubmitButton>

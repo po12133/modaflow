@@ -8,7 +8,8 @@ import { ExpenseRepeatRemind } from "./expense-repeat-remind";
 
 const label = "grid gap-1 text-xs font-semibold";
 const muted = "font-normal text-muted-foreground";
-const choice = "flex h-10 items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:disabled]:opacity-50";
+const choice =
+  "flex h-10 items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:disabled]:opacity-50";
 
 interface Props {
   expense?: Partial<Expense>;
@@ -38,7 +39,15 @@ export function ExpenseScheduleFields({ expense, allowed, billing, status, onBil
         <div className={cn("grid gap-2", allowed.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
           {allowed.map((value) => (
             <label key={value} className={choice}>
-              <input type="radio" name="billing" value={value} checked={billing === value} disabled={lockStatus && status === "PENDING" && value !== "POSTPAID"} onChange={() => onBilling(value)} className="sr-only" />
+              <input
+                type="radio"
+                name="billing"
+                value={value}
+                checked={billing === value}
+                disabled={lockStatus && status === "PENDING" && value !== "POSTPAID"}
+                onChange={() => onBilling(value)}
+                className="sr-only"
+              />
               {EXPENSE_BILLINGS[value].label}
             </label>
           ))}
@@ -61,13 +70,23 @@ export function ExpenseScheduleFields({ expense, allowed, billing, status, onBil
         <div className="grid grid-cols-2 gap-2">
           {(["PENDING", "PAID"] as const).map((value) => (
             <label key={value} className={choice}>
-              <input type="radio" name="status" value={value} checked={status === value} disabled={lockStatus} onChange={() => onStatus(value)} className="sr-only" />
+              <input
+                type="radio"
+                name="status"
+                value={value}
+                checked={status === value}
+                disabled={lockStatus}
+                onChange={() => onStatus(value)}
+                className="sr-only"
+              />
               {value === "PENDING" ? "Pendiente de pago" : "Ya lo pagué"}
             </label>
           ))}
         </div>
       )}
-      {postpaid && status === "PENDING" && <span className="text-xs text-muted-foreground">Queda en “Por pagar”. Cuando pagues, lo marcas como pagado y puedes ajustar el monto.</span>}
+      {postpaid && status === "PENDING" && (
+        <span className="text-xs text-muted-foreground">Queda en “Por pagar”. Cuando pagues, lo marcas como pagado y puedes ajustar el monto.</span>
+      )}
       {(!postpaid || lockStatus) && <input type="hidden" name="status" value={status} />}
     </fieldset>
   );

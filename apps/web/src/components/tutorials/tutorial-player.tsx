@@ -24,7 +24,10 @@ export function TutorialPlayer({ tutorial, previous, next }: Props) {
     <div className="grid gap-5 rounded-2xl border bg-card p-4 shadow-sm sm:p-6 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-center lg:gap-8">
       <MockScreen key={index} step={step}>
         {last && (
-          <Link href={tutorial.href} className="inline-flex h-12 items-center gap-2 rounded-full bg-brand-gradient px-6 text-sm font-extrabold text-white shadow-lg">
+          <Link
+            href={tutorial.href}
+            className="inline-flex h-12 items-center gap-2 rounded-full bg-brand-gradient px-6 text-sm font-extrabold text-white shadow-lg"
+          >
             <Check className="size-4" aria-hidden="true" /> Hacerlo ahora
           </Link>
         )}

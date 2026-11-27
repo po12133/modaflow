@@ -49,7 +49,12 @@ export function useProductForm(product: ProductDetail | undefined) {
   function save(input: SubmitInput) {
     setErrors({});
     setMessage(null);
-    const common = { ...productPayload(fields, product?.sku), imageIds: input.imageIds, primaryImageId: input.primaryImageId, aiAnalysisId: input.aiAnalysisId };
+    const common = {
+      ...productPayload(fields, product?.sku),
+      imageIds: input.imageIds,
+      primaryImageId: input.primaryImageId,
+      aiAnalysisId: input.aiAnalysisId,
+    };
     start(async () => {
       const result: ActionResult<{ id: string }> = product
         ? await updateProductAction(product.id, {
@@ -67,5 +72,19 @@ export function useProductForm(product: ProductDetail | undefined) {
     });
   }
 
-  return { fields, setField, variantMode, changeVariantMode, rows, setRows, errors, message, setMessage, saving, applySuggestion, save, cancel: () => router.back() };
+  return {
+    fields,
+    setField,
+    variantMode,
+    changeVariantMode,
+    rows,
+    setRows,
+    errors,
+    message,
+    setMessage,
+    saving,
+    applySuggestion,
+    save,
+    cancel: () => router.back(),
+  };
 }

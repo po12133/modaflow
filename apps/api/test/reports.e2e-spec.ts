@@ -52,7 +52,10 @@ describe('Reports (e2e)', () => {
   async function newStore(name: string) {
     const a = agent();
     const email = `${name}.${run}.${ipCounter}@e2e.test`;
-    await a.post('/auth/register').send({ name: `${name} Pérez`, email, password: PASSWORD }).expect(201);
+    await a
+      .post('/auth/register')
+      .send({ name: `${name} Pérez`, email, password: PASSWORD })
+      .expect(201);
     await verifyPending();
     const res = await a
       .post('/onboarding')
@@ -68,7 +71,12 @@ describe('Reports (e2e)', () => {
   }
 
   const sale = async (a: Agent, items: { variantId: string; quantity: number; discount?: unknown }[], extra: Record<string, unknown> = {}) =>
-    (await a.post('/sales').send({ items, paymentMethod: 'CASH', paymentConfirmed: true, idempotencyKey: key(), ...extra }).expect(201)).body as {
+    (
+      await a
+        .post('/sales')
+        .send({ items, paymentMethod: 'CASH', paymentConfirmed: true, idempotencyKey: key(), ...extra })
+        .expect(201)
+    ).body as {
       id: string;
       number: string;
     };
@@ -84,7 +92,14 @@ describe('Reports (e2e)', () => {
 
   async function setPlan(tenantId: string, code: string) {
     const plan = await prisma.plan.findUniqueOrThrow({ where: { code } });
-    await prisma.subscription.update({ where: { tenantId }, data: { planId: plan.id, planVersionId: (await prisma.planVersion.findFirstOrThrow({ where: { planId: plan.id }, orderBy: { version: 'desc' } })).id, status: 'ACTIVE' } });
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: {
+        planId: plan.id,
+        planVersionId: (await prisma.planVersion.findFirstOrThrow({ where: { planId: plan.id }, orderBy: { version: 'desc' } })).id,
+        status: 'ACTIVE',
+      },
+    });
   }
 
   beforeAll(async () => {
@@ -135,7 +150,10 @@ describe('Reports (e2e)', () => {
         salePrice: '100',
         purchasePrice: '40',
         categoryId: cat('Blusas'),
-        variants: [{ size: 'S', quantity: 5 }, { size: 'M', quantity: 5 }],
+        variants: [
+          { size: 'S', quantity: 5 },
+          { size: 'M', quantity: 5 },
+        ],
       });
       vestido = await product(a, { name: '=Vestido sin costo', salePrice: '85', categoryId: cat('Vestidos'), variants: [{ quantity: 3 }] });
       unico = await product(a, { name: 'Chaqueta vintage única', salePrice: '150', purchasePrice: '60', variants: [{ quantity: 1 }] });
@@ -393,7 +411,14 @@ describe('Reports (e2e)', () => {
       const inv = (await a.get('/reports/inventory').expect(200)).body;
       expect(inv.value).toBeNull();
       expect(inv.movements).toBeNull();
-      for (const url of ['/reports/products', '/reports/sales-chart', '/reports/categories', '/reports/payment-methods', '/reports/export/excel', '/reports/export/pdf']) {
+      for (const url of [
+        '/reports/products',
+        '/reports/sales-chart',
+        '/reports/categories',
+        '/reports/payment-methods',
+        '/reports/export/excel',
+        '/reports/export/pdf',
+      ]) {
         const denied = await a.get(url).expect(403);
         expect(denied.body.code).toBe('FEATURE_NOT_IN_PLAN');
       }
@@ -458,7 +483,14 @@ describe('Reports (e2e)', () => {
     const summary = await timed('/reports/summary?period=last30');
     expect(summary.body.kpis).toMatchObject({ sales: N, total: '1000000.00', units: N });
     expect(summary.body.profit.grossProfit).toBe('600000.00');
-    const others = await Promise.all(['/reports/sales-chart?period=last30', '/reports/products?period=last30', '/reports/sales?period=last30&page=50', '/reports/payment-methods?period=last30'].map(timed));
+    const others = await Promise.all(
+      [
+        '/reports/sales-chart?period=last30',
+        '/reports/products?period=last30',
+        '/reports/sales?period=last30&page=50',
+        '/reports/payment-methods?period=last30',
+      ].map(timed),
+    );
     for (const r of [summary, ...others]) expect(r.ms).toBeLessThan(3000);
     expect(others[2]!.body.items).toHaveLength(20);
 

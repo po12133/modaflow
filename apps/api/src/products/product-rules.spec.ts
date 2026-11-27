@@ -13,8 +13,18 @@ describe('stockStatus', () => {
 
 describe('variants', () => {
   it('detects duplicated size/color ignoring case, accents and spaces', () => {
-    expect(findDuplicateVariant([{ size: 'M', color: 'Rojo' }, { size: ' m ', color: 'rojo' }])).toBe(1);
-    expect(findDuplicateVariant([{ size: 'M', color: 'Rojo' }, { size: 'M', color: 'Negro' }])).toBe(-1);
+    expect(
+      findDuplicateVariant([
+        { size: 'M', color: 'Rojo' },
+        { size: ' m ', color: 'rojo' },
+      ]),
+    ).toBe(1);
+    expect(
+      findDuplicateVariant([
+        { size: 'M', color: 'Rojo' },
+        { size: 'M', color: 'Negro' },
+      ]),
+    ).toBe(-1);
     expect(findDuplicateVariant([{ size: null }, { size: '' }])).toBe(1);
   });
 

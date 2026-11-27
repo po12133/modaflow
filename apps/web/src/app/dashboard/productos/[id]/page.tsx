@@ -32,7 +32,10 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
       {notice && <SuccessNotice text={NOTICES[notice]!} />}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <ProductGallery product={product} />
-        <ProductSummary product={product} actions={canAdmin && subscription.isOperational && <DeleteProductButton productId={product.id} name={product.name} />}>
+        <ProductSummary
+          product={product}
+          actions={canAdmin && subscription.isOperational && <DeleteProductButton productId={product.id} name={product.name} />}
+        >
           {canAdmin && <CatalogPublishRow id={product.id} published={product.catalogPublished} enabled={subscription.features.onlineCatalog} />}
         </ProductSummary>
       </div>

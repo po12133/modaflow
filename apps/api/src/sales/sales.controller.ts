@@ -74,8 +74,7 @@ export class SalesController {
   @RequireFeature('inventoryAndSales')
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({
-    summary:
-      'Confirmar venta: valida stock y precios vigentes, numera, registra y descuenta inventario en una transacción. Idempotente.',
+    summary: 'Confirmar venta: valida stock y precios vigentes, numera, registra y descuenta inventario en una transacción. Idempotente.',
   })
   @ApiCreatedResponse({ description: 'Venta registrada (detalle)' })
   @ApiConflictResponse({ description: 'INSUFFICIENT_STOCK o PRODUCT_UNAVAILABLE' })
@@ -96,12 +95,7 @@ export class SalesController {
   @RequireActiveSubscription()
   @ApiOperation({ summary: 'Anular venta (propietario): restituye stock; la devolución de dinero se gestiona aparte' })
   @ApiConflictResponse({ description: 'SALE_ALREADY_CANCELED' })
-  cancel(
-    @CurrentTenant() tenant: TenantContext,
-    @CurrentAuth() auth: AuthContext,
-    @Param('id', new ParseUUIDPipe()) id: string,
-    @Body() dto: CancelSaleDto,
-  ) {
+  cancel(@CurrentTenant() tenant: TenantContext, @CurrentAuth() auth: AuthContext, @Param('id', new ParseUUIDPipe()) id: string, @Body() dto: CancelSaleDto) {
     return this.sales.cancel(tenant.tenantId, auth.userId, id, dto);
   }
 

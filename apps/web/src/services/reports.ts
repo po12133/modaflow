@@ -2,16 +2,7 @@ import "server-only";
 import { api } from "@/lib/api";
 import { toQuery } from "@modaflow/ui/lib/query";
 import type { SalesSummary } from "@/types";
-import type {
-  CategoryRow,
-  InventoryReport,
-  PaymentRow,
-  PeriodParams,
-  ProductsReport,
-  ReportSummary,
-  SalesChart,
-  SalesReport,
-} from "@/types/reports";
+import type { CategoryRow, InventoryReport, PaymentRow, PeriodParams, ProductsReport, ReportSummary, SalesChart, SalesReport } from "@/types/reports";
 
 type Params = Record<string, string | number | undefined>;
 

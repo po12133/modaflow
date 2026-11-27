@@ -16,13 +16,20 @@ export function CatalogStatus({ settings, origin }: { settings: CatalogSettings;
         <p className="flex items-center gap-2">
           <Globe className="size-5 text-primary" aria-hidden="true" />
           <b>Tu catálogo</b>
-          <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", settings.isPublic ? "bg-success/15 text-success-foreground" : "bg-muted text-ink-2")}>{label}</span>
+          <span
+            className={cn("rounded-full px-2 py-0.5 text-xs font-bold", settings.isPublic ? "bg-success/15 text-success-foreground" : "bg-muted text-ink-2")}
+          >
+            {label}
+          </span>
         </p>
         <ShareLink url={url} storeName={settings.name} published={settings.isPublic} />
         <p className="text-xs text-muted-foreground">
-          Enlace permanente: <span className="font-mono font-semibold text-ink-2">{permanent}</span>. No cambia aunque cambies el nombre de tu tienda; el QR lo usa.
+          Enlace permanente: <span className="font-mono font-semibold text-ink-2">{permanent}</span>. No cambia aunque cambies el nombre de tu tienda; el QR lo
+          usa.
         </p>
-        {!settings.isPublic && settings.planAllowsCatalog && <p className="text-sm text-muted-foreground">Está oculto: quien abra el enlace verá que no está disponible. Actívalo en Configuración.</p>}
+        {!settings.isPublic && settings.planAllowsCatalog && (
+          <p className="text-sm text-muted-foreground">Está oculto: quien abra el enlace verá que no está disponible. Actívalo en Configuración.</p>
+        )}
       </div>
       <CatalogQr url={permanent} slug={settings.slug} />
     </section>
@@ -46,7 +53,10 @@ export function CatalogUpsell({ operational }: { operational: boolean }) {
         <li>• Código QR para compartir</li>
         <li>• Fotos, tallas y colores del inventario real</li>
       </ul>
-      <Link href="/dashboard/suscripcion" className="inline-flex h-11 items-center justify-center justify-self-start rounded-xl bg-primary px-4 text-sm font-bold text-white">
+      <Link
+        href="/dashboard/suscripcion"
+        className="inline-flex h-11 items-center justify-center justify-self-start rounded-xl bg-primary px-4 text-sm font-bold text-white"
+      >
         Ver planes
       </Link>
     </section>

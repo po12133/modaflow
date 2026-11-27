@@ -13,7 +13,8 @@ import { AiIntegrationDto, EmailIntegrationDto, PushIntegrationDto, ReauthDto, S
 const SENSITIVE = { default: { limit: 10, ttl: 60_000 } };
 
 function sectionOf(value: string): IntegrationSection {
-  if (!INTEGRATION_SECTIONS.includes(value as IntegrationSection)) throw new AppError(HttpStatus.NOT_FOUND, 'INTEGRATION_NOT_FOUND', 'Integración desconocida.');
+  if (!INTEGRATION_SECTIONS.includes(value as IntegrationSection))
+    throw new AppError(HttpStatus.NOT_FOUND, 'INTEGRATION_NOT_FOUND', 'Integración desconocida.');
   return value as IntegrationSection;
 }
 
@@ -24,7 +25,10 @@ export class AdminIntegrationsController {
   constructor(private readonly integrations: AdminIntegrationsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Estado de S3, IA, correo y notificaciones push: valores no secretos, origen (panel o variable de entorno) y si cada llave está configurada. Nunca devuelve llaves.' })
+  @ApiOperation({
+    summary:
+      'Estado de S3, IA, correo y notificaciones push: valores no secretos, origen (panel o variable de entorno) y si cada llave está configurada. Nunca devuelve llaves.',
+  })
   view() {
     return this.integrations.view();
   }

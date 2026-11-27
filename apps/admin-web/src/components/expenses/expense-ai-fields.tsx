@@ -4,7 +4,8 @@ import { dialogField } from "@/components/action-dialog";
 import { AI_CREDIT_PROVIDERS } from "@/config/expenses";
 import type { AiCreditProvider } from "@/types/consumption";
 
-const choice = "flex h-10 items-center justify-center rounded-xl border text-xs font-semibold has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring";
+const choice =
+  "flex h-10 items-center justify-center rounded-xl border text-xs font-semibold has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring";
 
 interface Props {
   provider: AiCreditProvider | null;
@@ -30,7 +31,9 @@ export function ExpenseAiFields({ provider, onProvider, creditUsd }: Props) {
           Crédito cargado (USD)
           <input name="creditUsd" inputMode="decimal" required defaultValue={creditUsd ?? ""} placeholder="Ej. 50" className={dialogField} />
           <span className="font-normal text-muted-foreground">
-            {provider === "teamsoclo" ? "Los dólares de crédito del paquete. Abajo pones lo que pagaste de verdad." : "Los dólares que cargaste en la consola de Anthropic."}
+            {provider === "teamsoclo"
+              ? "Los dólares de crédito del paquete. Abajo pones lo que pagaste de verdad."
+              : "Los dólares que cargaste en la consola de Anthropic."}
           </span>
         </label>
       )}

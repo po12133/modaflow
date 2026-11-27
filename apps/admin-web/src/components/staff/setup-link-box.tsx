@@ -16,7 +16,13 @@ export function SetupLinkBox({ link }: { link: SetupLink }) {
     <div role="status" className="grid gap-2 rounded-xl bg-success/10 p-3 text-sm">
       <b className="text-success-foreground">Enlace listo. Se muestra una sola vez.</b>
       <div className="flex gap-2">
-        <input readOnly value={link.setupUrl} aria-label="Enlace para definir la contraseña" onFocus={(e) => e.currentTarget.select()} className="h-10 min-w-0 flex-1 rounded-lg border bg-card px-2 font-mono text-xs" />
+        <input
+          readOnly
+          value={link.setupUrl}
+          aria-label="Enlace para definir la contraseña"
+          onFocus={(e) => e.currentTarget.select()}
+          className="h-10 min-w-0 flex-1 rounded-lg border bg-card px-2 font-mono text-xs"
+        />
         <button type="button" onClick={copy} className="inline-flex h-10 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-bold text-white">
           {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
           {copied ? "Copiado" : "Copiar"}

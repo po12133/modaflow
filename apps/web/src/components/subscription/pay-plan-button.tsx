@@ -28,7 +28,12 @@ export function PayPlanButton({ planCode, label, methods }: { planCode: string; 
   return (
     <div className="grid gap-2">
       {methods.length > 1 && (
-        <select aria-label="Método de pago" value={method} onChange={(e) => setMethod(e.target.value as PlatformMethod)} className="h-10 rounded-xl border bg-card px-2 text-sm">
+        <select
+          aria-label="Método de pago"
+          value={method}
+          onChange={(e) => setMethod(e.target.value as PlatformMethod)}
+          className="h-10 rounded-xl border bg-card px-2 text-sm"
+        >
           {methods.map((m) => (
             <option key={m} value={m}>
               {METHOD_LABELS[m]}
@@ -36,11 +41,20 @@ export function PayPlanButton({ planCode, label, methods }: { planCode: string; 
           ))}
         </select>
       )}
-      <button type="button" onClick={pay} disabled={pending} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white disabled:opacity-60">
+      <button
+        type="button"
+        onClick={pay}
+        disabled={pending}
+        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white disabled:opacity-60"
+      >
         {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
         {label}
       </button>
-      {error && <p role="alert" className="text-xs font-semibold text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs font-semibold text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

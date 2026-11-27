@@ -17,12 +17,18 @@ async function VerifyContent() {
     <>
       <AuthHeader
         title="Verifica tu correo"
-        description={<>Enviamos un código de 6 dígitos a <b className="text-foreground">{me.user.email}</b>. Ingrésalo para continuar; vence en 15 minutos.</>}
+        description={
+          <>
+            Enviamos un código de 6 dígitos a <b className="text-foreground">{me.user.email}</b>. Ingrésalo para continuar; vence en 15 minutos.
+          </>
+        }
       />
       <VerifyEmailForm />
       <form action={logoutAction} className="mt-6 text-center text-sm text-muted-foreground">
         ¿No es tu correo?{" "}
-        <button type="submit" className="font-bold text-primary hover:underline">Usar otra cuenta</button>
+        <button type="submit" className="font-bold text-primary hover:underline">
+          Usar otra cuenta
+        </button>
       </form>
     </>
   );

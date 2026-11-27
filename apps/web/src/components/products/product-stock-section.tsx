@@ -48,7 +48,11 @@ export function ProductStockSection({ product, variantMode, onVariantModeChange,
       ) : (
         <>
           {rows.length > 0 && <VariantEditor mode="sizes" onModeChange={() => undefined} rows={rows} onRowsChange={onRowsChange} error={error} />}
-          <button type="button" onClick={() => onRowsChange([...rows, newRow()])} className="h-10 justify-self-start rounded-xl border bg-card px-3 text-sm font-semibold">
+          <button
+            type="button"
+            onClick={() => onRowsChange([...rows, newRow()])}
+            className="h-10 justify-self-start rounded-xl border bg-card px-3 text-sm font-semibold"
+          >
             + Agregar talla
           </button>
         </>

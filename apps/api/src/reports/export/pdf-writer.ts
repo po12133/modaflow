@@ -30,7 +30,9 @@ export class PdfWriter {
     d.fillColor(INK).font('Helvetica-Bold').fontSize(16).text(this.h.store, this.left, 28, { width: this.width });
     d.fillColor(`#${BRAND}`).fontSize(12).text(this.h.title);
     d.fillColor(MUTED).font('Helvetica').fontSize(9).text(`Periodo: ${this.h.period}`);
-    d.text(`Generado: ${new Intl.DateTimeFormat('es-BO', { dateStyle: 'short', timeStyle: 'short', timeZone: this.h.tz }).format(this.h.generatedAt)} (${this.h.tz})`);
+    d.text(
+      `Generado: ${new Intl.DateTimeFormat('es-BO', { dateStyle: 'short', timeStyle: 'short', timeZone: this.h.tz }).format(this.h.generatedAt)} (${this.h.tz})`,
+    );
     d.moveDown(0.8);
   }
 
@@ -53,9 +55,19 @@ export class PdfWriter {
       cards.slice(i, i + cols).forEach(([label, value, sub], j) => {
         const x = this.left + j * (w + gap);
         d.roundedRect(x, y, w, hgt, 6).fillAndStroke('#f6f5fb', LINE);
-        d.fillColor(MUTED).font('Helvetica').fontSize(8).text(label, x + 8, y + 7, { width: w - 16 });
-        d.fillColor(INK).font('Helvetica-Bold').fontSize(13).text(value, x + 8, y + 19, { width: w - 16 });
-        if (sub) d.fillColor(MUTED).font('Helvetica').fontSize(7).text(sub, x + 8, y + 37, { width: w - 16 });
+        d.fillColor(MUTED)
+          .font('Helvetica')
+          .fontSize(8)
+          .text(label, x + 8, y + 7, { width: w - 16 });
+        d.fillColor(INK)
+          .font('Helvetica-Bold')
+          .fontSize(13)
+          .text(value, x + 8, y + 19, { width: w - 16 });
+        if (sub)
+          d.fillColor(MUTED)
+            .font('Helvetica')
+            .fontSize(7)
+            .text(sub, x + 8, y + 37, { width: w - 16 });
       });
       d.y = y + hgt + gap;
     }
@@ -89,7 +101,10 @@ export class PdfWriter {
     }
     const slot = this.width / points.length;
     const barW = Math.max(1, Math.min(24, slot * 0.7));
-    d.moveTo(this.left, top + height).lineTo(this.left + this.width, top + height).strokeColor(LINE).stroke();
+    d.moveTo(this.left, top + height)
+      .lineTo(this.left + this.width, top + height)
+      .strokeColor(LINE)
+      .stroke();
     const every = Math.ceil(points.length / 12);
     points.forEach((p, i) => {
       const x = this.left + i * slot + (slot - barW) / 2;
@@ -98,10 +113,15 @@ export class PdfWriter {
         d.rect(x, top + height - bh, barW, bh).fill(`#${BRAND}`);
       }
       if (i % every === 0) {
-        d.fillColor(MUTED).font('Helvetica').fontSize(6.5).text(p.label, this.left + i * slot - 10, top + height + 4, { width: slot + 20, align: 'center' });
+        d.fillColor(MUTED)
+          .font('Helvetica')
+          .fontSize(6.5)
+          .text(p.label, this.left + i * slot - 10, top + height + 4, { width: slot + 20, align: 'center' });
       }
     });
-    d.fillColor(MUTED).fontSize(7).text(`Máximo: ${bs(max.toFixed(2))}`, this.left, top - 2, { width: this.width, align: 'right' });
+    d.fillColor(MUTED)
+      .fontSize(7)
+      .text(`Máximo: ${bs(max.toFixed(2))}`, this.left, top - 2, { width: this.width, align: 'right' });
     d.y = top + height + 20;
     d.x = this.left;
   }
@@ -116,7 +136,10 @@ export class PdfWriter {
       d.rect(this.left, y, this.width, rowH).fill(`#${BRAND}`);
       let x = this.left;
       for (const c of columns) {
-        d.fillColor('#ffffff').font('Helvetica-Bold').fontSize(fontSize).text(c.title, x + 3, y + 3.5, { width: c.width - 6, align: c.align ?? 'left', lineBreak: false, ellipsis: true });
+        d.fillColor('#ffffff')
+          .font('Helvetica-Bold')
+          .fontSize(fontSize)
+          .text(c.title, x + 3, y + 3.5, { width: c.width - 6, align: c.align ?? 'left', lineBreak: false, ellipsis: true });
         x += c.width;
       }
       d.y = y + rowH;
@@ -137,12 +160,15 @@ export class PdfWriter {
       if (i % 2 === 1) d.rect(this.left, y, this.width, rowH).fill('#f6f5fb');
       let x = this.left;
       columns.forEach((c, j) => {
-        d.fillColor(INK).font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(fontSize).text(cells[j] ?? '', x + 3, y + 3.5, {
-          width: c.width - 6,
-          align: c.align ?? 'left',
-          lineBreak: false,
-          ellipsis: true,
-        });
+        d.fillColor(INK)
+          .font(bold ? 'Helvetica-Bold' : 'Helvetica')
+          .fontSize(fontSize)
+          .text(cells[j] ?? '', x + 3, y + 3.5, {
+            width: c.width - 6,
+            align: c.align ?? 'left',
+            lineBreak: false,
+            ellipsis: true,
+          });
         x += c.width;
       });
       d.y = y + rowH;

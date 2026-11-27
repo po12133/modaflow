@@ -22,8 +22,7 @@ export function SubscriptionStrip({ subscription }: { subscription: Entitlements
       <p className="min-w-0 flex-1">
         {expired ? (
           <>
-            <strong>Tu {plan.isTrial ? "prueba gratuita" : "suscripción"} terminó.</strong> Puedes consultar tus
-            datos, pero no registrar operaciones nuevas.
+            <strong>Tu {plan.isTrial ? "prueba gratuita" : "suscripción"} terminó.</strong> Puedes consultar tus datos, pero no registrar operaciones nuevas.
             {dataRetentionUntil && <> Conservamos tu información hasta el {formatDate(dataRetentionUntil)}.</>}
           </>
         ) : status === "TRIALING" ? (
@@ -38,10 +37,7 @@ export function SubscriptionStrip({ subscription }: { subscription: Entitlements
       </p>
       <Link
         href="/dashboard/suscripcion"
-        className={cn(
-          "rounded-lg px-3 py-1.5 text-xs font-bold",
-          expired ? "bg-[#9b1f26] text-white" : "bg-white text-violet-strong shadow-sm",
-        )}
+        className={cn("rounded-lg px-3 py-1.5 text-xs font-bold", expired ? "bg-[#9b1f26] text-white" : "bg-white text-violet-strong shadow-sm")}
       >
         {expired ? "Elegir un plan" : "Ver planes"}
       </Link>

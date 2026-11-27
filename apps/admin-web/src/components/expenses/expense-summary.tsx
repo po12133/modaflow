@@ -16,7 +16,12 @@ export function ExpenseSummaryCards({ s }: { s: ExpenseSummary }) {
       {s.byCategory.length > 0 && (
         <div className="grid grid-cols-2 gap-3">
           {s.byGroup.map((g) => (
-            <KpiCard key={g.group} label={`Gastos de ${EXPENSE_GROUPS[g.group].toLowerCase()}`} value={formatMoney(g.amount)} hint={`${g.sharePercent}% de los gastos`} />
+            <KpiCard
+              key={g.group}
+              label={`Gastos de ${EXPENSE_GROUPS[g.group].toLowerCase()}`}
+              value={formatMoney(g.amount)}
+              hint={`${g.sharePercent}% de los gastos`}
+            />
           ))}
         </div>
       )}
@@ -25,10 +30,16 @@ export function ExpenseSummaryCards({ s }: { s: ExpenseSummary }) {
           {s.byCategory.map((c) => (
             <li key={c.category} className="grid gap-1">
               <div className="flex justify-between gap-2 text-sm">
-                <span className="font-semibold">{EXPENSE_CATEGORIES[c.category]} <span className="font-normal text-muted-foreground">· {c.count}</span></span>
-                <span className="tabular-nums">{formatMoney(c.amount)} <span className="text-muted-foreground">({c.sharePercent}%)</span></span>
+                <span className="font-semibold">
+                  {EXPENSE_CATEGORIES[c.category]} <span className="font-normal text-muted-foreground">· {c.count}</span>
+                </span>
+                <span className="tabular-nums">
+                  {formatMoney(c.amount)} <span className="text-muted-foreground">({c.sharePercent}%)</span>
+                </span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${c.sharePercent}%` }} /></div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                <div className="h-full rounded-full bg-primary" style={{ width: `${c.sharePercent}%` }} />
+              </div>
             </li>
           ))}
         </ul>

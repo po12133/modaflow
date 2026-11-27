@@ -11,7 +11,13 @@ export function ModelTable({ s }: { s: ConsumptionSummary }) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-sm">
             <thead className="text-left text-xs text-muted-foreground">
-              <tr>{["Modelo", "Análisis", "Fallidos", "Entrada", "Salida", "Precio (USD / 1M)", "Costo"].map((h) => <th key={h} className="py-2 pr-3 font-semibold">{h}</th>)}</tr>
+              <tr>
+                {["Modelo", "Análisis", "Fallidos", "Entrada", "Salida", "Precio (USD / 1M)", "Costo"].map((h) => (
+                  <th key={h} className="py-2 pr-3 font-semibold">
+                    {h}
+                  </th>
+                ))}
+              </tr>
             </thead>
             <tbody className="divide-y">
               {s.byModel.map((m) => {

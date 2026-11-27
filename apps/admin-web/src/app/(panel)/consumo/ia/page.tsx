@@ -36,11 +36,17 @@ export default async function AiLogPage({ searchParams }: PageProps<"/consumo/ia
       <PeriodPicker period={data.period.key} from={data.period.from} to={data.period.to} options={ADMIN_PERIODS} />
       <FilterBar>
         {tenantId && <input type="hidden" name="tenantId" value={tenantId} />}
-        {Object.entries(periodQuery(sp)).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+        {Object.entries(periodQuery(sp)).map(([k, v]) => (
+          <input key={k} type="hidden" name={k} value={v} />
+        ))}
         <FilterField label="Resultado">
           <select name="status" defaultValue={status ?? ""} className={filterField}>
             <option value="">Todos</option>
-            {Object.entries(AI_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+            {Object.entries(AI_STATUS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v.label}
+              </option>
+            ))}
           </select>
         </FilterField>
       </FilterBar>

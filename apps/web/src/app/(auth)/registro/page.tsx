@@ -19,10 +19,7 @@ export default function RegisterPage() {
       <Suspense fallback={null}>
         <RedirectIfSignedIn />
       </Suspense>
-      <AuthHeader
-        title="Crea tu cuenta"
-        description="Después configuras tu tienda y empiezas tu prueba gratuita de 14 días, sin tarjeta."
-      />
+      <AuthHeader title="Crea tu cuenta" description="Después configuras tu tienda y empiezas tu prueba gratuita de 14 días, sin tarjeta." />
       <RegisterForm />
       <Suspense fallback={null}>
         <GoogleButton />

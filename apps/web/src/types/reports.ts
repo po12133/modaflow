@@ -142,7 +142,16 @@ export interface ProductsReport {
   page: number;
   pageSize: number;
   totalPages: number;
-  variants: { variantId: string; productId: string; productName: string; sku: string; size: string | null; color: string | null; units: number; revenue: string }[];
+  variants: {
+    variantId: string;
+    productId: string;
+    productName: string;
+    sku: string;
+    size: string | null;
+    color: string | null;
+    units: number;
+    revenue: string;
+  }[];
   categories: CategoryRow[];
 }
 

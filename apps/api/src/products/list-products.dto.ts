@@ -7,7 +7,9 @@ export const PRODUCT_SORTS = ['newest', 'oldest', 'price_asc', 'price_desc', 'na
 
 export class ListProductsQueryDto {
   @ApiPropertyOptional({ description: 'Nombre, código/SKU o etiqueta' })
-  @IsOptional() @IsString() @MaxLength(80)
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
   search?: string;
 
   @ApiPropertyOptional() @IsOptional() @IsUUID('4') categoryId?: string;
@@ -15,11 +17,13 @@ export class ListProductsQueryDto {
   @ApiPropertyOptional({ example: 'M' }) @IsOptional() @IsString() @MaxLength(20) size?: string;
 
   @ApiPropertyOptional({ enum: AVAILABILITY, default: 'all' })
-  @IsOptional() @IsIn(AVAILABILITY)
+  @IsOptional()
+  @IsIn(AVAILABILITY)
   availability?: (typeof AVAILABILITY)[number];
 
   @ApiPropertyOptional({ enum: PRODUCT_SORTS, default: 'newest' })
-  @IsOptional() @IsIn(PRODUCT_SORTS)
+  @IsOptional()
+  @IsIn(PRODUCT_SORTS)
   sort?: (typeof PRODUCT_SORTS)[number];
 
   @ApiPropertyOptional({ default: 1 }) @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(10_000) page?: number;

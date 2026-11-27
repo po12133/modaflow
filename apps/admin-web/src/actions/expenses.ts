@@ -6,12 +6,20 @@ import { check, mutate, text, uuid } from "@/lib/actions";
 import { EXPENSE_CATEGORY_CONFIG } from "@/config/expenses";
 import type { Expense, ExpenseCategory } from "@/types/expenses";
 
-const optional = (max: number) => z.string().trim().max(max).transform((v) => (v === "" ? null : v));
+const optional = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((v) => (v === "" ? null : v));
 const optionalDate = z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Fecha no válida." })]).transform((v) => v || null);
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const date = (error: string) => z.string().regex(DATE, { error });
-const money = z.string().trim().regex(/^\d{1,9}([.,]\d{1,2})?$/, { error: "Ingresa un monto válido, por ejemplo 100 o 99.50." });
+const money = z
+  .string()
+  .trim()
+  .regex(/^\d{1,9}([.,]\d{1,2})?$/, { error: "Ingresa un monto válido, por ejemplo 100 o 99.50." });
 
 const expenseSchema = z
   .object({
@@ -38,10 +46,22 @@ const expenseSchema = z
   .refine((v) => v.category !== "AI" || Boolean(v.aiProvider), { error: "Elige el proveedor de IA: Claude o TeamSocLo.", path: ["aiProvider"] })
   .refine((v) => v.category !== "AI" || Boolean(v.creditUsd), { error: "Indica cuántos dólares de crédito cargaste.", path: ["creditUsd"] })
   .refine((v) => v.status === "PENDING" || Boolean(v.spentOn), { error: "Indica la fecha de pago.", path: ["spentOn"] })
-  .refine((v) => v.status === "PENDING" || v.currency === "BOB" || Boolean(v.exchangeRate), { error: "Indica cuántos Bs pagaste por cada USD.", path: ["exchangeRate"] })
-  .refine((v) => v.billing === "ONE_TIME" || (v.category === "AI" && v.aiProvider === "anthropic") || Boolean(v.serviceFrom && v.serviceTo), { error: "Indica el periodo (desde y hasta).", path: ["serviceTo"] })
-  .refine((v) => v.billing === "ONE_TIME" || !v.serviceFrom || !v.serviceTo || v.serviceTo >= v.serviceFrom, { error: "La fecha de fin no puede ser anterior al inicio.", path: ["serviceTo"] })
-  .refine((v) => EXPENSE_CATEGORY_CONFIG[v.category].billings.includes(v.billing), { error: "Ese tipo de pago no corresponde a la categoría elegida.", path: ["billing"] })
+  .refine((v) => v.status === "PENDING" || v.currency === "BOB" || Boolean(v.exchangeRate), {
+    error: "Indica cuántos Bs pagaste por cada USD.",
+    path: ["exchangeRate"],
+  })
+  .refine((v) => v.billing === "ONE_TIME" || (v.category === "AI" && v.aiProvider === "anthropic") || Boolean(v.serviceFrom && v.serviceTo), {
+    error: "Indica el periodo (desde y hasta).",
+    path: ["serviceTo"],
+  })
+  .refine((v) => v.billing === "ONE_TIME" || !v.serviceFrom || !v.serviceTo || v.serviceTo >= v.serviceFrom, {
+    error: "La fecha de fin no puede ser anterior al inicio.",
+    path: ["serviceTo"],
+  })
+  .refine((v) => EXPENSE_CATEGORY_CONFIG[v.category].billings.includes(v.billing), {
+    error: "Ese tipo de pago no corresponde a la categoría elegida.",
+    path: ["billing"],
+  })
   .transform(({ recurring, remind, ...v }) => {
     const ai = v.category === "AI";
     const dated = v.billing !== "ONE_TIME" && !(ai && v.aiProvider === "anthropic");
@@ -64,7 +84,27 @@ const paySchema = z
   .refine((v) => v.currency === "BOB" || Boolean(v.exchangeRate), { error: "Indica cuántos Bs pagaste por cada USD.", path: ["exchangeRate"] })
   .transform((v) => ({ ...v, exchangeRate: v.currency === "USD" ? v.exchangeRate : null }));
 
-const FIELDS = ["status", "spentOn", "billing", "recurring", "repeatMonths", "remind", "remindDays", "serviceFrom", "serviceTo", "dueOn", "concept", "category", "provider", "amount", "currency", "exchangeRate", "note", "aiProvider", "creditUsd"];
+const FIELDS = [
+  "status",
+  "spentOn",
+  "billing",
+  "recurring",
+  "repeatMonths",
+  "remind",
+  "remindDays",
+  "serviceFrom",
+  "serviceTo",
+  "dueOn",
+  "concept",
+  "category",
+  "provider",
+  "amount",
+  "currency",
+  "exchangeRate",
+  "note",
+  "aiProvider",
+  "creditUsd",
+];
 
 function read(form: FormData, keys = FIELDS) {
   return Object.fromEntries(keys.map((k) => [k, text(form, k)]));

@@ -21,7 +21,9 @@ export default async function RequestPage({ params }: PageProps<"/dashboard/cata
   });
   return (
     <div className="grid gap-4">
-      <Breadcrumbs items={[{ label: "Catálogo", href: "/dashboard/catalogo" }, { label: "Solicitudes", href: "/dashboard/catalogo/solicitudes" }, { label: request.code }]} />
+      <Breadcrumbs
+        items={[{ label: "Catálogo", href: "/dashboard/catalogo" }, { label: "Solicitudes", href: "/dashboard/catalogo/solicitudes" }, { label: request.code }]}
+      />
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="font-mono text-2xl font-extrabold">{request.code}</h1>
         <RequestStatusBadge status={request.status} />
@@ -35,8 +37,12 @@ export default async function RequestPage({ params }: PageProps<"/dashboard/cata
           {request.items.map((i) => (
             <li key={`${i.sku}-${i.productId}`} className="flex justify-between gap-3 py-2.5 text-sm">
               <span className="min-w-0">
-                <Link href={`/dashboard/productos/${i.productId}`} className="font-bold hover:text-primary">{i.productName}</Link>
-                <span className="block text-xs text-muted-foreground">{variantLabel(i)} · <span className="font-mono">{i.sku}</span> · {i.quantity} × {formatMoney(i.unitPrice)}</span>
+                <Link href={`/dashboard/productos/${i.productId}`} className="font-bold hover:text-primary">
+                  {i.productName}
+                </Link>
+                <span className="block text-xs text-muted-foreground">
+                  {variantLabel(i)} · <span className="font-mono">{i.sku}</span> · {i.quantity} × {formatMoney(i.unitPrice)}
+                </span>
               </span>
               <b className="whitespace-nowrap">{formatMoney(i.lineTotal)}</b>
             </li>

@@ -25,7 +25,13 @@ export class SubscriptionLifecycleService {
     const sub = await this.lock(tx, request.tenantId);
     const version = await tx.planVersion.findUniqueOrThrow({ where: { id: request.planVersionId! } });
     const planned = this.rule(() =>
-      plannedPeriod({ status: sub.status, planId: sub.planId, planIsTrial: sub.plan.isTrial, currentPeriodEnd: sub.currentPeriodEnd }, effectiveStatus(sub, now), request.toPlanId, version, now),
+      plannedPeriod(
+        { status: sub.status, planId: sub.planId, planIsTrial: sub.plan.isTrial, currentPeriodEnd: sub.currentPeriodEnd },
+        effectiveStatus(sub, now),
+        request.toPlanId,
+        version,
+        now,
+      ),
     );
     await tx.subscription.update({
       where: { id: sub.id },
@@ -91,7 +97,18 @@ export class SubscriptionLifecycleService {
         status = 'TRIALING';
         end = extendedTrialEnd(sub.currentPeriodEnd, days, now);
         await tx.subscriptionPeriod.create({
-          data: { subscriptionId: sub.id, tenantId, planId: sub.planId, planVersionId: sub.planVersionId, kind: 'EXTENSION', periodStart: new Date(Math.max(sub.currentPeriodEnd.getTime(), now.getTime())), periodEnd: end, amount: 0, createdById: actorId, note: reason.slice(0, 300) },
+          data: {
+            subscriptionId: sub.id,
+            tenantId,
+            planId: sub.planId,
+            planVersionId: sub.planVersionId,
+            kind: 'EXTENSION',
+            periodStart: new Date(Math.max(sub.currentPeriodEnd.getTime(), now.getTime())),
+            periodEnd: end,
+            amount: 0,
+            createdById: actorId,
+            note: reason.slice(0, 300),
+          },
         });
       }
       const updated = await tx.subscription.update({ where: { id: sub.id }, data: { ...data, status, currentPeriodEnd: end }, include: { plan: true } });
@@ -108,7 +125,10 @@ export class SubscriptionLifecycleService {
           actorStaffId: actorId,
         },
       });
-      return { before: { status: sub.status, currentPeriodEnd: sub.currentPeriodEnd }, after: { status: updated.status, currentPeriodEnd: updated.currentPeriodEnd } };
+      return {
+        before: { status: sub.status, currentPeriodEnd: sub.currentPeriodEnd },
+        after: { status: updated.status, currentPeriodEnd: updated.currentPeriodEnd },
+      };
     });
   }
 

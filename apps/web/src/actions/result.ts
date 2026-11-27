@@ -2,9 +2,7 @@ import { redirect } from "next/navigation";
 import type { z } from "zod";
 import { ApiError } from "@/lib/api";
 
-export type ActionResult<T = undefined> =
-  | { ok: true; data: T }
-  | { ok: false; message: string; code?: string; fieldErrors?: Record<string, string[]> };
+export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; message: string; code?: string; fieldErrors?: Record<string, string[]> };
 
 export function fail(error: unknown): ActionResult<never> {
   if (error instanceof ApiError) {

@@ -11,7 +11,8 @@ export function PlanCard({ plan: p, canEdit, noticeDays }: { plan: AdminPlan; ca
       <div>
         <b className="text-lg">{p.name}</b>
         <p className="text-xs text-muted-foreground">
-          <span className="font-mono">{p.currentVersionCode ?? `v${p.currentVersion ?? 1}`}</span> · {p.subscriptions} suscripciones{p.isActive ? "" : " · no disponible"}
+          <span className="font-mono">{p.currentVersionCode ?? `v${p.currentVersion ?? 1}`}</span> · {p.subscriptions} suscripciones
+          {p.isActive ? "" : " · no disponible"}
         </p>
       </div>
       <p className="text-2xl font-extrabold text-primary">
@@ -19,10 +20,14 @@ export function PlanCard({ plan: p, canEdit, noticeDays }: { plan: AdminPlan; ca
         <span className="text-sm font-semibold text-muted-foreground"> / {p.isTrial ? `${p.durationDays} días` : "mes"}</span>
       </p>
       <dl className="grid grid-cols-2 gap-1 text-xs">
-        <dt className="text-muted-foreground">Productos</dt><dd>{p.maxProducts}</dd>
-        <dt className="text-muted-foreground">Créditos IA</dt><dd>{p.aiAnalysesLimit}</dd>
-        <dt className="text-muted-foreground">Reportes avanzados</dt><dd>{p.advancedReports ? "Sí" : "No"}</dd>
-        <dt className="text-muted-foreground">Catálogo online</dt><dd>{CATALOG[p.onlineCatalog]}</dd>
+        <dt className="text-muted-foreground">Productos</dt>
+        <dd>{p.maxProducts}</dd>
+        <dt className="text-muted-foreground">Créditos IA</dt>
+        <dd>{p.aiAnalysesLimit}</dd>
+        <dt className="text-muted-foreground">Reportes avanzados</dt>
+        <dd>{p.advancedReports ? "Sí" : "No"}</dd>
+        <dt className="text-muted-foreground">Catálogo online</dt>
+        <dd>{CATALOG[p.onlineCatalog]}</dd>
       </dl>
       {canEdit && (
         <div className="flex flex-wrap gap-2">

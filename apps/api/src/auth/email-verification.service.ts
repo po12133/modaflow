@@ -43,7 +43,8 @@ export class EmailVerificationService {
     const data = { codeHash: hashCode(user.id, code), attempts: 0, sentAt: now, expiresAt: new Date(now.getTime() + CODE_TTL_MINUTES * 60_000) };
     await this.prisma.emailVerificationCode.upsert({ where: { userId: user.id }, create: { userId: user.id, ...data }, update: data });
     const status = await this.mail.deliver(verificationEmail({ userId: user.id, email: user.email, name: user.name }, code, CODE_TTL_MINUTES));
-    if (status === 'FAILED') throw new AppError(HttpStatus.SERVICE_UNAVAILABLE, 'EMAIL_DELIVERY_FAILED', 'No pudimos enviar el correo. Intenta de nuevo en unos minutos.');
+    if (status === 'FAILED')
+      throw new AppError(HttpStatus.SERVICE_UNAVAILABLE, 'EMAIL_DELIVERY_FAILED', 'No pudimos enviar el correo. Intenta de nuevo en unos minutos.');
   }
 
   async sendQuietly(userId: string): Promise<void> {
@@ -66,7 +67,11 @@ export class EmailVerificationService {
     if (result === 'WRONG') {
       const updated = await this.prisma.emailVerificationCode.update({ where: { userId }, data: { attempts: { increment: 1 } }, select: { attempts: true } });
       const left = Math.max(0, MAX_CODE_ATTEMPTS - updated.attempts);
-      throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_VERIFICATION_CODE', left > 0 ? `Código incorrecto. Te quedan ${left} intentos.` : 'Código incorrecto. Pide un código nuevo.');
+      throw new AppError(
+        HttpStatus.BAD_REQUEST,
+        'INVALID_VERIFICATION_CODE',
+        left > 0 ? `Código incorrecto. Te quedan ${left} intentos.` : 'Código incorrecto. Pide un código nuevo.',
+      );
     }
     await this.prisma.$transaction([
       this.prisma.user.update({ where: { id: userId }, data: { emailVerifiedAt: now } }),

@@ -81,17 +81,30 @@ export class AdminSubscriptionsService {
   async transition(id: string, action: AdminAction, actorId: string, reason: string, ip: string | null, days = 0) {
     const tenantId = await this.tenantOf(id);
     const change = await this.lifecycle.transition(tenantId, action, actorId, reason, days);
-    await this.audit.record({ actorId, action: `SUBSCRIPTION_${action}`, entityType: 'Subscription', entityId: id, before: change.before, after: change.after, reason, ip });
+    await this.audit.record({
+      actorId,
+      action: `SUBSCRIPTION_${action}`,
+      entityType: 'Subscription',
+      entityId: id,
+      before: change.before,
+      after: change.after,
+      reason,
+      ip,
+    });
     return change;
   }
 
   async manualPayment(id: string, dto: ManualPaymentDto | ChangePlanDto, actorId: string, ip: string | null) {
-    if (!dto.amountVerified) throw new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'Confirma que verificaste el importe recibido.', { errors: { amountVerified: ['Confirma que verificaste el importe recibido.'] } });
+    if (!dto.amountVerified)
+      throw new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'Confirma que verificaste el importe recibido.', {
+        errors: { amountVerified: ['Confirma que verificaste el importe recibido.'] },
+      });
     const tenantId = await this.tenantOf(id);
     return this.prisma.$transaction(async (tx) => {
       const current = await this.lifecycle.lock(tx, tenantId);
       const plan = 'planCode' in dto ? await tx.plan.findUnique({ where: { code: dto.planCode } }) : current.plan;
-      if (!plan || plan.isTrial || !plan.isActive || plan.priceCents <= 0) throw new AppError(HttpStatus.BAD_REQUEST, 'PLAN_NOT_PAYABLE', 'Ese plan no se puede contratar.');
+      if (!plan || plan.isTrial || !plan.isActive || plan.priceCents <= 0)
+        throw new AppError(HttpStatus.BAD_REQUEST, 'PLAN_NOT_PAYABLE', 'Ese plan no se puede contratar.');
       const version = await latestVersion(tx, plan.id);
       const owner = await tx.tenantMembership.findFirst({ where: { tenantId, role: 'OWNER' }, orderBy: { createdAt: 'asc' }, select: { userId: true } });
       if (!owner) throw new AppError(HttpStatus.CONFLICT, 'TENANT_WITHOUT_OWNER', 'El negocio no tiene propietario.');
@@ -114,8 +127,35 @@ export class AdminSubscriptionsService {
         },
       });
       const { period, previous } = await this.lifecycle.applyPayment(tx, request, actorId, now);
-      await this.audit.record({ actorId, action: `SUBSCRIPTION_${period.kind}`, entityType: 'Subscription', entityId: id, before: previous, after: { planId: plan.id, periodStart: period.periodStart, periodEnd: period.periodEnd, amount: period.amount.toFixed(2), paymentRequestId: request.id }, reason: dto.reason, ip }, tx);
-      await this.notifications.notify({ audience: 'TENANT', tenantId, type: 'SUBSCRIPTION_ACTIVATED', dedupeKey: `tenant:activated:${request.id}`, data: { planName: plan.name, date: dateText(period.periodEnd) } }, tx);
+      await this.audit.record(
+        {
+          actorId,
+          action: `SUBSCRIPTION_${period.kind}`,
+          entityType: 'Subscription',
+          entityId: id,
+          before: previous,
+          after: {
+            planId: plan.id,
+            periodStart: period.periodStart,
+            periodEnd: period.periodEnd,
+            amount: period.amount.toFixed(2),
+            paymentRequestId: request.id,
+          },
+          reason: dto.reason,
+          ip,
+        },
+        tx,
+      );
+      await this.notifications.notify(
+        {
+          audience: 'TENANT',
+          tenantId,
+          type: 'SUBSCRIPTION_ACTIVATED',
+          dedupeKey: `tenant:activated:${request.id}`,
+          data: { planName: plan.name, date: dateText(period.periodEnd) },
+        },
+        tx,
+      );
       return { paymentRequestId: request.id, period: { ...period, amount: period.amount.toFixed(2) } };
     });
   }

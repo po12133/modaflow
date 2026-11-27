@@ -12,12 +12,7 @@ export { ApiError };
 
 export const SESSION_COOKIE = "mf_session";
 
-const API_URL = (
-  process.env.API_INTERNAL_URL ??
-  process.env.NEXT_PUBLIC_API_URL ??
-  "http://localhost:3001"
-).replace(/\/$/, "");
-
+const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/$/, "");
 
 interface ApiOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -67,9 +62,7 @@ export async function apiRequest<T>(path: string, options: ApiOptions = {}): Pro
 
   if (!response.ok) {
     const errorBody =
-      parsed && typeof parsed === "object"
-        ? (parsed as ApiErrorBody)
-        : { statusCode: response.status, message: "Ocurrió un error inesperado." };
+      parsed && typeof parsed === "object" ? (parsed as ApiErrorBody) : { statusCode: response.status, message: "Ocurrió un error inesperado." };
     throw new ApiError(response.status, errorBody);
   }
   return { data: parsed as T, response };

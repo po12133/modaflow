@@ -19,10 +19,7 @@ export default async function StoreSettingsPage() {
 
   return (
     <div className="grid gap-5">
-      <PageHeader
-        title="Ajustes de la tienda"
-        description={`Última actualización: ${formatDate(store.updatedAt)}`}
-      />
+      <PageHeader title="Ajustes de la tienda" description={`Última actualización: ${formatDate(store.updatedAt)}`} />
       <StoreIdentity settings={settings} origin={origin} canEdit={canEdit} />
       <section className="rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
         {canEdit ? (

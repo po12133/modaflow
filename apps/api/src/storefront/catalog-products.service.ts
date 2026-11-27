@@ -22,9 +22,7 @@ export class CatalogProductsService {
       tenantId,
       status: 'ACTIVE',
       ...(q.visibility ? { catalogPublished: q.visibility === 'published' } : {}),
-      ...(search
-        ? { OR: [{ name: { contains: search, mode: 'insensitive' } }, { sku: { contains: search, mode: 'insensitive' } }] }
-        : {}),
+      ...(search ? { OR: [{ name: { contains: search, mode: 'insensitive' } }, { sku: { contains: search, mode: 'insensitive' } }] } : {}),
     };
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.product.findMany({

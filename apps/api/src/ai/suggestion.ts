@@ -24,10 +24,7 @@ const clip = (value: string | null | undefined, max: number) => cleanText(value 
  * every field, deduplicates tags/colors and maps the category to an existing
  * store category. Values stay editable in the UI.
  */
-export function toSuggestionView(
-  s: GarmentSuggestion,
-  categories: { id: string; name: string }[],
-): SuggestionView {
+export function toSuggestionView(s: GarmentSuggestion, categories: { id: string; name: string }[]): SuggestionView {
   const categoryKey = normalizeKey(s.category ?? '');
   const match = categoryKey ? categories.find((c) => normalizeKey(c.name) === categoryKey) : undefined;
   const size = clip(s.size, 20);

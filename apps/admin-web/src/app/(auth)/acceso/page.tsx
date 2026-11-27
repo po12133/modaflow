@@ -12,7 +12,11 @@ async function Setup({ searchParams }: { searchParams: PageProps<"/acceso">["sea
   if (!token) {
     return (
       <p className="text-sm text-muted-foreground">
-        Este enlace no es válido. Pide uno nuevo al responsable del servidor o <Link href="/login" className="font-bold text-primary">vuelve al ingreso</Link>.
+        Este enlace no es válido. Pide uno nuevo al responsable del servidor o{" "}
+        <Link href="/login" className="font-bold text-primary">
+          vuelve al ingreso
+        </Link>
+        .
       </p>
     );
   }

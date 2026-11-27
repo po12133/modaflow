@@ -8,10 +8,7 @@ export const metadata: Metadata = { title: "Recuperar contraseña" };
 export default function ForgotPasswordPage() {
   return (
     <>
-      <AuthHeader
-        title="Recupera tu contraseña"
-        description="Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva."
-      />
+      <AuthHeader title="Recupera tu contraseña" description="Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva." />
       <ForgotPasswordForm />
       <p className="mt-6 text-center text-sm text-muted-foreground">
         <Link href="/login" className="font-bold text-primary hover:underline">

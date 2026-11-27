@@ -20,7 +20,12 @@ export const receiptNotFound = () => new AppError(HttpStatus.NOT_FOUND, 'RECEIPT
 
 export function insufficientStock(line: PricedLine) {
   const { stock, productName, size, id } = line.variant;
-  return new AppError(HttpStatus.CONFLICT, 'INSUFFICIENT_STOCK', `Solo hay ${stock} ${stock === 1 ? 'unidad' : 'unidades'} de ${productName}${size ? ` (${size})` : ''}.`, { variantId: id, available: stock });
+  return new AppError(
+    HttpStatus.CONFLICT,
+    'INSUFFICIENT_STOCK',
+    `Solo hay ${stock} ${stock === 1 ? 'unidad' : 'unidades'} de ${productName}${size ? ` (${size})` : ''}.`,
+    { variantId: id, available: stock },
+  );
 }
 
 export function assertUniqueVariants(dto: CartDto) {
@@ -57,9 +62,18 @@ export function changeFor(dto: CartDto, totals: SaleTotals) {
 
 export function previewIssues(lines: PricedLine[]) {
   return lines.flatMap((l, i) => {
-    if (l.variant.productStatus !== 'ACTIVE') return [{ index: i, variantId: l.variant.id, code: 'PRODUCT_UNAVAILABLE', message: `${l.variant.productName} ya no está disponible.` }];
+    if (l.variant.productStatus !== 'ACTIVE')
+      return [{ index: i, variantId: l.variant.id, code: 'PRODUCT_UNAVAILABLE', message: `${l.variant.productName} ya no está disponible.` }];
     if (l.variant.stock < l.quantity) {
-      return [{ index: i, variantId: l.variant.id, code: 'INSUFFICIENT_STOCK', available: l.variant.stock, message: `Solo hay ${l.variant.stock} de ${l.variant.productName}.` }];
+      return [
+        {
+          index: i,
+          variantId: l.variant.id,
+          code: 'INSUFFICIENT_STOCK',
+          available: l.variant.stock,
+          message: `Solo hay ${l.variant.stock} de ${l.variant.productName}.`,
+        },
+      ];
     }
     return [];
   });

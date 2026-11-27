@@ -54,7 +54,13 @@ export class PublicOrdersService {
     const totalCents = priced.reduce((s, l) => s + l.line, 0);
     const token = generateToken(24);
     const request = await this.createWithCode(store.tenantId, store.storeId, token, priced, totalCents);
-    const messageLines = priced.map((l) => ({ name: l.v.product.name, size: l.v.size, color: l.v.color, quantity: l.item.quantity, lineTotal: fromCents(l.line) }));
+    const messageLines = priced.map((l) => ({
+      name: l.v.product.name,
+      size: l.v.size,
+      color: l.v.color,
+      quantity: l.item.quantity,
+      lineTotal: fromCents(l.line),
+    }));
     const message = orderMessage(store.name, store.welcomeMessage, messageLines, fromCents(totalCents), request.code);
     return {
       code: request.code,
@@ -66,7 +72,19 @@ export class PublicOrdersService {
     };
   }
 
-  private async createWithCode(tenantId: string, storeId: string, token: string, priced: { item: { quantity: number }; v: { id: string; sku: string; size: string | null; color: string | null; product: { id: string; name: string } }; position: number; unit: number; line: number }[], totalCents: number) {
+  private async createWithCode(
+    tenantId: string,
+    storeId: string,
+    token: string,
+    priced: {
+      item: { quantity: number };
+      v: { id: string; sku: string; size: string | null; color: string | null; product: { id: string; name: string } };
+      position: number;
+      unit: number;
+      line: number;
+    }[],
+    totalCents: number,
+  ) {
     for (let attempt = 0; ; attempt++) {
       try {
         return await this.prisma.catalogOrderRequest.create({

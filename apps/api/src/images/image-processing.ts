@@ -40,11 +40,7 @@ export async function processProductImage(input: Buffer): Promise<ProcessedImage
       .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
       .webp({ quality: 80 })
       .toBuffer({ resolveWithObject: true });
-    const thumb = await base
-      .clone()
-      .resize({ width: 480, height: 480, fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 72 })
-      .toBuffer();
+    const thumb = await base.clone().resize({ width: 480, height: 480, fit: 'inside', withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
     return { main: main.data, thumb, width: main.info.width, height: main.info.height, contentType: 'image/webp' };
   } catch {
     throw invalidImage();
@@ -52,11 +48,7 @@ export async function processProductImage(input: Buffer): Promise<ProcessedImage
 }
 
 function invalidImage() {
-  return new AppError(
-    HttpStatus.UNSUPPORTED_MEDIA_TYPE,
-    'INVALID_IMAGE',
-    'El archivo no es una imagen válida. Usa fotos JPG, PNG o WebP.',
-  );
+  return new AppError(HttpStatus.UNSUPPORTED_MEDIA_TYPE, 'INVALID_IMAGE', 'El archivo no es una imagen válida. Usa fotos JPG, PNG o WebP.');
 }
 
 /** Object keys: tenants/{tenant}/products/{product}/{image}-main.webp (and -thumb). */

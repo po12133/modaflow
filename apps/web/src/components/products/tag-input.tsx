@@ -4,25 +4,17 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { Input } from "@modaflow/ui/components/ui/input";
 
-const key = (s: string) =>
-  s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
+const key = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
 
 /** Chip-style tag editor: Enter or comma adds, duplicates are ignored (case/accents). */
-export function TagInput({
-  id,
-  value,
-  onChange,
-  max = 20,
-}: {
-  id: string;
-  value: string[];
-  onChange: (tags: string[]) => void;
-  max?: number;
-}) {
+export function TagInput({ id, value, onChange, max = 20 }: { id: string; value: string[]; onChange: (tags: string[]) => void; max?: number }) {
   const [draft, setDraft] = useState("");
 
   function add(raw: string) {
-    const parts = raw.split(",").map((p) => p.trim().replace(/\s+/g, " ").toLowerCase()).filter(Boolean);
+    const parts = raw
+      .split(",")
+      .map((p) => p.trim().replace(/\s+/g, " ").toLowerCase())
+      .filter(Boolean);
     const next = [...value];
     for (const p of parts) {
       if (next.length >= max) break;

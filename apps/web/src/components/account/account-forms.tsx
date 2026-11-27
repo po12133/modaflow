@@ -12,14 +12,7 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
     <form action={action} className="grid gap-4">
       <FormMessage state={state} />
       <TextField label="Nombre" name="name" defaultValue={name} autoComplete="name" minLength={2} maxLength={120} state={state} />
-      <TextField
-        label="Correo electrónico"
-        name="email-readonly"
-        defaultValue={email}
-        readOnly
-        disabled
-        hint="Por ahora el correo no se puede cambiar."
-      />
+      <TextField label="Correo electrónico" name="email-readonly" defaultValue={email} readOnly disabled hint="Por ahora el correo no se puede cambiar." />
       <SubmitButton pending={pending} className="w-full sm:w-auto sm:justify-self-start">
         Guardar perfil
       </SubmitButton>
@@ -32,14 +25,7 @@ export function ChangePasswordForm() {
   return (
     <form action={action} className="grid gap-4">
       <FormMessage state={state} />
-      <TextField
-        label="Contraseña actual"
-        name="currentPassword"
-        type="password"
-        autoComplete="current-password"
-        maxLength={128}
-        state={state}
-      />
+      <TextField label="Contraseña actual" name="currentPassword" type="password" autoComplete="current-password" maxLength={128} state={state} />
       <TextField
         label="Contraseña nueva"
         name="newPassword"

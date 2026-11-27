@@ -3,12 +3,7 @@ import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
-import {
-  imageKeys,
-  MAX_IMAGES_PER_PRODUCT,
-  processProductImage,
-  storageKeyFor,
-} from './image-processing.js';
+import { imageKeys, MAX_IMAGES_PER_PRODUCT, processProductImage, storageKeyFor } from './image-processing.js';
 
 /** Photos uploaded but never saved with a product are removed after this time. */
 const ORPHAN_TTL_MS = 24 * 60 * 60 * 1000;
@@ -47,11 +42,7 @@ export class ImagesService {
     const prefix = `tenants/${tenantId}/products/${productId}/`;
     const count = await this.prisma.productImage.count({ where: { tenantId, storageKey: { startsWith: prefix } } });
     if (count >= MAX_IMAGES_PER_PRODUCT) {
-      throw new AppError(
-        HttpStatus.BAD_REQUEST,
-        'TOO_MANY_IMAGES',
-        `Cada prenda puede tener hasta ${MAX_IMAGES_PER_PRODUCT} fotos.`,
-      );
+      throw new AppError(HttpStatus.BAD_REQUEST, 'TOO_MANY_IMAGES', `Cada prenda puede tener hasta ${MAX_IMAGES_PER_PRODUCT} fotos.`);
     }
 
     const processed = await processProductImage(file);
@@ -106,14 +97,7 @@ export class ImagesService {
     }
   }
 
-  async toView(image: {
-    id: string;
-    storageKey: string;
-    width: number;
-    height: number;
-    position: number;
-    isPrimary: boolean;
-  }): Promise<ImageView> {
+  async toView(image: { id: string; storageKey: string; width: number; height: number; position: number; isPrimary: boolean }): Promise<ImageView> {
     const keys = imageKeys(image.storageKey);
     const [url, thumbUrl] = await Promise.all([this.storage.fileUrl(keys.main), this.storage.fileUrl(keys.thumb)]);
     return {

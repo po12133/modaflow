@@ -24,7 +24,9 @@ export function ProductCards({ items }: { items: ProductListItem[] }) {
             <div className="grid gap-0.5 p-2.5">
               <p className="line-clamp-2 text-sm leading-tight font-bold">{p.name}</p>
               <p className="text-base font-extrabold text-primary">{formatMoney(p.salePrice)}</p>
-              <p className="truncate text-xs text-muted-foreground">{[p.sizes.length ? p.sizes.join(" · ") : "Talla única", p.color].filter(Boolean).join(" · ")}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {[p.sizes.length ? p.sizes.join(" · ") : "Talla única", p.color].filter(Boolean).join(" · ")}
+              </p>
             </div>
           </Link>
         </li>

@@ -44,7 +44,9 @@ async function invite(db: Db, email: string, args: string[]) {
 }
 
 async function find(db: Db, email: string) {
-  return (await db.staff.findUnique({ where: { email }, select: { id: true, role: true, status: true } })) ?? fail('No existe un miembro del equipo con ese correo.');
+  return (
+    (await db.staff.findUnique({ where: { email }, select: { id: true, role: true, status: true } })) ?? fail('No existe un miembro del equipo con ese correo.')
+  );
 }
 
 async function reset(db: Db, email: string) {
@@ -61,16 +63,16 @@ async function setStatus(db: Db, email: string, status: 'ACTIVE' | 'DISABLED') {
     const others = await db.staff.count({ where: { role: 'SUPERADMIN', status: 'ACTIVE', id: { not: staff.id } } });
     if (others === 0) fail('No se puede desactivar al último superadministrador activo.');
   }
-  await db.$transaction([
-    db.staff.update({ where: { id: staff.id }, data: { status } }),
-    db.staffSession.deleteMany({ where: { staffId: staff.id } }),
-  ]);
+  await db.$transaction([db.staff.update({ where: { id: staff.id }, data: { status } }), db.staffSession.deleteMany({ where: { staffId: staff.id } })]);
   await audit(db, status === 'ACTIVE' ? 'STAFF_ENABLED_CLI' : 'STAFF_DISABLED_CLI', staff.id, { status });
   console.log(status === 'ACTIVE' ? 'Acceso activado.' : 'Acceso desactivado y sesiones cerradas.');
 }
 
 async function list(db: Db) {
-  const rows = await db.staff.findMany({ orderBy: { createdAt: 'asc' }, select: { email: true, name: true, role: true, status: true, passwordHash: true, lastLoginAt: true } });
+  const rows = await db.staff.findMany({
+    orderBy: { createdAt: 'asc' },
+    select: { email: true, name: true, role: true, status: true, passwordHash: true, lastLoginAt: true },
+  });
   for (const r of rows) {
     const state = r.status === 'ACTIVE' ? (r.passwordHash ? 'activo' : 'pendiente de contraseña') : 'desactivado';
     console.log(`${r.email}\t${r.role}\t${state}\t${r.name}\túltimo acceso: ${r.lastLoginAt?.toISOString() ?? 'nunca'}`);

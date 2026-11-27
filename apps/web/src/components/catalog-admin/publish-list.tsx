@@ -38,24 +38,51 @@ export function PublishList({ items, canEdit }: { items: CatalogProductRow[]; ca
       {canEdit && (
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-3">
           <label className="flex items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" checked={all} onChange={() => setSelected(all ? new Set() : new Set(items.map((i) => i.id)))} className="size-5 accent-primary" />
+            <input
+              type="checkbox"
+              checked={all}
+              onChange={() => setSelected(all ? new Set() : new Set(items.map((i) => i.id)))}
+              className="size-5 accent-primary"
+            />
             {selected.size ? `${selected.size} seleccionados` : "Seleccionar todos"}
           </label>
           <div className="ml-auto flex gap-2">
-            <button type="button" disabled={!selected.size || pending} onClick={() => bulk(true)} className="h-9 rounded-xl bg-primary px-3 text-sm font-bold text-white disabled:opacity-50">
+            <button
+              type="button"
+              disabled={!selected.size || pending}
+              onClick={() => bulk(true)}
+              className="h-9 rounded-xl bg-primary px-3 text-sm font-bold text-white disabled:opacity-50"
+            >
               Publicar
             </button>
-            <button type="button" disabled={!selected.size || pending} onClick={() => bulk(false)} className="h-9 rounded-xl border bg-card px-3 text-sm font-bold disabled:opacity-50">
+            <button
+              type="button"
+              disabled={!selected.size || pending}
+              onClick={() => bulk(false)}
+              className="h-9 rounded-xl border bg-card px-3 text-sm font-bold disabled:opacity-50"
+            >
               Ocultar
             </button>
           </div>
-          {message && <p role="status" className="w-full text-sm font-semibold">{message}</p>}
+          {message && (
+            <p role="status" className="w-full text-sm font-semibold">
+              {message}
+            </p>
+          )}
         </div>
       )}
       <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
         {items.map((p) => (
           <li key={p.id} className="flex items-center gap-3 p-3">
-            {canEdit && <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} aria-label={`Seleccionar ${p.name}`} className="size-5 shrink-0 accent-primary" />}
+            {canEdit && (
+              <input
+                type="checkbox"
+                checked={selected.has(p.id)}
+                onChange={() => toggle(p.id)}
+                aria-label={`Seleccionar ${p.name}`}
+                className="size-5 shrink-0 accent-primary"
+              />
+            )}
             {p.thumbUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- signed S3 URL
               <img src={p.thumbUrl} alt="" loading="lazy" className="size-12 shrink-0 rounded-lg bg-muted object-cover" />
@@ -73,7 +100,13 @@ export function PublishList({ items, canEdit }: { items: CatalogProductRow[]; ca
                 {p.category ? ` · ${p.category}` : ""}
               </span>
             </span>
-            <PublishToggle key={`${p.id}-${p.catalogPublished}`} id={p.id} published={p.catalogPublished} disabled={!canEdit} label={`Mostrar ${p.name} en el catálogo`} />
+            <PublishToggle
+              key={`${p.id}-${p.catalogPublished}`}
+              id={p.id}
+              published={p.catalogPublished}
+              disabled={!canEdit}
+              label={`Mostrar ${p.name} en el catálogo`}
+            />
           </li>
         ))}
       </ul>

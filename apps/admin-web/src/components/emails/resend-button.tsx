@@ -18,14 +18,19 @@ export function ResendButton({ id }: { id: string }) {
             setMessage(null);
             const res = await resendEmailAction(id);
             if (!res.ok) setMessage({ text: res.message, error: true });
-            else setMessage({ text: `Reenvío: ${EMAIL_STATUS[res.data.status as EmailLogStatus]?.label ?? res.data.status}`, error: res.data.status !== "SENT" });
+            else
+              setMessage({ text: `Reenvío: ${EMAIL_STATUS[res.data.status as EmailLogStatus]?.label ?? res.data.status}`, error: res.data.status !== "SENT" });
           })
         }
         className="h-9 rounded-xl border bg-card px-3 text-sm font-bold disabled:opacity-60"
       >
         {pending ? "Reenviando…" : "Reenviar"}
       </button>
-      {message && <span role="status" className={message.error ? "text-xs font-semibold text-destructive" : "text-xs font-semibold text-success-foreground"}>{message.text}</span>}
+      {message && (
+        <span role="status" className={message.error ? "text-xs font-semibold text-destructive" : "text-xs font-semibold text-success-foreground"}>
+          {message.text}
+        </span>
+      )}
     </span>
   );
 }

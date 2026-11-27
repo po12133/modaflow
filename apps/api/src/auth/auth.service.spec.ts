@@ -46,9 +46,7 @@ describe('AuthService.login', () => {
   it('creates a session with valid credentials and resets the failure counter', async () => {
     const result = await service.login({ email: 'carla@test.bo', password: 'Moda2026segura' }, {});
     expect(result.session.token).toBe('tok');
-    expect(prisma.user.update).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ failedLoginAttempts: 0, lockedUntil: null }) }),
-    );
+    expect(prisma.user.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ failedLoginAttempts: 0, lockedUntil: null }) }));
   });
 
   it('rejects a wrong password and counts the failure', async () => {

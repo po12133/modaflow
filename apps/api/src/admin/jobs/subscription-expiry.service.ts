@@ -53,11 +53,26 @@ export class SubscriptionExpiryService {
       for (const s of due) {
         await tx.subscription.update({ where: { id: s.id }, data: { status: 'EXPIRED' } });
         await tx.subscriptionHistory.create({
-          data: { subscriptionId: s.id, tenantId: s.tenant_id, action: 'EXPIRED', fromStatus: s.status, toStatus: 'EXPIRED', fromPeriodEnd: s.current_period_end, toPeriodEnd: s.current_period_end, reason: 'Vencimiento automático' },
+          data: {
+            subscriptionId: s.id,
+            tenantId: s.tenant_id,
+            action: 'EXPIRED',
+            fromStatus: s.status,
+            toStatus: 'EXPIRED',
+            fromPeriodEnd: s.current_period_end,
+            toPeriodEnd: s.current_period_end,
+            reason: 'Vencimiento automático',
+          },
         });
         const trial = s.status === 'TRIALING';
         await this.notifications.notify(
-          { audience: 'TENANT', tenantId: s.tenant_id, type: trial ? 'TRIAL_EXPIRED' : 'SUBSCRIPTION_EXPIRED', dedupeKey: `tenant:expired:${s.id}:${s.current_period_end.toISOString()}`, data: { planName: s.plan_name } },
+          {
+            audience: 'TENANT',
+            tenantId: s.tenant_id,
+            type: trial ? 'TRIAL_EXPIRED' : 'SUBSCRIPTION_EXPIRED',
+            dedupeKey: `tenant:expired:${s.id}:${s.current_period_end.toISOString()}`,
+            data: { planName: s.plan_name },
+          },
           tx,
         );
       }

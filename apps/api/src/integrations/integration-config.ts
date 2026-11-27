@@ -105,7 +105,6 @@ export function normalizeKeyPrefix(prefix: string | undefined): string {
   return clean ? `${clean}/` : '';
 }
 
-
 export function resolveAiProvider(row: IntegrationRow | null, env: IntegrationEnv): AiProvider {
   const chosen = pick(row?.aiProvider, env.AI_PROVIDER);
   return isAiProvider(chosen) ? chosen : DEFAULT_AI_PROVIDER;

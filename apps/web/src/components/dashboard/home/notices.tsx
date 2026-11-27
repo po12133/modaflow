@@ -6,7 +6,7 @@ import type { PaymentRequest } from "@modaflow/ui/types/billing";
 export function Notices({ subscription, pending }: { subscription: Entitlements; pending?: PaymentRequest }) {
   return (
     <>
-{(pending || (subscription.status === "TRIALING" && subscription.daysRemaining <= 3)) && (
+      {(pending || (subscription.status === "TRIALING" && subscription.daysRemaining <= 3)) && (
         <section aria-labelledby="notices-title" className="grid gap-2">
           <h2 id="notices-title" className="text-sm font-bold text-muted-foreground">
             Avisos
@@ -20,7 +20,9 @@ export function Notices({ subscription, pending }: { subscription: Entitlements;
           {pending && (
             <p className="flex items-center gap-2.5 rounded-xl border border-[#c9dafc] bg-[#e7efff] px-3.5 py-3 text-sm font-semibold text-[#2357b8]">
               <Clock className="size-4 shrink-0" aria-hidden="true" />
-              {pending.submittedAt ? `Tu pago del plan ${pending.toPlan.name} está en revisión.` : `Tienes un pago pendiente del plan ${pending.toPlan.name}: sube tu comprobante en Suscripción.`}
+              {pending.submittedAt
+                ? `Tu pago del plan ${pending.toPlan.name} está en revisión.`
+                : `Tienes un pago pendiente del plan ${pending.toPlan.name}: sube tu comprobante en Suscripción.`}
             </p>
           )}
         </section>

@@ -55,14 +55,20 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
   async function account(name: string) {
     const a = agent();
     const email = `${name}.${run}.${ipCounter}@e2e.test`;
-    await a.post('/auth/register').send({ name: `${name} Rojas`, email, password: PASSWORD }).expect(201);
+    await a
+      .post('/auth/register')
+      .send({ name: `${name} Rojas`, email, password: PASSWORD })
+      .expect(201);
     await verifyPending();
     return { a, email, userId: (await prisma.user.findUniqueOrThrow({ where: { email } })).id };
   }
 
   async function store(name: string) {
     const acc = await account(name);
-    const res = await acc.a.post('/onboarding').send({ name: `Tienda ${name} ${run}`, whatsapp: `6${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, city: 'Sucre', primaryColor: '#6C4CF5' }).expect(201);
+    const res = await acc.a
+      .post('/onboarding')
+      .send({ name: `Tienda ${name} ${run}`, whatsapp: `6${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, city: 'Sucre', primaryColor: '#6C4CF5' })
+      .expect(201);
     return { ...acc, tenantId: res.body.tenantId as string };
   }
 
@@ -89,9 +95,21 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     shopApp = await boot(AppModule, 'modaflow_app');
     adminApp = await boot(AdminAppModule, 'modaflow_admin');
     prisma = ownerPrisma();
-    receipt = await sharp({ create: { width: 40, height: 40, channels: 3, background: '#2357b8' } }).png().toBuffer();
+    receipt = await sharp({ create: { width: 40, height: 40, channels: 3, background: '#2357b8' } })
+      .png()
+      .toBuffer();
     admin = await staff('admin');
-    await admin.a.patch('/admin/settings').send({ qrEnabled: true, transferEnabled: true, accountHolder: 'ModaFlow SRL', bankName: 'Banco de Prueba', accountNumber: '100200300', paymentInstructions: 'Envía el comprobante.' }).expect(200);
+    await admin.a
+      .patch('/admin/settings')
+      .send({
+        qrEnabled: true,
+        transferEnabled: true,
+        accountHolder: 'ModaFlow SRL',
+        bankName: 'Banco de Prueba',
+        accountNumber: '100200300',
+        paymentInstructions: 'Envía el comprobante.',
+      })
+      .expect(200);
   });
 
   afterAll(async () => {
@@ -108,9 +126,13 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     await owner.a.post('/admin/payments/00000000-0000-4000-8000-000000000000/approve').send({ amountVerified: true }).expect(404);
     await adminAgent().get('/admin/dashboard').expect(401);
     expect((await adminAgent().post('/auth/login').send({ email: owner.email, password: PASSWORD }).expect(401)).body.code).toBe('INVALID_CREDENTIALS');
-    const shopCookie = (await agent().post('/auth/login').send({ email: owner.email, password: PASSWORD }).expect(200)).headers['set-cookie'] as unknown as string[];
+    const shopCookie = (await agent().post('/auth/login').send({ email: owner.email, password: PASSWORD }).expect(200)).headers[
+      'set-cookie'
+    ] as unknown as string[];
     await request(adminApp.getHttpServer()).get('/admin/dashboard').set('Cookie', shopCookie).expect(401);
-    const staffCookie = (await adminAgent().post('/auth/login').send({ email: admin.email, password: STAFF_PASSWORD }).expect(200)).headers['set-cookie'] as unknown as string[];
+    const staffCookie = (await adminAgent().post('/auth/login').send({ email: admin.email, password: STAFF_PASSWORD }).expect(200)).headers[
+      'set-cookie'
+    ] as unknown as string[];
     expect(staffCookie.join(';')).toMatch(/mf_admin_session=.*HttpOnly.*SameSite=Strict/i);
     await request(shopApp.getHttpServer()).get('/auth/me').set('Cookie', staffCookie).expect(401);
     await agent().post('/auth/register').send({ name: 'Equipo Falso', email: admin.email, password: PASSWORD }).expect(201);
@@ -125,7 +147,9 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
   });
 
   it('setup links are single-use, staff passwords are strong and logins lock after repeated failures', async () => {
-    expect((await adminAgent().post('/auth/setup-password').send({ token: admin.token, password: 'Otra2026segura!' }).expect(400)).body.code).toBe('INVALID_SETUP_TOKEN');
+    expect((await adminAgent().post('/auth/setup-password').send({ token: admin.token, password: 'Otra2026segura!' }).expect(400)).body.code).toBe(
+      'INVALID_SETUP_TOKEN',
+    );
     const shortEmail = `corta.${run}@equipo.test`;
     const member = await prisma.staff.create({ data: { email: shortEmail, name: 'Corta Equipo', role: 'SUPPORT' }, select: { id: true } });
     const token = generateToken();
@@ -151,14 +175,29 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     await support.a.post('/admin/backups').expect(403);
     expect((await admin.a.post('/admin/backups').expect(503)).body.code).toBe('BACKUP_NOT_CONFIGURED');
 
-    const manifest = { format: 1 as const, createdAt: '2026-11-10T04:00:00.000Z', createdBy: 'otro@equipo.test', database: { name: 'modaflow', bytes: 4, tool: 'pg_dump 18' }, files: { count: 2, bytes: 300, prefix: '', items: [] } };
+    const manifest = {
+      format: 1 as const,
+      createdAt: '2026-11-10T04:00:00.000Z',
+      createdBy: 'otro@equipo.test',
+      database: { name: 'modaflow', bytes: 4, tool: 'pg_dump 18' },
+      files: { count: 2, bytes: 300, prefix: '', items: [] },
+    };
     const file = encryptBackup(packBackup(manifest, Buffer.from('DUMP')), process.env['BACKUP_ENCRYPTION_KEY']!);
-    expect((await admin.a.post('/admin/backups/import').attach('file', Buffer.from('no soy un backup'), 'x.mfbackup').expect(400)).body.code).toBe('INVALID_BACKUP');
+    expect((await admin.a.post('/admin/backups/import').attach('file', Buffer.from('no soy un backup'), 'x.mfbackup').expect(400)).body.code).toBe(
+      'INVALID_BACKUP',
+    );
     await support.a.post('/admin/backups/import').attach('file', file, 'b.mfbackup').expect(403);
     const { id } = (await admin.a.post('/admin/backups/import').attach('file', file, 'b.mfbackup').expect(201)).body as { id: string };
 
     const item = ((await admin.a.get('/admin/backups').expect(200)).body.items as { id: string }[]).find((b) => b.id === id);
-    expect(item).toMatchObject({ status: 'COMPLETED', source: 'IMPORTED', downloadable: true, sizeBytes: file.length, fileCount: 2, startedAt: manifest.createdAt });
+    expect(item).toMatchObject({
+      status: 'COMPLETED',
+      source: 'IMPORTED',
+      downloadable: true,
+      sizeBytes: file.length,
+      fileCount: 2,
+      startedAt: manifest.createdAt,
+    });
     const row = await prisma.backup.findUniqueOrThrow({ where: { id } });
     expect(row.storageKey).toBe(`backups/${id}.mfbackup`);
 
@@ -168,9 +207,13 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     expect(stored.equals(file)).toBe(true);
 
     expect(status.ready.restore).toBe(false);
-    expect((await admin.a.post(`/admin/backups/${id}/restore`).send({ confirm: 'si', password: STAFF_PASSWORD }).expect(400)).body.code).toBe('VALIDATION_ERROR');
+    expect((await admin.a.post(`/admin/backups/${id}/restore`).send({ confirm: 'si', password: STAFF_PASSWORD }).expect(400)).body.code).toBe(
+      'VALIDATION_ERROR',
+    );
     await support.a.post(`/admin/backups/${id}/restore`).send({ confirm: 'RESTAURAR', password: STAFF_PASSWORD }).expect(403);
-    expect((await admin.a.post(`/admin/backups/${id}/restore`).send({ confirm: 'RESTAURAR', password: STAFF_PASSWORD }).expect(503)).body.code).toBe('BACKUP_NOT_CONFIGURED');
+    expect((await admin.a.post(`/admin/backups/${id}/restore`).send({ confirm: 'RESTAURAR', password: STAFF_PASSWORD }).expect(503)).body.code).toBe(
+      'BACKUP_NOT_CONFIGURED',
+    );
 
     await admin.a.delete(`/admin/backups/${id}`).expect(204);
     expect(await prisma.backup.count({ where: { id } })).toBe(0);
@@ -200,10 +243,16 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     const fallback = (await loyal.a.get('/subscription/payment-info?plan=basico').expect(200)).body.qrImageUrl as string | null;
     expect(Boolean(fallback)).toBe(Boolean(general));
     if (fallback) expect(fallback).not.toContain(oldQr);
-    await admin.a.post(`/admin/payments/${(await payment(loyal.a, 'premium')).id}/approve`).send({ amountVerified: true }).expect(200);
+    await admin.a
+      .post(`/admin/payments/${(await payment(loyal.a, 'premium')).id}/approve`)
+      .send({ amountVerified: true })
+      .expect(200);
 
     try {
-      await admin.a.post(`/admin/plans/${premium.id}/versions`).send({ priceCents: premium.priceCents + 1000, reason: 'Nuevo precio de lista', keepPrevious: 'FOREVER' }).expect(201);
+      await admin.a
+        .post(`/admin/plans/${premium.id}/versions`)
+        .send({ priceCents: premium.priceCents + 1000, reason: 'Nuevo precio de lista', keepPrevious: 'FOREVER' })
+        .expect(201);
       const current = await prisma.planVersion.findFirstOrThrow({ where: { planId: premium.id }, orderBy: { version: 'desc' } });
       const versions = (await admin.a.get('/admin/settings/plan-qrs').expect(200)).body as VersionQr[];
       expect(versions.find((v) => v.id === current.id)).toMatchObject({ isCurrent: true, qrImageUrl: null });
@@ -235,7 +284,9 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     expect(info).toMatchObject({ methods: ['QR', 'TRANSFER'], accountHolder: 'ModaFlow SRL' });
     const req = (await shop.a.post('/subscription/payment-requests').send({ planCode: 'pro', method: 'QR' }).expect(201)).body;
     expect(req).toMatchObject({ status: 'PENDING', amountExpected: '69.00', hasReceipt: false });
-    expect((await shop.a.post('/subscription/payment-requests').send({ planCode: 'basico', method: 'QR' }).expect(409)).body.code).toBe('PENDING_REQUEST_EXISTS');
+    expect((await shop.a.post('/subscription/payment-requests').send({ planCode: 'basico', method: 'QR' }).expect(409)).body.code).toBe(
+      'PENDING_REQUEST_EXISTS',
+    );
     expect((await shop.a.post(`/subscription/payment-requests/${req.id}/submit`).expect(400)).body.code).toBe('RECEIPT_REQUIRED');
     expect((await admin.a.post(`/admin/payments/${req.id}/approve`).send({ amountVerified: true }).expect(409)).body.code).toBe('RECEIPT_REQUIRED');
     await shop.a.post(`/subscription/payment-requests/${req.id}/receipt`).attach('file', receipt, 'c.png').expect(201);
@@ -251,7 +302,9 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     const approved = await prisma.planChangeRequest.findUniqueOrThrow({ where: { id: req.id } });
     expect([approved.status, approved.amountConfirmed?.toFixed(2), approved.reviewedById]).toEqual(['APPROVED', '69.00', admin.staffId]);
     expect(await prisma.adminAuditLog.count({ where: { entityId: req.id, action: 'PAYMENT_APPROVED', actorId: admin.staffId } })).toBe(1);
-    expect(await prisma.subscriptionHistory.count({ where: { tenantId: shop.tenantId, action: 'ACTIVATED', actorStaffId: admin.staffId, actorId: null } })).toBe(1);
+    expect(
+      await prisma.subscriptionHistory.count({ where: { tenantId: shop.tenantId, action: 'ACTIVATED', actorStaffId: admin.staffId, actorId: null } }),
+    ).toBe(1);
     expect((await shop.a.get('/notifications').expect(200)).body.items.map((n: { type: string }) => n.type)).toContain('PAYMENT_APPROVED');
 
     const period = await prisma.subscriptionPeriod.findFirstOrThrow({ where: { paymentRequestId: req.id } });
@@ -273,7 +326,10 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     await admin.a.post(`/admin/payments/${req.id}/reject`).send({ reason: 'El comprobante no coincide' }).expect(200);
     expect((await admin.a.post(`/admin/payments/${req.id}/approve`).send({ amountVerified: true }).expect(409)).body.code).toBe('PAYMENT_ALREADY_REVIEWED');
     expect((await shop.a.get('/subscription').expect(200)).body.status).toBe('TRIALING');
-    expect((await shop.a.get(`/subscription/payment-requests/${req.id}`).expect(200)).body).toMatchObject({ status: 'REJECTED', reviewNote: 'El comprobante no coincide' });
+    expect((await shop.a.get(`/subscription/payment-requests/${req.id}`).expect(200)).body).toMatchObject({
+      status: 'REJECTED',
+      reviewNote: 'El comprobante no coincide',
+    });
   });
 
   it('versions plan prices without touching contracted periods', async () => {
@@ -283,7 +339,10 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     const pro = await prisma.plan.findUniqueOrThrow({ where: { code: 'pro' } });
     const versionsBefore = await prisma.planVersion.count({ where: { planId: pro.id } });
     try {
-      await admin.a.post(`/admin/plans/${pro.id}/versions`).send({ priceCents: 7900, reason: 'Nuevo precio de lista', keepPrevious: 'UNTIL', honoredUntil: '2020-01-01' }).expect(400);
+      await admin.a
+        .post(`/admin/plans/${pro.id}/versions`)
+        .send({ priceCents: 7900, reason: 'Nuevo precio de lista', keepPrevious: 'UNTIL', honoredUntil: '2020-01-01' })
+        .expect(400);
       await admin.a.post(`/admin/plans/${pro.id}/versions`).send({ priceCents: 7900, reason: 'Nuevo precio de lista', keepPrevious: 'FOREVER' }).expect(201);
       expect(await prisma.planVersion.count({ where: { planId: pro.id } })).toBe(versionsBefore + 1);
       const sub = await prisma.subscription.findUniqueOrThrow({ where: { tenantId: shop.tenantId }, include: { planVersion: true } });
@@ -304,7 +363,14 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     const shop = await store('suspendida');
     await admin.a.patch(`/admin/tenants/${shop.tenantId}/status`).send({ action: 'SUSPEND', reason: 'Revisión de cuenta' }).expect(200);
     expect((await shop.a.get('/subscription').expect(200)).body).toMatchObject({ status: 'SUSPENDED', isOperational: false });
-    expect((await shop.a.post('/products').send({ name: 'Blusa', salePrice: '50', variants: [{ quantity: 1 }] }).expect(403)).body.code).toBe('SUBSCRIPTION_INACTIVE');
+    expect(
+      (
+        await shop.a
+          .post('/products')
+          .send({ name: 'Blusa', salePrice: '50', variants: [{ quantity: 1 }] })
+          .expect(403)
+      ).body.code,
+    ).toBe('SUBSCRIPTION_INACTIVE');
     const slug = (await prisma.store.findFirstOrThrow({ where: { tenantId: shop.tenantId } })).slug;
     await agent().get(`/public/stores/${slug}`).expect(404);
     expect((await shop.a.post('/subscription/payment-requests').send({ planCode: 'pro', method: 'QR' }).expect(409)).body.code).toBe('SUBSCRIPTION_SUSPENDED');
@@ -337,7 +403,12 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
   it('manual plan change records the payment for the owner; user suspension closes sessions', async () => {
     const shop = await store('manual');
     const sub = await prisma.subscription.findUniqueOrThrow({ where: { tenantId: shop.tenantId } });
-    const res = (await admin.a.post(`/admin/subscriptions/${sub.id}/change-plan`).send({ planCode: 'basico', method: 'TRANSFER', amountVerified: true, reason: 'Pago en efectivo en oficina' }).expect(201)).body;
+    const res = (
+      await admin.a
+        .post(`/admin/subscriptions/${sub.id}/change-plan`)
+        .send({ planCode: 'basico', method: 'TRANSFER', amountVerified: true, reason: 'Pago en efectivo en oficina' })
+        .expect(201)
+    ).body;
     expect(res.period).toMatchObject({ kind: 'ACTIVATION', amount: '30.00' });
     expect((await shop.a.get('/subscription').expect(200)).body.plan.code).toBe('basico');
     const manual = await prisma.planChangeRequest.findUniqueOrThrow({ where: { id: res.paymentRequestId } });
@@ -363,9 +434,13 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     const after = (await admin.a.get('/admin/dashboard').expect(200)).body.kpis;
     expect(after.revenueTotal).toBe(before.revenueTotal);
     expect(after.pendingPayments.count).toBe(before.pendingPayments.count + 1);
-    const [{ total }] = await prisma.$queryRaw<{ total: string }[]>`SELECT coalesce(sum(amount_confirmed), 0)::text AS total FROM plan_change_requests WHERE status = 'APPROVED'`;
+    const [{ total }] = await prisma.$queryRaw<
+      { total: string }[]
+    >`SELECT coalesce(sum(amount_confirmed), 0)::text AS total FROM plan_change_requests WHERE status = 'APPROVED'`;
     expect(Number(after.revenueTotal)).toBeCloseTo(Number(total), 2);
-    const [{ mrr }] = await prisma.$queryRaw<{ mrr: string }[]>`SELECT coalesce(sum(v.price_cents), 0)::text AS mrr FROM subscriptions s JOIN plan_versions v ON v.id = s.plan_version_id JOIN plans p ON p.id = s.plan_id
+    const [{ mrr }] = await prisma.$queryRaw<
+      { mrr: string }[]
+    >`SELECT coalesce(sum(v.price_cents), 0)::text AS mrr FROM subscriptions s JOIN plan_versions v ON v.id = s.plan_version_id JOIN plans p ON p.id = s.plan_id
       WHERE s.status = 'ACTIVE' AND s.current_period_end > now() AND NOT p.is_trial AND v.billing_period = 'MONTHLY'`;
     expect(Math.round(Number(after.mrr) * 100)).toBe(Number(mrr));
     const stats = (await admin.a.get('/admin/statistics?period=this_month').expect(200)).body;
@@ -383,14 +458,27 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     const support = await staff('descsoporte', 'SUPPORT');
     const promo = { kind: 'PERCENT', value: 20, label: 'Promo e2e', startsOn: today, endsOn: later };
     await support.a.post(`/admin/plans/${basico.id}/versions/${current.id}/discounts`).send(promo).expect(403);
-    expect((await admin.a.post(`/admin/plans/${basico.id}/versions/${current.id}/discounts`).send({ ...promo, value: 100 }).expect(400)).body.message).toMatch(/99/);
+    expect(
+      (
+        await admin.a
+          .post(`/admin/plans/${basico.id}/versions/${current.id}/discounts`)
+          .send({ ...promo, value: 100 })
+          .expect(400)
+      ).body.message,
+    ).toMatch(/99/);
     const scheduled = (await admin.a.post(`/admin/plans/${basico.id}/versions/${current.id}/discounts`).send(promo).expect(201)).body as { id: string };
     const code = `E2E${run}`.toUpperCase().slice(0, 30);
     try {
       const plans = (await agent().get('/plans').expect(200)).body as { code: string; promo: { priceCents: number; label: string } | null }[];
-      expect(plans.find((p) => p.code === 'basico')?.promo).toMatchObject({ priceCents: basico.priceCents - Math.round(basico.priceCents * 0.2), label: 'Promo e2e' });
+      expect(plans.find((p) => p.code === 'basico')?.promo).toMatchObject({
+        priceCents: basico.priceCents - Math.round(basico.priceCents * 0.2),
+        label: 'Promo e2e',
+      });
 
-      await admin.a.post('/admin/discount-codes').send({ code: code.toLowerCase(), kind: 'AMOUNT', value: 1500, maxPayments: 2, maxRedemptions: 1 }).expect(201);
+      await admin.a
+        .post('/admin/discount-codes')
+        .send({ code: code.toLowerCase(), kind: 'AMOUNT', value: 1500, maxPayments: 2, maxRedemptions: 1 })
+        .expect(201);
       expect((await admin.a.post('/admin/discount-codes').send({ code, kind: 'AMOUNT', value: 1500 }).expect(409)).body.code).toBe('DISCOUNT_CODE_TAKEN');
       const shopA = await store('descuento');
       const shopB = await store('sincupo');
@@ -409,9 +497,13 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
       await admin.a.post(`/admin/payments/${paid.id}/approve`).send({ amountVerified: true }).expect(200);
       const period = await prisma.subscriptionPeriod.findUniqueOrThrow({ where: { paymentRequestId: paid.id } });
       expect(period.amount.toFixed(2)).toBe(detail.amountExpected);
-      if (best === 1500) expect(await prisma.tenantDiscount.findFirstOrThrow({ where: { tenantId: shopA.tenantId } })).toMatchObject({ paymentsLeft: 1, usedPayments: 1 });
+      if (best === 1500)
+        expect(await prisma.tenantDiscount.findFirstOrThrow({ where: { tenantId: shopA.tenantId } })).toMatchObject({ paymentsLeft: 1, usedPayments: 1 });
 
-      await admin.a.patch('/admin/settings').send({ referralEnabled: true, referralDiscountKind: 'PERCENT', referralDiscountValue: 50, referralPayments: 1, referralRewardDays: 30 }).expect(200);
+      await admin.a
+        .patch('/admin/settings')
+        .send({ referralEnabled: true, referralDiscountKind: 'PERCENT', referralDiscountValue: 50, referralPayments: 1, referralRewardDays: 30 })
+        .expect(200);
       const mine = (await shopA.a.get('/subscription/discounts').expect(200)).body;
       expect(mine).toMatchObject({ canUseReferral: false, referral: { discount: '50 %', rewardDays: 30, invited: 0 } });
       const referralCode = mine.referral.code as string;

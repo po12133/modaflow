@@ -30,7 +30,15 @@ function CashPanel({ totalCents, received, onReceivedChange, cash }: Omit<Props,
       <label htmlFor="received" className="text-sm font-semibold text-ink-2">
         Monto recibido <span className="font-normal text-muted-foreground">(opcional)</span>
       </label>
-      <Input id="received" inputMode="decimal" value={received} onChange={(e) => onReceivedChange(e.target.value)} placeholder={fromCents(totalCents)} aria-invalid={cash.invalid} className="h-12 text-lg font-bold" />
+      <Input
+        id="received"
+        inputMode="decimal"
+        value={received}
+        onChange={(e) => onReceivedChange(e.target.value)}
+        placeholder={fromCents(totalCents)}
+        aria-invalid={cash.invalid}
+        className="h-12 text-lg font-bold"
+      />
       <div className="flex flex-wrap gap-2">
         {cashShortcuts(totalCents).map((v) => (
           <button key={v} type="button" onClick={() => onReceivedChange(fromCents(v))} className="h-9 rounded-lg border bg-card px-3 text-sm font-semibold">
@@ -60,7 +68,10 @@ export function PaymentMethodPicker({ method, onMethodChange, ...cash }: Props) 
               type="button"
               onClick={() => onMethodChange(value)}
               aria-pressed={method === value}
-              className={cn("flex h-14 items-center justify-center gap-2 rounded-xl border text-sm font-bold", method === value ? "border-primary bg-secondary text-violet-strong" : "bg-card text-ink-2")}
+              className={cn(
+                "flex h-14 items-center justify-center gap-2 rounded-xl border text-sm font-bold",
+                method === value ? "border-primary bg-secondary text-violet-strong" : "bg-card text-ink-2",
+              )}
             >
               <Icon className="size-5" aria-hidden="true" /> {PAYMENT_LABELS[value]}
             </button>

@@ -27,7 +27,12 @@ describe('platform expense math', () => {
       { category: 'SERVER', group: 'PLATFORM', amount: '250.00', count: 1, sharePercent: 62.5 },
       { category: 'AI', group: 'PLATFORM', amount: '150.00', count: 2, sharePercent: 37.5 },
     ]);
-    expect(summarizeExpenses(0, [{ category: 'AI', bobCents: 300 }, { category: 'UTILITIES', bobCents: 100 }]).byGroup).toEqual([
+    expect(
+      summarizeExpenses(0, [
+        { category: 'AI', bobCents: 300 },
+        { category: 'UTILITIES', bobCents: 100 },
+      ]).byGroup,
+    ).toEqual([
       { group: 'PLATFORM', amount: '3.00', sharePercent: 75 },
       { group: 'OPERATION', amount: '1.00', sharePercent: 25 },
     ]);

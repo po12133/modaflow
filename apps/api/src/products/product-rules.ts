@@ -29,7 +29,12 @@ export function findDuplicateVariant(variants: { size?: string | null; color?: s
 export function variantSkuSuffix(size: string | null | undefined, color: string | null | undefined): string {
   return [size, color]
     .filter((p): p is string => Boolean(p && p.trim()))
-    .map((p) => normalizeKey(p).replace(/[^a-z0-9]+/g, '').toUpperCase().slice(0, 8))
+    .map((p) =>
+      normalizeKey(p)
+        .replace(/[^a-z0-9]+/g, '')
+        .toUpperCase()
+        .slice(0, 8),
+    )
     .filter(Boolean)
     .join('-');
 }

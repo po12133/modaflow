@@ -38,7 +38,11 @@ export default async function SettingsPage({ searchParams }: PageProps<"/configu
         <ul className="flex min-w-max gap-1 rounded-xl bg-muted p-1">
           {TABS.map(([k, l]) => (
             <li key={k}>
-              <Link href={`?tab=${k}`} aria-current={tab === k ? "page" : undefined} className={cn("block rounded-lg px-3.5 py-2 text-sm font-bold", tab === k ? "bg-white text-violet-strong shadow-sm" : "text-ink-2")}>
+              <Link
+                href={`?tab=${k}`}
+                aria-current={tab === k ? "page" : undefined}
+                className={cn("block rounded-lg px-3.5 py-2 text-sm font-bold", tab === k ? "bg-white text-violet-strong shadow-sm" : "text-ink-2")}
+              >
                 {l}
               </Link>
             </li>

@@ -12,5 +12,8 @@ export class CreateCategoryDto {
 export class UpdateCategoryDto {
   @ApiPropertyOptional({ example: 'Ropa interior' }) @Trim() @IsOptional() @IsString() @Length(2, 60, NAME_LENGTH) name?: string;
   @ApiPropertyOptional({ example: 10 }) @IsOptional() @IsInt() @Min(0) @Max(9999) sortOrder?: number;
-  @ApiPropertyOptional({ description: 'false = deja de ofrecerse a las tiendas; los productos que ya la usan la conservan' }) @IsOptional() @IsBoolean() isActive?: boolean;
+  @ApiPropertyOptional({ description: 'false = deja de ofrecerse a las tiendas; los productos que ya la usan la conservan' })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
 }

@@ -41,7 +41,14 @@ export function byModel(rows: AiUsageRow[]) {
   return [...groups.entries()]
     .map(([model, list]) => {
       const t = sumAiUsage(list);
-      return { model, analyses: t.analyses, failed: t.failed, inputTokens: t.inputTokens, outputTokens: t.outputTokens, costUsd: t.unpricedModels.length ? null : t.costUsd };
+      return {
+        model,
+        analyses: t.analyses,
+        failed: t.failed,
+        inputTokens: t.inputTokens,
+        outputTokens: t.outputTokens,
+        costUsd: t.unpricedModels.length ? null : t.costUsd,
+      };
     })
     .sort((a, b) => (b.costUsd ?? 0) - (a.costUsd ?? 0) || b.analyses - a.analyses);
 }

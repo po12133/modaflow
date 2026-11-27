@@ -116,7 +116,15 @@ export function PosClient({ categories, initial, storeName }: Props) {
       <VariantPickerDialog product={picker} cart={sale.cart} onPick={sale.add} onClose={() => setPicker(null)} />
 
       {checkoutOpen && (
-        <CheckoutDialog open={checkoutOpen} onOpenChange={setCheckoutOpen} cart={sale.cart} general={sale.general} storeName={storeName} onSold={sale.clear} onStockChanged={onStockChanged} />
+        <CheckoutDialog
+          open={checkoutOpen}
+          onOpenChange={setCheckoutOpen}
+          cart={sale.cart}
+          general={sale.general}
+          storeName={storeName}
+          onSold={sale.clear}
+          onStockChanged={onStockChanged}
+        />
       )}
     </div>
   );

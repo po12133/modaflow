@@ -7,9 +7,18 @@ export const metadata: Metadata = { title: "Ingresar" };
 
 async function ReadyNotice({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
   const sp = await searchParams;
-  const text = sp.listo === "1" ? "Contraseña guardada. Ya puedes ingresar." : sp.restaurado === "1" ? "Backup restaurado. Ingresa con una cuenta del equipo que tenía ese backup." : null;
+  const text =
+    sp.listo === "1"
+      ? "Contraseña guardada. Ya puedes ingresar."
+      : sp.restaurado === "1"
+        ? "Backup restaurado. Ingresa con una cuenta del equipo que tenía ese backup."
+        : null;
   if (!text) return null;
-  return <p role="status" className="mb-4 rounded-xl bg-success/10 px-3 py-2.5 text-sm font-semibold text-success-foreground">{text}</p>;
+  return (
+    <p role="status" className="mb-4 rounded-xl bg-success/10 px-3 py-2.5 text-sm font-semibold text-success-foreground">
+      {text}
+    </p>
+  );
 }
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {

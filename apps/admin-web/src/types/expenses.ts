@@ -1,6 +1,20 @@
 import type { AiCreditStatus, AiCreditProvider } from "@/types/consumption";
 
-export type ExpenseCategory = "SERVER" | "AI" | "STORAGE" | "DOMAIN" | "EMAIL" | "PAYMENT_FEES" | "UTILITIES" | "INTERNET" | "RENT" | "EQUIPMENT" | "DAILY" | "MARKETING" | "TAXES" | "OTHER";
+export type ExpenseCategory =
+  | "SERVER"
+  | "AI"
+  | "STORAGE"
+  | "DOMAIN"
+  | "EMAIL"
+  | "PAYMENT_FEES"
+  | "UTILITIES"
+  | "INTERNET"
+  | "RENT"
+  | "EQUIPMENT"
+  | "DAILY"
+  | "MARKETING"
+  | "TAXES"
+  | "OTHER";
 export type ExpenseGroup = "PLATFORM" | "OPERATION";
 export type ExpenseCurrency = "BOB" | "USD";
 export type ExpenseBilling = "ONE_TIME" | "PREPAID" | "POSTPAID";

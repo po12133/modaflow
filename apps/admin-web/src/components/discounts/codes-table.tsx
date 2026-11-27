@@ -29,7 +29,8 @@ export function CodesTable({ codes, canEdit }: { codes: DiscountCodeRow[]; canEd
             </span>
             <span className="text-xs text-muted-foreground">
               {c.redemptions}
-              {c.maxRedemptions ? ` de ${c.maxRedemptions}` : ""} tiendas lo canjearon · {c.paidPayments} pagos aprobados con descuento · creado el {formatDate(c.createdAt)}
+              {c.maxRedemptions ? ` de ${c.maxRedemptions}` : ""} tiendas lo canjearon · {c.paidPayments} pagos aprobados con descuento · creado el{" "}
+              {formatDate(c.createdAt)}
               {c.createdBy ? ` por ${c.createdBy}` : ""}
               {c.description ? ` · ${c.description}` : ""}
             </span>

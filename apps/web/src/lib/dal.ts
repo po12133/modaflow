@@ -45,10 +45,7 @@ export interface DashboardContext {
 export const getDashboardContext = cache(async (): Promise<DashboardContext> => {
   const me = await requireUser();
   if (me.needsOnboarding || !me.membership) redirect("/onboarding");
-  const [store, subscription] = await Promise.all([
-    api<Store>("/stores/current"),
-    api<Entitlements>("/subscription"),
-  ]);
+  const [store, subscription] = await Promise.all([api<Store>("/stores/current"), api<Entitlements>("/subscription")]);
   return { me: { ...me, membership: me.membership }, store, subscription };
 });
 

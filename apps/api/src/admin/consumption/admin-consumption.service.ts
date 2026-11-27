@@ -8,8 +8,18 @@ import { type AiUsageRow, byModel, groupBy, sumAiUsage } from './consumption-mat
 import type { AiLogQueryDto } from './dto.js';
 
 type TenantAi = AiUsageRow & { tenantId: string };
-interface TenantCounts { tenantId: string; created: number; deleted: number; active: number }
-interface TenantImages { tenantId: string; images: number; scanned: number; bytes: number }
+interface TenantCounts {
+  tenantId: string;
+  created: number;
+  deleted: number;
+  active: number;
+}
+interface TenantImages {
+  tenantId: string;
+  images: number;
+  scanned: number;
+  bytes: number;
+}
 
 @Injectable()
 export class AdminConsumptionService {
@@ -119,7 +129,18 @@ export class AdminConsumptionService {
         skip: (page - 1) * pageSize,
         take: pageSize,
         select: {
-          id: true, status: true, model: true, imageIds: true, inputTokens: true, outputTokens: true, cacheReadTokens: true, cacheWriteTokens: true, errorCode: true, creditsCharged: true, createdAt: true, completedAt: true,
+          id: true,
+          status: true,
+          model: true,
+          imageIds: true,
+          inputTokens: true,
+          outputTokens: true,
+          cacheReadTokens: true,
+          cacheWriteTokens: true,
+          errorCode: true,
+          creditsCharged: true,
+          createdAt: true,
+          completedAt: true,
           tenant: { select: { id: true, name: true } },
           user: { select: { name: true } },
           product: { select: { id: true, name: true, status: true } },
@@ -128,7 +149,9 @@ export class AdminConsumptionService {
     ]);
     const firstIds = rows.map((r) => r.imageIds[0]).filter((id): id is string => Boolean(id));
     const images = await this.prisma.productImage.findMany({ where: { id: { in: firstIds } }, select: { id: true, storageKey: true } });
-    const thumbs = new Map(await Promise.all(images.map(async (i) => [i.id, await this.storage.fileUrl(imageKeys(i.storageKey).thumb).catch(() => null)] as const)));
+    const thumbs = new Map(
+      await Promise.all(images.map(async (i) => [i.id, await this.storage.fileUrl(imageKeys(i.storageKey).thumb).catch(() => null)] as const)),
+    );
     const items = rows.map((r) => {
       const cost = aiCostUsd(r.model, r.inputTokens ?? 0, r.outputTokens ?? 0, r.cacheReadTokens ?? 0, r.cacheWriteTokens ?? 0);
       return {

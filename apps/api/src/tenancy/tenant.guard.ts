@@ -43,10 +43,7 @@ export class TenantGuard implements CanActivate {
       throw new AppError(HttpStatus.FORBIDDEN, 'NO_TENANT', 'Primero crea tu tienda.');
     }
 
-    const roles = this.reflector.getAllAndOverride<MembershipRole[] | undefined>(TENANT_ROLES_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const roles = this.reflector.getAllAndOverride<MembershipRole[] | undefined>(TENANT_ROLES_KEY, [context.getHandler(), context.getClass()]);
     if (roles?.length && !roles.includes(membership.role)) {
       throw new AppError(HttpStatus.FORBIDDEN, 'FORBIDDEN_ROLE', 'Tu rol no permite realizar esta acción.');
     }

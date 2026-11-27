@@ -8,7 +8,8 @@ export function DashboardKpis({ kpis }: { kpis: AdminKpis }) {
     <div className="grid gap-3">
       {kpis.pendingPayments.count > 0 && (
         <Link href="/pagos?status=PENDING" className="rounded-2xl border border-amber/40 bg-[#fff7e6] p-4 font-semibold text-[#7a4f00]">
-          {kpis.pendingPayments.count} {kpis.pendingPayments.count === 1 ? "pago pendiente" : "pagos pendientes"} de revisión ({formatMoney(kpis.pendingPayments.amount)}). Revisar ahora →
+          {kpis.pendingPayments.count} {kpis.pendingPayments.count === 1 ? "pago pendiente" : "pagos pendientes"} de revisión (
+          {formatMoney(kpis.pendingPayments.amount)}). Revisar ahora →
         </Link>
       )}
       <section aria-label="Ingresos" className="grid grid-cols-2 gap-3 lg:grid-cols-4">

@@ -10,7 +10,9 @@ export function SaleCancellationNotice({ cancellation }: { cancellation: NonNull
       </p>
       <p className="mt-1">Motivo: {cancellation.reason}</p>
       {cancellation.notes && <p className="text-muted-foreground">{cancellation.notes}</p>}
-      <p className="mt-1 text-muted-foreground">Se devolvieron {cancellation.restockedUnits} prendas al inventario. La devolución de dinero se gestiona por separado.</p>
+      <p className="mt-1 text-muted-foreground">
+        Se devolvieron {cancellation.restockedUnits} prendas al inventario. La devolución de dinero se gestiona por separado.
+      </p>
     </div>
   );
 }

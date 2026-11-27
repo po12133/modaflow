@@ -27,11 +27,19 @@ export class AdminPlansService {
 
   async list() {
     const [plans, counts] = await Promise.all([
-      this.prisma.plan.findMany({ orderBy: { sortOrder: 'asc' }, include: { versions: { orderBy: { version: 'desc' }, take: 1, select: { version: true, code: true } } } }),
+      this.prisma.plan.findMany({
+        orderBy: { sortOrder: 'asc' },
+        include: { versions: { orderBy: { version: 'desc' }, take: 1, select: { version: true, code: true } } },
+      }),
       this.prisma.subscription.groupBy({ by: ['planId'], _count: true }),
     ]);
     const byPlan = new Map(counts.map((c) => [c.planId, c._count]));
-    return plans.map(({ versions, ...p }) => ({ ...p, currentVersion: versions[0]?.version ?? null, currentVersionCode: versions[0]?.code ?? null, subscriptions: byPlan.get(p.id) ?? 0 }));
+    return plans.map(({ versions, ...p }) => ({
+      ...p,
+      currentVersion: versions[0]?.version ?? null,
+      currentVersionCode: versions[0]?.code ?? null,
+      subscriptions: byPlan.get(p.id) ?? 0,
+    }));
   }
 
   async versions(id: string) {
@@ -41,17 +49,26 @@ export class AdminPlansService {
       include: {
         createdBy: { select: { name: true } },
         _count: { select: { subscriptions: true } },
-        discounts: { where: { canceledAt: null, endsOn: { gte: new Date(Date.now() - 86_400_000) } }, orderBy: { startsOn: 'asc' }, select: { id: true, kind: true, value: true, label: true, startsOn: true, endsOn: true } },
+        discounts: {
+          where: { canceledAt: null, endsOn: { gte: new Date(Date.now() - 86_400_000) } },
+          orderBy: { startsOn: 'asc' },
+          select: { id: true, kind: true, value: true, label: true, startsOn: true, endsOn: true },
+        },
       },
     });
-    return rows.map((v) => ({ ...v, honoredUntil: isoDay(v.honoredUntil), discounts: v.discounts.map((d) => ({ ...d, startsOn: isoDay(d.startsOn), endsOn: isoDay(d.endsOn) })) }));
+    return rows.map((v) => ({
+      ...v,
+      honoredUntil: isoDay(v.honoredUntil),
+      discounts: v.discounts.map((d) => ({ ...d, startsOn: isoDay(d.startsOn), endsOn: isoDay(d.endsOn) })),
+    }));
   }
 
   async update(id: string, dto: UpdatePlanDto, actorId: string, ip: string | null) {
     const { reason, ...changes } = dto;
     return this.prisma.$transaction(async (tx) => {
       const before = await lockPlan(tx, id);
-      if (before.isTrial && changes.priceCents !== undefined && changes.priceCents > 0) throw invalidPlan('priceCents', 'El plan de prueba no puede tener precio.');
+      if (before.isTrial && changes.priceCents !== undefined && changes.priceCents > 0)
+        throw invalidPlan('priceCents', 'El plan de prueba no puede tener precio.');
       const after = await tx.plan.update({ where: { id }, data: changes });
       const version = await syncLatestVersion(tx, after);
       const keys = Object.keys(changes) as (keyof typeof changes)[];

@@ -47,5 +47,8 @@ export async function forwardImageUpload(request: NextRequest, target: UploadTar
   } catch {
     return error(503, "No pudimos conectar con el servidor. Intenta de nuevo.", "API_UNAVAILABLE");
   }
-  return new NextResponse(await response.text(), { status: response.status, headers: { "content-type": response.headers.get("content-type") ?? "application/json" } });
+  return new NextResponse(await response.text(), {
+    status: response.status,
+    headers: { "content-type": response.headers.get("content-type") ?? "application/json" },
+  });
 }

@@ -19,13 +19,7 @@ export function UsageMeter({
   capacity?: boolean;
 }) {
   const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
-  const tone = capacity
-    ? "bg-brand-gradient"
-    : pct >= 100
-      ? "bg-destructive"
-      : pct >= 80
-        ? "bg-amber"
-        : "bg-brand-gradient";
+  const tone = capacity ? "bg-brand-gradient" : pct >= 100 ? "bg-destructive" : pct >= 80 ? "bg-amber" : "bg-brand-gradient";
   return (
     <div className={cn("grid gap-1.5", className)}>
       <div className="flex items-baseline justify-between gap-2 text-xs font-semibold text-muted-foreground">

@@ -81,11 +81,37 @@ export class AdminTenantsService {
       where: { id },
       include: {
         stores: { orderBy: { createdAt: 'asc' }, select: { id: true, name: true, slug: true, publicCode: true, city: true, whatsapp: true, createdAt: true } },
-        memberships: { orderBy: { createdAt: 'asc' }, select: { role: true, createdAt: true, user: { select: { id: true, name: true, email: true, status: true, lastLoginAt: true } } } },
-        subscription: { include: { plan: { select: { code: true, name: true, isTrial: true } }, planVersion: { select: { version: true, code: true, priceCents: true, honoredUntil: true, supersededAt: true } } } },
-        subscriptionHistory: { orderBy: { createdAt: 'desc' }, take: 30, include: { actor: { select: { name: true } }, actorStaff: { select: { name: true } } } },
+        memberships: {
+          orderBy: { createdAt: 'asc' },
+          select: { role: true, createdAt: true, user: { select: { id: true, name: true, email: true, status: true, lastLoginAt: true } } },
+        },
+        subscription: {
+          include: {
+            plan: { select: { code: true, name: true, isTrial: true } },
+            planVersion: { select: { version: true, code: true, priceCents: true, honoredUntil: true, supersededAt: true } },
+          },
+        },
+        subscriptionHistory: {
+          orderBy: { createdAt: 'desc' },
+          take: 30,
+          include: { actor: { select: { name: true } }, actorStaff: { select: { name: true } } },
+        },
         subscriptionPeriods: { orderBy: { periodStart: 'desc' }, take: 30, include: { plan: { select: { name: true } } } },
-        planChangeRequests: { where: { amountExpected: { not: null } }, orderBy: { createdAt: 'desc' }, take: 30, select: { id: true, status: true, amountExpected: true, method: true, createdAt: true, submittedAt: true, reviewedAt: true, toPlan: { select: { name: true } } } },
+        planChangeRequests: {
+          where: { amountExpected: { not: null } },
+          orderBy: { createdAt: 'desc' },
+          take: 30,
+          select: {
+            id: true,
+            status: true,
+            amountExpected: true,
+            method: true,
+            createdAt: true,
+            submittedAt: true,
+            reviewedAt: true,
+            toPlan: { select: { name: true } },
+          },
+        },
       },
     });
     if (!t) throw new AppError(HttpStatus.NOT_FOUND, 'TENANT_NOT_FOUND', 'No se encontró el negocio.');
@@ -107,7 +133,16 @@ export class AdminTenantsService {
     const exists = await this.prisma.tenant.count({ where: { id } });
     if (!exists) throw new AppError(HttpStatus.NOT_FOUND, 'TENANT_NOT_FOUND', 'No se encontró el negocio.');
     const change = await this.lifecycle.transition(id, dto.action, actorId, dto.reason);
-    await this.audit.record({ actorId, action: dto.action === 'SUSPEND' ? 'TENANT_SUSPENDED' : 'TENANT_REACTIVATED', entityType: 'Tenant', entityId: id, before: change.before, after: change.after, reason: dto.reason, ip });
+    await this.audit.record({
+      actorId,
+      action: dto.action === 'SUSPEND' ? 'TENANT_SUSPENDED' : 'TENANT_REACTIVATED',
+      entityType: 'Tenant',
+      entityId: id,
+      before: change.before,
+      after: change.after,
+      reason: dto.reason,
+      ip,
+    });
     return this.detail(id);
   }
 }

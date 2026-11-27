@@ -13,8 +13,7 @@ export const TrimToNull = () =>
     return trimmed === '' ? null : trimmed;
   });
 
-export const NormalizeEmail = () =>
-  Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toLowerCase() : value));
+export const NormalizeEmail = () => Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toLowerCase() : value));
 
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 128;

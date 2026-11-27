@@ -39,7 +39,12 @@ describe('Google OAuth helpers', () => {
   });
 
   it('builds the consent URL with PKCE', () => {
-    const url = new URL(googleAuthUrl({ clientId: 'cid', clientSecret: 's', redirectUri: 'http://localhost:3000/auth/google/callback' }, { state: 'st', nonce: 'no', codeChallenge: 'ch' }));
+    const url = new URL(
+      googleAuthUrl(
+        { clientId: 'cid', clientSecret: 's', redirectUri: 'http://localhost:3000/auth/google/callback' },
+        { state: 'st', nonce: 'no', codeChallenge: 'ch' },
+      ),
+    );
     expect(url.searchParams.get('code_challenge_method')).toBe('S256');
     expect(url.searchParams.get('scope')).toBe('openid email profile');
     expect(url.searchParams.has('client_secret')).toBe(false);

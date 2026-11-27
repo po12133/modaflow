@@ -27,7 +27,11 @@ export function ExpenseMoneyFields({ amount, currency: initial, exchangeRate, es
         <label className={label}>
           Moneda
           <select name="currency" value={currency} onChange={(e) => setCurrency(e.target.value as ExpenseCurrency)} className={dialogField}>
-            {Object.entries(EXPENSE_CURRENCIES).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+            {Object.entries(EXPENSE_CURRENCIES).map(([value, text]) => (
+              <option key={value} value={value}>
+                {text}
+              </option>
+            ))}
           </select>
         </label>
       </div>

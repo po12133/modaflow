@@ -39,14 +39,20 @@ export function DeleteProductButton({ productId, name }: { productId: string; na
         <DialogHeader>
           <DialogTitle>¿Eliminar «{name}»?</DialogTitle>
           <DialogDescription>
-            Desaparece de tu inventario, del punto de venta y del catálogo online, y deja libre su lugar en tu plan. Las ventas que ya
-            hiciste con este producto se mantienen en tus reportes. No se puede deshacer.
+            Desaparece de tu inventario, del punto de venta y del catálogo online, y deja libre su lugar en tu plan. Las ventas que ya hiciste con este producto
+            se mantienen en tus reportes. No se puede deshacer.
           </DialogDescription>
         </DialogHeader>
-        {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm font-semibold text-destructive">
+            {error}
+          </p>
+        )}
         <DialogFooter className="gap-2">
           <DialogClose asChild>
-            <Button variant="outline" size="lg" className="h-11">Cancelar</Button>
+            <Button variant="outline" size="lg" className="h-11">
+              Cancelar
+            </Button>
           </DialogClose>
           <Button variant="destructive" size="lg" className="h-11 bg-destructive text-white hover:bg-destructive/90" onClick={run} disabled={pending}>
             {pending && <LoaderCircle className="animate-spin" aria-hidden="true" />}

@@ -2,7 +2,21 @@ import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/$/, "");
-const FORWARDED = ["report", "period", "from", "to", "paymentMethod", "sellerId", "status", "categoryId", "productId", "search", "sort", "lowStock", "includeUnique"];
+const FORWARDED = [
+  "report",
+  "period",
+  "from",
+  "to",
+  "paymentMethod",
+  "sellerId",
+  "status",
+  "categoryId",
+  "productId",
+  "search",
+  "sort",
+  "lowStock",
+  "includeUnique",
+];
 
 export async function GET(request: NextRequest) {
   const format = request.nextUrl.searchParams.get("format");

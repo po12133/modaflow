@@ -23,20 +23,36 @@ function Card({ provider, c, inUse }: { provider: AiCreditProvider; c: AiCreditS
       </div>
       {!c || !t ? (
         <p className="text-sm text-muted-foreground">
-          Sin crédito registrado. Regístralo en <Link href="/gastos" className="font-semibold text-primary underline">Gastos</Link> con la categoría Inteligencia artificial.
+          Sin crédito registrado. Regístralo en{" "}
+          <Link href="/gastos" className="font-semibold text-primary underline">
+            Gastos
+          </Link>{" "}
+          con la categoría Inteligencia artificial.
         </p>
       ) : (
         <>
-          <p className="text-2xl font-extrabold tabular-nums">{usd(c.remainingUsd)} <span className="text-sm font-semibold text-muted-foreground">de {usd(c.creditUsd)}</span></p>
-          <div className="h-2 overflow-hidden rounded-full bg-muted"><div className={cn("h-full rounded-full", t.bar)} style={{ width: `${Math.min(100, c.percentLeft)}%` }} /></div>
+          <p className="text-2xl font-extrabold tabular-nums">
+            {usd(c.remainingUsd)} <span className="text-sm font-semibold text-muted-foreground">de {usd(c.creditUsd)}</span>
+          </p>
+          <div className="h-2 overflow-hidden rounded-full bg-muted">
+            <div className={cn("h-full rounded-full", t.bar)} style={{ width: `${Math.min(100, c.percentLeft)}%` }} />
+          </div>
           <p className={cn("text-xs font-bold", t.text)}>
-            {c.mode === "PERIOD" ? (c.expired ? `Paquete vencido el ${c.to}` : `${dueText(c.daysLeft ?? 0)} (${c.to}) · queda ${c.percentLeft}%`) : `Queda ${c.percentLeft}% · dura hasta agotarse`}
+            {c.mode === "PERIOD"
+              ? c.expired
+                ? `Paquete vencido el ${c.to}`
+                : `${dueText(c.daysLeft ?? 0)} (${c.to}) · queda ${c.percentLeft}%`
+              : `Queda ${c.percentLeft}% · dura hasta agotarse`}
           </p>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-            <dt className="text-muted-foreground">Consumido</dt><dd className="text-right tabular-nums">{usd(c.consumedUsd)}</dd>
-            <dt className="text-muted-foreground">Pagaste</dt><dd className="text-right tabular-nums">{formatMoney(c.paidBob)}</dd>
-            <dt className="text-muted-foreground">Costo real de lo consumido</dt><dd className="text-right tabular-nums">{formatMoney(c.consumedBob)}</dd>
-            <dt className="text-muted-foreground">Bs por US$ de crédito</dt><dd className="text-right tabular-nums">{c.bobPerUsd.toFixed(2)}</dd>
+            <dt className="text-muted-foreground">Consumido</dt>
+            <dd className="text-right tabular-nums">{usd(c.consumedUsd)}</dd>
+            <dt className="text-muted-foreground">Pagaste</dt>
+            <dd className="text-right tabular-nums">{formatMoney(c.paidBob)}</dd>
+            <dt className="text-muted-foreground">Costo real de lo consumido</dt>
+            <dd className="text-right tabular-nums">{formatMoney(c.consumedBob)}</dd>
+            <dt className="text-muted-foreground">Bs por US$ de crédito</dt>
+            <dd className="text-right tabular-nums">{c.bobPerUsd.toFixed(2)}</dd>
           </dl>
           <p className="text-xs text-muted-foreground">
             {c.source === "GATEWAY" ? "Saldo leído de TeamSocLo: incluye pruebas y todo uso de la clave. " : "Saldo estimado con los análisis registrados. "}
@@ -54,10 +70,14 @@ export function AiCreditCards({ data, only }: { data: AiCredits; only?: AiCredit
   return (
     <div className="grid gap-2">
       <div className={cn("grid gap-3", providers.length > 1 && "md:grid-cols-2")}>
-        {providers.map((p) => <Card key={p} provider={p} c={data[p]} inUse={data.currentProvider === p} />)}
+        {providers.map((p) => (
+          <Card key={p} provider={p} c={data[p]} inUse={data.currentProvider === p} />
+        ))}
       </div>
       <p className="text-xs text-muted-foreground">
-        TeamSocLo: el saldo se lee de su gateway con la clave configurada. Claude: se estima con el precio de lista (incluida la caché) de los análisis hechos con ese proveedor; las pruebas de conexión no se cuentan y el saldo exacto está en console.anthropic.com. El costo real usa lo que pagaste por el crédito.
+        TeamSocLo: el saldo se lee de su gateway con la clave configurada. Claude: se estima con el precio de lista (incluida la caché) de los análisis hechos
+        con ese proveedor; las pruebas de conexión no se cuentan y el saldo exacto está en console.anthropic.com. El costo real usa lo que pagaste por el
+        crédito.
       </p>
     </div>
   );

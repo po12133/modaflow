@@ -8,10 +8,7 @@ export function cleanText(value: string): string {
  * " Blúsas  " and "blusas" -> "blusas".
  */
 export function normalizeKey(value: string): string {
-  return cleanText(value)
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+  return cleanText(value).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 /** Display name with an upper-case first letter: "blusas" -> "Blusas". */

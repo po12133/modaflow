@@ -4,7 +4,8 @@ import type { AdminTenantRow } from "@/types/admin";
 import { SubscriptionBadge } from "./status-badge";
 
 export function TenantsTable({ items }: { items: AdminTenantRow[] }) {
-  if (items.length === 0) return <p className="rounded-2xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">No hay negocios con estos filtros.</p>;
+  if (items.length === 0)
+    return <p className="rounded-2xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">No hay negocios con estos filtros.</p>;
   return (
     <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
       <table className="w-full min-w-[760px] text-sm">

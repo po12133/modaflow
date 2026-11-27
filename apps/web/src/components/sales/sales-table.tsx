@@ -41,7 +41,9 @@ export function SalesTable({ items }: { items: SaleListItem[] }) {
               </td>
               <td className="px-3 py-3">{s.seller}</td>
               <td className="px-3 py-3">{PAYMENT_LABELS[s.paymentMethod]}</td>
-              <td className={s.status === "CANCELED" ? "px-3 py-3 text-right text-muted-foreground line-through" : "px-3 py-3 text-right font-bold"}>{formatMoney(s.total)}</td>
+              <td className={s.status === "CANCELED" ? "px-3 py-3 text-right text-muted-foreground line-through" : "px-3 py-3 text-right font-bold"}>
+                {formatMoney(s.total)}
+              </td>
               <td className="px-3 py-3">
                 <SaleStatusBadge status={s.status} />
               </td>

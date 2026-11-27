@@ -9,7 +9,12 @@ export const metadata: Metadata = { title: "Auditoría" };
 
 export const instant = false;
 
-const diff = (v: Record<string, unknown> | null) => (v ? Object.entries(v).map(([k, x]) => `${k}: ${typeof x === "object" ? JSON.stringify(x) : String(x)}`).join(" · ") : "");
+const diff = (v: Record<string, unknown> | null) =>
+  v
+    ? Object.entries(v)
+        .map(([k, x]) => `${k}: ${typeof x === "object" ? JSON.stringify(x) : String(x)}`)
+        .join(" · ")
+    : "";
 
 export default async function AuditPage({ searchParams }: PageProps<"/auditoria">) {
   const sp = await searchParams;
@@ -23,22 +28,36 @@ export default async function AuditPage({ searchParams }: PageProps<"/auditoria"
         <FilterField label="Entidad">
           <select name="entityType" defaultValue={f.entityType ?? ""} className={filterField}>
             <option value="">Todas</option>
-            {["PaymentRequest", "Subscription", "Tenant", "User", "Plan", "PlatformSettings"].map((e) => <option key={e} value={e}>{e}</option>)}
+            {["PaymentRequest", "Subscription", "Tenant", "User", "Plan", "PlatformSettings"].map((e) => (
+              <option key={e} value={e}>
+                {e}
+              </option>
+            ))}
           </select>
         </FilterField>
-        <FilterField label="Acción"><input name="action" defaultValue={f.action} placeholder="PAYMENT_APPROVED" className={filterField} /></FilterField>
-        <FilterField label="ID de entidad"><input name="entityId" defaultValue={f.entityId} className={filterField} /></FilterField>
+        <FilterField label="Acción">
+          <input name="action" defaultValue={f.action} placeholder="PAYMENT_APPROVED" className={filterField} />
+        </FilterField>
+        <FilterField label="ID de entidad">
+          <input name="entityId" defaultValue={f.entityId} className={filterField} />
+        </FilterField>
       </FilterBar>
       <ul className="divide-y overflow-hidden rounded-2xl border bg-card text-sm shadow-sm">
         {data.items.map((a) => (
           <li key={a.id} className="grid gap-0.5 p-3.5">
             <span className="flex flex-wrap items-center gap-2">
               <b className="font-mono text-xs">{a.action}</b>
-              <span className="text-xs text-muted-foreground">{a.entityType} {a.entityId.slice(0, 8)} · {formatDateTime(a.createdAt)} · {a.actor?.name ?? "Sistema (servidor)"}</span>
+              <span className="text-xs text-muted-foreground">
+                {a.entityType} {a.entityId.slice(0, 8)} · {formatDateTime(a.createdAt)} · {a.actor?.name ?? "Sistema (servidor)"}
+              </span>
               {a.result === "FAILURE" && <span className="text-xs font-bold text-destructive">Fallida</span>}
             </span>
             {a.reason && <span className="text-ink-2">Motivo: {a.reason}</span>}
-            {(a.before || a.after) && <span className="truncate text-xs text-muted-foreground" title={`${diff(a.before)} → ${diff(a.after)}`}>{diff(a.before)} → {diff(a.after)}</span>}
+            {(a.before || a.after) && (
+              <span className="truncate text-xs text-muted-foreground" title={`${diff(a.before)} → ${diff(a.after)}`}>
+                {diff(a.before)} → {diff(a.after)}
+              </span>
+            )}
           </li>
         ))}
       </ul>

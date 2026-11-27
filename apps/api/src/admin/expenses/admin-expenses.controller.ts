@@ -1,4 +1,19 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, Req, UploadedFile, UseInterceptors } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  Req,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
@@ -75,7 +90,12 @@ export class AdminExpensesController {
   @UseInterceptors(receiptUpload)
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Subir o reemplazar el comprobante (PDF, JPG, PNG o WebP, hasta 10 MB)' })
-  upload(@Param('id', new ParseUUIDPipe()) id: string, @UploadedFile() file: Express.Multer.File | undefined, @CurrentStaff() me: StaffContext, @Req() req: Request) {
+  upload(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @CurrentStaff() me: StaffContext,
+    @Req() req: Request,
+  ) {
     if (!file) throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_RECEIPT', 'Selecciona el archivo del comprobante.');
     return this.receipts.upload(id, file.buffer, me.staffId, clientIp(req));
   }

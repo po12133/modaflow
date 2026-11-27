@@ -27,9 +27,27 @@ export class CreateDiscountCodeDto extends DiscountTermsDto {
   @Matches(/^[A-Z0-9_-]{3,30}$/, { message: 'El código usa de 3 a 30 letras, números, guion o guion bajo.' })
   code!: string;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @TrimToNull() @IsString() @MaxLength(120) description?: string | null;
-  @ApiPropertyOptional({ nullable: true, format: 'uuid', description: 'Solo para este plan; vacío = cualquier plan de pago' }) @IsOptional() @emptyToNull() @IsUUID() planId?: string | null;
-  @ApiPropertyOptional({ nullable: true, description: 'Pagos con descuento por tienda; vacío = todos los pagos' }) @IsOptional() @emptyToNull() @Type(() => Number) @IsInt() @Min(1) @Max(120) maxPayments?: number | null;
-  @ApiPropertyOptional({ nullable: true, description: 'Tiendas que pueden usarlo; vacío = sin límite' }) @IsOptional() @emptyToNull() @Type(() => Number) @IsInt() @Min(1) @Max(1_000_000) maxRedemptions?: number | null;
+  @ApiPropertyOptional({ nullable: true, format: 'uuid', description: 'Solo para este plan; vacío = cualquier plan de pago' })
+  @IsOptional()
+  @emptyToNull()
+  @IsUUID()
+  planId?: string | null;
+  @ApiPropertyOptional({ nullable: true, description: 'Pagos con descuento por tienda; vacío = todos los pagos' })
+  @IsOptional()
+  @emptyToNull()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(120)
+  maxPayments?: number | null;
+  @ApiPropertyOptional({ nullable: true, description: 'Tiendas que pueden usarlo; vacío = sin límite' })
+  @IsOptional()
+  @emptyToNull()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(1_000_000)
+  maxRedemptions?: number | null;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @emptyToNull() @Matches(DATE, { message: 'Fecha de inicio no válida.' }) startsOn?: string | null;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @emptyToNull() @Matches(DATE, { message: 'Fecha de fin no válida.' }) endsOn?: string | null;
 }

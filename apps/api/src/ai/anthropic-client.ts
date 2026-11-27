@@ -7,5 +7,10 @@ export const clientCacheKey = (cfg: AiConfig): string => `${cfg.baseUrl ?? ''}|$
 
 export function createAnthropicClient(cfg: AiConfig, options: { timeout: number; maxRetries: number }): Anthropic {
   if (usesOfficialApi(cfg)) return new Anthropic({ apiKey: cfg.apiKey, ...options });
-  return new Anthropic({ apiKey: cfg.apiKey, baseURL: cfg.baseUrl, defaultHeaders: { 'x-api-key': cfg.apiKey, Authorization: `Bearer ${cfg.apiKey}` }, ...options });
+  return new Anthropic({
+    apiKey: cfg.apiKey,
+    baseURL: cfg.baseUrl,
+    defaultHeaders: { 'x-api-key': cfg.apiKey, Authorization: `Bearer ${cfg.apiKey}` },
+    ...options,
+  });
 }

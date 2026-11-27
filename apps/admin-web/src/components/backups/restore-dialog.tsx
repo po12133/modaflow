@@ -3,7 +3,16 @@
 import { History, LoaderCircle } from "lucide-react";
 import { useState, useTransition } from "react";
 import { restoreBackupAction } from "@/actions/backups";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@modaflow/ui/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@modaflow/ui/components/ui/dialog";
 import { dialogField } from "../action-dialog";
 
 export function RestoreDialog({ id, label }: { id: string; label: string }) {
@@ -46,13 +55,27 @@ export function RestoreDialog({ id, label }: { id: string; label: string }) {
             Tu contraseña
             <input name="password" type="password" required autoComplete="current-password" className={dialogField} />
           </label>
-          {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
-          {pending && <p role="status" className="text-sm text-muted-foreground">Respaldando el estado actual y restaurando… puede tardar unos minutos. No cierres esta ventana.</p>}
+          {error && (
+            <p role="alert" className="text-sm font-semibold text-destructive">
+              {error}
+            </p>
+          )}
+          {pending && (
+            <p role="status" className="text-sm text-muted-foreground">
+              Respaldando el estado actual y restaurando… puede tardar unos minutos. No cierres esta ventana.
+            </p>
+          )}
           <DialogFooter className="gap-2">
             <DialogClose asChild>
-              <button type="button" disabled={pending} className="h-11 rounded-xl border bg-card px-4 text-sm font-bold">Cancelar</button>
+              <button type="button" disabled={pending} className="h-11 rounded-xl border bg-card px-4 text-sm font-bold">
+                Cancelar
+              </button>
             </DialogClose>
-            <button type="submit" disabled={pending} className="inline-flex h-11 items-center gap-2 rounded-xl bg-destructive px-4 text-sm font-bold text-white disabled:opacity-60">
+            <button
+              type="submit"
+              disabled={pending}
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-destructive px-4 text-sm font-bold text-white disabled:opacity-60"
+            >
               {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
               Restaurar
             </button>

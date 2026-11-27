@@ -35,10 +35,16 @@ export default async function UsersPage({ searchParams }: PageProps<"/usuarios">
             <Link href={`/usuarios/${u.id}`} className="grid gap-0.5 p-3.5 hover:bg-muted/40 sm:grid-cols-[1fr_auto] sm:items-center">
               <span className="min-w-0">
                 <b className="block truncate">{u.name}</b>
-                <span className="block truncate text-xs text-muted-foreground">{u.email} · registro {formatDate(u.createdAt)}</span>
-                <span className="block truncate text-xs text-ink-2">{u.memberships.map((m) => `${m.tenant.name} (${m.role})`).join(", ") || "Sin negocio"}</span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {u.email} · registro {formatDate(u.createdAt)}
+                </span>
+                <span className="block truncate text-xs text-ink-2">
+                  {u.memberships.map((m) => `${m.tenant.name} (${m.role})`).join(", ") || "Sin negocio"}
+                </span>
               </span>
-              <span className={u.status === "SUSPENDED" ? "text-xs font-bold text-destructive" : "text-xs font-bold text-success-foreground"}>{u.status === "SUSPENDED" ? "Suspendido" : "Activo"}</span>
+              <span className={u.status === "SUSPENDED" ? "text-xs font-bold text-destructive" : "text-xs font-bold text-success-foreground"}>
+                {u.status === "SUSPENDED" ? "Suspendido" : "Activo"}
+              </span>
             </Link>
           </li>
         ))}

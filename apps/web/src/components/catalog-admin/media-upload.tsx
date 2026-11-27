@@ -57,19 +57,34 @@ export function MediaUpload({ kind, label, hint, url }: MediaUploadProps) {
           </span>
         )}
       </div>
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
+      />
       <div className="flex gap-2">
         <button type="button" onClick={() => input.current?.click()} disabled={pending} className="h-10 rounded-xl border bg-card px-3 text-sm font-bold">
           {url ? "Cambiar" : "Subir imagen"}
         </button>
         {url && (
-          <button type="button" onClick={remove} disabled={pending} className="inline-flex h-10 items-center gap-1 rounded-xl px-3 text-sm font-semibold text-destructive">
+          <button
+            type="button"
+            onClick={remove}
+            disabled={pending}
+            className="inline-flex h-10 items-center gap-1 rounded-xl px-3 text-sm font-semibold text-destructive"
+          >
             <Trash2 className="size-4" aria-hidden="true" /> Quitar
           </button>
         )}
       </div>
       <p className="text-xs text-muted-foreground">{hint}</p>
-      {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm font-semibold text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -37,7 +37,9 @@ export function LowStockPanel({ lowStock, threshold, includeUnique }: LowStockPa
                     {p.unique ? " · prenda única" : ""}
                   </span>
                 </span>
-                <span className="rounded-full bg-amber/15 px-2 py-0.5 text-xs font-bold whitespace-nowrap text-[#7a4f00]">{plural(p.stock, "unidad", "unidades")}</span>
+                <span className="rounded-full bg-amber/15 px-2 py-0.5 text-xs font-bold whitespace-nowrap text-[#7a4f00]">
+                  {plural(p.stock, "unidad", "unidades")}
+                </span>
               </Link>
             </li>
           ))}

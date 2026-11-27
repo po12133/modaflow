@@ -6,7 +6,14 @@ import type { InventoryResponse } from "@/types";
 
 export function InventoryKpis({ summary, active }: { summary: InventoryResponse["summary"]; active: string | undefined }) {
   const kpis = [
-    { label: "Unidades en tienda", value: summary.units, sub: `${summary.products} productos`, icon: Package, tone: "bg-secondary text-primary", filter: undefined },
+    {
+      label: "Unidades en tienda",
+      value: summary.units,
+      sub: `${summary.products} productos`,
+      icon: Package,
+      tone: "bg-secondary text-primary",
+      filter: undefined,
+    },
     { label: "Stock bajo", value: summary.lowStock, sub: "Ver productos", icon: TriangleAlert, tone: "bg-amber/15 text-[#a2620a]", filter: "low_stock" },
     { label: "Agotados", value: summary.outOfStock, sub: "Ver productos", icon: CircleX, tone: "bg-destructive/10 text-destructive", filter: "out_of_stock" },
   ];

@@ -6,7 +6,10 @@ import { toQuery } from "@modaflow/ui/lib/query";
 export function ExportButtons({ query, advanced }: { query: Record<string, string | undefined>; advanced: boolean }) {
   if (!advanced) {
     return (
-      <Link href="/dashboard/suscripcion" className="inline-flex h-10 items-center gap-1.5 rounded-xl border bg-card px-3 text-sm font-semibold text-muted-foreground">
+      <Link
+        href="/dashboard/suscripcion"
+        className="inline-flex h-10 items-center gap-1.5 rounded-xl border bg-card px-3 text-sm font-semibold text-muted-foreground"
+      >
         <Lock className="size-4" aria-hidden="true" /> Exportar · plan {REQUIRED_PLAN}
       </Link>
     );

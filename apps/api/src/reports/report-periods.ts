@@ -13,12 +13,7 @@ export class PeriodError extends Error {
   }
 }
 
-export function resolvePeriod(
-  key: ReportPeriod | undefined,
-  tz: string,
-  now: Date,
-  custom?: { from?: string; to?: string },
-): ResolvedPeriod {
+export function resolvePeriod(key: ReportPeriod | undefined, tz: string, now: Date, custom?: { from?: string; to?: string }): ResolvedPeriod {
   const period: ReportPeriod = key ?? 'this_month';
   const today = localDateOf(now, tz);
   let span: Span;

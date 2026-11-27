@@ -26,7 +26,10 @@ export function ExpenseRenewals({ data }: { data: ExpenseReminders }) {
         {data.renewals.map((e) => (
           <li key={e.id} className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-3 py-2">
             <div className="grid min-w-0 flex-1 gap-0.5">
-              <span className="font-semibold">{e.concept}{e.provider ? ` · ${e.provider}` : ""}</span>
+              <span className="font-semibold">
+                {e.concept}
+                {e.provider ? ` · ${e.provider}` : ""}
+              </span>
               <span className={cn("text-xs font-bold", tone(e))}>
                 {dueText(e.daysLeft)} ({e.serviceTo}) · último pago {formatMoney(e.amountBob ?? 0)}
               </span>
@@ -53,11 +56,17 @@ export function PendingBills({ data }: { data: ExpenseReminders }) {
         {data.bills.map((e) => (
           <li key={e.id} className="flex flex-wrap items-center gap-3 rounded-xl border px-3 py-2">
             <div className="grid min-w-0 flex-1 gap-0.5">
-              <span className="font-semibold">{e.concept}{e.provider ? ` · ${e.provider}` : ""}</span>
-              <span className="text-xs text-muted-foreground">
-                Uso desde {e.serviceFrom} · {estimate(e)}{e.repeatMonths ? ` · ${repeatLabel(e.repeatMonths).toLowerCase()}` : ""}
+              <span className="font-semibold">
+                {e.concept}
+                {e.provider ? ` · ${e.provider}` : ""}
               </span>
-              <span className={cn("text-xs font-bold", tone(e))}>{dueText(e.daysLeft)} ({e.dueOn})</span>
+              <span className="text-xs text-muted-foreground">
+                Uso desde {e.serviceFrom} · {estimate(e)}
+                {e.repeatMonths ? ` · ${repeatLabel(e.repeatMonths).toLowerCase()}` : ""}
+              </span>
+              <span className={cn("text-xs font-bold", tone(e))}>
+                {dueText(e.daysLeft)} ({e.dueOn})
+              </span>
             </div>
             <PayBillDialog expense={e} />
             <ExpenseDialog expense={e} />

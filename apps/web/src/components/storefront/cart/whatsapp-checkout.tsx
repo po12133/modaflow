@@ -37,7 +37,12 @@ export function WhatsappCheckout() {
             {error}
           </p>
         )}
-        <button type="button" onClick={prepare} disabled={pending || lines.length === 0} className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#1fa855] font-bold text-white disabled:opacity-50">
+        <button
+          type="button"
+          onClick={prepare}
+          disabled={pending || lines.length === 0}
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#1fa855] font-bold text-white disabled:opacity-50"
+        >
           {pending ? <LoaderCircle className="size-5 animate-spin" aria-hidden="true" /> : <WhatsAppIcon />} Pedir por WhatsApp
         </button>
         <p className="text-center text-xs text-muted-foreground">No necesitas registrarte. Revisarás el mensaje antes de enviarlo.</p>
@@ -67,7 +72,15 @@ export function WhatsappCheckout() {
       {opened && (
         <div role="status" className="grid gap-2 rounded-xl bg-muted/60 p-3 text-sm">
           <p>Envía el mensaje en WhatsApp. La tienda confirmará disponibilidad y forma de pago; tu pedido no está reservado hasta que respondan.</p>
-          <button type="button" onClick={() => { clear(); setResult(null); setOpened(false); }} className="h-10 rounded-xl border bg-white font-bold">
+          <button
+            type="button"
+            onClick={() => {
+              clear();
+              setResult(null);
+              setOpened(false);
+            }}
+            className="h-10 rounded-xl border bg-white font-bold"
+          >
             Vaciar carrito
           </button>
         </div>

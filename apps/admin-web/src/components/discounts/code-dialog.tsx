@@ -54,7 +54,9 @@ export function CodeDialog({ plans, today }: { plans: AdminPlan[]; today: string
             <input name="endsOn" type="date" min={today} className={dialogField} />
           </Field>
         </div>
-        <p className="text-xs text-muted-foreground">Las fechas limitan cuándo se puede canjear. Quien ya lo canjeó conserva sus pagos con descuento aunque el código venza o lo desactives.</p>
+        <p className="text-xs text-muted-foreground">
+          Las fechas limitan cuándo se puede canjear. Quien ya lo canjeó conserva sus pagos con descuento aunque el código venza o lo desactives.
+        </p>
       </div>
     </ActionDialog>
   );

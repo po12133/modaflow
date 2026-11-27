@@ -67,7 +67,14 @@ describe('Integrations editable from the admin panel (e2e)', () => {
   });
 
   afterAll(async () => {
-    await prisma.integrationSettings.update({ where: { id: 1 }, data: Object.fromEntries(Object.keys(await prisma.integrationSettings.findUniqueOrThrow({ where: { id: 1 } })).filter((k) => !['id', 'updatedAt', 'updatedById'].includes(k)).map((k) => [k, null])) });
+    await prisma.integrationSettings.update({
+      where: { id: 1 },
+      data: Object.fromEntries(
+        Object.keys(await prisma.integrationSettings.findUniqueOrThrow({ where: { id: 1 } }))
+          .filter((k) => !['id', 'updatedAt', 'updatedById'].includes(k))
+          .map((k) => [k, null]),
+      ),
+    });
     await prisma.$disconnect();
     await adminApp.close();
     await shopApp.close();
@@ -76,14 +83,29 @@ describe('Integrations editable from the admin panel (e2e)', () => {
   it('saves secrets encrypted, never returns them and requires the current password', async () => {
     const boss = await staff('integra', 'SUPERADMIN');
     const before = (await boss.get('/admin/integrations').expect(200)).body;
-    expect(before).toMatchObject({ encryptionReady: true, ai: { active: false }, storage: { active: true, fields: { s3Bucket: { source: 'env', envValue: 'modaflow-test' } } } });
+    expect(before).toMatchObject({
+      encryptionReady: true,
+      ai: { active: false },
+      storage: { active: true, fields: { s3Bucket: { source: 'env', envValue: 'modaflow-test' } } },
+    });
 
-    expect((await boss.patch('/admin/integrations/ai').send({ currentPassword: 'incorrecta', anthropicApiKey: FAKE_AI_KEY }).expect(400)).body.code).toBe('INVALID_PASSWORD');
+    expect((await boss.patch('/admin/integrations/ai').send({ currentPassword: 'incorrecta', anthropicApiKey: FAKE_AI_KEY }).expect(400)).body.code).toBe(
+      'INVALID_PASSWORD',
+    );
     const bad = await boss.patch('/admin/integrations/ai').send({ currentPassword: PASSWORD, anthropicModel: 'alguien@gmail.com' }).expect(400);
     expect(JSON.stringify(bad.body)).toContain('Elige uno de los modelos de la lista.');
-    const saved = (await boss.patch('/admin/integrations/ai').send({ currentPassword: PASSWORD, anthropicApiKey: FAKE_AI_KEY, anthropicModel: 'claude-sonnet-5-5' }).expect(200)).body;
+    const saved = (
+      await boss
+        .patch('/admin/integrations/ai')
+        .send({ currentPassword: PASSWORD, anthropicApiKey: FAKE_AI_KEY, anthropicModel: 'claude-sonnet-5-5' })
+        .expect(200)
+    ).body;
     expect(saved.ai.fields.anthropicModel.optionGroups.anthropic.map((o: { value: string }) => o.value)).toContain('claude-opus-5-5');
-    expect(saved.ai).toMatchObject({ active: true, fields: { anthropicModel: { value: 'claude-sonnet-5-5', source: 'panel' } }, secrets: { anthropicApiKey: { configured: true, source: 'panel', hint: 'cdef', unreadable: false } } });
+    expect(saved.ai).toMatchObject({
+      active: true,
+      fields: { anthropicModel: { value: 'claude-sonnet-5-5', source: 'panel' } },
+      secrets: { anthropicApiKey: { configured: true, source: 'panel', hint: 'cdef', unreadable: false } },
+    });
     expect(JSON.stringify(saved)).not.toContain(FAKE_AI_KEY);
 
     const row = await prisma.integrationSettings.findUniqueOrThrow({ where: { id: 1 } });
@@ -95,9 +117,15 @@ describe('Integrations editable from the admin panel (e2e)', () => {
 
     await shopApp.get(IntegrationConfigService).refresh();
     const owner = agent(shopApp);
-    await owner.post('/auth/register').send({ name: 'Dueña Integra', email: `duena.${run}@e2e.test`, password: 'Moda2026segura' }).expect(201);
+    await owner
+      .post('/auth/register')
+      .send({ name: 'Dueña Integra', email: `duena.${run}@e2e.test`, password: 'Moda2026segura' })
+      .expect(201);
     await verifyPending();
-    await owner.post('/onboarding').send({ name: `Tienda Integra ${run}`, whatsapp: `6${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, city: 'Sucre', primaryColor: '#6C4CF5' }).expect(201);
+    await owner
+      .post('/onboarding')
+      .send({ name: `Tienda Integra ${run}`, whatsapp: `6${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, city: 'Sucre', primaryColor: '#6C4CF5' })
+      .expect(201);
     expect((await owner.get('/ai/usage').expect(200)).body).toMatchObject({ aiConfigured: true, storageConfigured: true });
 
     await boss.post('/admin/integrations/ai/reset').send({ currentPassword: PASSWORD }).expect(200);
@@ -109,11 +137,20 @@ describe('Integrations editable from the admin panel (e2e)', () => {
     const boss = await staff('prueba', 'SUPERADMIN');
     const ok = (await boss.post('/admin/integrations/storage/test').send({ currentPassword: PASSWORD }).expect(200)).body;
     expect(ok).toMatchObject({ ok: true });
-    const bad = (await boss.post('/admin/integrations/storage/test').send({ currentPassword: PASSWORD, s3SecretAccessKey: 'clave-incorrecta-123' }).expect(200)).body;
+    const bad = (await boss.post('/admin/integrations/storage/test').send({ currentPassword: PASSWORD, s3SecretAccessKey: 'clave-incorrecta-123' }).expect(200))
+      .body;
     expect(bad.ok).toBe(false);
     expect(JSON.stringify(bad)).not.toContain('clave-incorrecta');
-    expect((await boss.post('/admin/integrations/ai/test').send({ currentPassword: PASSWORD }).expect(200)).body).toMatchObject({ ok: false, message: 'Falta la llave del proveedor de IA elegido.' });
-    const smtp = (await boss.post('/admin/integrations/email/test').send({ currentPassword: PASSWORD, smtpHost: '127.0.0.1', smtpPort: 1, smtpFromEmail: 'no-reply@modaflow.test' }).expect(200)).body;
+    expect((await boss.post('/admin/integrations/ai/test').send({ currentPassword: PASSWORD }).expect(200)).body).toMatchObject({
+      ok: false,
+      message: 'Falta la llave del proveedor de IA elegido.',
+    });
+    const smtp = (
+      await boss
+        .post('/admin/integrations/email/test')
+        .send({ currentPassword: PASSWORD, smtpHost: '127.0.0.1', smtpPort: 1, smtpFromEmail: 'no-reply@modaflow.test' })
+        .expect(200)
+    ).body;
     expect(smtp).toMatchObject({ ok: false });
     expect((await prisma.integrationSettings.findUniqueOrThrow({ where: { id: 1 } })).smtpHost).toBeNull();
   });
@@ -160,7 +197,9 @@ describe('Integrations editable from the admin panel (e2e)', () => {
   it('support can only read; an undecryptable secret is reported and disables the section', async () => {
     const support = await staff('lectura', 'SUPPORT');
     await support.get('/admin/integrations').expect(200);
-    expect((await support.patch('/admin/integrations/storage').send({ currentPassword: PASSWORD, s3Bucket: 'otro-bucket' }).expect(403)).body.code).toBe('FORBIDDEN_STAFF_ROLE');
+    expect((await support.patch('/admin/integrations/storage').send({ currentPassword: PASSWORD, s3Bucket: 'otro-bucket' }).expect(403)).body.code).toBe(
+      'FORBIDDEN_STAFF_ROLE',
+    );
     await support.post('/admin/integrations/storage/test').send({ currentPassword: PASSWORD }).expect(403);
 
     await prisma.integrationSettings.update({ where: { id: 1 }, data: { anthropicApiKeyEnc: encryptSecret('sk-ant-otra-clave-1234567890', 'd'.repeat(64)) } });

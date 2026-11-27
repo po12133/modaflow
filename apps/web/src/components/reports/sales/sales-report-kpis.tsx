@@ -10,7 +10,11 @@ export function SalesReportKpis({ kpis }: { kpis: Kpis }) {
         <KpiCard label="Ventas" value={String(kpis.sales)} />
         <KpiCard label="Prendas vendidas" value={String(kpis.units)} />
         <KpiCard label="Ticket promedio" value={formatMoney(kpis.averageTicket)} />
-        <KpiCard label="Descuentos" value={formatMoney(kpis.discounts)} hint={`Por prenda ${formatMoney(kpis.itemsDiscount)} · general ${formatMoney(kpis.generalDiscount)}`} />
+        <KpiCard
+          label="Descuentos"
+          value={formatMoney(kpis.discounts)}
+          hint={`Por prenda ${formatMoney(kpis.itemsDiscount)} · general ${formatMoney(kpis.generalDiscount)}`}
+        />
       </section>
       <p className="-mt-2 text-xs text-muted-foreground">Los totales no incluyen ventas anuladas ({kpis.canceled.sales}).</p>
     </>

@@ -67,7 +67,8 @@ export function CartProvider({ slug, children }: { slug: string; children: React
       ...totals,
       add,
       setQuantity: (sku, quantity) => setLines((c) => c.map((l) => (l.sku === sku ? { ...l, quantity: clampQuantity(quantity, l.max) } : l))),
-      setMax: (sku, max) => setLines((c) => c.flatMap((l) => (l.sku !== sku ? [l] : max <= 0 ? [] : [{ ...l, max, quantity: clampQuantity(l.quantity, max) }]))),
+      setMax: (sku, max) =>
+        setLines((c) => c.flatMap((l) => (l.sku !== sku ? [l] : max <= 0 ? [] : [{ ...l, max, quantity: clampQuantity(l.quantity, max) }]))),
       remove: (sku) => setLines((c) => c.filter((l) => l.sku !== sku)),
       clear: () => setLines([]),
     };

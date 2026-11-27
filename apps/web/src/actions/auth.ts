@@ -5,13 +5,7 @@ import { apiFailure, zodFailure } from "@modaflow/ui/lib/action-errors";
 import { api, apiRequest, clearSessionCookie, persistSessionFromResponse } from "@/lib/api";
 import { homeFor } from "@/lib/dal";
 import type { FormState, Me } from "@/types";
-import {
-  forgotPasswordSchema,
-  formValues,
-  loginSchema,
-  registerSchema,
-  resetPasswordSchema,
-} from "@/lib/validation";
+import { forgotPasswordSchema, formValues, loginSchema, registerSchema, resetPasswordSchema } from "@/lib/validation";
 
 const SECRET_FIELDS = ["password", "confirmPassword", "token"];
 

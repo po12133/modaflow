@@ -8,7 +8,10 @@ export function setupSwagger(app: NestExpressApplication, doc: { title: string; 
   const config = app.get<ConfigService<EnvironmentVariables, true>>(ConfigService);
   if (!config.get('SWAGGER_ENABLED', { infer: true })) return;
   const path = config.get('SWAGGER_PATH', { infer: true });
-  const document = SwaggerModule.createDocument(app, new DocumentBuilder().setTitle(doc.title).setDescription(doc.description).setVersion('0.3.0').addCookieAuth(doc.cookie).build());
+  const document = SwaggerModule.createDocument(
+    app,
+    new DocumentBuilder().setTitle(doc.title).setDescription(doc.description).setVersion('0.3.0').addCookieAuth(doc.cookie).build(),
+  );
   SwaggerModule.setup(path, app, document);
   new Logger('Bootstrap').log(`Swagger UI available at /${path}`);
 }

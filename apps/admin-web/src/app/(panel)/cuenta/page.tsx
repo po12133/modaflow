@@ -16,7 +16,9 @@ export default async function AccountPage() {
       <section className="grid gap-1 rounded-2xl border bg-card p-4 text-sm shadow-sm">
         <b className="text-base">{me.name}</b>
         <span>{me.email}</span>
-        <span className="text-muted-foreground">{STAFF_ROLE_LABELS[me.role]} · último ingreso {me.lastLoginAt ? formatDateTime(me.lastLoginAt) : "—"}</span>
+        <span className="text-muted-foreground">
+          {STAFF_ROLE_LABELS[me.role]} · último ingreso {me.lastLoginAt ? formatDateTime(me.lastLoginAt) : "—"}
+        </span>
       </section>
       <section className="rounded-2xl border bg-card p-4 shadow-sm">
         <h2 className="mb-3 font-extrabold">Cambiar contraseña</h2>

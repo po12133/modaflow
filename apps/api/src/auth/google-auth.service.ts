@@ -12,8 +12,7 @@ import { USER_SELECT, userView } from './user-view.js';
 
 export const GOOGLE_CALLBACK_PATH = '/auth/google/callback';
 
-const failed = (message = 'No pudimos iniciar sesión con Google. Intenta de nuevo.') =>
-  new AppError(HttpStatus.BAD_REQUEST, 'GOOGLE_AUTH_FAILED', message);
+const failed = (message = 'No pudimos iniciar sesión con Google. Intenta de nuevo.') => new AppError(HttpStatus.BAD_REQUEST, 'GOOGLE_AUTH_FAILED', message);
 
 @Injectable()
 export class GoogleAuthService {

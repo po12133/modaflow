@@ -12,7 +12,10 @@ export function StoreLogo({ store, className = "size-11" }: { store: PublicStore
     return <img src={store.logoUrl} alt={`Logo de ${store.name}`} className={`${className} shrink-0 rounded-full border bg-white object-cover`} />;
   }
   return (
-    <span className={`${className} grid shrink-0 place-items-center rounded-full bg-[var(--brand)] text-sm font-extrabold text-[var(--brand-ink)]`} aria-hidden="true">
+    <span
+      className={`${className} grid shrink-0 place-items-center rounded-full bg-[var(--brand)] text-sm font-extrabold text-[var(--brand-ink)]`}
+      aria-hidden="true"
+    >
       {initials(store.name)}
     </span>
   );

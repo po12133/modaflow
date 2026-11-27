@@ -19,7 +19,8 @@ function amountText(e: Expense) {
 }
 
 export function ExpenseList({ items }: { items: Expense[] }) {
-  if (items.length === 0) return <p className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground shadow-sm">No hay gastos registrados en este periodo.</p>;
+  if (items.length === 0)
+    return <p className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground shadow-sm">No hay gastos registrados en este periodo.</p>;
   return (
     <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
       {items.map((e) => (
@@ -27,7 +28,8 @@ export function ExpenseList({ items }: { items: Expense[] }) {
           <div className="grid min-w-0 flex-1 gap-0.5">
             <span className="font-semibold">{e.concept}</span>
             <span className="text-xs text-muted-foreground">
-              {e.spentOn} · {EXPENSE_CATEGORIES[e.category]}{e.provider ? ` · ${e.provider}` : ""} · por {e.createdBy}
+              {e.spentOn} · {EXPENSE_CATEGORIES[e.category]}
+              {e.provider ? ` · ${e.provider}` : ""} · por {e.createdBy}
             </span>
             {scheduleText(e) && <span className="text-xs font-semibold text-ink-2">{scheduleText(e)}</span>}
             {e.note && <span className="text-xs text-ink-2">{e.note}</span>}
@@ -37,7 +39,13 @@ export function ExpenseList({ items }: { items: Expense[] }) {
             {amountText(e) && <span className="text-xs text-muted-foreground">{amountText(e)}</span>}
           </div>
           {e.hasReceipt && (
-            <a href={`/api/expenses/${e.id}/receipt`} target="_blank" rel="noopener noreferrer" className="grid size-10 place-items-center rounded-xl border text-primary" aria-label={`Ver comprobante de ${e.concept}`}>
+            <a
+              href={`/api/expenses/${e.id}/receipt`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="grid size-10 place-items-center rounded-xl border text-primary"
+              aria-label={`Ver comprobante de ${e.concept}`}
+            >
               <FileText className="size-4" aria-hidden="true" />
             </a>
           )}

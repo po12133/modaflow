@@ -1,14 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import {
-  ApiConflictResponse,
-  ApiForbiddenResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiProperty,
-  ApiServiceUnavailableResponse,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiConflictResponse, ApiForbiddenResponse, ApiOkResponse, ApiOperation, ApiProperty, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsUUID, Matches } from 'class-validator';
 import { CurrentAuth } from '../auth/decorators.js';
 import type { AuthContext, TenantContext } from '../common/request-context.js';
@@ -40,8 +32,7 @@ export class AiController {
   @RequireActiveSubscription()
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
-    summary:
-      'Analizar fotos de una prenda con Claude (1 crédito por análisis; no se cobra si falla). Devuelve sugerencias editables, nunca precios.',
+    summary: 'Analizar fotos de una prenda con Claude (1 crédito por análisis; no se cobra si falla). Devuelve sugerencias editables, nunca precios.',
   })
   @ApiOkResponse({ description: '{ id, status, suggestion, creditsCharged, usage }' })
   @ApiForbiddenResponse({ description: 'PLAN_LIMIT_REACHED o SUBSCRIPTION_INACTIVE' })

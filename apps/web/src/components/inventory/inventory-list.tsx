@@ -24,7 +24,14 @@ function VariantChip({ item, variant: v, canOperate, canAdjust }: { item: Invent
       defaultVariantId={v.id}
       canAdjust={canAdjust}
       trigger={
-        <button type="button" className={cn("rounded-lg border px-2.5 py-1.5 text-sm font-semibold", v.stock === 0 ? "border-destructive/30 bg-destructive/5 text-destructive" : "bg-muted/60")} aria-label={`${variantLabel(v)}: ${v.stock} en stock. Registrar movimiento`}>
+        <button
+          type="button"
+          className={cn(
+            "rounded-lg border px-2.5 py-1.5 text-sm font-semibold",
+            v.stock === 0 ? "border-destructive/30 bg-destructive/5 text-destructive" : "bg-muted/60",
+          )}
+          aria-label={`${variantLabel(v)}: ${v.stock} en stock. Registrar movimiento`}
+        >
           {content}
         </button>
       }
@@ -33,7 +40,8 @@ function VariantChip({ item, variant: v, canOperate, canAdjust }: { item: Invent
 }
 
 export function InventoryList({ items, canOperate, canAdjust }: Props) {
-  if (items.length === 0) return <p className="rounded-2xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">No hay productos para mostrar.</p>;
+  if (items.length === 0)
+    return <p className="rounded-2xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">No hay productos para mostrar.</p>;
   return (
     <ul className="grid gap-3">
       {items.map((p) => (

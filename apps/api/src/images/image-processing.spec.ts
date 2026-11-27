@@ -2,7 +2,9 @@ import sharp from 'sharp';
 import { processProductImage, storageKeyFor } from './image-processing.js';
 
 const make = (format: 'jpeg' | 'png' | 'webp' | 'gif', width = 2400, height = 3200) =>
-  sharp({ create: { width, height, channels: 3, background: '#aa3344' } })[format]().toBuffer();
+  sharp({ create: { width, height, channels: 3, background: '#aa3344' } })
+    [format]()
+    .toBuffer();
 
 describe('processProductImage', () => {
   it('converts JPEG/PNG/WebP to WebP within 1600px (main) and 480px (thumb)', async () => {

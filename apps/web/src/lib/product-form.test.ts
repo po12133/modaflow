@@ -19,7 +19,19 @@ const suggestion = (patch: Partial<GarmentSuggestion> = {}): GarmentSuggestion =
   ...patch,
 });
 
-const usage = (patch: Partial<AiUsage>): AiUsage => ({ available: true, aiConfigured: true, storageConfigured: true, isOperational: true, limit: 10, used: 0, remaining: 10, period: "MONTHLY", periodStart: "", periodEnd: "", ...patch });
+const usage = (patch: Partial<AiUsage>): AiUsage => ({
+  available: true,
+  aiConfigured: true,
+  storageConfigured: true,
+  isOperational: true,
+  limit: 10,
+  used: 0,
+  remaining: 10,
+  period: "MONTHLY",
+  periodStart: "",
+  periodEnd: "",
+  ...patch,
+});
 
 describe("product form rules", () => {
   it("fills empty fields from an AI suggestion without losing tags", () => {

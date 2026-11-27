@@ -74,7 +74,6 @@ export interface ProductDetail {
   updatedAt: string;
 }
 
-
 export interface InventoryItem {
   id: string;
   sku: string;

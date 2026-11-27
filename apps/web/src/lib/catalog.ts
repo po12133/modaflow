@@ -67,6 +67,11 @@ export function typedStoreSlug(raw: string): string | null {
   } catch {
     return null;
   }
-  const typed = value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+  const typed = value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, "-");
   return typed !== value && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(typed) ? typed : null;
 }

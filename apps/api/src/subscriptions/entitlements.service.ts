@@ -114,12 +114,7 @@ export class EntitlementsService {
   async assertFeature(tenantId: string, feature: FeatureKey): Promise<Entitlements> {
     const ent = await this.assertOperational(tenantId);
     if (!ent.features[feature]) {
-      throw new AppError(
-        HttpStatus.FORBIDDEN,
-        'FEATURE_NOT_IN_PLAN',
-        `${FEATURE_LABELS[feature]} no está incluido en tu plan ${ent.plan.name}.`,
-        { feature },
-      );
+      throw new AppError(HttpStatus.FORBIDDEN, 'FEATURE_NOT_IN_PLAN', `${FEATURE_LABELS[feature]} no está incluido en tu plan ${ent.plan.name}.`, { feature });
     }
     return ent;
   }
@@ -128,12 +123,11 @@ export class EntitlementsService {
     const ent = await this.assertOperational(tenantId);
     const { limit, used } = ent.limits[key];
     if (!fitsWithinLimit(limit, used, increment)) {
-      throw new AppError(
-        HttpStatus.FORBIDDEN,
-        'PLAN_LIMIT_REACHED',
-        `Alcanzaste el límite de ${limit} ${LIMIT_LABELS[key]} de tu plan ${ent.plan.name}.`,
-        { limit: key, max: limit, used },
-      );
+      throw new AppError(HttpStatus.FORBIDDEN, 'PLAN_LIMIT_REACHED', `Alcanzaste el límite de ${limit} ${LIMIT_LABELS[key]} de tu plan ${ent.plan.name}.`, {
+        limit: key,
+        max: limit,
+        used,
+      });
     }
     return ent;
   }

@@ -8,7 +8,18 @@ import { AuditService } from '../audit/audit.service.js';
 import type { InviteStaffDto, UpdateStaffDto } from './dto.js';
 import { issueSetupLink } from './setup-links.js';
 
-const STAFF_SELECT = { id: true, name: true, email: true, role: true, status: true, passwordHash: true, lastLoginAt: true, lockedUntil: true, createdAt: true, _count: { select: { sessions: true } } } as const;
+const STAFF_SELECT = {
+  id: true,
+  name: true,
+  email: true,
+  role: true,
+  status: true,
+  passwordHash: true,
+  lastLoginAt: true,
+  lockedUntil: true,
+  createdAt: true,
+  _count: { select: { sessions: true } },
+} as const;
 
 type Row = Prisma.StaffGetPayload<{ select: typeof STAFF_SELECT }>;
 
@@ -38,12 +49,17 @@ export class AdminStaffService {
       return await this.prisma.$transaction(async (tx) => {
         const staff = await tx.staff.create({ data: { name: dto.name, email: dto.email, role: dto.role }, select: STAFF_SELECT });
         const link = await issueSetupLink(tx, staff.id, this.adminWebUrl);
-        await this.audit.record({ actorId, action: 'STAFF_INVITED', entityType: 'Staff', entityId: staff.id, after: { email: dto.email, role: dto.role }, ip }, tx);
+        await this.audit.record(
+          { actorId, action: 'STAFF_INVITED', entityType: 'Staff', entityId: staff.id, after: { email: dto.email, role: dto.role }, ip },
+          tx,
+        );
         return { staff: view(staff), setupUrl: link.url, expiresAt: link.expiresAt };
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new AppError(HttpStatus.CONFLICT, 'EMAIL_TAKEN', 'Ese correo ya pertenece al equipo.', { errors: { email: ['Ese correo ya pertenece al equipo.'] } });
+        throw new AppError(HttpStatus.CONFLICT, 'EMAIL_TAKEN', 'Ese correo ya pertenece al equipo.', {
+          errors: { email: ['Ese correo ya pertenece al equipo.'] },
+        });
       }
       throw error;
     }

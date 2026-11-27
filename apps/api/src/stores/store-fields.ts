@@ -31,8 +31,7 @@ export const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
 export const PLATFORM_PRIMARY_COLOR = '#5B3DF5';
 
-export const UppercaseHex = () =>
-  Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toUpperCase() : value));
+export const UppercaseHex = () => Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toUpperCase() : value));
 
 /** URL-friendly slug from a store name: "Mio Shop Ñandú" => "mio-shop-nandu". */
 export function slugify(name: string): string {

@@ -23,7 +23,9 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/gastos"
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight">Gastos y ganancia</h1>
-          <p className="text-sm font-semibold text-ink-2">{data.period.label} · {data.period.from} a {data.period.to}</p>
+          <p className="text-sm font-semibold text-ink-2">
+            {data.period.label} · {data.period.from} a {data.period.to}
+          </p>
         </div>
         <ExpenseDialog />
       </header>
@@ -33,7 +35,8 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/gastos"
       <ExpenseSummaryCards s={data.summary} />
       <ExpenseList items={data.items} />
       <p className="text-xs text-muted-foreground">
-        Ingresos: pagos de suscripción aprobados en el periodo (por fecha de aprobación). Gastos: los pagados, por fecha de pago (un prepago cuenta entero el día que se pagó; las facturas pendientes no cuentan hasta pagarse); los pagados en USD se suman en Bs con el tipo de cambio que indicaste.
+        Ingresos: pagos de suscripción aprobados en el periodo (por fecha de aprobación). Gastos: los pagados, por fecha de pago (un prepago cuenta entero el
+        día que se pagó; las facturas pendientes no cuentan hasta pagarse); los pagados en USD se suman en Bs con el tipo de cambio que indicaste.
       </p>
     </div>
   );

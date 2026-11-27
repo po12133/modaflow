@@ -29,20 +29,39 @@ export async function extendTrialAction(id: string, form: FormData): Promise<Res
 }
 
 export async function manualPaymentAction(id: string, form: FormData): Promise<Result> {
-  const v = check(z.object({ id: uuid, reason, method: z.enum(["QR", "TRANSFER"]), planCode: z.string().regex(/^[a-z0-9_-]{2,32}$/).optional(), amountVerified: z.literal("on", { error: "Confirma que verificaste el importe recibido." }) }), {
-    id,
-    reason: text(form, "reason"),
-    method: text(form, "method"),
-    planCode: text(form, "planCode") || undefined,
-    amountVerified: text(form, "amountVerified"),
-  });
+  const v = check(
+    z.object({
+      id: uuid,
+      reason,
+      method: z.enum(["QR", "TRANSFER"]),
+      planCode: z
+        .string()
+        .regex(/^[a-z0-9_-]{2,32}$/)
+        .optional(),
+      amountVerified: z.literal("on", { error: "Confirma que verificaste el importe recibido." }),
+    }),
+    {
+      id,
+      reason: text(form, "reason"),
+      method: text(form, "method"),
+      planCode: text(form, "planCode") || undefined,
+      amountVerified: text(form, "amountVerified"),
+    },
+  );
   if (!v.ok) return v;
   const body = { method: v.data.method, reason: v.data.reason, amountVerified: true, ...(v.data.planCode ? { planCode: v.data.planCode } : {}) };
   return mutate(`/admin/subscriptions/${id}/${v.data.planCode ? "change-plan" : "renew"}`, "POST", body);
 }
 
 export async function approvePaymentAction(id: string, form: FormData): Promise<Result> {
-  const v = check(z.object({ id: uuid, note: z.string().trim().max(500), amountVerified: z.literal("on", { error: "Confirma que el importe llegó a la cuenta de ModaFlow." }) }), { id, note: text(form, "note"), amountVerified: text(form, "amountVerified") });
+  const v = check(
+    z.object({
+      id: uuid,
+      note: z.string().trim().max(500),
+      amountVerified: z.literal("on", { error: "Confirma que el importe llegó a la cuenta de ModaFlow." }),
+    }),
+    { id, note: text(form, "note"), amountVerified: text(form, "amountVerified") },
+  );
   return v.ok ? mutate(`/admin/payments/${id}/approve`, "POST", { amountVerified: true, note: v.data.note || null }) : v;
 }
 
@@ -64,10 +83,34 @@ export async function updateSettingsAction(section: string, form: FormData): Pro
   const opt = (k: string) => (form.has(k) ? text(form, k).trim() || null : undefined);
   const int = (k: string) => (form.has(k) ? Number(text(form, k)) : undefined);
   const bodies: Record<string, Record<string, unknown>> = {
-    general: { platformName: text(form, "platformName").trim(), contactEmail: opt("contactEmail"), supportWhatsapp: opt("supportWhatsapp"), timezone: text(form, "timezone") },
-    subscriptions: { trialDays: int("trialDays"), renewalNoticeDays: int("renewalNoticeDays"), priceNoticeDays: int("priceNoticeDays"), dataRetentionDays: int("dataRetentionDays"), renewalPolicy: opt("renewalPolicy") },
-    payments: { qrEnabled: bool("qrEnabled"), transferEnabled: bool("transferEnabled"), accountHolder: opt("accountHolder"), bankName: opt("bankName"), accountNumber: opt("accountNumber"), accountType: opt("accountType"), paymentInstructions: opt("paymentInstructions") },
-    notifications: { notificationEmails: text(form, "notificationEmails").split(/[\s,;]+/).map((e) => e.trim()).filter(Boolean) },
+    general: {
+      platformName: text(form, "platformName").trim(),
+      contactEmail: opt("contactEmail"),
+      supportWhatsapp: opt("supportWhatsapp"),
+      timezone: text(form, "timezone"),
+    },
+    subscriptions: {
+      trialDays: int("trialDays"),
+      renewalNoticeDays: int("renewalNoticeDays"),
+      priceNoticeDays: int("priceNoticeDays"),
+      dataRetentionDays: int("dataRetentionDays"),
+      renewalPolicy: opt("renewalPolicy"),
+    },
+    payments: {
+      qrEnabled: bool("qrEnabled"),
+      transferEnabled: bool("transferEnabled"),
+      accountHolder: opt("accountHolder"),
+      bankName: opt("bankName"),
+      accountNumber: opt("accountNumber"),
+      accountType: opt("accountType"),
+      paymentInstructions: opt("paymentInstructions"),
+    },
+    notifications: {
+      notificationEmails: text(form, "notificationEmails")
+        .split(/[\s,;]+/)
+        .map((e) => e.trim())
+        .filter(Boolean),
+    },
     referrals: referralBody(form),
   };
   const body = bodies[section];

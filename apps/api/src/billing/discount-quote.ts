@@ -19,7 +19,10 @@ export async function quoteFor(db: Db, tenantId: string, version: QuotedVersion,
   const [scheduled, grants] = await Promise.all([
     version.supersededAt
       ? Promise.resolve([])
-      : db.planDiscount.findMany({ where: { planVersionId: version.id, canceledAt: null, startsOn: { lte: day }, endsOn: { gte: day } }, select: { id: true, kind: true, value: true, label: true } }),
+      : db.planDiscount.findMany({
+          where: { planVersionId: version.id, canceledAt: null, startsOn: { lte: day }, endsOn: { gte: day } },
+          select: { id: true, kind: true, value: true, label: true },
+        }),
     db.tenantDiscount.findMany({
       where: { tenantId, OR: [{ planId: null }, { planId: version.planId }] },
       select: { id: true, source: true, kind: true, value: true, planId: true, paymentsLeft: true, discountCode: { select: { code: true } } },
@@ -29,7 +32,13 @@ export async function quoteFor(db: Db, tenantId: string, version: QuotedVersion,
     ...scheduled.map((d) => ({ source: 'SCHEDULED' as const, kind: d.kind, value: d.value, label: d.label, planDiscountId: d.id })),
     ...grants
       .filter((g) => grantApplies(g, version.planId))
-      .map((g) => ({ source: g.source, kind: g.kind, value: g.value, label: g.discountCode ? codeLabel(g.discountCode.code) : REFERRAL_LABEL, tenantDiscountId: g.id })),
+      .map((g) => ({
+        source: g.source,
+        kind: g.kind,
+        value: g.value,
+        label: g.discountCode ? codeLabel(g.discountCode.code) : REFERRAL_LABEL,
+        tenantDiscountId: g.id,
+      })),
   ];
   return bestQuote(version.priceCents, candidates);
 }

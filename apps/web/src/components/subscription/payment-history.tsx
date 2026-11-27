@@ -8,7 +8,9 @@ export function PaymentHistory({ payments, periods }: { payments: PaymentRequest
   return (
     <section aria-labelledby="payments-title" className="grid gap-4 lg:grid-cols-2">
       <div className="rounded-2xl border bg-card p-4 shadow-sm">
-        <h2 id="payments-title" className="mb-2 font-extrabold">Historial de pagos</h2>
+        <h2 id="payments-title" className="mb-2 font-extrabold">
+          Historial de pagos
+        </h2>
         {payments.length === 0 ? (
           <p className="text-sm text-muted-foreground">Todavía no registraste pagos.</p>
         ) : (
@@ -37,7 +39,9 @@ export function PaymentHistory({ payments, periods }: { payments: PaymentRequest
           {periods.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
               <span>
-                <b className="block">{PERIOD_KIND_LABELS[p.kind]} · {p.plan.name}</b>
+                <b className="block">
+                  {PERIOD_KIND_LABELS[p.kind]} · {p.plan.name}
+                </b>
                 <span className="text-xs text-muted-foreground">
                   {formatDate(p.periodStart)} – {formatDate(p.periodEnd)}
                 </span>

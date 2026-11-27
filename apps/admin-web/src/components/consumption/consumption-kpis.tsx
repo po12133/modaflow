@@ -5,7 +5,12 @@ import type { ConsumptionSummary } from "@/types/consumption";
 export function ConsumptionKpis({ s }: { s: ConsumptionSummary }) {
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      <KpiCard label="Costo estimado de IA" value={formatUsd(s.ai.costUsd)} tone="primary" hint={s.ai.unpricedModels.length ? `Sin precio: ${s.ai.unpricedModels.join(", ")}` : "Precio de lista de Claude"} />
+      <KpiCard
+        label="Costo estimado de IA"
+        value={formatUsd(s.ai.costUsd)}
+        tone="primary"
+        hint={s.ai.unpricedModels.length ? `Sin precio: ${s.ai.unpricedModels.join(", ")}` : "Precio de lista de Claude"}
+      />
       <KpiCard label="Análisis con IA" value={String(s.ai.analyses)} hint={`${s.ai.failed} fallidos (sin cobro al cliente)`} />
       <KpiCard label="Tokens de entrada" value={formatTokens(s.ai.inputTokens)} hint="Fotos e instrucciones" />
       <KpiCard label="Tokens de salida" value={formatTokens(s.ai.outputTokens)} hint="Respuesta de la IA" />

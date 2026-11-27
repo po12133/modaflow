@@ -12,7 +12,17 @@ function state(d: PlanDiscountRow, today: string) {
   return `vigente hasta el ${d.endsOn}`;
 }
 
-export function VersionDiscounts({ discounts, priceCents, today, canEdit }: { discounts: PlanDiscountRow[]; priceCents: number; today: string; canEdit: boolean }) {
+export function VersionDiscounts({
+  discounts,
+  priceCents,
+  today,
+  canEdit,
+}: {
+  discounts: PlanDiscountRow[];
+  priceCents: number;
+  today: string;
+  canEdit: boolean;
+}) {
   if (discounts.length === 0) return null;
   return (
     <ul className="grid gap-1">

@@ -18,7 +18,10 @@ const COLOR_PRESETS = [
 ];
 
 const swatch = (selected: boolean) =>
-  cn("grid size-10 place-items-center rounded-full ring-offset-2 transition-transform active:scale-95", selected ? "ring-2 ring-foreground" : "ring-1 ring-black/10");
+  cn(
+    "grid size-10 place-items-center rounded-full ring-offset-2 transition-transform active:scale-95",
+    selected ? "ring-2 ring-foreground" : "ring-1 ring-black/10",
+  );
 
 function initialColor(value: string | undefined): string {
   const upper = (value ?? "").toUpperCase();
@@ -33,13 +36,31 @@ export function ColorField({ state, defaultValue }: { state: FormState; defaultV
     <Field label="Color principal" name="primaryColor" optional state={state} hint={hint}>
       {(a11y) => (
         <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Color de tu tienda">
-          <button type="button" role="radio" aria-checked={!color} aria-label="Colores de ModaFlow" title="Colores de ModaFlow" onClick={() => setColor("")} className={cn(swatch(!color), "bg-brand-gradient")}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={!color}
+            aria-label="Colores de ModaFlow"
+            title="Colores de ModaFlow"
+            onClick={() => setColor("")}
+            className={cn(swatch(!color), "bg-brand-gradient")}
+          >
             {!color && <Check className="size-4 text-white drop-shadow" aria-hidden="true" />}
           </button>
           {COLOR_PRESETS.map((preset) => {
             const selected = color === preset.value;
             return (
-              <button key={preset.value} type="button" role="radio" aria-checked={selected} aria-label={preset.name} title={preset.name} onClick={() => setColor(preset.value)} className={swatch(selected)} style={{ backgroundColor: preset.value }}>
+              <button
+                key={preset.value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={preset.name}
+                title={preset.name}
+                onClick={() => setColor(preset.value)}
+                className={swatch(selected)}
+                style={{ backgroundColor: preset.value }}
+              >
                 {selected && <Check className="size-4 text-white drop-shadow" aria-hidden="true" />}
               </button>
             );
@@ -47,7 +68,13 @@ export function ColorField({ state, defaultValue }: { state: FormState; defaultV
           <label className="relative grid size-10 cursor-pointer place-items-center overflow-hidden rounded-full ring-1 ring-black/10">
             <span className="sr-only">Elegir otro color</span>
             <span aria-hidden="true" className="absolute inset-0 bg-[conic-gradient(red,yellow,lime,cyan,blue,magenta,red)]" />
-            <input type="color" value={(color || BRAND_COLORS.moradoModa).toLowerCase()} onChange={(e) => setColor(e.target.value.toUpperCase())} className="absolute inset-0 size-full cursor-pointer opacity-0" {...a11y} />
+            <input
+              type="color"
+              value={(color || BRAND_COLORS.moradoModa).toLowerCase()}
+              onChange={(e) => setColor(e.target.value.toUpperCase())}
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+              {...a11y}
+            />
           </label>
           {color && (
             <span className="ml-1 inline-flex items-center gap-2 rounded-lg bg-muted px-2.5 py-1.5 font-mono text-xs font-semibold">

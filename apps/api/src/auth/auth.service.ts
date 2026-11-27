@@ -79,9 +79,7 @@ export class AuthService {
       const lock = attempts >= MAX_FAILED_LOGINS;
       await this.prisma.user.update({
         where: { id: user.id },
-        data: lock
-          ? { failedLoginAttempts: 0, lockedUntil: new Date(now.getTime() + LOCKOUT_MINUTES * 60_000) }
-          : { failedLoginAttempts: attempts },
+        data: lock ? { failedLoginAttempts: 0, lockedUntil: new Date(now.getTime() + LOCKOUT_MINUTES * 60_000) } : { failedLoginAttempts: attempts },
       });
       throw this.invalidCredentials();
     }
@@ -132,11 +130,7 @@ export class AuthService {
   async resetPassword(token: string, newPassword: string): Promise<void> {
     const record = await this.prisma.passwordResetToken.findUnique({ where: { tokenHash: sha256(token) } });
     if (!record || record.usedAt || record.expiresAt <= new Date()) {
-      throw new AppError(
-        HttpStatus.BAD_REQUEST,
-        'INVALID_RESET_TOKEN',
-        'El enlace de recuperación no es válido o ya venció. Solicita uno nuevo.',
-      );
+      throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_RESET_TOKEN', 'El enlace de recuperación no es válido o ya venció. Solicita uno nuevo.');
     }
     const passwordHash = await this.passwords.hash(newPassword);
     await this.prisma.$transaction(async (tx) => {
@@ -146,11 +140,7 @@ export class AuthService {
         data: { usedAt: new Date() },
       });
       if (claimed.count === 0) {
-        throw new AppError(
-          HttpStatus.BAD_REQUEST,
-          'INVALID_RESET_TOKEN',
-          'El enlace de recuperación no es válido o ya venció. Solicita uno nuevo.',
-        );
+        throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_RESET_TOKEN', 'El enlace de recuperación no es válido o ya venció. Solicita uno nuevo.');
       }
       await tx.user.update({
         where: { id: record.userId },

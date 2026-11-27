@@ -34,13 +34,23 @@ export function QrExpiry({ version, expiresOn, disabled }: { version: string | n
       <div className="flex flex-wrap items-end gap-2">
         <label className="grid gap-1 text-xs font-semibold">
           Vence el
-          <input name="expiresOn" type="date" defaultValue={expiresOn ?? ""} disabled={disabled || pending} className="h-10 rounded-xl border border-input bg-card px-3 text-sm" />
+          <input
+            name="expiresOn"
+            type="date"
+            defaultValue={expiresOn ?? ""}
+            disabled={disabled || pending}
+            className="h-10 rounded-xl border border-input bg-card px-3 text-sm"
+          />
         </label>
         <button type="submit" disabled={disabled || pending} className="h-10 rounded-xl border bg-card px-3 text-sm font-bold disabled:opacity-60">
           {pending ? "Guardando…" : "Guardar fecha"}
         </button>
       </div>
-      {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm font-semibold text-destructive">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

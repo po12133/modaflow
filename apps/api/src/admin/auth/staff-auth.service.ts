@@ -28,15 +28,27 @@ export class StaffAuthService {
     const now = new Date();
     if (staff.lockedUntil && staff.lockedUntil > now) {
       const minutes = Math.ceil((staff.lockedUntil.getTime() - now.getTime()) / 60_000);
-      throw new AppError(HttpStatus.TOO_MANY_REQUESTS, 'ACCOUNT_LOCKED', `Demasiados intentos fallidos. Intenta de nuevo en ${minutes} min.`, { retryAfterMinutes: minutes });
+      throw new AppError(HttpStatus.TOO_MANY_REQUESTS, 'ACCOUNT_LOCKED', `Demasiados intentos fallidos. Intenta de nuevo en ${minutes} min.`, {
+        retryAfterMinutes: minutes,
+      });
     }
     if (!(await this.passwords.verify(staff.passwordHash, dto.password))) {
       const lock = staff.failedLoginAttempts + 1 >= MAX_FAILED_LOGINS;
       await this.prisma.staff.update({
         where: { id: staff.id },
-        data: lock ? { failedLoginAttempts: 0, lockedUntil: new Date(now.getTime() + LOCKOUT_MINUTES * 60_000) } : { failedLoginAttempts: staff.failedLoginAttempts + 1 },
+        data: lock
+          ? { failedLoginAttempts: 0, lockedUntil: new Date(now.getTime() + LOCKOUT_MINUTES * 60_000) }
+          : { failedLoginAttempts: staff.failedLoginAttempts + 1 },
       });
-      if (lock) await this.audit.record({ actorId: staff.id, action: 'STAFF_LOCKED', entityType: 'Staff', entityId: staff.id, result: 'FAILURE', ip: meta.ipAddress ?? null });
+      if (lock)
+        await this.audit.record({
+          actorId: staff.id,
+          action: 'STAFF_LOCKED',
+          entityType: 'Staff',
+          entityId: staff.id,
+          result: 'FAILURE',
+          ip: meta.ipAddress ?? null,
+        });
       throw this.invalidCredentials();
     }
     await this.prisma.staff.update({ where: { id: staff.id }, data: { failedLoginAttempts: 0, lockedUntil: null, lastLoginAt: now } });
@@ -67,7 +79,9 @@ export class StaffAuthService {
   async changePassword(staffId: string, sessionId: string, dto: ChangePasswordDto, ip: string | null): Promise<void> {
     const staff = await this.prisma.staff.findUniqueOrThrow({ where: { id: staffId }, select: { passwordHash: true } });
     if (!staff.passwordHash || !(await this.passwords.verify(staff.passwordHash, dto.currentPassword))) {
-      throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_PASSWORD', 'La contraseña actual no es correcta.', { errors: { currentPassword: ['La contraseña actual no es correcta.'] } });
+      throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_PASSWORD', 'La contraseña actual no es correcta.', {
+        errors: { currentPassword: ['La contraseña actual no es correcta.'] },
+      });
     }
     await this.prisma.staff.update({ where: { id: staffId }, data: { passwordHash: await this.passwords.hash(dto.newPassword) } });
     await this.sessions.revokeAll(staffId, sessionId);

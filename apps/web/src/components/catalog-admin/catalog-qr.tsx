@@ -38,14 +38,25 @@ export function CatalogQr({ url, slug }: { url: string; slug: string }) {
   return (
     <figure className="grid justify-items-center gap-3">
       <div className="size-48 rounded-2xl border bg-white p-2" role="img" aria-label={`Código QR que abre ${url}`}>
-        {svg ? <div className="size-full [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: svg }} /> : <div className="size-full animate-pulse rounded-xl bg-muted" />}
+        {svg ? (
+          <div className="size-full [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: svg }} />
+        ) : (
+          <div className="size-full animate-pulse rounded-xl bg-muted" />
+        )}
       </div>
-      <figcaption className="max-w-60 text-center text-xs text-muted-foreground">Abre tu catálogo. No es un QR de pago: no contiene montos ni datos bancarios.</figcaption>
+      <figcaption className="max-w-60 text-center text-xs text-muted-foreground">
+        Abre tu catálogo. No es un QR de pago: no contiene montos ni datos bancarios.
+      </figcaption>
       <div className="grid w-full grid-cols-2 gap-2">
         <button type="button" onClick={png} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border bg-card text-sm font-bold">
           <Download className="size-4" aria-hidden="true" /> PNG
         </button>
-        <button type="button" onClick={svgFile} disabled={!svg} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border bg-card text-sm font-bold">
+        <button
+          type="button"
+          onClick={svgFile}
+          disabled={!svg}
+          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border bg-card text-sm font-bold"
+        >
           <Download className="size-4" aria-hidden="true" /> SVG
         </button>
       </div>

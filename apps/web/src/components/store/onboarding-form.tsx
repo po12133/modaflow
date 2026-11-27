@@ -29,7 +29,11 @@ export function OnboardingForm({ initialName }: { initialName: string }) {
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           Tu tienda está lista, pero no pudimos subir el logo. Puedes subirlo después en Catálogo → Configuración.
         </p>
-        <Link href={WELCOME_URL} replace className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-white sm:justify-self-end">
+        <Link
+          href={WELCOME_URL}
+          replace
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-white sm:justify-self-end"
+        >
           Ir a mi tienda
         </Link>
       </div>

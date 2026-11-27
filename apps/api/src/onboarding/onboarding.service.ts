@@ -83,10 +83,27 @@ export class OnboardingService {
             data: { userId: auth.userId, tenantId: tenant.id, whatsappNormalized: dto.whatsapp },
           });
           await tx.subscriptionPeriod.create({
-            data: { subscriptionId: subscription.id, tenantId: tenant.id, planId: trialPlan.id, planVersionId: version.id, kind: 'TRIAL', periodStart: now, periodEnd: trialEndsAt, amount: 0 },
+            data: {
+              subscriptionId: subscription.id,
+              tenantId: tenant.id,
+              planId: trialPlan.id,
+              planVersionId: version.id,
+              kind: 'TRIAL',
+              periodStart: now,
+              periodEnd: trialEndsAt,
+              amount: 0,
+            },
           });
           await tx.subscriptionHistory.create({
-            data: { subscriptionId: subscription.id, tenantId: tenant.id, action: 'TRIAL_STARTED', toStatus: 'TRIALING', toPlanId: trialPlan.id, toPeriodEnd: trialEndsAt, actorId: auth.userId },
+            data: {
+              subscriptionId: subscription.id,
+              tenantId: tenant.id,
+              action: 'TRIAL_STARTED',
+              toStatus: 'TRIALING',
+              toPlanId: trialPlan.id,
+              toPeriodEnd: trialEndsAt,
+              actorId: auth.userId,
+            },
           });
         }
 

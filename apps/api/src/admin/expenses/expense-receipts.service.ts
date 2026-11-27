@@ -22,12 +22,23 @@ export class ExpenseReceiptsService {
     const type = detectReceiptType(file);
     if (!type) throw new AppError(HttpStatus.UNSUPPORTED_MEDIA_TYPE, 'INVALID_RECEIPT', 'El archivo no es un PDF ni una imagen JPG, PNG o WebP válida.');
     const before = await this.expenses.find(this.prisma, id);
-    if (before.status === 'PENDING') throw new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'Primero marca el gasto como pagado; el comprobante se sube con el pago.');
+    if (before.status === 'PENDING')
+      throw new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'Primero marca el gasto como pagado; el comprobante se sube con el pago.');
     const key = `platform/expenses/${id}-${randomUUID()}.${RECEIPT_EXTENSIONS[type]}`;
     await this.storage.put(key, file, type);
     const after = await this.prisma.$transaction(async (tx) => {
       const row = await tx.platformExpense.update({ where: { id }, data: { receiptKey: key, receiptType: type }, select: { id: true } });
-      await this.audit.record({ actorId, action: 'EXPENSE_RECEIPT_UPLOADED', entityType: 'PlatformExpense', entityId: id, after: { receiptType: type, replaced: Boolean(before.receiptKey) }, ip }, tx);
+      await this.audit.record(
+        {
+          actorId,
+          action: 'EXPENSE_RECEIPT_UPLOADED',
+          entityType: 'PlatformExpense',
+          entityId: id,
+          after: { receiptType: type, replaced: Boolean(before.receiptKey) },
+          ip,
+        },
+        tx,
+      );
       return row;
     });
     await this.discard(before.receiptKey);

@@ -10,11 +10,39 @@ const decrypt = (blob: string) => {
   }
 };
 const empty: IntegrationRow = {
-  s3Endpoint: null, s3PublicEndpoint: null, s3Region: null, s3Bucket: null,
-  s3AccessKeyIdEnc: null, s3AccessKeyIdHint: null, s3SecretAccessKeyEnc: null, s3SecretAccessKeyHint: null,
-  s3KeyPrefix: null, s3PublicUrls: null, anthropicApiKeyEnc: null, anthropicApiKeyHint: null, anthropicModel: null, aiProvider: null, teamsocloApiKeyEnc: null, teamsocloApiKeyHint: null, aiSystemPrompt: null, aiUserPrompt: null,
-  smtpHost: null, smtpPort: null, smtpSecure: null, smtpUser: null, smtpPasswordEnc: null, smtpPasswordHint: null, smtpFromEmail: null, smtpFromName: null,
-  firebaseProjectId: null, firebaseApiKey: null, firebaseSenderId: null, firebaseAppId: null, firebaseVapidKey: null, firebaseServiceAccountEnc: null, firebaseServiceAccountHint: null,
+  s3Endpoint: null,
+  s3PublicEndpoint: null,
+  s3Region: null,
+  s3Bucket: null,
+  s3AccessKeyIdEnc: null,
+  s3AccessKeyIdHint: null,
+  s3SecretAccessKeyEnc: null,
+  s3SecretAccessKeyHint: null,
+  s3KeyPrefix: null,
+  s3PublicUrls: null,
+  anthropicApiKeyEnc: null,
+  anthropicApiKeyHint: null,
+  anthropicModel: null,
+  aiProvider: null,
+  teamsocloApiKeyEnc: null,
+  teamsocloApiKeyHint: null,
+  aiSystemPrompt: null,
+  aiUserPrompt: null,
+  smtpHost: null,
+  smtpPort: null,
+  smtpSecure: null,
+  smtpUser: null,
+  smtpPasswordEnc: null,
+  smtpPasswordHint: null,
+  smtpFromEmail: null,
+  smtpFromName: null,
+  firebaseProjectId: null,
+  firebaseApiKey: null,
+  firebaseSenderId: null,
+  firebaseAppId: null,
+  firebaseVapidKey: null,
+  firebaseServiceAccountEnc: null,
+  firebaseServiceAccountHint: null,
 };
 
 describe('secret box', () => {
@@ -34,13 +62,27 @@ describe('secret box', () => {
 
 describe('integration resolution', () => {
   it('falls back to environment variables field by field', () => {
-    const env = { S3_BUCKET: 'env-bucket', S3_ACCESS_KEY_ID: 'env-id', S3_SECRET_ACCESS_KEY: 'env-secret', ANTHROPIC_API_KEY: 'env-key', SMTP_HOST: 'smtp.env', SMTP_FROM_EMAIL: 'no-reply@env.bo' };
+    const env = {
+      S3_BUCKET: 'env-bucket',
+      S3_ACCESS_KEY_ID: 'env-id',
+      S3_SECRET_ACCESS_KEY: 'env-secret',
+      ANTHROPIC_API_KEY: 'env-key',
+      SMTP_HOST: 'smtp.env',
+      SMTP_FROM_EMAIL: 'no-reply@env.bo',
+    };
     const env1 = resolveIntegrations(null, env, decrypt);
     expect(env1.storage).toMatchObject({ bucket: 'env-bucket', region: 'us-east-1', forcePathStyle: false });
     expect(env1.ai).toEqual({ provider: 'anthropic', apiKey: 'env-key', model: 'claude-opus-5-5' });
     expect(env1.email).toMatchObject({ host: 'smtp.env', port: 587, secure: false, fromName: 'ModaFlow' });
 
-    const row = { ...empty, s3Bucket: 'panel-bucket', s3SecretAccessKeyEnc: encryptSecret('panel-secret', KEY), anthropicModel: 'claude-sonnet-5-5', smtpPort: 465, smtpSecure: true };
+    const row = {
+      ...empty,
+      s3Bucket: 'panel-bucket',
+      s3SecretAccessKeyEnc: encryptSecret('panel-secret', KEY),
+      anthropicModel: 'claude-sonnet-5-5',
+      smtpPort: 465,
+      smtpSecure: true,
+    };
     const mixed = resolveIntegrations(row, env, decrypt);
     expect(mixed.storage).toMatchObject({ bucket: 'panel-bucket', accessKeyId: 'env-id', secretAccessKey: 'panel-secret' });
     expect(mixed.ai?.model).toBe('claude-sonnet-5-5');
@@ -56,7 +98,12 @@ describe('integration resolution', () => {
     expect(isLocalEndpoint('http://10.0.0.5:9000')).toBe(true);
     expect(isLocalEndpoint('https://nbg1.your-objectstorage.com')).toBe(false);
     expect(isLocalEndpoint(undefined)).toBe(false);
-    const env = { S3_BUCKET: 'amicornios', S3_ACCESS_KEY_ID: 'i', S3_SECRET_ACCESS_KEY: 's', S3_PUBLIC_ENDPOINT: 'https://amicornios.nbg1.your-objectstorage.com/' };
+    const env = {
+      S3_BUCKET: 'amicornios',
+      S3_ACCESS_KEY_ID: 'i',
+      S3_SECRET_ACCESS_KEY: 's',
+      S3_PUBLIC_ENDPOINT: 'https://amicornios.nbg1.your-objectstorage.com/',
+    };
     expect(resolveIntegrations(null, env, decrypt).storage).toMatchObject({ publicEndpoint: 'https://nbg1.your-objectstorage.com', forcePathStyle: false });
   });
 
@@ -74,7 +121,12 @@ describe('integration resolution', () => {
     expect(resolveIntegrations(null, env, decrypt).ai).toEqual({ provider: 'anthropic', apiKey: 'anthropic-key', model: 'claude-opus-5-5' });
 
     const teamsoclo = { ...empty, aiProvider: 'teamsoclo', anthropicModel: 'claude-sonnet-4-6', teamsocloApiKeyEnc: encryptSecret('tsl-key', KEY) };
-    expect(resolveIntegrations(teamsoclo, env, decrypt).ai).toEqual({ provider: 'teamsoclo', apiKey: 'tsl-key', model: 'claude-sonnet-4-6', baseUrl: 'https://gpt.teamsoclo.site' });
+    expect(resolveIntegrations(teamsoclo, env, decrypt).ai).toEqual({
+      provider: 'teamsoclo',
+      apiKey: 'tsl-key',
+      model: 'claude-sonnet-4-6',
+      baseUrl: 'https://gpt.teamsoclo.site',
+    });
 
     const foreignModel = { ...teamsoclo, anthropicModel: 'claude-fable-5-2' };
     expect(resolveIntegrations(foreignModel, env, decrypt).ai?.model).toBe('claude-opus-5-5');

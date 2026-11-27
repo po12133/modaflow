@@ -20,8 +20,7 @@ export const metadata: Metadata = {
     default: `ModaFlow — ${BRAND_SLOGAN} Gestiona tu tienda de ropa desde el celular`,
     template: "%s · ModaFlow",
   },
-  description:
-    "Inventario, ventas y reportes para tiendas de ropa en Bolivia, desde tu celular.",
+  description: "Inventario, ventas y reportes para tiendas de ropa en Bolivia, desde tu celular.",
   icons: BRAND_ICONS,
 };
 

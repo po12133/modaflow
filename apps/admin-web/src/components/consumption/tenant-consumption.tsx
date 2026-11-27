@@ -16,7 +16,14 @@ export function TenantConsumption({ tenantId, usage }: { tenantId: string; usage
     ["Almacenamiento", formatBytes(usage.images.bytes)],
   ];
   return (
-    <Panel title="Consumo histórico" action={<Link href={`/consumo/ia?tenantId=${tenantId}&period=this_year`} className="text-xs font-bold text-primary hover:underline">Registro de IA</Link>}>
+    <Panel
+      title="Consumo histórico"
+      action={
+        <Link href={`/consumo/ia?tenantId=${tenantId}&period=this_year`} className="text-xs font-bold text-primary hover:underline">
+          Registro de IA
+        </Link>
+      }
+    >
       <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
         {rows.map(([label, value]) => (
           <div key={label}>

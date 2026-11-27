@@ -5,7 +5,10 @@ import type { PublicProductCard } from "@/types/catalog";
 
 export function ProductCard({ product, base, priority = false }: { product: PublicProductCard; base: string; priority?: boolean }) {
   return (
-    <Link href={`${base}/producto/${product.slug}`} className="group grid overflow-hidden rounded-2xl border bg-white shadow-sm transition-shadow hover:shadow-md">
+    <Link
+      href={`${base}/producto/${product.slug}`}
+      className="group grid overflow-hidden rounded-2xl border bg-white shadow-sm transition-shadow hover:shadow-md"
+    >
       <div className="relative aspect-[4/5] bg-muted">
         {product.image?.url ? (
           // eslint-disable-next-line @next/next/no-img-element -- signed S3 URL

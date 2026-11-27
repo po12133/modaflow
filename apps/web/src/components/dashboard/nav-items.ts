@@ -1,4 +1,20 @@
-import { Bell, Camera, ChartLine, CreditCard, Globe, GraduationCap, History, House, Menu, Package, ReceiptText, Settings, ShoppingCart, UserRound, type LucideIcon } from "lucide-react";
+import {
+  Bell,
+  Camera,
+  ChartLine,
+  CreditCard,
+  Globe,
+  GraduationCap,
+  History,
+  House,
+  Menu,
+  Package,
+  ReceiptText,
+  Settings,
+  ShoppingCart,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 
 export interface NavItem {
   href: string;

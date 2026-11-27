@@ -50,7 +50,11 @@ export class NotificationsService {
   }
 
   async deliverPending(): Promise<void> {
-    const pending = await this.prisma.notification.findMany({ where: { OR: [{ emailStatus: 'PENDING' }, { pushStatus: 'PENDING' }] }, take: 50, orderBy: { createdAt: 'asc' } });
+    const pending = await this.prisma.notification.findMany({
+      where: { OR: [{ emailStatus: 'PENDING' }, { pushStatus: 'PENDING' }] },
+      take: 50,
+      orderBy: { createdAt: 'asc' },
+    });
     for (const n of pending) {
       const recipients = await this.recipients(n.audience, n.tenantId);
       const [emailStatus, pushStatus] = await Promise.all([
@@ -64,7 +68,14 @@ export class NotificationsService {
   private async sendEmail(n: Notification, emails: string[]): Promise<EmailStatus> {
     if (!this.mail.isConfigured()) return 'SKIPPED';
     try {
-      const status = await this.mail.deliver({ kind: notificationKind(n.type, n.audience), recipients: emails, subject: n.title, text: n.body, tenantId: n.tenantId, notificationId: n.id });
+      const status = await this.mail.deliver({
+        kind: notificationKind(n.type, n.audience),
+        recipients: emails,
+        subject: n.title,
+        text: n.body,
+        tenantId: n.tenantId,
+        notificationId: n.id,
+      });
       return status === 'SENT' || status === 'FAILED' ? status : 'SKIPPED';
     } catch (error) {
       this.logger.warn(`Notification email failed: ${String(error)}`);
@@ -84,7 +95,10 @@ export class NotificationsService {
   private async recipients(audience: 'TENANT' | 'ADMIN', tenantId: string | null): Promise<{ emails: string[]; userIds: string[] }> {
     if (audience === 'ADMIN') return { emails: (await this.prisma.platformSettings.findUnique({ where: { id: 1 } }))?.notificationEmails ?? [], userIds: [] };
     if (!tenantId) return { emails: [], userIds: [] };
-    const owners = await this.prisma.tenantMembership.findMany({ where: { tenantId, role: { in: ['OWNER', 'ADMIN'] } }, select: { user: { select: { id: true, email: true } } } });
+    const owners = await this.prisma.tenantMembership.findMany({
+      where: { tenantId, role: { in: ['OWNER', 'ADMIN'] } },
+      select: { user: { select: { id: true, email: true } } },
+    });
     return { emails: owners.map((o) => o.user.email), userIds: owners.map((o) => o.user.id) };
   }
 
@@ -109,7 +123,11 @@ export class NotificationsService {
   }
 
   async markRead(scope: { audience: 'TENANT'; tenantId: string } | { audience: 'ADMIN' }, id: string) {
-    const where: Prisma.NotificationWhereInput = { audience: scope.audience, ...(scope.audience === 'TENANT' ? { tenantId: scope.tenantId } : {}), readAt: null };
+    const where: Prisma.NotificationWhereInput = {
+      audience: scope.audience,
+      ...(scope.audience === 'TENANT' ? { tenantId: scope.tenantId } : {}),
+      readAt: null,
+    };
     if (id === 'all') {
       await this.prisma.notification.updateMany({ where, data: { readAt: new Date() } });
       return;

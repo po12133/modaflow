@@ -42,19 +42,35 @@ export function CartLineItem({ line, result, discountError, discountOpen, onTogg
             )}
           </p>
         </div>
-        <button type="button" onClick={onRemove} className="grid size-9 place-items-center rounded-lg text-muted-foreground hover:text-destructive" aria-label={`Quitar ${line.name}`}>
+        <button
+          type="button"
+          onClick={onRemove}
+          className="grid size-9 place-items-center rounded-lg text-muted-foreground hover:text-destructive"
+          aria-label={`Quitar ${line.name}`}
+        >
           <Trash2 className="size-4" aria-hidden="true" />
         </button>
       </div>
       <div className="mt-2 flex items-center justify-between gap-2">
         <div className="flex items-center rounded-xl border" role="group" aria-label={`Cantidad de ${line.name}`}>
-          <button type="button" onClick={() => (line.quantity > 1 ? onUpdate({ quantity: line.quantity - 1 }) : onRemove())} className="grid size-10 place-items-center" aria-label="Restar una unidad">
+          <button
+            type="button"
+            onClick={() => (line.quantity > 1 ? onUpdate({ quantity: line.quantity - 1 }) : onRemove())}
+            className="grid size-10 place-items-center"
+            aria-label="Restar una unidad"
+          >
             <Minus className="size-4" aria-hidden="true" />
           </button>
           <span className="w-8 text-center font-bold" aria-live="polite">
             {line.quantity}
           </span>
-          <button type="button" onClick={() => onUpdate({ quantity: line.quantity + 1 })} disabled={atMax} className="grid size-10 place-items-center disabled:opacity-30" aria-label="Sumar una unidad">
+          <button
+            type="button"
+            onClick={() => onUpdate({ quantity: line.quantity + 1 })}
+            disabled={atMax}
+            className="grid size-10 place-items-center disabled:opacity-30"
+            aria-label="Sumar una unidad"
+          >
             <Plus className="size-4" aria-hidden="true" />
           </button>
         </div>
@@ -62,7 +78,10 @@ export function CartLineItem({ line, result, discountError, discountOpen, onTogg
           type="button"
           onClick={onToggleDiscount}
           aria-expanded={discountOpen}
-          className={cn("inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-bold", line.discount ? "bg-success/10 text-success-foreground" : "text-primary")}
+          className={cn(
+            "inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-bold",
+            line.discount ? "bg-success/10 text-success-foreground" : "text-primary",
+          )}
         >
           <Tag className="size-3.5" aria-hidden="true" />
           {line.discount ? discountLabel(line.discount) : "Descuento"}

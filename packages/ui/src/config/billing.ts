@@ -1,6 +1,11 @@
 import type { PaymentStatus, PeriodKind, PlatformMethod } from "../types/billing";
 
-export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = { PENDING: "Pendiente", APPROVED: "Aprobado", REJECTED: "Rechazado", CANCELED: "Cancelado" };
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  PENDING: "Pendiente",
+  APPROVED: "Aprobado",
+  REJECTED: "Rechazado",
+  CANCELED: "Cancelado",
+};
 
 export const PAYMENT_STATUS_TONES: Record<PaymentStatus, string> = {
   PENDING: "bg-amber/15 text-[#7a4f00]",

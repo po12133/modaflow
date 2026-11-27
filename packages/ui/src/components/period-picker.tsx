@@ -6,7 +6,17 @@ import { Input } from "./ui/input";
 import { REPORT_PERIODS } from "../config/periods";
 import { chip, useUrlUpdate } from "../hooks/use-url-update";
 
-export function PeriodPicker({ period, from, to, options = REPORT_PERIODS }: { period: string; from: string; to: string; options?: readonly (readonly [string, string])[] }) {
+export function PeriodPicker({
+  period,
+  from,
+  to,
+  options = REPORT_PERIODS,
+}: {
+  period: string;
+  from: string;
+  to: string;
+  options?: readonly (readonly [string, string])[];
+}) {
   const { update, pending } = useUrlUpdate();
   const [custom, setCustom] = useState(period === "custom");
   const [range, setRange] = useState({ from, to });
@@ -47,11 +57,23 @@ export function PeriodPicker({ period, from, to, options = REPORT_PERIODS }: { p
         <form onSubmit={applyCustom} noValidate className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <label className="grid gap-1 text-xs font-semibold text-ink-2">
             Desde
-            <Input type="date" value={range.from} max={range.to || undefined} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} className="h-11 bg-card text-base md:text-sm" />
+            <Input
+              type="date"
+              value={range.from}
+              max={range.to || undefined}
+              onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))}
+              className="h-11 bg-card text-base md:text-sm"
+            />
           </label>
           <label className="grid gap-1 text-xs font-semibold text-ink-2">
             Hasta
-            <Input type="date" value={range.to} min={range.from || undefined} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} className="h-11 bg-card text-base md:text-sm" />
+            <Input
+              type="date"
+              value={range.to}
+              min={range.from || undefined}
+              onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))}
+              className="h-11 bg-card text-base md:text-sm"
+            />
           </label>
           <button type="submit" className="col-span-2 h-11 rounded-xl bg-primary px-4 text-sm font-bold text-white sm:col-span-1">
             Aplicar

@@ -11,16 +11,27 @@ const done = (res: ActionResult<unknown>): Result => (res.ok ? { ok: true, data:
 export async function createPlanDiscountAction(planId: string, versionId: string, form: FormData): Promise<Result> {
   const terms = discountTerms(form);
   if (!terms.ok) return terms;
-  const v = check(z.object({ planId: uuid, versionId: uuid, label: z.string().trim().min(3, { error: "Ponle un nombre (mínimo 3 caracteres)." }).max(80), startsOn: dateField, endsOn: dateField }), {
-    planId,
-    versionId,
-    label: text(form, "label"),
-    startsOn: text(form, "startsOn"),
-    endsOn: text(form, "endsOn"),
-  });
+  const v = check(
+    z.object({
+      planId: uuid,
+      versionId: uuid,
+      label: z.string().trim().min(3, { error: "Ponle un nombre (mínimo 3 caracteres)." }).max(80),
+      startsOn: dateField,
+      endsOn: dateField,
+    }),
+    {
+      planId,
+      versionId,
+      label: text(form, "label"),
+      startsOn: text(form, "startsOn"),
+      endsOn: text(form, "endsOn"),
+    },
+  );
   if (!v.ok) return v;
   const { label, startsOn, endsOn } = v.data;
-  return done(await mutate(`/admin/plans/${planId}/versions/${versionId}/discounts`, "POST", { label, startsOn, endsOn, kind: terms.kind, value: terms.value }));
+  return done(
+    await mutate(`/admin/plans/${planId}/versions/${versionId}/discounts`, "POST", { label, startsOn, endsOn, kind: terms.kind, value: terms.value }),
+  );
 }
 
 export async function cancelPlanDiscountAction(id: string): Promise<Result> {
@@ -32,7 +43,11 @@ export async function createDiscountCodeAction(form: FormData): Promise<Result> 
   if (!terms.ok) return terms;
   const v = check(
     z.object({
-      code: z.string().trim().toUpperCase().regex(/^[A-Z0-9_-]{3,30}$/, { error: "El código usa de 3 a 30 letras, números, guion o guion bajo." }),
+      code: z
+        .string()
+        .trim()
+        .toUpperCase()
+        .regex(/^[A-Z0-9_-]{3,30}$/, { error: "El código usa de 3 a 30 letras, números, guion o guion bajo." }),
       description: z.string().trim().max(120),
       planId: z.union([z.literal(""), uuid]),
       maxPayments: optionalCount,

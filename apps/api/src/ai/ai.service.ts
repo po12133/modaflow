@@ -111,9 +111,7 @@ export class AiService {
           completedAt: new Date(),
         },
       });
-      this.logger.log(
-        `AI analysis ${analysisId} succeeded in ${Date.now() - started} ms (tokens in ${result.inputTokens} / out ${result.outputTokens})`,
-      );
+      this.logger.log(`AI analysis ${analysisId} succeeded in ${Date.now() - started} ms (tokens in ${result.inputTokens} / out ${result.outputTokens})`);
       return this.view(tenantId, saved);
     } catch (error) {
       const code = failureCode(error);

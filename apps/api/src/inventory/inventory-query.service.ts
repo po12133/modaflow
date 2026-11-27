@@ -73,9 +73,7 @@ export class InventoryQueryService {
       ...(q.productId ? { productId: q.productId } : {}),
       ...(q.variantId ? { variantId: q.variantId } : {}),
       ...(q.type ? { type: q.type } : {}),
-      ...(q.from || q.to
-        ? { createdAt: { ...(q.from ? { gte: new Date(q.from) } : {}), ...(q.to ? { lte: endOfDay(q.to) } : {}) } }
-        : {}),
+      ...(q.from || q.to ? { createdAt: { ...(q.from ? { gte: new Date(q.from) } : {}), ...(q.to ? { lte: endOfDay(q.to) } : {}) } } : {}),
     };
     const [total, rows] = await this.prisma.$transaction([
       this.prisma.inventoryMovement.count({ where }),

@@ -27,15 +27,28 @@ export function ExpenseRepeatRemind({ expense }: { expense?: Partial<Expense> })
         <Toggle name="recurring" label="Gasto recurrente" checked={recurring} onChange={setRecurring} />
         {recurring && (
           <select name="repeatMonths" aria-label="Cada cuánto se repite" defaultValue={String(expense?.repeatMonths ?? 1)} className={dialogField}>
-            {EXPENSE_REPEATS.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+            {EXPENSE_REPEATS.map(([value, text]) => (
+              <option key={value} value={value}>
+                {text}
+              </option>
+            ))}
           </select>
         )}
       </div>
       <div className={row}>
         <Toggle name="remind" label="Notificar antes del vencimiento" checked={remind} onChange={setRemind} />
         {remind && (
-          <select name="remindDays" aria-label="Con cuánta anticipación avisar" defaultValue={String(expense?.remindDays ?? DEFAULT_REMIND_DAYS)} className={dialogField}>
-            {EXPENSE_REMIND_DAYS.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+          <select
+            name="remindDays"
+            aria-label="Con cuánta anticipación avisar"
+            defaultValue={String(expense?.remindDays ?? DEFAULT_REMIND_DAYS)}
+            className={dialogField}
+          >
+            {EXPENSE_REMIND_DAYS.map(([value, text]) => (
+              <option key={value} value={value}>
+                {text}
+              </option>
+            ))}
           </select>
         )}
       </div>

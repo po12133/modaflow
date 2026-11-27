@@ -9,8 +9,15 @@ export class CreatePaymentRequestDto {
 }
 
 export class PaymentInfoQueryDto {
-  @ApiPropertyOptional({ example: 'basico', description: 'Plan a contratar: muestra el QR de la versión que se le cobraría a esta tienda' }) @IsOptional() @IsString() @Matches(/^[a-z0-9-]{2,32}$/) plan?: string;
-  @ApiPropertyOptional({ format: 'uuid', description: 'Solicitud de pago: muestra el QR de la versión de esa solicitud' }) @IsOptional() @IsUUID() request?: string;
+  @ApiPropertyOptional({ example: 'basico', description: 'Plan a contratar: muestra el QR de la versión que se le cobraría a esta tienda' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-z0-9-]{2,32}$/)
+  plan?: string;
+  @ApiPropertyOptional({ format: 'uuid', description: 'Solicitud de pago: muestra el QR de la versión de esa solicitud' })
+  @IsOptional()
+  @IsUUID()
+  request?: string;
 }
 
 export class RedeemCodeDto {

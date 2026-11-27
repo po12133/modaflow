@@ -30,13 +30,29 @@ export function notificationTemplate(type: NotificationType, audience: 'TENANT' 
   const subscription = '/dashboard/suscripcion';
   switch (type) {
     case 'TRIAL_ENDING':
-      return { title: 'Tu prueba gratuita está por terminar', body: `Tu prueba termina el ${d.date}. Elige un plan para seguir vendiendo sin interrupciones.`, link: subscription };
+      return {
+        title: 'Tu prueba gratuita está por terminar',
+        body: `Tu prueba termina el ${d.date}. Elige un plan para seguir vendiendo sin interrupciones.`,
+        link: subscription,
+      };
     case 'TRIAL_EXPIRED':
-      return { title: 'Tu prueba gratuita terminó', body: 'Tus datos siguen guardados. Elige un plan para volver a registrar ventas y publicar tu catálogo.', link: subscription };
+      return {
+        title: 'Tu prueba gratuita terminó',
+        body: 'Tus datos siguen guardados. Elige un plan para volver a registrar ventas y publicar tu catálogo.',
+        link: subscription,
+      };
     case 'PAYMENT_SUBMITTED':
-      return { title: 'Recibimos tu comprobante', body: `Revisaremos tu pago de ${bs(d.amount)} para el plan ${d.planName}. Te avisaremos al aprobarlo.`, link: subscription };
+      return {
+        title: 'Recibimos tu comprobante',
+        body: `Revisaremos tu pago de ${bs(d.amount)} para el plan ${d.planName}. Te avisaremos al aprobarlo.`,
+        link: subscription,
+      };
     case 'PAYMENT_APPROVED':
-      return { title: 'Pago aprobado', body: `Aprobamos tu pago de ${bs(d.amount)}. Tu plan ${d.planName} está activo hasta el ${d.date}.`, link: subscription };
+      return {
+        title: 'Pago aprobado',
+        body: `Aprobamos tu pago de ${bs(d.amount)}. Tu plan ${d.planName} está activo hasta el ${d.date}.`,
+        link: subscription,
+      };
     case 'PAYMENT_REJECTED':
       return { title: 'Pago no aprobado', body: `No pudimos aprobar tu pago para el plan ${d.planName}. Motivo: ${d.reason}`, link: subscription };
     case 'SUBSCRIPTION_ACTIVATED':
@@ -44,12 +60,28 @@ export function notificationTemplate(type: NotificationType, audience: 'TENANT' 
     case 'SUBSCRIPTION_ENDING':
       return { title: 'Tu suscripción vence pronto', body: `Tu plan ${d.planName} vence el ${d.date}. Renueva para no perder el acceso.`, link: subscription };
     case 'PRICE_CHANGE_SCHEDULED':
-      return { title: 'Cambio en el precio de tu plan', body: `Tu plan ${d.planName} mantiene su precio de ${bs(d.amount)} hasta el ${d.date}. Las renovaciones después de esa fecha serán de ${bs(d.newAmount)}.`, link: subscription };
+      return {
+        title: 'Cambio en el precio de tu plan',
+        body: `Tu plan ${d.planName} mantiene su precio de ${bs(d.amount)} hasta el ${d.date}. Las renovaciones después de esa fecha serán de ${bs(d.newAmount)}.`,
+        link: subscription,
+      };
     case 'PRICE_CHANGE_REMINDER':
-      return { title: 'Tu precio actual termina pronto', body: `El ${d.date} termina tu precio de ${bs(d.amount)} del plan ${d.planName}. Si renuevas hasta esa fecha lo conservas; después será de ${bs(d.newAmount)}.`, link: subscription };
+      return {
+        title: 'Tu precio actual termina pronto',
+        body: `El ${d.date} termina tu precio de ${bs(d.amount)} del plan ${d.planName}. Si renuevas hasta esa fecha lo conservas; después será de ${bs(d.newAmount)}.`,
+        link: subscription,
+      };
     case 'REFERRAL_REWARDED':
-      return { title: 'Ganaste días gratis', body: `${d.tenantName ?? 'Una tienda'} pagó su plan con tu código de invitación: sumamos ${d.days} días a tu plan ${d.planName}, ahora vence el ${d.date}.`, link: subscription };
+      return {
+        title: 'Ganaste días gratis',
+        body: `${d.tenantName ?? 'Una tienda'} pagó su plan con tu código de invitación: sumamos ${d.days} días a tu plan ${d.planName}, ahora vence el ${d.date}.`,
+        link: subscription,
+      };
     case 'SUBSCRIPTION_EXPIRED':
-      return { title: 'Tu suscripción venció', body: `Tu plan ${d.planName} venció. Tus datos siguen guardados; renueva para volver a operar.`, link: subscription };
+      return {
+        title: 'Tu suscripción venció',
+        body: `Tu plan ${d.planName} venció. Tus datos siguen guardados; renueva para volver a operar.`,
+        link: subscription,
+      };
   }
 }

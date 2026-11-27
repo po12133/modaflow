@@ -30,7 +30,9 @@ export class BackupRestoreService {
     const staff = await this.prisma.staff.findUniqueOrThrow({ where: { id: staffId }, select: { email: true, passwordHash: true } });
     if (!staff.passwordHash || !(await this.passwords.verify(staff.passwordHash, password))) {
       await this.audit.record({ actorId: staffId, action: 'BACKUP_RESTORE_DENIED', entityType: 'Backup', entityId: id, result: 'FAILURE', ip });
-      throw new AppError(HttpStatus.FORBIDDEN, 'INVALID_PASSWORD', 'La contraseña no es correcta.', { errors: { password: ['La contraseña no es correcta.'] } });
+      throw new AppError(HttpStatus.FORBIDDEN, 'INVALID_PASSWORD', 'La contraseña no es correcta.', {
+        errors: { password: ['La contraseña no es correcta.'] },
+      });
     }
     if (this.busy) throw new AppError(HttpStatus.CONFLICT, 'BACKUP_RUNNING', 'Ya hay una restauración en curso.');
     this.busy = true;
@@ -59,7 +61,11 @@ export class BackupRestoreService {
     } catch (error) {
       if (error instanceof AppError) throw error;
       this.logger.error(`Restore of ${id} failed: ${(error as Error).message}`);
-      throw new AppError(HttpStatus.INTERNAL_SERVER_ERROR, 'BACKUP_NOT_READY', `La restauración no se aplicó (los datos siguen igual): ${(error as Error).message.slice(0, 300)}`);
+      throw new AppError(
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        'BACKUP_NOT_READY',
+        `La restauración no se aplicó (los datos siguen igual): ${(error as Error).message.slice(0, 300)}`,
+      );
     } finally {
       this.busy = false;
       await rm(dir, { recursive: true, force: true });
@@ -67,13 +73,12 @@ export class BackupRestoreService {
   }
 
   private async keepBackups(rows: Awaited<ReturnType<PrismaService['backup']['findMany']>>) {
-    const [staff, present] = await Promise.all([
-      this.prisma.staff.findMany({ select: { id: true } }),
-      this.prisma.backup.findMany({ select: { id: true } }),
-    ]);
+    const [staff, present] = await Promise.all([this.prisma.staff.findMany({ select: { id: true } }), this.prisma.backup.findMany({ select: { id: true } })]);
     const staffIds = new Set(staff.map((s) => s.id));
     const presentIds = new Set(present.map((b) => b.id));
-    const missing = rows.filter((b) => !presentIds.has(b.id)).map((b) => ({ ...b, createdById: b.createdById && staffIds.has(b.createdById) ? b.createdById : null }));
+    const missing = rows
+      .filter((b) => !presentIds.has(b.id))
+      .map((b) => ({ ...b, createdById: b.createdById && staffIds.has(b.createdById) ? b.createdById : null }));
     if (missing.length) await this.prisma.backup.createMany({ data: missing });
   }
 }

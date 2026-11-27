@@ -12,7 +12,11 @@ export function PosProductCard({ product: p, inCart, onTap }: { product: PosProd
       onClick={onTap}
       disabled={out}
       aria-label={`${p.name}, ${formatMoney(p.salePrice)}, ${out ? "agotado" : `${p.totalStock} disponibles`}${inCart ? `, ${inCart} en la venta` : ""}`}
-      className={cn("relative block w-full overflow-hidden rounded-2xl border bg-card text-left shadow-sm transition-transform active:scale-[0.98]", out && "opacity-60", inCart > 0 && "ring-2 ring-primary")}
+      className={cn(
+        "relative block w-full overflow-hidden rounded-2xl border bg-card text-left shadow-sm transition-transform active:scale-[0.98]",
+        out && "opacity-60",
+        inCart > 0 && "ring-2 ring-primary",
+      )}
     >
       <div className="relative aspect-square bg-muted">
         {p.image?.thumbUrl ? (
@@ -23,7 +27,9 @@ export function PosProductCard({ product: p, inCart, onTap }: { product: PosProd
             <ImageOff className="size-6" aria-hidden="true" />
           </span>
         )}
-        {inCart > 0 && <span className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-primary text-xs font-extrabold text-white">{inCart}</span>}
+        {inCart > 0 && (
+          <span className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-primary text-xs font-extrabold text-white">{inCart}</span>
+        )}
         {out && <span className="absolute inset-x-2 bottom-2 rounded-full bg-destructive px-2 py-0.5 text-center text-xs font-bold text-white">Agotado</span>}
       </div>
       <div className="grid gap-0.5 p-2.5">

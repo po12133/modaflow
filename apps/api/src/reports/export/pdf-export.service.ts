@@ -62,9 +62,20 @@ export class PdfExportService {
       { title: second, width: 70, align: 'right' as const },
       { title: third, width: 90, align: 'right' as const },
     ];
-    pdf.barChart('Evolución de ventas', chart.points.map((pt) => ({ label: pt.label, value: pt.total == null ? null : toNumber(pt.total) })));
-    pdf.table('Productos más vendidos', cols('Producto', 'Prendas', 'Ingresos'), top.items.map((x) => [x.name, String(x.units), bs(x.revenue)]));
-    pdf.table('Ventas por categoría', cols('Categoría', 'Prendas', 'Ingresos'), categories.items.map((c) => [c.name, String(c.units), bs(c.revenue)]));
+    pdf.barChart(
+      'Evolución de ventas',
+      chart.points.map((pt) => ({ label: pt.label, value: pt.total == null ? null : toNumber(pt.total) })),
+    );
+    pdf.table(
+      'Productos más vendidos',
+      cols('Producto', 'Prendas', 'Ingresos'),
+      top.items.map((x) => [x.name, String(x.units), bs(x.revenue)]),
+    );
+    pdf.table(
+      'Ventas por categoría',
+      cols('Categoría', 'Prendas', 'Ingresos'),
+      categories.items.map((c) => [c.name, String(c.units), bs(c.revenue)]),
+    );
     pdf.table(
       'Métodos de pago',
       cols('Método', 'Ventas', 'Total'),
@@ -81,7 +92,17 @@ export class PdfExportService {
           truncated = true;
           break;
         }
-        rows.push([localDateTimeText(r.createdAt, ctx.tz), r.number, String(r.units), bs(r.subtotal), bs(r.discounts), bs(r.total), PAYMENT_LABELS[r.paymentMethod], r.seller, STATUS_LABELS[r.status]]);
+        rows.push([
+          localDateTimeText(r.createdAt, ctx.tz),
+          r.number,
+          String(r.units),
+          bs(r.subtotal),
+          bs(r.discounts),
+          bs(r.total),
+          PAYMENT_LABELS[r.paymentMethod],
+          r.seller,
+          STATUS_LABELS[r.status],
+        ]);
       }
       if (truncated) break;
     }
@@ -111,7 +132,13 @@ export class PdfExportService {
       const { items } = await this.products.rows(ctx, p, q, PRODUCT_BATCH, offset, false);
       for (const x of items) {
         const noCost = x.profit.knownRevenue === '0.00' && !x.profit.complete;
-        rows.push([x.name, x.category ?? '-', String(x.units), bs(x.revenue), noCost ? 'Sin costo' : `${bs(x.profit.grossProfit)}${x.profit.complete ? '' : ' *'}`]);
+        rows.push([
+          x.name,
+          x.category ?? '-',
+          String(x.units),
+          bs(x.revenue),
+          noCost ? 'Sin costo' : `${bs(x.profit.grossProfit)}${x.profit.complete ? '' : ' *'}`,
+        ]);
       }
       if (items.length < PRODUCT_BATCH) break;
     }
@@ -130,4 +157,3 @@ export class PdfExportService {
     if (rows.length >= PDF_MAX_ROWS) pdf.note(`El PDF muestra los primeros ${PDF_MAX_ROWS} productos. Descarga el Excel para el detalle completo.`);
   }
 }
-

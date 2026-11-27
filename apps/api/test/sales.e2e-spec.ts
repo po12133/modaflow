@@ -38,7 +38,10 @@ describe('Sales and POS (e2e)', () => {
   async function newStore(name: string) {
     const a = agent();
     const email = `${name}.${run}.${ipCounter}@e2e.test`;
-    await a.post('/auth/register').send({ name: `${name} Pérez`, email, password: PASSWORD }).expect(201);
+    await a
+      .post('/auth/register')
+      .send({ name: `${name} Pérez`, email, password: PASSWORD })
+      .expect(201);
     await verifyPending();
     const res = await a
       .post('/onboarding')
@@ -80,7 +83,13 @@ describe('Sales and POS (e2e)', () => {
       const { a } = await newStore('pos');
       const cats = (await a.get('/categories').expect(200)).body as { id: string; name: string }[];
       const vestidos = cats.find((c) => c.name === 'Vestidos')!;
-      const vestido = await product(a, { name: 'Vestido floral', categoryId: vestidos.id, color: 'Azul', tags: ['verano'], variants: [{ size: 'S', quantity: 2 }] });
+      const vestido = await product(a, {
+        name: 'Vestido floral',
+        categoryId: vestidos.id,
+        color: 'Azul',
+        tags: ['verano'],
+        variants: [{ size: 'S', quantity: 2 }],
+      });
       await product(a, { name: 'Camisa agotada', variants: [{ size: 'L', quantity: 0 }] });
       const deleted = await product(a, { name: 'Falda eliminada' });
       await a.delete(`/products/${deleted.id}`).expect(204);
@@ -130,7 +139,10 @@ describe('Sales and POS (e2e)', () => {
       expect(res.body.items[0]).toMatchObject({ unitPrice: '85.00', unitDiscount: '8.50', finalUnitPrice: '76.50', lineTotal: '153.00' });
       expect(await stockOf(blusa.variants[0]!.id)).toBe(3);
 
-      const short = await a.post('/pos/preview').send({ items: [{ variantId: saco.variants[0]!.id, quantity: 2 }] }).expect(200);
+      const short = await a
+        .post('/pos/preview')
+        .send({ items: [{ variantId: saco.variants[0]!.id, quantity: 2 }] })
+        .expect(200);
       expect(short.body).toMatchObject({ canConfirm: false, issues: [{ code: 'INSUFFICIENT_STOCK', available: 1 }] });
     });
 
@@ -138,17 +150,37 @@ describe('Sales and POS (e2e)', () => {
       const { a } = await newStore('montos');
       const p = await product(a, { salePrice: '50' });
       const v = p.variants[0]!.id;
-      const tooBig = await a.post('/pos/preview').send({ items: [{ variantId: v, quantity: 1, discount: { type: 'AMOUNT', value: '60' } }] }).expect(400);
+      const tooBig = await a
+        .post('/pos/preview')
+        .send({ items: [{ variantId: v, quantity: 1, discount: { type: 'AMOUNT', value: '60' } }] })
+        .expect(400);
       expect(tooBig.body.errors['items.0.discount']).toBeDefined();
-      const pct = await a.post('/pos/preview').send({ items: [{ variantId: v, quantity: 1 }], discount: { type: 'PERCENT', value: '150' } }).expect(400);
+      const pct = await a
+        .post('/pos/preview')
+        .send({ items: [{ variantId: v, quantity: 1 }], discount: { type: 'PERCENT', value: '150' } })
+        .expect(400);
       expect(pct.body.errors.discount).toBeDefined();
-      await a.post('/pos/preview').send({ items: [{ variantId: v, quantity: 1, discount: { type: 'AMOUNT', value: '-5' } }] }).expect(400);
-      await a.post('/pos/preview').send({ items: [{ variantId: v, quantity: 0 }] }).expect(400);
+      await a
+        .post('/pos/preview')
+        .send({ items: [{ variantId: v, quantity: 1, discount: { type: 'AMOUNT', value: '-5' } }] })
+        .expect(400);
+      await a
+        .post('/pos/preview')
+        .send({ items: [{ variantId: v, quantity: 0 }] })
+        .expect(400);
       // The client can never set prices or totals.
       await sale(a, [{ variantId: v, quantity: 1, unitPrice: '1' } as never]).expect(400);
       await sale(a, [{ variantId: v, quantity: 1 }], { total: '1.00' }).expect(400);
       // Duplicated lines must be merged by the client.
-      await a.post('/pos/preview').send({ items: [{ variantId: v, quantity: 1 }, { variantId: v, quantity: 1 }] }).expect(400);
+      await a
+        .post('/pos/preview')
+        .send({
+          items: [
+            { variantId: v, quantity: 1 },
+            { variantId: v, quantity: 1 },
+          ],
+        })
+        .expect(400);
     });
   });
 
@@ -174,7 +206,9 @@ describe('Sales and POS (e2e)', () => {
         paymentMethod: 'CASH',
         amountReceived: '200.00',
         changeGiven: '38.00',
-        items: [{ productName: 'Blusa roja', size: 'M', quantity: 2, unitPrice: '100.00', unitDiscount: '10.00', finalUnitPrice: '90.00', lineTotal: '180.00' }],
+        items: [
+          { productName: 'Blusa roja', size: 'M', quantity: 2, unitPrice: '100.00', unitDiscount: '10.00', finalUnitPrice: '90.00', lineTotal: '180.00' },
+        ],
       });
       expect(first.body.movements).toMatchObject([{ type: 'SALE', quantity: 2, stockBefore: 5, stockAfter: 3 }]);
       expect(await stockOf(vM)).toBe(3);
@@ -285,11 +319,15 @@ describe('Sales and POS (e2e)', () => {
       expect(receipt).toMatchObject({ number: 'V-000001', total: '85.00', store: { name: 'Tienda boleta', city: 'Cochabamba' } });
       expect(receipt.notice).toMatch(/no es una factura fiscal/i);
 
-      const pdf = await a.get(`/sales/${s.id}/receipt/pdf`).buffer(true).parse((res, cb) => {
-        const chunks: Buffer[] = [];
-        res.on('data', (c: Buffer) => chunks.push(c));
-        res.on('end', () => cb(null, Buffer.concat(chunks)));
-      }).expect(200);
+      const pdf = await a
+        .get(`/sales/${s.id}/receipt/pdf`)
+        .buffer(true)
+        .parse((res, cb) => {
+          const chunks: Buffer[] = [];
+          res.on('data', (c: Buffer) => chunks.push(c));
+          res.on('end', () => cb(null, Buffer.concat(chunks)));
+        })
+        .expect(200);
       expect(pdf.headers['content-type']).toBe('application/pdf');
       expect((pdf.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
 
@@ -305,7 +343,10 @@ describe('Sales and POS (e2e)', () => {
 
       await a.delete(`/sales/${s.id}/receipt-link`).expect(204);
       await anonymous.get(`/receipts/${link.token}`).set('X-Forwarded-For', '203.0.113.200').expect(404);
-      await anonymous.get(`/receipts/${'x'.repeat(32)}`).set('X-Forwarded-For', '203.0.113.200').expect(404);
+      await anonymous
+        .get(`/receipts/${'x'.repeat(32)}`)
+        .set('X-Forwarded-For', '203.0.113.200')
+        .expect(404);
     });
   });
 
@@ -404,7 +445,10 @@ describe('Sales and POS (e2e)', () => {
       await B.a.post(`/sales/${sA.id}/cancel`).send({ reason: 'Ajena' }).expect(404);
       await B.a.post(`/sales/${sA.id}/receipt-link`).expect(404);
       expect((await sale(B.a, [{ variantId: pA.variants[0]!.id, quantity: 1 }]).expect(409)).body.code).toBe('PRODUCT_UNAVAILABLE');
-      await B.a.post('/pos/preview').send({ items: [{ variantId: pA.variants[0]!.id, quantity: 1 }] }).expect(409);
+      await B.a
+        .post('/pos/preview')
+        .send({ items: [{ variantId: pA.variants[0]!.id, quantity: 1 }] })
+        .expect(409);
       expect((await B.a.get('/sales').expect(200)).body.total).toBe(0);
       expect((await B.a.get('/pos/products?includeOutOfStock=true').expect(200)).body.total).toBe(0);
       expect(await stockOf(pA.variants[0]!.id)).toBe(4);

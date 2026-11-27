@@ -71,7 +71,12 @@ export function CartPanel({ cart, general, onGeneralChange, totals, errors, onUp
           <dd>{money(totals?.totalCents)}</dd>
         </div>
       </dl>
-      <button type="button" onClick={onCheckout} disabled={Object.keys(errors).length > 0 || !totals} className="h-14 rounded-2xl bg-primary text-base font-extrabold text-white shadow-lg disabled:opacity-50">
+      <button
+        type="button"
+        onClick={onCheckout}
+        disabled={Object.keys(errors).length > 0 || !totals}
+        className="h-14 rounded-2xl bg-primary text-base font-extrabold text-white shadow-lg disabled:opacity-50"
+      >
         Finalizar venta
       </button>
     </div>

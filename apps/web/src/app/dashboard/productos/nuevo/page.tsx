@@ -9,11 +9,7 @@ export const metadata: Metadata = { title: "Registrar prenda" };
 export const instant = false;
 
 export default async function NewProductPage() {
-  const [{ subscription }, categories, aiUsage] = await Promise.all([
-    getDashboardContext(),
-    getCategories(),
-    getAiUsage().catch(() => null),
-  ]);
+  const [{ subscription }, categories, aiUsage] = await Promise.all([getDashboardContext(), getCategories(), getAiUsage().catch(() => null)]);
   return (
     <div className="mx-auto w-full max-w-2xl">
       <PageHeader title="Registrar prenda" description="Toma una foto, deja que la IA complete los datos y agrega el precio y la cantidad." />

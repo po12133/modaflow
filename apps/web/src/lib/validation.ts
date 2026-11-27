@@ -29,7 +29,10 @@ const personName = z
   .max(120, { error: "El nombre no puede superar 120 caracteres." });
 
 export const verifyCodeSchema = z.object({
-  code: z.string().trim().regex(/^\d{6}$/, { error: "El código tiene 6 dígitos." }),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, { error: "El código tiene 6 dígitos." }),
 });
 
 export const loginSchema = z.object({

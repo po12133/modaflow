@@ -23,4 +23,7 @@ export function useUrlUpdate() {
 }
 
 export const chip = (on: boolean) =>
-  cn("h-9 shrink-0 rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap", on ? "border-foreground bg-foreground text-white" : "bg-card text-ink-2");
+  cn(
+    "h-9 shrink-0 rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap",
+    on ? "border-foreground bg-foreground text-white" : "bg-card text-ink-2",
+  );

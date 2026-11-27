@@ -35,7 +35,10 @@ export function PosFilters({ filters, onChange, categories, loading }: Props) {
             type="button"
             onClick={() => onChange("categoryId", c.id)}
             aria-pressed={filters.categoryId === c.id}
-            className={cn("h-9 shrink-0 rounded-full border px-3.5 text-sm font-semibold", filters.categoryId === c.id ? "border-foreground bg-foreground text-white" : "bg-card text-ink-2")}
+            className={cn(
+              "h-9 shrink-0 rounded-full border px-3.5 text-sm font-semibold",
+              filters.categoryId === c.id ? "border-foreground bg-foreground text-white" : "bg-card text-ink-2",
+            )}
           >
             {c.name}
           </button>

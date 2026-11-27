@@ -57,7 +57,13 @@ export class AdminBillingController {
   @Patch('plans/:id/versions/:versionId/honor')
   @SuperadminOnly()
   @ApiOperation({ summary: 'Cambiar hasta cuándo las tiendas de una versión anterior conservan su precio (acortar exige el aviso mínimo)' })
-  honorPlanVersion(@Param('id', new ParseUUIDPipe()) id: string, @Param('versionId', new ParseUUIDPipe()) versionId: string, @Body() dto: HonorVersionDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
+  honorPlanVersion(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('versionId', new ParseUUIDPipe()) versionId: string,
+    @Body() dto: HonorVersionDto,
+    @CurrentStaff() a: StaffContext,
+    @Req() req: Request,
+  ) {
     return this.versionsService.setHonor(id, versionId, dto, a.staffId, clientIp(req));
   }
 
@@ -96,7 +102,13 @@ export class AdminBillingController {
   @SuperadminOnly()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'suspend | reactivate | cancel (con motivo)' })
-  transition(@Param('id', new ParseUUIDPipe()) id: string, @Param('action') action: string, @Body() dto: ReasonDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
+  transition(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('action') action: string,
+    @Body() dto: ReasonDto,
+    @CurrentStaff() a: StaffContext,
+    @Req() req: Request,
+  ) {
     const map = { suspend: 'SUSPEND', reactivate: 'REACTIVATE', cancel: 'CANCEL' } as const;
     const key = map[action as keyof typeof map];
     if (!key) throw new AppError(HttpStatus.NOT_FOUND, 'INVALID_TRANSITION', 'Acción no válida.');
@@ -119,7 +131,10 @@ export class AdminBillingController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Aprobar (transaccional e idempotente: una solicitud solo puede aprobarse una vez)' })
   approve(@Param('id', new ParseUUIDPipe()) id: string, @Body() dto: ApprovePaymentDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
-    if (!dto.amountVerified) throw new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'Confirma que verificaste el importe recibido.', { errors: { amountVerified: ['Confirma que verificaste el importe recibido.'] } });
+    if (!dto.amountVerified)
+      throw new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'Confirma que verificaste el importe recibido.', {
+        errors: { amountVerified: ['Confirma que verificaste el importe recibido.'] },
+      });
     return this.payments.approve(id, a.staffId, dto.note ?? null, clientIp(req));
   }
 

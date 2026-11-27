@@ -22,7 +22,8 @@ function details(b: BackupItem): string {
 }
 
 export function BackupList({ items, canManage, canRestore }: { items: BackupItem[]; canManage: boolean; canRestore: boolean }) {
-  if (items.length === 0) return <p className="rounded-2xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">Todavía no hay backups.</p>;
+  if (items.length === 0)
+    return <p className="rounded-2xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">Todavía no hay backups.</p>;
   return (
     <ul className="divide-y overflow-hidden rounded-2xl border bg-card text-sm shadow-sm">
       {items.map((b) => {
@@ -38,7 +39,15 @@ export function BackupList({ items, canManage, canRestore }: { items: BackupItem
               <span className="text-xs text-muted-foreground">{details(b)}</span>
               {b.errorMessage && <span className="break-words font-mono text-xs text-destructive">{b.errorMessage}</span>}
             </div>
-            {canManage && <BackupActions id={b.id} label={formatDateTime(b.startedAt)} downloadable={b.downloadable} deletable={b.status !== "RUNNING"} restorable={canRestore && b.downloadable} />}
+            {canManage && (
+              <BackupActions
+                id={b.id}
+                label={formatDateTime(b.startedAt)}
+                downloadable={b.downloadable}
+                deletable={b.status !== "RUNNING"}
+                restorable={canRestore && b.downloadable}
+              />
+            )}
           </li>
         );
       })}

@@ -7,8 +7,7 @@ import { api, ApiError } from "@/lib/api";
 import type { Paginated, PosProduct, SaleDetail, SalePreview } from "@/types";
 
 export type SaleActionResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; message: string; code?: string; fieldErrors?: Record<string, string[]>; available?: number; variantId?: string };
+  { ok: true; data: T } | { ok: false; message: string; code?: string; fieldErrors?: Record<string, string[]>; available?: number; variantId?: string };
 
 function fail(error: unknown): SaleActionResult<never> {
   if (error instanceof ApiError) {

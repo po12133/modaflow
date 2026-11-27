@@ -59,7 +59,14 @@ describe('Staff management from the admin panel (e2e)', () => {
     const list = (await support.a.get('/admin/staff').expect(200)).body as { email: string; hasPassword: boolean; activeSessions: number }[];
     expect(list.find((s) => s.email === boss.email)).toMatchObject({ hasPassword: true, role: 'SUPERADMIN', status: 'ACTIVE' });
     expect(JSON.stringify(list)).not.toMatch(/passwordHash|password_hash|tokenHash/);
-    expect((await support.a.post('/admin/staff').send({ name: 'Nadie', email: `nadie.${run}@equipo.test`, role: 'SUPPORT' }).expect(403)).body.code).toBe('FORBIDDEN_STAFF_ROLE');
+    expect(
+      (
+        await support.a
+          .post('/admin/staff')
+          .send({ name: 'Nadie', email: `nadie.${run}@equipo.test`, role: 'SUPPORT' })
+          .expect(403)
+      ).body.code,
+    ).toBe('FORBIDDEN_STAFF_ROLE');
     await support.a.patch(`/admin/staff/${boss.id}`).send({ status: 'DISABLED', reason: 'Intento indebido' }).expect(403);
   });
 
@@ -72,8 +79,14 @@ describe('Staff management from the admin panel (e2e)', () => {
     expect((await boss.a.post('/admin/staff').send({ name: 'Otro', email, role: 'SUPPORT' }).expect(409)).body.code).toBe('EMAIL_TAKEN');
 
     const again = (await boss.a.post(`/admin/staff/${res.staff.id}/setup-link`).expect(200)).body;
-    await agent().post('/auth/setup-password').send({ token: tokenOf(res.setupUrl), password: PASSWORD }).expect(400);
-    await agent().post('/auth/setup-password').send({ token: tokenOf(again.setupUrl), password: PASSWORD }).expect(204);
+    await agent()
+      .post('/auth/setup-password')
+      .send({ token: tokenOf(res.setupUrl), password: PASSWORD })
+      .expect(400);
+    await agent()
+      .post('/auth/setup-password')
+      .send({ token: tokenOf(again.setupUrl), password: PASSWORD })
+      .expect(204);
     await login(email);
     const actions = (await prisma.adminAuditLog.findMany({ where: { entityId: res.staff.id }, select: { action: true, actorId: true } })).map((a) => a.action);
     expect(actions).toEqual(expect.arrayContaining(['STAFF_INVITED', 'STAFF_SETUP_LINK', 'STAFF_PASSWORD_SET']));
@@ -95,7 +108,9 @@ describe('Staff management from the admin panel (e2e)', () => {
     await login(member.email);
 
     expect((await boss.a.patch(`/admin/staff/${boss.id}`).send({ role: 'SUPPORT', reason: 'Prueba propia' }).expect(409)).body.code).toBe('STAFF_SELF_CHANGE');
-    expect((await boss.a.patch(`/admin/staff/${boss.id}`).send({ status: 'DISABLED', reason: 'Prueba propia' }).expect(409)).body.code).toBe('STAFF_SELF_CHANGE');
+    expect((await boss.a.patch(`/admin/staff/${boss.id}`).send({ status: 'DISABLED', reason: 'Prueba propia' }).expect(409)).body.code).toBe(
+      'STAFF_SELF_CHANGE',
+    );
     const audit = await prisma.adminAuditLog.findMany({ where: { entityId: member.id, actorId: boss.id }, select: { action: true, reason: true } });
     expect(audit.map((a) => a.action)).toEqual(expect.arrayContaining(['STAFF_ROLE_CHANGED', 'STAFF_DISABLED', 'STAFF_ENABLED']));
     expect(audit.every((a) => (a.reason ?? '').length >= 5)).toBe(true);

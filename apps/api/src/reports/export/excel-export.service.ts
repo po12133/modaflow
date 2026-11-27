@@ -87,12 +87,25 @@ export class ExcelExportService {
 
   private async productsSheet(wb: Writer, h: ExportHeader, ctx: ReportContext, p: ResolvedPeriod, q: ExportQueryDto) {
     const s = ExcelSheet.create(wb, 'Productos', h, [36, 16, 20, 10, 10, 16, 18, 14]);
-    s.table(['Producto', 'SKU', 'Categoría', 'Prendas', 'Ventas', 'Ingresos', 'Ganancia estimada', 'Sin costo (u.)'], [null, null, null, null, null, MONEY_FMT, MONEY_FMT, null], true);
+    s.table(
+      ['Producto', 'SKU', 'Categoría', 'Prendas', 'Ventas', 'Ingresos', 'Ganancia estimada', 'Sin costo (u.)'],
+      [null, null, null, null, null, MONEY_FMT, MONEY_FMT, null],
+      true,
+    );
     for (let offset = 0; ; offset += PRODUCT_BATCH) {
       const { items } = await this.products.rows(ctx, p, q, PRODUCT_BATCH, offset, false);
       for (const x of items) {
         const hasCost = x.profit.complete || x.profit.knownRevenue !== '0.00';
-        s.row([safeCellText(x.name), safeCellText(x.sku), safeCellText(x.category), x.units, x.sales, toNumber(x.revenue), hasCost ? toNumber(x.profit.grossProfit) : '', x.profit.unitsWithoutCost]);
+        s.row([
+          safeCellText(x.name),
+          safeCellText(x.sku),
+          safeCellText(x.category),
+          x.units,
+          x.sales,
+          toNumber(x.revenue),
+          hasCost ? toNumber(x.profit.grossProfit) : '',
+          x.profit.unitsWithoutCost,
+        ]);
       }
       if (items.length < PRODUCT_BATCH) break;
     }

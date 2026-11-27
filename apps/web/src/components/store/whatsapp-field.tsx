@@ -28,12 +28,7 @@ export function WhatsappField({ state, defaultValue }: WhatsappFieldProps) {
             <CountryFlag iso={country.iso} />
             <span>+{country.dialCode}</span>
             <ChevronDown className="size-4 text-muted-foreground" aria-hidden="true" />
-            <select
-              name="whatsappCountry"
-              value={dialCode}
-              onChange={(e) => setDialCode(e.target.value)}
-              className="absolute inset-0 cursor-pointer opacity-0"
-            >
+            <select name="whatsappCountry" value={dialCode} onChange={(e) => setDialCode(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0">
               {PHONE_COUNTRIES.map((c) => (
                 <option key={c.iso} value={c.dialCode}>
                   {c.name} (+{c.dialCode})

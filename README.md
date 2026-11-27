@@ -5,14 +5,14 @@ Monorepo (npm workspaces) con la configuración inicial de ModaFlow:
 Dos sistemas sobre una sola base de datos: el de los **suscriptores** (tiendas) y el de **administración**
 (equipo de ModaFlow), con dominios, sesiones, cuentas y usuarios de PostgreSQL separados.
 
-| Servicio    | Sistema        | Tecnología                                            | Carpeta          | Puerto (dev) |
-|-------------|----------------|-------------------------------------------------------|------------------|--------------|
-| `web`       | Suscriptores   | Next.js 16 (App Router) · React 19 · Tailwind 4 · shadcn/ui | `apps/web`  | 3000 |
-| `api`       | Suscriptores   | NestJS 12 · Prisma 7 · Swagger (`dist/main.js`)       | `apps/api`       | 3001 |
-| `admin-web` | Administración | Next.js 16 · mismo diseño (`@modaflow/ui`)            | `apps/admin-web` | 3002 |
-| `admin-api` | Administración | NestJS 12, mismo proyecto que `api` (`dist/admin-main.js`) | `apps/api`  | 3003 (solo dev) |
-| `migrate`   | Ambos          | Tarea única: migraciones, seed y usuarios de PostgreSQL | `apps/api`     | — |
-| `postgres`  | Ambos          | PostgreSQL 18 (esquemas `public` y `admin`)           | —                | 5432 |
+| Servicio    | Sistema        | Tecnología                                                  | Carpeta          | Puerto (dev)    |
+| ----------- | -------------- | ----------------------------------------------------------- | ---------------- | --------------- |
+| `web`       | Suscriptores   | Next.js 16 (App Router) · React 19 · Tailwind 4 · shadcn/ui | `apps/web`       | 3000            |
+| `api`       | Suscriptores   | NestJS 12 · Prisma 7 · Swagger (`dist/main.js`)             | `apps/api`       | 3001            |
+| `admin-web` | Administración | Next.js 16 · mismo diseño (`@modaflow/ui`)                  | `apps/admin-web` | 3002            |
+| `admin-api` | Administración | NestJS 12, mismo proyecto que `api` (`dist/admin-main.js`)  | `apps/api`       | 3003 (solo dev) |
+| `migrate`   | Ambos          | Tarea única: migraciones, seed y usuarios de PostgreSQL     | `apps/api`       | —               |
+| `postgres`  | Ambos          | PostgreSQL 18 (esquemas `public` y `admin`)                 | —                | 5432            |
 
 ```text
 modaflow/
@@ -51,31 +51,31 @@ Edita `.env` y cambia al menos `POSTGRES_PASSWORD` (y el mismo valor dentro de `
 Usa una contraseña segura para URL (letras y números), por ejemplo `openssl rand -hex 32`.
 `.env` está en `.gitignore`: **nunca subas secretos al repositorio.**
 
-| Variable | Tipo | Usada por | Descripción |
-|---|---|---|---|
-| `POSTGRES_USER` | privada | postgres, api | Usuario de PostgreSQL (por defecto `modaflow`) |
-| `POSTGRES_PASSWORD` | **secreta** | postgres, api | Contraseña de PostgreSQL. Obligatoria en producción |
-| `POSTGRES_DB` | privada | postgres, api | Base de datos (por defecto `modaflow`) |
-| `DATABASE_URL` | **secreta** | api (solo fuera de Docker) | Cadena de conexión. En Docker la compone Compose apuntando a `postgres:5432` |
-| `PORT` | privada | api | Puerto de la API (3001) |
-| `APP_ENV` | privada | api | `development` / `staging` / `production`. Lo fija cada compose; aparece en `/health` |
-| `CORS_ORIGINS` | privada | api | Orígenes permitidos separados por comas, o `*` |
-| `SWAGGER_ENABLED` | privada | api | Activa Swagger UI (`true` en desarrollo; `false` por defecto en producción) |
-| `SWAGGER_PATH` | privada | api | Ruta de Swagger UI (por defecto `docs`) |
-| `SESSION_TTL_DAYS` | privada | api | Duración de la sesión en días (por defecto 30) |
-| `COOKIE_SECURE` | privada | api | Cookie `Secure`; por defecto `true` si `NODE_ENV=production` |
-| `TRUST_PROXY` | privada | api | Proxies de confianza para obtener la IP real (por defecto redes privadas) |
-| `WEB_APP_URL` | privada | api | URL pública del frontend, para los enlaces de recuperación de contraseña |
-| `API_INTERNAL_URL` | privada | web (servidor) | URL interna de la API para Next.js (`http://api:3001`, la fija cada compose) |
-| `NEXT_PUBLIC_API_URL` | **pública** | web | URL pública de la API. Se incrusta en el bundle **al construir** |
-| `SCHEDULER_ENABLED` | privada | admin-api | `false` desactiva el job de vencimientos en esa réplica (por defecto activo) |
-| `APP_DB_PASSWORD` | **secreta** | migrate, api | Contraseña del usuario de PostgreSQL `modaflow_app` (API de suscriptores). Obligatoria en staging/producción, mínimo 16 caracteres |
-| `ADMIN_DB_PASSWORD` | **secreta** | migrate, admin-api | Contraseña del usuario de PostgreSQL `modaflow_admin` (API admin). Obligatoria en staging/producción, mínimo 16 caracteres |
-| `SETTINGS_ENCRYPTION_KEY` | **secreta** | api, admin-api | 64 caracteres hex (`openssl rand -hex 32`). Cifra las llaves guardadas desde el panel. Obligatoria en staging/producción. No cambiarla una vez en uso |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM_EMAIL` / `SMTP_FROM_NAME` | privada (contraseña **secreta**) | api, admin-api | Correo por defecto; lo configurado en el panel tiene prioridad |
-| `ADMIN_WEB_URL` | privada | admin-api | URL pública del panel admin: enlaces de acceso del equipo y origen permitido |
-| `ADMIN_SESSION_TTL_HOURS` / `ADMIN_SESSION_IDLE_MINUTES` | privada | admin-api | Duración máxima (8 h) e inactividad máxima (60 min) de la sesión del equipo |
-| `ADMIN_API_INTERNAL_URL` | privada | admin-web | URL interna de la API admin (la fija cada compose) |
+| Variable                                                                                                         | Tipo                             | Usada por                  | Descripción                                                                                                                                           |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_USER`                                                                                                  | privada                          | postgres, api              | Usuario de PostgreSQL (por defecto `modaflow`)                                                                                                        |
+| `POSTGRES_PASSWORD`                                                                                              | **secreta**                      | postgres, api              | Contraseña de PostgreSQL. Obligatoria en producción                                                                                                   |
+| `POSTGRES_DB`                                                                                                    | privada                          | postgres, api              | Base de datos (por defecto `modaflow`)                                                                                                                |
+| `DATABASE_URL`                                                                                                   | **secreta**                      | api (solo fuera de Docker) | Cadena de conexión. En Docker la compone Compose apuntando a `postgres:5432`                                                                          |
+| `PORT`                                                                                                           | privada                          | api                        | Puerto de la API (3001)                                                                                                                               |
+| `APP_ENV`                                                                                                        | privada                          | api                        | `development` / `staging` / `production`. Lo fija cada compose; aparece en `/health`                                                                  |
+| `CORS_ORIGINS`                                                                                                   | privada                          | api                        | Orígenes permitidos separados por comas, o `*`                                                                                                        |
+| `SWAGGER_ENABLED`                                                                                                | privada                          | api                        | Activa Swagger UI (`true` en desarrollo; `false` por defecto en producción)                                                                           |
+| `SWAGGER_PATH`                                                                                                   | privada                          | api                        | Ruta de Swagger UI (por defecto `docs`)                                                                                                               |
+| `SESSION_TTL_DAYS`                                                                                               | privada                          | api                        | Duración de la sesión en días (por defecto 30)                                                                                                        |
+| `COOKIE_SECURE`                                                                                                  | privada                          | api                        | Cookie `Secure`; por defecto `true` si `NODE_ENV=production`                                                                                          |
+| `TRUST_PROXY`                                                                                                    | privada                          | api                        | Proxies de confianza para obtener la IP real (por defecto redes privadas)                                                                             |
+| `WEB_APP_URL`                                                                                                    | privada                          | api                        | URL pública del frontend, para los enlaces de recuperación de contraseña                                                                              |
+| `API_INTERNAL_URL`                                                                                               | privada                          | web (servidor)             | URL interna de la API para Next.js (`http://api:3001`, la fija cada compose)                                                                          |
+| `NEXT_PUBLIC_API_URL`                                                                                            | **pública**                      | web                        | URL pública de la API. Se incrusta en el bundle **al construir**                                                                                      |
+| `SCHEDULER_ENABLED`                                                                                              | privada                          | admin-api                  | `false` desactiva el job de vencimientos en esa réplica (por defecto activo)                                                                          |
+| `APP_DB_PASSWORD`                                                                                                | **secreta**                      | migrate, api               | Contraseña del usuario de PostgreSQL `modaflow_app` (API de suscriptores). Obligatoria en staging/producción, mínimo 16 caracteres                    |
+| `ADMIN_DB_PASSWORD`                                                                                              | **secreta**                      | migrate, admin-api         | Contraseña del usuario de PostgreSQL `modaflow_admin` (API admin). Obligatoria en staging/producción, mínimo 16 caracteres                            |
+| `SETTINGS_ENCRYPTION_KEY`                                                                                        | **secreta**                      | api, admin-api             | 64 caracteres hex (`openssl rand -hex 32`). Cifra las llaves guardadas desde el panel. Obligatoria en staging/producción. No cambiarla una vez en uso |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM_EMAIL` / `SMTP_FROM_NAME` | privada (contraseña **secreta**) | api, admin-api             | Correo por defecto; lo configurado en el panel tiene prioridad                                                                                        |
+| `ADMIN_WEB_URL`                                                                                                  | privada                          | admin-api                  | URL pública del panel admin: enlaces de acceso del equipo y origen permitido                                                                          |
+| `ADMIN_SESSION_TTL_HOURS` / `ADMIN_SESSION_IDLE_MINUTES`                                                         | privada                          | admin-api                  | Duración máxima (8 h) e inactividad máxima (60 min) de la sesión del equipo                                                                           |
+| `ADMIN_API_INTERNAL_URL`                                                                                         | privada                          | admin-web                  | URL interna de la API admin (la fija cada compose)                                                                                                    |
 
 Separación público/privado: el contenedor `web` solo recibe `API_INTERNAL_URL` y `NEXT_PUBLIC_API_URL`; nunca recibe
 credenciales de PostgreSQL. Cualquier variable `NEXT_PUBLIC_*` es visible en el navegador: no pongas secretos ahí.
@@ -84,6 +84,7 @@ La API valida sus variables al arrancar ([env.validation.ts](apps/api/src/config
 ## Arquitectura (Etapa 1: plataforma del suscriptor)
 
 **Autenticación (sesiones en servidor, patrón BFF)**
+
 - El navegador solo habla con Next.js. Las Server Actions llaman a la API por la red interna (`API_INTERNAL_URL`)
   reenviando la cookie de sesión. La cookie `mf_session` es `HttpOnly`, `SameSite=Lax` y `Secure` en producción,
   y vive en el dominio del frontend. No se guarda nada en `localStorage`.
@@ -98,11 +99,13 @@ La API valida sus variables al arrancar ([env.validation.ts](apps/api/src/config
   que el correo no se envió.
 
 **Multiempresa**
+
 - `Tenant` (negocio) → `Store` (tiendas) y `TenantMembership` (usuario + rol `OWNER`/`ADMIN`/`SELLER`).
 - El tenant de cada petición se resuelve **siempre** desde la membresía del usuario autenticado (`TenantGuard`).
   La API rechaza cualquier `tenantId` enviado por el cliente (`forbidNonWhitelisted`) y filtra todas las consultas por tenant.
 
 **Planes, prueba gratuita y límites**
+
 - Los planes (Gratis, Básico, Pro, Premium) viven en la tabla `plans` y se cargan con el seed
   ([plan-catalog.ts](apps/api/src/plans/plan-catalog.ts)). Pro es el recomendado. No existe el plan Empresarial.
 - La prueba de 14 días se activa al crear la primera tienda, en la misma transacción que crea el tenant.
@@ -120,6 +123,7 @@ La API valida sus variables al arrancar ([env.validation.ts](apps/api/src/config
 ## Arquitectura (Etapa 2: registro de prendas con IA e inventario)
 
 **Productos y variantes**
+
 - `Product` (modelo de prenda: precios en `Decimal(12,2)`, categoría, etiquetas, fotos) y `ProductVariant`
   (talla/color con su propio **stock** y SKU). Una prenda única o de fardo es una sola variante sin talla.
 - SKU automático por tienda (`P00001`, variantes `P00001-M-ROJO`) y editable.
@@ -139,6 +143,7 @@ La API valida sus variables al arrancar ([env.validation.ts](apps/api/src/config
   `/admin/consumption/tenants/:id`.
 
 **Inventario**
+
 - El stock **solo** cambia con un `InventoryMovement` (entrada inicial, entrada de mercadería, salida manual,
   ajuste positivo y ajuste negativo). Cada movimiento guarda el stock anterior y el posterior, el motivo, la
   referencia, el usuario y la fecha.
@@ -148,6 +153,7 @@ La API valida sus variables al arrancar ([env.validation.ts](apps/api/src/config
 - Los ajustes son solo para el propietario o el administrador; las entradas y salidas, para cualquier rol.
 
 **Fotos (S3)**
+
 - Se suben a `POST /product-images` (en el frontend pasan por `/api/product-images`, con la cookie de sesión).
   El backend decodifica la imagen real con `sharp`, acepta solo JPEG, PNG y WebP (máx. 10 MB), corrige la
   orientación, elimina los metadatos EXIF/GPS y guarda una versión WebP de 1600 px y una miniatura de 480 px.
@@ -156,10 +162,11 @@ La API valida sus variables al arrancar ([env.validation.ts](apps/api/src/config
 - Las fotos subidas que nunca se guardan con un producto se eliminan a las 24 h.
 
 **IA (Claude)**
+
 - `POST /ai/analyze-garment` (1 a 3 fotos) envía las fotos optimizadas a Claude, con salida estructurada validada
   con zod. El esquema **no tiene campos** de precio, cantidad, marca ni composición, y la talla solo se informa si
   se lee en una etiqueta. Las sugerencias se sanean y quedan editables. La clave nunca sale del backend.
-- Modelo configurable con `ANTHROPIC_MODEL` (por defecto `claude-opus-5-5`, esfuerzo `low`). Usa el *fallback*
+- Modelo configurable con `ANTHROPIC_MODEL` (por defecto `claude-opus-5-5`, esfuerzo `low`). Usa el _fallback_
   de servidor ante rechazos de seguridad cuando el modelo lo admite.
 - **Créditos**: un análisis es 1 crédito, aunque incluya varias fotos. El crédito se reserva de forma atómica
   (`used < límite`), así que las solicitudes simultáneas nunca superan el plan. Si el análisis falla se devuelve
@@ -187,6 +194,7 @@ medirla con los tokens registrados en `ai_analyses`. Para reducir el costo se pu
 ## Arquitectura (Etapa 3: punto de venta, ventas y boletas digitales)
 
 **Punto de venta** (`/dashboard/ventas/nueva`, también desde el botón **Vender** de la barra inferior)
+
 - Busca por nombre, SKU, categoría, etiqueta, color o talla. Solo muestra productos activos con stock; los
   agotados aparecen con "Mostrar agotados", marcados y sin poder agregarse.
 - Una prenda con una sola variante (prenda única) se agrega con un toque; si tiene varias tallas o colores se
@@ -195,35 +203,39 @@ medirla con los tokens registrados en `ai_analyses`. Para reducir el costo se pu
   recarga y se vacía al confirmar la venta.
 
 **Montos y descuentos**
+
 - Todo se calcula en **centavos enteros** (sin flotantes) con la misma lógica en el frontend y en la API
   (`sale-math.ts`). La API ignora cualquier precio o total enviado por el cliente y usa los precios vigentes.
 - Orden fijo: precio → descuento por unidad de cada línea (porcentaje o Bs) → subtotal de líneas → descuento
-  general (porcentaje o Bs) → total. Redondeo *half-up* a 2 decimales; ningún descuento puede dejar un monto negativo.
+  general (porcentaje o Bs) → total. Redondeo _half-up_ a 2 decimales; ningún descuento puede dejar un monto negativo.
 - Métodos de pago: efectivo (monto recibido opcional y cambio), QR bancario, transferencia y otro. No se genera
   ningún QR ni se integra con bancos: la vendedora **confirma explícitamente** que recibió el pago (`paymentConfirmed`).
 
 **Confirmación de la venta (`POST /sales`)**
+
 - Una sola transacción: bloquea productos y variantes en orden de id (`FOR UPDATE`, el mismo orden que usan los
-  movimientos manuales y las anulaciones, para evitar *deadlocks*), recalcula, valida stock, toma el número y crea
-  `Sale`, `SaleItem` (con *snapshot* de nombre, SKU, talla, color y precios) y un movimiento `SALE` por línea.
+  movimientos manuales y las anulaciones, para evitar _deadlocks_), recalcula, valida stock, toma el número y crea
+  `Sale`, `SaleItem` (con _snapshot_ de nombre, SKU, talla, color y precios) y un movimiento `SALE` por línea.
   Cualquier error revierte todo.
 - **Numeración** `V-000001` por tienda con un contador atómico (`UPDATE tenants SET sale_seq = sale_seq + 1
-  RETURNING`) dentro de la transacción: sin `count()`, sin duplicados y sin huecos por ventas revertidas.
+RETURNING`) dentro de la transacción: sin `count()`, sin duplicados y sin huecos por ventas revertidas.
 - **Idempotencia**: cada cobro lleva una clave única por tienda; un reintento o un doble toque devuelve la misma venta.
 - La base valida con `CHECK` que `total = subtotal − descuentos`, que cada línea sea coherente, que el pago esté
   confirmado y que todo movimiento `SALE`/`SALE_CANCEL` tenga su venta.
 
 **Boletas**
+
 - `/dashboard/ventas/[id]/boleta`: datos de la tienda, número, fecha, vendedor, prendas, descuentos, total, pago y la
   leyenda "Comprobante interno de venta. No es una factura fiscal." Se puede descargar en PDF (80 mm, generado en la
   API con `pdfkit`), imprimir, compartir por WhatsApp (`wa.me` con resumen y enlace, sin API oficial) o con el
   menú nativo del celular.
 - **Enlace público** `/boleta/{token}`: token aleatorio de 192 bits que se crea al compartir. No expone ids ni datos
   internos (solo el nombre de pila del vendedor), es `noindex` y el propietario o el administrador puede desactivarlo.
-  Un enlace desactivado o inexistente muestra "no encontrado" (en producción con código HTTP 200 por el *streaming*
+  Un enlace desactivado o inexistente muestra "no encontrado" (en producción con código HTTP 200 por el _streaming_
   de Next, pero sin ningún dato de la venta).
 
 **Historial y anulación**
+
 - `/dashboard/ventas`: tarjetas en el celular y tabla en escritorio; filtros por hoy, ayer, últimos 7 días, mes,
   rango personalizado, estado, método y número; paginación en el backend. Fechas en hora de Bolivia (UTC−4).
 - `/dashboard/ventas/[id]`: detalle con movimientos de inventario. **Anular** (por ahora solo el propietario; los
@@ -245,6 +257,7 @@ solicitudes) y `GET /dashboard/sales-summary`. Documentados en Swagger.
 ## Arquitectura (Etapa 4: reportes, estadísticas y análisis de ventas)
 
 **Periodos y zona horaria**
+
 - Hoy, ayer, esta semana, semana anterior, últimos 7 días, esta quincena (1-15 / 16-fin de mes), quincena anterior,
   este mes, mes anterior, últimos 30 días, este año y personalizado (inicio ≤ fin, máximo 2 años).
 - Las fechas se guardan en UTC y los días se calculan en la zona horaria de la tienda (`stores.timezone`, por defecto
@@ -257,6 +270,7 @@ solicitudes) y `GET /dashboard/sales-summary`. Documentados en Swagger.
 (por prenda + general, cada uno una vez). Las ventas anuladas nunca suman; se informan aparte. Todo en centavos enteros.
 
 **Costos históricos y ganancia bruta estimada**
+
 - Cada línea de venta guarda `unit_cost` (precio de compra al momento de vender), `net_total` (total de la línea
   después de repartir el descuento general; la suma por venta es exactamente el total) y la categoría al vender.
   Cambiar después el precio de compra no altera ventas pasadas.
@@ -327,7 +341,7 @@ portada, colores, WhatsApp, mensaje predeterminado, agotados, publicado/oculto),
 
 **Planes**: catálogo en Gratis (solo durante la prueba), Pro y Premium; Básico no. NestJS valida el plan en cada consulta
 pública y en cada cambio. Si la suscripción vence o el plan no lo incluye, el catálogo muestra una página neutral
-"Catálogo no disponible" (sin datos de facturación, `noindex`; en producción con HTTP 200 por el *streaming* de Next) y se
+"Catálogo no disponible" (sin datos de facturación, `noindex`; en producción con HTTP 200 por el _streaming_ de Next) y se
 conservan productos, fotos, publicación y configuración.
 
 **SEO**: metadatos dinámicos, URL canónica y Open Graph/Twitter por tienda y producto (imagen estable
@@ -359,9 +373,10 @@ activar o cambiar de plan.
 
 **Reglas de renovación** ([billing-rules.ts](apps/api/src/billing/billing-rules.ts)), periodos mensuales por mes de
 calendario:
-- *Renovación* (plan de pago activo, mismo plan): el periodo nuevo empieza en el vencimiento vigente.
-- *Activación* (en prueba o vencido): empieza en el momento de la aprobación.
-- *Cambio de plan* (plan de pago activo a otro plan): inmediato, sin prorrateo.
+
+- _Renovación_ (plan de pago activo, mismo plan): el periodo nuevo empieza en el vencimiento vigente.
+- _Activación_ (en prueba o vencido): empieza en el momento de la aprobación.
+- _Cambio de plan_ (plan de pago activo a otro plan): inmediato, sin prorrateo.
 - Una suscripción `SUSPENDED` no admite pagos ni cambios hasta reactivarla. Cada cambio se valida, se guarda en
   `subscription_history` y en la auditoría; cada pago aprobado crea un `subscription_periods` (único por solicitud).
 
@@ -373,12 +388,13 @@ comprobante enviado; una segunda aprobación responde 409 `PAYMENT_ALREADY_REVIE
 pendiente por negocio. Los registros financieros no se pueden borrar desde la interfaz.
 
 **Descuentos y referidos** (`/descuentos` y `/planes` del panel admin; la tienda los ve en `/dashboard/suscripcion`):
-- *Descuento programado*: porcentaje (1-99) o monto fijo entre dos fechas, solo en la **versión vigente** de un plan
+
+- _Descuento programado_: porcentaje (1-99) o monto fijo entre dos fechas, solo en la **versión vigente** de un plan
   (botón "Descuento"). Aplica a quienes pagan en esas fechas, también renovaciones; las tiendas que conservan un precio
   anterior no lo reciben. La página pública de planes lo muestra (`promo` en `GET /plans`).
-- *Código de descuento*: el equipo lo crea con plan opcional, pagos con descuento por tienda (o todos), máximo de tiendas
+- _Código de descuento_: el equipo lo crea con plan opcional, pagos con descuento por tienda (o todos), máximo de tiendas
   y fechas de canje. Cada tienda lo canjea una vez (`POST /subscription/discounts/redeem`).
-- *Referidos*: cada tienda tiene `tenants.referral_code`. La tienda invitada lo canjea antes de su primer pago y recibe el
+- _Referidos_: cada tienda tiene `tenants.referral_code`. La tienda invitada lo canjea antes de su primer pago y recibe el
   descuento configurado; al aprobarse su primer pago, la que invitó suma días gratis (periodo `EXTENSION`, acción
   `REFERRAL_REWARDED` y notificación). Una tienda suspendida o cancelada no recibe los días.
 - Los descuentos **no se suman**: se aplica el mayor y un pago nunca baja de Bs 1. El importe con descuento queda fijo en
@@ -392,7 +408,7 @@ pendiente por negocio. Los registros financieros no se pueden borrar desde la in
 MRR = precios mensuales de las versiones contratadas de suscripciones de pago activas; ARPU = MRR / negocios que pagan;
 además conversión de prueba a pago, altas, vencimientos y uso agregado (sin datos individuales de las tiendas).
 
-**Vencimientos**: un job cada 10 minutos (`@nestjs/schedule`, con *advisory lock* de PostgreSQL y
+**Vencimientos**: un job cada 10 minutos (`@nestjs/schedule`, con _advisory lock_ de PostgreSQL y
 `FOR UPDATE SKIP LOCKED`, seguro con varias réplicas) marca suscripciones vencidas y genera avisos de vencimiento
 próximo. La autorización **no depende del job**: `EntitlementsService` calcula el estado efectivo en cada petición.
 El job corre en `admin-api`; `SCHEDULER_ENABLED=false` lo desactiva en una réplica.
@@ -401,7 +417,7 @@ El job corre en `admin-api`; `SCHEDULER_ENABLED=false` lo desactiva en una répl
 `dedupe_key` único. Con SMTP configurado (panel admin → Configuración → Correo) los avisos también se envían por
 correo (en copia oculta) desde el job de `admin-api`; sin SMTP se marcan `SKIPPED`.
 
-**Auditoría** (`/auditoria` del panel admin): `admin.audit_logs` es de solo inserción (un *trigger* de PostgreSQL rechaza
+**Auditoría** (`/auditoria` del panel admin): `admin.audit_logs` es de solo inserción (un _trigger_ de PostgreSQL rechaza
 `UPDATE` y `DELETE`). Guarda actor, acción, entidad, antes/después, motivo, IP y resultado; elimina claves sensibles
 (contraseñas, hashes, tokens, claves) antes de guardar. Suspender negocios o usuarios, extender pruebas y revisar
 pagos exige motivo.
@@ -451,11 +467,11 @@ modaflow…        web ───────(red privada)──► api ───
   una regla de lint (`no-restricted-imports` en `.oxlintrc.json`) impide importarlo desde el resto.
 - **Separación impuesta por PostgreSQL** (migración `20261115220000_admin_schema_staff`):
 
-  | Usuario | Lo usa | Puede | No puede |
-  |---|---|---|---|
-  | `modaflow` (dueño) | solo `migrate` | todo | — |
-  | `modaflow_app` | `api` | sus datos; crear la suscripción al registrarse | ver el esquema `admin`; cambiar plan, estado o fechas de una suscripción; editar planes, versiones o configuración; aprobar pagos; borrar historial financiero |
-  | `modaflow_admin` | `admin-api` | esquema `admin` (auditoría solo inserción); leer datos de negocio; operar suscripciones, pagos, planes y configuración; suspender usuarios | leer contraseñas o tokens de los clientes; borrar negocios, ventas o registros financieros; modificar la auditoría |
+  | Usuario            | Lo usa         | Puede                                                                                                                                      | No puede                                                                                                                                                       |
+  | ------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `modaflow` (dueño) | solo `migrate` | todo                                                                                                                                       | —                                                                                                                                                              |
+  | `modaflow_app`     | `api`          | sus datos; crear la suscripción al registrarse                                                                                             | ver el esquema `admin`; cambiar plan, estado o fechas de una suscripción; editar planes, versiones o configuración; aprobar pagos; borrar historial financiero |
+  | `modaflow_admin`   | `admin-api`    | esquema `admin` (auditoría solo inserción); leer datos de negocio; operar suscripciones, pagos, planes y configuración; suspender usuarios | leer contraseñas o tokens de los clientes; borrar negocios, ventas o registros financieros; modificar la auditoría                                             |
 
 - **Primer acceso del equipo** (no hay usuarios ni contraseñas por defecto). El CLI corre en el contenedor
   `admin-api`, crea al miembro y entrega un **enlace de un solo uso** (24 h) para que elija su contraseña en
@@ -472,6 +488,7 @@ modaflow…        web ───────(red privada)──► api ───
   ```
 
   Cada miembro puede cambiar su contraseña en **Mi cuenta** (`/cuenta`); se cierran sus otras sesiones.
+
 - **Sección Equipo** (`/equipo` del panel admin): ambos roles ven al equipo (rol, estado, invitación pendiente,
   bloqueo, último ingreso y sesiones abiertas; nunca contraseñas). Un superadministrador además puede invitar (genera
   el mismo enlace de un solo uso que el CLI y lo muestra una sola vez), generar un enlace nuevo, cambiar el rol y
@@ -509,7 +526,7 @@ y `POST /admin/integrations/:section/reset`.
 
 ## Identidad visual
 
-Sigue el *Manual de Identidad Corporativa ModaFlow* (noviembre 2026). Eslogan: **Tu negocio fluye.**
+Sigue el _Manual de Identidad Corporativa ModaFlow_ (noviembre 2026). Eslogan: **Tu negocio fluye.**
 
 - **Paleta** (tokens en [globals.css](packages/ui/src/styles/globals.css) y constantes en
   [brand.ts](packages/ui/src/config/brand.ts)): Morado Moda `#5B3DF5` (principal), Coral Flow `#F24B8A`
@@ -537,9 +554,9 @@ cifró con la clave de este servidor. Los backups se crean manualmente con **Cre
 
 Variables (solo en el servidor, `admin-api` y `migrate`):
 
-| Variable | Para qué |
-|---|---|
-| `BACKUP_DB_PASSWORD` | Contraseña del rol `modaflow_backup` (solo lectura, `pg_read_all_data`). Mínimo 16 caracteres. |
+| Variable                | Para qué                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `BACKUP_DB_PASSWORD`    | Contraseña del rol `modaflow_backup` (solo lectura, `pg_read_all_data`). Mínimo 16 caracteres.                            |
 | `BACKUP_ENCRYPTION_KEY` | Clave de cifrado: `openssl rand -hex 32`. **Guarda una copia fuera del servidor**: sin ella ningún backup se puede abrir. |
 
 Los archivos del bucket no se copian (duplicaría el espacio): protégelos activando el **versionado del bucket** en Hetzner.
@@ -592,21 +609,21 @@ Atajos equivalentes: `npm run docker:dev`, `npm run docker:dev:down`, `npm run d
   Los cambios en esas carpetas se recargan solos. Si cambias dependencias (`package.json`) o archivos de
   configuración (`next.config.ts`, `tsconfig.json`...), reconstruye con `up -d --build`.
 - En Docker Desktop (Windows/macOS) los bind mounts no propagan eventos de archivos, por lo que el compose
-  de desarrollo activa *polling* (`WATCH_POLL_INTERVAL_MS`, `TSC_WATCHFILE`). Para la mejor experiencia de
+  de desarrollo activa _polling_ (`WATCH_POLL_INTERVAL_MS`, `TSC_WATCHFILE`). Para la mejor experiencia de
   Next.js puedes ejecutar `web` en el host (ver abajo).
 
 ### Accesos en desarrollo
 
-| Qué | URL |
-|---|---|
-| Web de suscriptores | http://localhost:3000 |
-| Web de administración | http://localhost:3002 (login del equipo en `/login`) |
-| API de suscriptores | http://localhost:3001 |
-| API admin (Swagger solo en desarrollo) | http://localhost:3003/docs (solo en `127.0.0.1`) |
-| Health check | http://localhost:3001/health |
-| Swagger UI | http://localhost:3001/docs (JSON: `/docs-json`) |
-| PostgreSQL | `localhost:5432` (solo en `127.0.0.1`), usuario/contraseña de `.env`, base `modaflow` |
-| S3 local (SeaweedFS) | `http://localhost:8333` (solo en `127.0.0.1`), bucket `modaflow-dev`, claves `modaflow-dev` / `modaflow-dev-secret` |
+| Qué                                    | URL                                                                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Web de suscriptores                    | http://localhost:3000                                                                                               |
+| Web de administración                  | http://localhost:3002 (login del equipo en `/login`)                                                                |
+| API de suscriptores                    | http://localhost:3001                                                                                               |
+| API admin (Swagger solo en desarrollo) | http://localhost:3003/docs (solo en `127.0.0.1`)                                                                    |
+| Health check                           | http://localhost:3001/health                                                                                        |
+| Swagger UI                             | http://localhost:3001/docs (JSON: `/docs-json`)                                                                     |
+| PostgreSQL                             | `localhost:5432` (solo en `127.0.0.1`), usuario/contraseña de `.env`, base `modaflow`                               |
+| S3 local (SeaweedFS)                   | `http://localhost:8333` (solo en `127.0.0.1`), bucket `modaflow-dev`, claves `modaflow-dev` / `modaflow-dev-secret` |
 
 El compose de desarrollo incluye un servicio `storage` (SeaweedFS 4.53, compatible con S3) para probar las fotos
 de verdad sin un proveedor externo. Solo existe en desarrollo; en producción se usa un S3 externo.
@@ -665,6 +682,7 @@ npm run test:e2e        # requiere también el servicio `storage` en localhost:8
 ```
 
 Las pruebas e2e cubren:
+
 - **Etapa 1:** registro, login y logout, bloqueo por intentos, CSRF por origen, recuperación de contraseña,
   protección de rutas, onboarding transaccional, prueba de 14 días (y que no se reinicia), planes, días restantes,
   edición de la tienda, aislamiento entre tenants, solicitudes de cambio de plan y modo de solo lectura al vencer.
@@ -675,7 +693,7 @@ Las pruebas e2e cubren:
   aislamiento entre tiendas y créditos de IA (cobro, idempotencia, reembolso al fallar y límite con concurrencia).
 - **Etapa 3:** búsqueda del POS, preview y montos, rechazo de precios enviados por el cliente, venta con snapshot
   y movimientos, confirmación de pago y efectivo insuficiente, idempotencia concurrente, última unidad con 5
-  vendedores simultáneos, 8 ventas simultáneas con números consecutivos únicos, *rollback* completo, productos
+  vendedores simultáneos, 8 ventas simultáneas con números consecutivos únicos, _rollback_ completo, productos
   archivados, boleta JSON/PDF y enlace público revocable, anulación concurrente con restitución de stock,
   permisos por rol, historial con filtros y paginación, aislamiento entre tiendas y suscripción vencida.
 - **Etapa 4:** reportes sin ventas, totales/descuentos/ticket/prendas contra las ventas guardadas, exclusión de
@@ -731,7 +749,7 @@ Componentes de shadcn/ui: `cd apps/web && npx shadcn@latest add <componente>` (s
   `20261115040424_sale_movement_types`, `20261115040539_sales_pos_receipts`, `20261115120000_reports_costs_timezone`, `20261115180000_online_catalog` (rellena
   el slug de los productos existentes), `20261115200000_subscription_suspended` (valor de enum, aparte) y
   `20261115200100_saas_admin_billing` (crea la versión 1 de cada plan, enlaza las suscripciones existentes, registra los
-  periodos de prueba vigentes, la configuración inicial, las restricciones `CHECK` y el *trigger* de auditoría) y
+  periodos de prueba vigentes, la configuración inicial, las restricciones `CHECK` y el _trigger_ de auditoría) y
   `20261115220000_admin_schema_staff` (esquema `admin`, equipo, sesiones, traslado de la auditoría y usuarios de
   PostgreSQL con permisos; corre dentro de una transacción). Desde la segunda solo agregan tablas,
   valores de enum, columnas con valor por defecto o nulas (`tenants.product_seq`, `tenants.sale_seq`,
@@ -744,7 +762,7 @@ Componentes de shadcn/ui: `cd apps/web && npx shadcn@latest add <componente>` (s
 - Seed manual: `npm run prisma:seed -w @modaflow/api`. Es idempotente y desde la Etapa 6 solo **crea** lo que falta
   (planes con su versión 1 y la fila de configuración): no sobrescribe precios ni planes editados en `/admin/planes`.
   No crea usuarios ni superadministradores.
-- Prisma 7 usa *driver adapters*: la conexión se hace con `@prisma/adapter-pg` ([prisma.service.ts](apps/api/src/prisma/prisma.service.ts)).
+- Prisma 7 usa _driver adapters_: la conexión se hace con `@prisma/adapter-pg` ([prisma.service.ts](apps/api/src/prisma/prisma.service.ts)).
 - El cliente se genera en `apps/api/src/generated/prisma` (ignorado por git) con `npm run prisma:generate`;
   `npm run build` y el contenedor de desarrollo lo generan automáticamente.
 
@@ -780,49 +798,50 @@ docker compose -f deploy/production/compose.yaml --env-file .env down
 2. **Build Pack**: `Docker Compose`.
 3. Valores exactos:
 
-   | Campo | Valor |
-   |---|---|
-   | **Base Directory** | `/deploy/production` |
-   | **Docker Compose Location** | `/compose.yaml` |
+   | Campo                       | Valor                |
+   | --------------------------- | -------------------- |
+   | **Base Directory**          | `/deploy/production` |
+   | **Docker Compose Location** | `/compose.yaml`      |
 
    Con esta combinación, la carpeta del proyecto de Compose y la del archivo coinciden, de modo que los
    contextos `../..` resuelven a la raíz del repositorio en cualquier caso (Coolify clona el repositorio completo).
+
 4. **Domains** (por servicio, en la pestaña de configuración del recurso). El sufijo `:puerto` indica a Coolify
    el puerto interno del contenedor; el dominio público se sirve en 443:
 
-   | Servicio | Dominio |
-   |---|---|
-   | `web` | `https://modaflow.amicornios.com:3000` |
-   | `api` | `https://api.modaflow.amicornios.com:3001` |
+   | Servicio    | Dominio                                      |
+   | ----------- | -------------------------------------------- |
+   | `web`       | `https://modaflow.amicornios.com:3000`       |
+   | `api`       | `https://api.modaflow.amicornios.com:3001`   |
    | `admin-web` | `https://admin.modaflow.amicornios.com:3000` |
-   | `admin-api` | *(ninguno — solo red interna)* |
-   | `migrate` | *(ninguno — tarea única)* |
-   | `postgres` | *(ninguno — no exponer)* |
+   | `admin-api` | _(ninguno — solo red interna)_               |
+   | `migrate`   | _(ninguno — tarea única)_                    |
+   | `postgres`  | _(ninguno — no exponer)_                     |
 
 5. **Environment Variables** en Coolify:
 
-   | Variable | Valor |
-   |---|---|
-   | `POSTGRES_PASSWORD` | contraseña segura (obligatoria, URL-safe) |
-   | `POSTGRES_USER` | `modaflow` (opcional) |
-   | `POSTGRES_DB` | `modaflow` (opcional) |
-   | `APP_DB_PASSWORD` | contraseña del usuario `modaflow_app` (obligatoria, URL-safe, distinta de las otras) |
-   | `ADMIN_DB_PASSWORD` | contraseña del usuario `modaflow_admin` (obligatoria, URL-safe, distinta de las otras) |
-   | `ADMIN_WEB_URL` | `https://admin.modaflow.amicornios.com` |
-   | `SETTINGS_ENCRYPTION_KEY` | 64 caracteres hex (obligatoria; ya generada en `.env.coolify`). No cambiarla una vez en uso |
-   | `SMTP_*` | opcionales: valores por defecto del correo (también se configuran desde el panel) |
-   | `NEXT_PUBLIC_API_URL` | `https://api.modaflow.amicornios.com` (se usa como build arg de `web`) |
-   | `CORS_ORIGINS` | `https://modaflow.amicornios.com` |
-   | `SWAGGER_ENABLED` | `false` (o `true` si quieres Swagger público) |
-   | `ANTHROPIC_API_KEY` | clave de la API de Claude (secreta). Opcional si se configura desde el panel admin |
-   | `ANTHROPIC_MODEL` | `claude-opus-5-5` (o el modelo que elijas) |
-   | `S3_ENDPOINT` | endpoint del proveedor S3 (vacío = AWS S3) |
-   | `S3_REGION` | región (`auto` en Cloudflare R2) |
-   | `S3_BUCKET` | bucket **privado** de fotos |
-   | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | credenciales con permisos de lectura, escritura y borrado en el bucket (secretas) |
-   | `S3_FORCE_PATH_STYLE` | vacío = automático: bucket en el dominio (Hetzner, AWS); formato path solo para endpoints locales (localhost, IP, nombre de servicio Docker). `true`/`false` lo fuerza |
-   | `S3_PUBLIC_URLS` | `true` si el bucket es público: las imágenes usan URLs directas y cortas; los comprobantes de pago siguen firmados. También se configura desde el panel |
-   | `S3_KEY_PREFIX` | carpeta dentro del bucket (por ejemplo `modaflow`); vacío = raíz. Cambiarla exige mover los archivos ya subidos |
+   | Variable                                    | Valor                                                                                                                                                                  |
+   | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `POSTGRES_PASSWORD`                         | contraseña segura (obligatoria, URL-safe)                                                                                                                              |
+   | `POSTGRES_USER`                             | `modaflow` (opcional)                                                                                                                                                  |
+   | `POSTGRES_DB`                               | `modaflow` (opcional)                                                                                                                                                  |
+   | `APP_DB_PASSWORD`                           | contraseña del usuario `modaflow_app` (obligatoria, URL-safe, distinta de las otras)                                                                                   |
+   | `ADMIN_DB_PASSWORD`                         | contraseña del usuario `modaflow_admin` (obligatoria, URL-safe, distinta de las otras)                                                                                 |
+   | `ADMIN_WEB_URL`                             | `https://admin.modaflow.amicornios.com`                                                                                                                                |
+   | `SETTINGS_ENCRYPTION_KEY`                   | 64 caracteres hex (obligatoria; ya generada en `.env.coolify`). No cambiarla una vez en uso                                                                            |
+   | `SMTP_*`                                    | opcionales: valores por defecto del correo (también se configuran desde el panel)                                                                                      |
+   | `NEXT_PUBLIC_API_URL`                       | `https://api.modaflow.amicornios.com` (se usa como build arg de `web`)                                                                                                 |
+   | `CORS_ORIGINS`                              | `https://modaflow.amicornios.com`                                                                                                                                      |
+   | `SWAGGER_ENABLED`                           | `false` (o `true` si quieres Swagger público)                                                                                                                          |
+   | `ANTHROPIC_API_KEY`                         | clave de la API de Claude (secreta). Opcional si se configura desde el panel admin                                                                                     |
+   | `ANTHROPIC_MODEL`                           | `claude-opus-5-5` (o el modelo que elijas)                                                                                                                             |
+   | `S3_ENDPOINT`                               | endpoint del proveedor S3 (vacío = AWS S3)                                                                                                                             |
+   | `S3_REGION`                                 | región (`auto` en Cloudflare R2)                                                                                                                                       |
+   | `S3_BUCKET`                                 | bucket **privado** de fotos                                                                                                                                            |
+   | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | credenciales con permisos de lectura, escritura y borrado en el bucket (secretas)                                                                                      |
+   | `S3_FORCE_PATH_STYLE`                       | vacío = automático: bucket en el dominio (Hetzner, AWS); formato path solo para endpoints locales (localhost, IP, nombre de servicio Docker). `true`/`false` lo fuerza |
+   | `S3_PUBLIC_URLS`                            | `true` si el bucket es público: las imágenes usan URLs directas y cortas; los comprobantes de pago siguen firmados. También se configura desde el panel                |
+   | `S3_KEY_PREFIX`                             | carpeta dentro del bucket (por ejemplo `modaflow`); vacío = raíz. Cambiarla exige mover los archivos ya subidos                                                        |
 
    **Almacenamiento S3 en producción** (elige uno y crea el bucket, que debe ser privado):
    - **Cloudflare R2**: `S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`, `S3_REGION=auto`.
@@ -831,12 +850,13 @@ docker compose -f deploy/production/compose.yaml --env-file .env down
      `S3_ENDPOINT`. El navegador abre las URLs firmadas en ese mismo host, así que debe ser accesible desde internet.
 
    Si cambias `NEXT_PUBLIC_API_URL`, haz **redeploy** (el valor se incrusta al construir).
+
 6. DNS y certificados: se configuran después desde Coolify (registros A de los tres dominios —web, api y admin—
    hacia el servidor; Coolify emite los certificados al asignar los dominios).
 7. **Después del primer despliegue**: invita al primer superadministrador desde la terminal del servicio
    `admin-api` (`node dist/cli/staff.js invite ...`, ver la sección de sistemas separados) y abre el enlace.
    Opcional: restringe `admin.modaflow.amicornios.com` por IP o VPN desde el proxy de Coolify.
-8. El servicio `migrate` termina después de cada despliegue (estado *exited*, código 0). Es lo esperado: no lo
+8. El servicio `migrate` termina después de cada despliegue (estado _exited_, código 0). Es lo esperado: no lo
    reinicies ni le asignes dominio.
 
 ## Staging
@@ -866,56 +886,56 @@ docker compose -f deploy/staging/compose.yaml --env-file .env down
 Crea un **segundo recurso** (mismo repositorio, mismo build pack `Docker Compose`), idealmente sobre una rama
 `staging` (y producción sobre `main`):
 
-| Campo | Valor |
-|---|---|
-| **Branch** | `staging` |
-| **Base Directory** | `/deploy/staging` |
-| **Docker Compose Location** | `/compose.yaml` |
-| Dominio `web` | `https://staging.modaflow.amicornios.com:3000` |
-| Dominio `api` | `https://api.staging.modaflow.amicornios.com:3001` |
-| Dominio `admin-web` | `https://admin.staging.modaflow.amicornios.com:3000` |
-| Dominio `admin-api`, `migrate`, `postgres` | *(ninguno)* |
+| Campo                                      | Valor                                                |
+| ------------------------------------------ | ---------------------------------------------------- |
+| **Branch**                                 | `staging`                                            |
+| **Base Directory**                         | `/deploy/staging`                                    |
+| **Docker Compose Location**                | `/compose.yaml`                                      |
+| Dominio `web`                              | `https://staging.modaflow.amicornios.com:3000`       |
+| Dominio `api`                              | `https://api.staging.modaflow.amicornios.com:3001`   |
+| Dominio `admin-web`                        | `https://admin.staging.modaflow.amicornios.com:3000` |
+| Dominio `admin-api`, `migrate`, `postgres` | _(ninguno)_                                          |
 
 Variables de entorno de staging (distintas de producción, **otra contraseña**):
 
-| Variable | Valor |
-|---|---|
-| `POSTGRES_PASSWORD` | contraseña propia de staging (obligatoria) |
+| Variable                                | Valor                                                                  |
+| --------------------------------------- | ---------------------------------------------------------------------- |
+| `POSTGRES_PASSWORD`                     | contraseña propia de staging (obligatoria)                             |
 | `APP_DB_PASSWORD` / `ADMIN_DB_PASSWORD` | contraseñas propias de staging (obligatorias, distintas de producción) |
-| `ADMIN_WEB_URL` | `https://admin.staging.modaflow.amicornios.com` |
-| `NEXT_PUBLIC_API_URL` | `https://api.staging.modaflow.amicornios.com` |
-| `CORS_ORIGINS` | `https://staging.modaflow.amicornios.com` |
-| `SWAGGER_ENABLED` | `true` (o `false`) |
+| `ADMIN_WEB_URL`                         | `https://admin.staging.modaflow.amicornios.com`                        |
+| `NEXT_PUBLIC_API_URL`                   | `https://api.staging.modaflow.amicornios.com`                          |
+| `CORS_ORIGINS`                          | `https://staging.modaflow.amicornios.com`                              |
+| `SWAGGER_ENABLED`                       | `true` (o `false`)                                                     |
 
 ## Versiones instaladas
 
-| Paquete | Versión |
-|---|---|
-| Node.js (imágenes) | 24 (alpine) |
-| npm | 11.21.2 |
-| Next.js | 16.4.6 |
-| React / React DOM | 19.3.0 |
-| Tailwind CSS | 4.3.3 |
-| shadcn (CLI, estilo `radix-nova`) | 4.23.0 |
-| TypeScript | 6.0.3 |
-| ESLint | 9.39.5 |
-| NestJS (core) | 12.5.0 |
-| @nestjs/cli | 12.0.13 |
-| @nestjs/swagger | 12.1.2 |
-| @nestjs/config | 12.1.1 |
-| Prisma / @prisma/client / @prisma/adapter-pg | 7.10.1 |
-| pg | 8.23.1 |
-| class-validator / class-transformer | 0.15.1 / 0.5.1 |
-| Vitest | 4.1.12 |
-| @anthropic-ai/sdk (Etapa 2) | 1.8.0 |
-| @aws-sdk/client-s3 + s3-request-presigner (Etapa 2) | 3.1169.0 |
-| sharp (Etapa 2) | 0.35.5 |
-| pdfkit (Etapa 3) | 0.20.2 |
-| exceljs (Etapa 4; `uuid` forzado a 11.1.1 por `overrides`) | 4.4.0 |
-| recharts (Etapa 4) | 3.10.1 |
-| qrcode (Etapa 5) | 1.5.4 |
-| @nestjs/schedule (Etapa 6) | 12.0.2 |
-| zod (web y api) | 4.6.7 |
-| @nestjs/throttler / @node-rs/argon2 (Etapa 1) | 6.7.1 / 2.2.2 |
-| SeaweedFS (S3 local, solo desarrollo) | 4.53 |
-| PostgreSQL | 18 (alpine) |
+| Paquete                                                    | Versión        |
+| ---------------------------------------------------------- | -------------- |
+| Node.js (imágenes)                                         | 24 (alpine)    |
+| npm                                                        | 11.21.2        |
+| Next.js                                                    | 16.4.6         |
+| React / React DOM                                          | 19.3.0         |
+| Tailwind CSS                                               | 4.3.3          |
+| shadcn (CLI, estilo `radix-nova`)                          | 4.23.0         |
+| TypeScript                                                 | 6.0.3          |
+| ESLint                                                     | 9.39.5         |
+| NestJS (core)                                              | 12.5.0         |
+| @nestjs/cli                                                | 12.0.13        |
+| @nestjs/swagger                                            | 12.1.2         |
+| @nestjs/config                                             | 12.1.1         |
+| Prisma / @prisma/client / @prisma/adapter-pg               | 7.10.1         |
+| pg                                                         | 8.23.1         |
+| class-validator / class-transformer                        | 0.15.1 / 0.5.1 |
+| Vitest                                                     | 4.1.12         |
+| @anthropic-ai/sdk (Etapa 2)                                | 1.8.0          |
+| @aws-sdk/client-s3 + s3-request-presigner (Etapa 2)        | 3.1169.0       |
+| sharp (Etapa 2)                                            | 0.35.5         |
+| pdfkit (Etapa 3)                                           | 0.20.2         |
+| exceljs (Etapa 4; `uuid` forzado a 11.1.1 por `overrides`) | 4.4.0          |
+| recharts (Etapa 4)                                         | 3.10.1         |
+| qrcode (Etapa 5)                                           | 1.5.4          |
+| @nestjs/schedule (Etapa 6)                                 | 12.0.2         |
+| zod (web y api)                                            | 4.6.7          |
+| @nestjs/throttler / @node-rs/argon2 (Etapa 1)              | 6.7.1 / 2.2.2  |
+| SeaweedFS (S3 local, solo desarrollo)                      | 4.53           |
+| PostgreSQL                                                 | 18 (alpine)    |

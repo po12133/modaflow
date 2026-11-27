@@ -6,8 +6,16 @@ import { check, mutate, text, uuid } from "@/lib/actions";
 
 type Result = ActionResult<null>;
 
-const name = z.string().trim().min(2, { error: "El nombre debe tener entre 2 y 60 caracteres." }).max(60, { error: "El nombre debe tener entre 2 y 60 caracteres." });
-const sortOrder = z.coerce.number({ error: "Orden no válido." }).int({ error: "Orden no válido." }).min(0, { error: "Orden no válido." }).max(9999, { error: "Orden no válido." });
+const name = z
+  .string()
+  .trim()
+  .min(2, { error: "El nombre debe tener entre 2 y 60 caracteres." })
+  .max(60, { error: "El nombre debe tener entre 2 y 60 caracteres." });
+const sortOrder = z.coerce
+  .number({ error: "Orden no válido." })
+  .int({ error: "Orden no válido." })
+  .min(0, { error: "Orden no válido." })
+  .max(9999, { error: "Orden no válido." });
 
 export async function createCategoryAction(form: FormData): Promise<Result> {
   const v = check(z.object({ name, sortOrder }), { name: text(form, "name"), sortOrder: text(form, "sortOrder") || "100" });

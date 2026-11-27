@@ -28,7 +28,12 @@ export class AdminPaymentQrController {
   @UseInterceptors(imageUpload)
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Subir o reemplazar el QR bancario de una versión de plan' })
-  upload(@Param('versionId', ParseUUIDPipe) versionId: string, @UploadedFile() file: Express.Multer.File | undefined, @CurrentStaff() a: StaffContext, @Req() req: Request) {
+  upload(
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @CurrentStaff() a: StaffContext,
+    @Req() req: Request,
+  ) {
     if (!file) throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_IMAGE', 'Selecciona la imagen del QR bancario.');
     return this.qrs.upload(versionId, file.buffer, a.staffId, clientIp(req));
   }

@@ -7,7 +7,19 @@ import { RestoreDialog } from "./restore-dialog";
 
 const btn = "inline-flex h-9 items-center gap-1.5 rounded-lg border bg-card px-2.5 text-xs font-bold disabled:opacity-60";
 
-export function BackupActions({ id, label, downloadable, deletable, restorable }: { id: string; label: string; downloadable: boolean; deletable: boolean; restorable: boolean }) {
+export function BackupActions({
+  id,
+  label,
+  downloadable,
+  deletable,
+  restorable,
+}: {
+  id: string;
+  label: string;
+  downloadable: boolean;
+  deletable: boolean;
+  restorable: boolean;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -44,7 +56,11 @@ export function BackupActions({ id, label, downloadable, deletable, restorable }
           </button>
         )}
       </div>
-      {error && <p role="alert" className="text-xs font-semibold text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs font-semibold text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

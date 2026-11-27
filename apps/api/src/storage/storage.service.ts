@@ -95,7 +95,9 @@ export class StorageService implements OnModuleInit {
 
   async put(key: string, body: Buffer, contentType: string): Promise<void> {
     const { client, bucket, prefix } = this.require();
-    await client.send(new PutObjectCommand({ Bucket: bucket, Key: prefix + key, Body: body, ContentType: contentType, CacheControl: 'private, max-age=31536000, immutable' }));
+    await client.send(
+      new PutObjectCommand({ Bucket: bucket, Key: prefix + key, Body: body, ContentType: contentType, CacheControl: 'private, max-age=31536000, immutable' }),
+    );
   }
 
   async get(key: string): Promise<Buffer> {
@@ -108,7 +110,9 @@ export class StorageService implements OnModuleInit {
   async deleteMany(keys: string[]): Promise<void> {
     const state = this.state();
     if (keys.length === 0 || !state) return;
-    await state.client.send(new DeleteObjectsCommand({ Bucket: state.bucket, Delete: { Objects: keys.map((key) => ({ Key: state.prefix + key })), Quiet: true } }));
+    await state.client.send(
+      new DeleteObjectsCommand({ Bucket: state.bucket, Delete: { Objects: keys.map((key) => ({ Key: state.prefix + key })), Quiet: true } }),
+    );
   }
 
   /** Image URL for the browser: short and direct when the bucket is public, signed otherwise. */

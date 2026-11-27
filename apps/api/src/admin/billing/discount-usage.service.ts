@@ -24,7 +24,10 @@ export class DiscountUsageService {
         data: { usedPayments: { increment: 1 }, ...(grant.paymentsLeft === null ? {} : { paymentsLeft: Math.max(0, grant.paymentsLeft - 1) }) },
       });
     }
-    const referral = await tx.tenantDiscount.findFirst({ where: { tenantId: request.tenantId, source: 'REFERRAL', referrerRewardedAt: null }, select: { id: true, referrerTenantId: true } });
+    const referral = await tx.tenantDiscount.findFirst({
+      where: { tenantId: request.tenantId, source: 'REFERRAL', referrerRewardedAt: null },
+      select: { id: true, referrerTenantId: true },
+    });
     if (!referral) return null;
     const days = referral.referrerTenantId ? await this.reward(tx, referral.referrerTenantId, request.tenantId, actorId, now) : 0;
     await tx.tenantDiscount.update({ where: { id: referral.id }, data: { referrerRewardedAt: now, referrerRewardDays: days } });
@@ -47,13 +50,40 @@ export class DiscountUsageService {
     const reason = `Invitación: ${invited.name}`.slice(0, 300);
     await tx.subscription.update({ where: { id: sub.id }, data: { status, currentPeriodEnd: end } });
     await tx.subscriptionPeriod.create({
-      data: { subscriptionId: sub.id, tenantId: referrerId, planId: sub.planId, planVersionId: sub.planVersionId, kind: 'EXTENSION', periodStart: start, periodEnd: end, amount: 0, createdById: actorId, note: reason },
+      data: {
+        subscriptionId: sub.id,
+        tenantId: referrerId,
+        planId: sub.planId,
+        planVersionId: sub.planVersionId,
+        kind: 'EXTENSION',
+        periodStart: start,
+        periodEnd: end,
+        amount: 0,
+        createdById: actorId,
+        note: reason,
+      },
     });
     await tx.subscriptionHistory.create({
-      data: { subscriptionId: sub.id, tenantId: referrerId, action: 'REFERRAL_REWARDED', fromStatus: sub.status, toStatus: status, fromPeriodEnd: sub.currentPeriodEnd, toPeriodEnd: end, reason, actorStaffId: actorId },
+      data: {
+        subscriptionId: sub.id,
+        tenantId: referrerId,
+        action: 'REFERRAL_REWARDED',
+        fromStatus: sub.status,
+        toStatus: status,
+        fromPeriodEnd: sub.currentPeriodEnd,
+        toPeriodEnd: end,
+        reason,
+        actorStaffId: actorId,
+      },
     });
     await this.notifications.notify(
-      { audience: 'TENANT', tenantId: referrerId, type: 'REFERRAL_REWARDED', dedupeKey: `tenant:referral:${invitedId}`, data: { tenantName: invited.name, days, planName: sub.plan.name, date: dateText(end) } },
+      {
+        audience: 'TENANT',
+        tenantId: referrerId,
+        type: 'REFERRAL_REWARDED',
+        dedupeKey: `tenant:referral:${invitedId}`,
+        data: { tenantName: invited.name, days, planName: sub.plan.name, date: dateText(end) },
+      },
       tx,
     );
     return days;

@@ -3,7 +3,21 @@ import { cache } from "react";
 import { api } from "@/lib/api";
 import { toQuery } from "@modaflow/ui/lib/query";
 import type { Paginated } from "@modaflow/ui/types/common";
-import type { AdminDashboard, AdminPaymentDetail, AdminPaymentPage, AdminPlan, AdminPlanVersion, AdminStatistics, AdminSubscriptionRow, AdminTenantDetail, AdminTenantRow, AdminUserRow, AuditRow, PlanQr, PlatformSettingsView } from "@/types/admin";
+import type {
+  AdminDashboard,
+  AdminPaymentDetail,
+  AdminPaymentPage,
+  AdminPlan,
+  AdminPlanVersion,
+  AdminStatistics,
+  AdminSubscriptionRow,
+  AdminTenantDetail,
+  AdminTenantRow,
+  AdminUserRow,
+  AuditRow,
+  PlanQr,
+  PlatformSettingsView,
+} from "@/types/admin";
 import type { NotificationPage } from "@modaflow/ui/types/billing";
 import type { EmailKindsView, EmailLogDetail, EmailLogRow } from "@/types/emails";
 import type { IntegrationsView } from "@/types/integrations";

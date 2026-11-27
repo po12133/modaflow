@@ -15,7 +15,11 @@ export function BackupReadiness({ ready }: { ready: BackupsView["ready"] }) {
       <ul className="grid gap-1.5">
         {ITEMS.map(([key, label, hint]) => (
           <li key={key} className="flex items-start gap-2">
-            {ready[key] ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success-foreground" aria-hidden="true" /> : <XCircle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />}
+            {ready[key] ? (
+              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success-foreground" aria-hidden="true" />
+            ) : (
+              <XCircle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+            )}
             <span>
               <b>{label}</b>
               {!ready[key] && <span className="text-muted-foreground"> · {hint}</span>}

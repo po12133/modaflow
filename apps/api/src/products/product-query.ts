@@ -41,10 +41,7 @@ export function buildProductWhere(tenantId: string, q: ListProductsQueryDto, low
   if (q.color) {
     const color = cleanText(q.color);
     and.push({
-      OR: [
-        { color: { equals: color, mode: 'insensitive' } },
-        { variants: { some: { color: { equals: color, mode: 'insensitive' } } } },
-      ],
+      OR: [{ color: { equals: color, mode: 'insensitive' } }, { variants: { some: { color: { equals: color, mode: 'insensitive' } } } }],
     });
   }
   if (q.size) {

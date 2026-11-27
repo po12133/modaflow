@@ -31,7 +31,11 @@ export class UsersService {
       select: { id: true, email: true, name: true, passwordHash: true },
     });
     if (!user.passwordHash) {
-      throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_CURRENT_PASSWORD', 'Tu cuenta entra con Google y aún no tiene contraseña. Puedes crear una con "¿Olvidaste tu contraseña?".');
+      throw new AppError(
+        HttpStatus.BAD_REQUEST,
+        'INVALID_CURRENT_PASSWORD',
+        'Tu cuenta entra con Google y aún no tiene contraseña. Puedes crear una con "¿Olvidaste tu contraseña?".',
+      );
     }
     if (!(await this.passwords.verify(user.passwordHash, currentPassword))) {
       throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_CURRENT_PASSWORD', 'La contraseña actual no es correcta.');
@@ -41,6 +45,8 @@ export class UsersService {
       data: { passwordHash: await this.passwords.hash(newPassword) },
     });
     await this.sessions.revokeAllForUser(auth.userId, auth.sessionId);
-    await this.mail.deliver(passwordChangedEmail({ userId: user.id, email: user.email, name: user.name }, this.config.get('WEB_APP_URL', { infer: true }), new Date()));
+    await this.mail.deliver(
+      passwordChangedEmail({ userId: user.id, email: user.email, name: user.name }, this.config.get('WEB_APP_URL', { infer: true }), new Date()),
+    );
   }
 }

@@ -42,12 +42,21 @@ async function freeVariantSku(tx: Tx, tenantId: string, base: string): Promise<s
   throw new Error('Could not generate a free variant SKU');
 }
 
-export async function createVariants(tx: Tx, tenantId: string, userId: string, productId: string, productSku: string, variants: VariantInputDto[], existingCount: number): Promise<number> {
+export async function createVariants(
+  tx: Tx,
+  tenantId: string,
+  userId: string,
+  productId: string,
+  productSku: string,
+  variants: VariantInputDto[],
+  existingCount: number,
+): Promise<number> {
   const single = existingCount === 0 && variants.length === 1 && !variants[0]!.size && !variants[0]!.color;
   let units = 0;
   for (let i = 0; i < variants.length; i++) {
     const v = variants[i]!;
-    const sku = v.sku ?? (await freeVariantSku(tx, tenantId, single ? productSku : `${productSku}-${variantSkuSuffix(v.size, v.color) || existingCount + i + 1}`));
+    const sku =
+      v.sku ?? (await freeVariantSku(tx, tenantId, single ? productSku : `${productSku}-${variantSkuSuffix(v.size, v.color) || existingCount + i + 1}`));
     const variant = await tx.productVariant.create({
       data: { tenantId, productId, sku, size: v.size ?? null, color: v.color ?? null, stock: v.quantity },
       select: { id: true },

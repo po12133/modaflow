@@ -11,7 +11,10 @@ export function initialChoice(def: FieldDef, state: PlainFieldState, options: Fi
 
 export function dependencyChoices(section: IntegrationSection, state: SectionState): Record<string, string> {
   const def = INTEGRATION_SECTIONS[section];
-  const watched = new Set([...def.fields.flatMap((f) => (f.dependsOn ? [f.dependsOn] : [])), ...def.secrets.flatMap((s) => (s.showWhen ? [s.showWhen.field] : []))]);
+  const watched = new Set([
+    ...def.fields.flatMap((f) => (f.dependsOn ? [f.dependsOn] : [])),
+    ...def.secrets.flatMap((s) => (s.showWhen ? [s.showWhen.field] : [])),
+  ]);
   return Object.fromEntries(
     def.fields.filter((f) => watched.has(f.name)).map((f) => [f.name, initialChoice(f, state.fields[f.name]!, state.fields[f.name]!.options ?? [])]),
   );

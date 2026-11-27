@@ -29,7 +29,14 @@ export function CatalogFilters({ values, categories }: { values: CatalogFilterVa
 
   function applyFilters(form: FormData) {
     const get = (k: string) => String(form.get(k) ?? "").trim() || undefined;
-    update({ category: get("category"), size: get("size"), color: get("color"), minPrice: get("minPrice"), maxPrice: get("maxPrice"), availability: form.get("availability") ? "available" : undefined });
+    update({
+      category: get("category"),
+      size: get("size"),
+      color: get("color"),
+      minPrice: get("minPrice"),
+      maxPrice: get("maxPrice"),
+      availability: form.get("availability") ? "available" : undefined,
+    });
     setOpen(false);
   }
 
@@ -44,7 +51,14 @@ export function CatalogFilters({ values, categories }: { values: CatalogFilterVa
         className="relative"
       >
         <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <Input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Buscar prendas, colores, tallas…" aria-label="Buscar prendas" className="h-12 rounded-full bg-white pl-10 text-base" />
+        <Input
+          type="search"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Buscar prendas, colores, tallas…"
+          aria-label="Buscar prendas"
+          className="h-12 rounded-full bg-white pl-10 text-base"
+        />
       </form>
       <div className="flex gap-2">
         <Dialog open={open} onOpenChange={setOpen}>
@@ -92,7 +106,14 @@ export function CatalogFilters({ values, categories }: { values: CatalogFilterVa
                 Solo disponibles
               </label>
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => { update({ category: undefined, size: undefined, color: undefined, minPrice: undefined, maxPrice: undefined, availability: undefined }); setOpen(false); }} className="h-11 rounded-xl border text-sm font-bold">
+                <button
+                  type="button"
+                  onClick={() => {
+                    update({ category: undefined, size: undefined, color: undefined, minPrice: undefined, maxPrice: undefined, availability: undefined });
+                    setOpen(false);
+                  }}
+                  className="h-11 rounded-xl border text-sm font-bold"
+                >
                   Limpiar
                 </button>
                 <button type="submit" className="h-11 rounded-xl bg-[var(--brand)] text-sm font-bold text-[var(--brand-ink)]">
@@ -102,8 +123,15 @@ export function CatalogFilters({ values, categories }: { values: CatalogFilterVa
             </form>
           </DialogContent>
         </Dialog>
-        <label className="sr-only" htmlFor="catalog-sort">Ordenar</label>
-        <select id="catalog-sort" value={values.sort ?? "newest"} onChange={(e) => update({ sort: e.target.value === "newest" ? undefined : e.target.value })} className="h-10 min-w-0 flex-1 rounded-full border bg-white px-3 text-sm font-semibold sm:flex-none">
+        <label className="sr-only" htmlFor="catalog-sort">
+          Ordenar
+        </label>
+        <select
+          id="catalog-sort"
+          value={values.sort ?? "newest"}
+          onChange={(e) => update({ sort: e.target.value === "newest" ? undefined : e.target.value })}
+          className="h-10 min-w-0 flex-1 rounded-full border bg-white px-3 text-sm font-semibold sm:flex-none"
+        >
           {PUBLIC_SORTS.map(([v, l]) => (
             <option key={v} value={v}>
               {l}

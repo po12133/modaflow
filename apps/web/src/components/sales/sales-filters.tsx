@@ -54,7 +54,10 @@ export function SalesFilters({ values }: { values: SalesFilterValues }) {
             type="button"
             onClick={() => apply({ period: value })}
             aria-pressed={period === value}
-            className={cn("h-9 shrink-0 rounded-full border px-3.5 text-sm font-semibold", period === value ? "border-foreground bg-foreground text-white" : "bg-card text-ink-2")}
+            className={cn(
+              "h-9 shrink-0 rounded-full border px-3.5 text-sm font-semibold",
+              period === value ? "border-foreground bg-foreground text-white" : "bg-card text-ink-2",
+            )}
           >
             {label}
           </button>
@@ -64,11 +67,21 @@ export function SalesFilters({ values }: { values: SalesFilterValues }) {
         <div className="grid grid-cols-2 gap-2">
           <label className="grid gap-1 text-xs font-semibold text-ink-2">
             Desde
-            <Input type="date" value={values.from ?? ""} onChange={(e) => apply({ period: "custom", from: e.target.value || undefined })} className="h-11 bg-card text-base md:text-sm" />
+            <Input
+              type="date"
+              value={values.from ?? ""}
+              onChange={(e) => apply({ period: "custom", from: e.target.value || undefined })}
+              className="h-11 bg-card text-base md:text-sm"
+            />
           </label>
           <label className="grid gap-1 text-xs font-semibold text-ink-2">
             Hasta
-            <Input type="date" value={values.to ?? ""} onChange={(e) => apply({ period: "custom", to: e.target.value || undefined })} className="h-11 bg-card text-base md:text-sm" />
+            <Input
+              type="date"
+              value={values.to ?? ""}
+              onChange={(e) => apply({ period: "custom", to: e.target.value || undefined })}
+              className="h-11 bg-card text-base md:text-sm"
+            />
           </label>
         </div>
       )}
@@ -96,7 +109,12 @@ export function SalesFilters({ values }: { values: SalesFilterValues }) {
           <option value="COMPLETED">Completadas</option>
           <option value="CANCELED">Anuladas</option>
         </select>
-        <select aria-label="Método de pago" className={selectClass} value={values.paymentMethod ?? ""} onChange={(e) => apply({ paymentMethod: e.target.value || undefined })}>
+        <select
+          aria-label="Método de pago"
+          className={selectClass}
+          value={values.paymentMethod ?? ""}
+          onChange={(e) => apply({ paymentMethod: e.target.value || undefined })}
+        >
           <option value="">Todo método</option>
           {Object.entries(PAYMENT_LABELS).map(([k, v]) => (
             <option key={k} value={k}>

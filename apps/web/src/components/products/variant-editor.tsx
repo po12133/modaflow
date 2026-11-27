@@ -22,7 +22,12 @@ export function newRow(size = "", color = "", quantity = 1): VariantRow {
 function QuantityStepper({ value, onChange, label }: { value: number; onChange: (v: number) => void; label: string }) {
   return (
     <div className="flex items-center rounded-xl border bg-card" role="group" aria-label={label}>
-      <button type="button" onClick={() => onChange(Math.max(0, value - 1))} className="grid size-11 place-items-center text-ink-2" aria-label="Restar una unidad">
+      <button
+        type="button"
+        onClick={() => onChange(Math.max(0, value - 1))}
+        className="grid size-11 place-items-center text-ink-2"
+        aria-label="Restar una unidad"
+      >
         <Minus className="size-4" aria-hidden="true" />
       </button>
       <input
@@ -35,7 +40,12 @@ function QuantityStepper({ value, onChange, label }: { value: number; onChange: 
         className="h-11 w-14 bg-transparent text-center text-base font-bold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
         aria-label={`${label}: cantidad`}
       />
-      <button type="button" onClick={() => onChange(Math.min(100000, value + 1))} className="grid size-11 place-items-center text-ink-2" aria-label="Sumar una unidad">
+      <button
+        type="button"
+        onClick={() => onChange(Math.min(100000, value + 1))}
+        className="grid size-11 place-items-center text-ink-2"
+        aria-label="Sumar una unidad"
+      >
         <Plus className="size-4" aria-hidden="true" />
       </button>
     </div>
@@ -83,10 +93,7 @@ export function VariantEditor({
             role="radio"
             aria-checked={mode === value}
             onClick={() => onModeChange(value)}
-            className={cn(
-              "rounded-lg px-2 py-2 text-left",
-              mode === value ? "bg-white text-violet-strong shadow-sm" : "text-ink-2",
-            )}
+            className={cn("rounded-lg px-2 py-2 text-left", mode === value ? "bg-white text-violet-strong shadow-sm" : "text-ink-2")}
           >
             <span className="block text-sm font-bold">{label}</span>
             <span className="block text-[0.7rem] text-muted-foreground">{hint}</span>
@@ -136,9 +143,29 @@ export function VariantEditor({
           <ul className="grid gap-2">
             {rows.map((row, i) => (
               <li key={row.key} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2 rounded-xl border bg-card p-2 sm:grid-cols-[8rem_1fr_auto_auto]">
-                <Input value={row.size} onChange={(e) => update(row.key, { size: e.target.value })} placeholder="Talla" maxLength={20} aria-label={`Variante ${i + 1}: talla`} className="h-11 text-base md:text-sm" />
-                <Input value={row.color} onChange={(e) => update(row.key, { color: e.target.value })} placeholder="Color (opcional)" maxLength={40} aria-label={`Variante ${i + 1}: color`} className="h-11 text-base md:text-sm" />
-                <button type="button" onClick={() => onRowsChange(rows.filter((r) => r.key !== row.key))} disabled={rows.length === 1} className="grid size-11 place-items-center rounded-xl text-muted-foreground hover:text-destructive disabled:opacity-30 sm:order-last" aria-label={`Quitar variante ${i + 1}`}>
+                <Input
+                  value={row.size}
+                  onChange={(e) => update(row.key, { size: e.target.value })}
+                  placeholder="Talla"
+                  maxLength={20}
+                  aria-label={`Variante ${i + 1}: talla`}
+                  className="h-11 text-base md:text-sm"
+                />
+                <Input
+                  value={row.color}
+                  onChange={(e) => update(row.key, { color: e.target.value })}
+                  placeholder="Color (opcional)"
+                  maxLength={40}
+                  aria-label={`Variante ${i + 1}: color`}
+                  className="h-11 text-base md:text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => onRowsChange(rows.filter((r) => r.key !== row.key))}
+                  disabled={rows.length === 1}
+                  className="grid size-11 place-items-center rounded-xl text-muted-foreground hover:text-destructive disabled:opacity-30 sm:order-last"
+                  aria-label={`Quitar variante ${i + 1}`}
+                >
                   <Trash2 className="size-4" aria-hidden="true" />
                 </button>
                 <div className="col-span-3 sm:col-span-1">

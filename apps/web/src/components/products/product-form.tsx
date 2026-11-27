@@ -70,8 +70,21 @@ export function ProductForm({ mode, product, categories, aiUsage, productLimit, 
         note={ai.note}
         onAnalyze={() => ai.analyze(readyIds)}
       />
-      <ProductEssentialsSection fields={form.fields} setField={form.setField} err={err} categories={categoryOptions} currentCategory={product?.category ?? null} />
-      <ProductStockSection product={editing} variantMode={form.variantMode} onVariantModeChange={form.changeVariantMode} rows={form.rows} onRowsChange={form.setRows} error={firstVariantError(form.errors)} />
+      <ProductEssentialsSection
+        fields={form.fields}
+        setField={form.setField}
+        err={err}
+        categories={categoryOptions}
+        currentCategory={product?.category ?? null}
+      />
+      <ProductStockSection
+        product={editing}
+        variantMode={form.variantMode}
+        onVariantModeChange={form.changeVariantMode}
+        rows={form.rows}
+        onRowsChange={form.setRows}
+        error={firstVariantError(form.errors)}
+      />
       <ProductDetailsSection fields={form.fields} setField={form.setField} err={err} editing={Boolean(editing)} createdAt={product?.createdAt} />
       <div className="sticky bottom-20 z-20 flex gap-2 rounded-2xl border bg-white/95 p-2 shadow-lg backdrop-blur lg:bottom-4">
         <Button type="button" variant="outline" size="lg" className="h-12" onClick={form.cancel}>

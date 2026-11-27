@@ -21,7 +21,11 @@ export function EmailLogList({ items, canResend }: { items: EmailLogRow[]; canRe
               {formatDateTime(e.createdAt)} · {e.recipients.join(", ")}
               {e.tenant ? ` · ${e.tenant.name}` : e.user ? ` · ${e.user.name}` : ""}
             </span>
-            {e.error && <span className="truncate text-xs font-semibold text-destructive" title={e.error}>{e.error}</span>}
+            {e.error && (
+              <span className="truncate text-xs font-semibold text-destructive" title={e.error}>
+                {e.error}
+              </span>
+            )}
           </Link>
           {canResend && e.resendable && <ResendButton id={e.id} />}
         </li>

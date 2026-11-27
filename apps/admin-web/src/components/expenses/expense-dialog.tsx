@@ -13,7 +13,20 @@ import { ExpenseMoneyFields, ReceiptField } from "./expense-money-fields";
 function renewalDraft(e: Expense): Partial<Expense> {
   const { concept, category, provider, amount, currency, exchangeRate, billing, note, repeatMonths, remindDays } = e;
   const next = e.serviceFrom && e.serviceTo ? nextPeriod(e.serviceFrom, e.serviceTo, repeatMonths) : null;
-  return { concept, category, provider, amount, currency, exchangeRate, billing, note, repeatMonths, remindDays, serviceFrom: next?.from ?? null, serviceTo: next?.to ?? null };
+  return {
+    concept,
+    category,
+    provider,
+    amount,
+    currency,
+    exchangeRate,
+    billing,
+    note,
+    repeatMonths,
+    remindDays,
+    serviceFrom: next?.from ?? null,
+    serviceTo: next?.to ?? null,
+  };
 }
 
 function useSaveWithReceipt() {
@@ -37,7 +50,11 @@ export function ExpenseDialog({ expense, renews }: { expense?: Expense; renews?:
     <ActionDialog
       trigger={expense ? "Editar" : renews ? "Registrar renovación" : "Registrar gasto"}
       title={expense ? "Editar gasto" : renews ? `Renovar: ${renews.concept}` : "Registrar gasto"}
-      description={renews ? "Registra el nuevo pago con su nuevo periodo. El recordatorio del pago anterior se cierra." : "Servidor, IA, dominio, diseño… Los pagados se restan de los ingresos del periodo para calcular la ganancia."}
+      description={
+        renews
+          ? "Registra el nuevo pago con su nuevo periodo. El recordatorio del pago anterior se cierra."
+          : "Servidor, IA, dominio, diseño… Los pagados se restan de los ingresos del periodo para calcular la ganancia."
+      }
       confirm={expense ? "Guardar" : "Registrar"}
       requireReason={false}
       action={(form) => save(form, run, (e) => e.id)}
@@ -57,12 +74,24 @@ export function PayBillDialog({ expense }: { expense: Expense }) {
       description={`Periodo ${expense.serviceFrom} → ${expense.serviceTo}. Registra lo que pagaste de verdad.${expense.repeatMonths ? " La siguiente factura quedará pendiente automáticamente." : ""}`}
       confirm="Marcar pagado"
       requireReason={false}
-      action={(form) => save(form, (f) => payExpenseAction(expense.id, f), (r) => r.expense.id)}
+      action={(form) =>
+        save(
+          form,
+          (f) => payExpenseAction(expense.id, f),
+          (r) => r.expense.id,
+        )
+      }
     >
       <div className="grid gap-3">
-        <label className="grid gap-1 text-xs font-semibold">Fecha de pago<input name="spentOn" type="date" required defaultValue={todayInLaPaz()} className={dialogField} /></label>
+        <label className="grid gap-1 text-xs font-semibold">
+          Fecha de pago
+          <input name="spentOn" type="date" required defaultValue={todayInLaPaz()} className={dialogField} />
+        </label>
         <ExpenseMoneyFields amount={expense.estimatedAmount ?? undefined} currency={expense.currency} />
-        <label className="grid gap-1 text-xs font-semibold">Nota (opcional)<textarea name="note" rows={2} maxLength={500} defaultValue={expense.note ?? ""} className={`${dialogField} h-auto py-2`} /></label>
+        <label className="grid gap-1 text-xs font-semibold">
+          Nota (opcional)
+          <textarea name="note" rows={2} maxLength={500} defaultValue={expense.note ?? ""} className={`${dialogField} h-auto py-2`} />
+        </label>
         <ReceiptField replacing={false} />
       </div>
     </ActionDialog>

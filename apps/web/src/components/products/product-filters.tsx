@@ -19,15 +19,7 @@ export interface FilterValues {
 const selectClass = "h-11 w-full rounded-xl border border-input bg-card px-2.5 text-base md:h-10 md:text-sm";
 
 /** Search + filters kept in the URL (server-side filtering and pagination). */
-export function ProductFilters({
-  values,
-  categories,
-  showSort = true,
-}: {
-  values: FilterValues;
-  categories?: Category[];
-  showSort?: boolean;
-}) {
+export function ProductFilters({ values, categories, showSort = true }: { values: FilterValues; categories?: Category[]; showSort?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
@@ -80,7 +72,9 @@ export function ProductFilters({
         >
           <SlidersHorizontal className="size-5" aria-hidden="true" />
           {activeFilters > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-pink text-[0.65rem] font-bold text-white">{activeFilters}</span>
+            <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-pink text-[0.65rem] font-bold text-white">
+              {activeFilters}
+            </span>
           )}
         </button>
       </div>
@@ -88,7 +82,12 @@ export function ProductFilters({
       {open && (
         <div id="product-filters" className="grid grid-cols-2 gap-2 rounded-xl border bg-card p-3 sm:grid-cols-3 lg:grid-cols-6">
           {categories && (
-            <select aria-label="Categoría" className={selectClass} value={values.categoryId ?? ""} onChange={(e) => apply({ categoryId: e.target.value || undefined })}>
+            <select
+              aria-label="Categoría"
+              className={selectClass}
+              value={values.categoryId ?? ""}
+              onChange={(e) => apply({ categoryId: e.target.value || undefined })}
+            >
               <option value="">Todas las categorías</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -97,7 +96,12 @@ export function ProductFilters({
               ))}
             </select>
           )}
-          <select aria-label="Disponibilidad" className={selectClass} value={values.availability ?? ""} onChange={(e) => apply({ availability: e.target.value || undefined })}>
+          <select
+            aria-label="Disponibilidad"
+            className={selectClass}
+            value={values.availability ?? ""}
+            onChange={(e) => apply({ availability: e.target.value || undefined })}
+          >
             <option value="">Todo el stock</option>
             <option value="in_stock">Con stock</option>
             <option value="low_stock">Stock bajo</option>
@@ -106,7 +110,12 @@ export function ProductFilters({
           <ColorSizeInput label="Color" value={values.color} onCommit={(v) => apply({ color: v })} />
           <ColorSizeInput label="Talla" value={values.size} onCommit={(v) => apply({ size: v })} />
           {showSort && (
-            <select aria-label="Ordenar" className={selectClass} value={values.sort ?? "newest"} onChange={(e) => apply({ sort: e.target.value === "newest" ? undefined : e.target.value })}>
+            <select
+              aria-label="Ordenar"
+              className={selectClass}
+              value={values.sort ?? "newest"}
+              onChange={(e) => apply({ sort: e.target.value === "newest" ? undefined : e.target.value })}
+            >
               <option value="newest">Más recientes</option>
               <option value="oldest">Más antiguos</option>
               <option value="price_asc">Precio: menor a mayor</option>
@@ -115,7 +124,11 @@ export function ProductFilters({
             </select>
           )}
           {activeFilters > 0 && (
-            <button type="button" onClick={() => apply({ categoryId: undefined, color: undefined, size: undefined, availability: undefined })} className="col-span-2 inline-flex h-10 items-center justify-center gap-1 rounded-xl text-sm font-semibold text-primary sm:col-span-1">
+            <button
+              type="button"
+              onClick={() => apply({ categoryId: undefined, color: undefined, size: undefined, availability: undefined })}
+              className="col-span-2 inline-flex h-10 items-center justify-center gap-1 rounded-xl text-sm font-semibold text-primary sm:col-span-1"
+            >
               <X className="size-4" aria-hidden="true" /> Quitar filtros
             </button>
           )}

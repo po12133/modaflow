@@ -57,7 +57,6 @@ export function CheckoutDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- server preview once per opening
   }, []);
 
-
   const totalCents = preview ? toCents(preview.total) : 0;
   const cash = cashState(received, totalCents);
   const cashInvalid = method === "CASH" && cash.invalid;
@@ -101,13 +100,23 @@ export function CheckoutDialog({
             <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> Verificando precios y stock…
           </p>
         )}
-        {previewError && <p role="alert" className="rounded-xl bg-destructive/5 px-3 py-2 text-sm font-semibold text-destructive">{previewError}</p>}
-
+        {previewError && (
+          <p role="alert" className="rounded-xl bg-destructive/5 px-3 py-2 text-sm font-semibold text-destructive">
+            {previewError}
+          </p>
+        )}
 
         {preview && (
           <div className="grid gap-4">
             <CheckoutSummary preview={preview} />
-            <PaymentMethodPicker method={method} onMethodChange={setMethod} totalCents={totalCents} received={received} onReceivedChange={setReceived} cash={cash} />
+            <PaymentMethodPicker
+              method={method}
+              onMethodChange={setMethod}
+              totalCents={totalCents}
+              received={received}
+              onReceivedChange={setReceived}
+              cash={cash}
+            />
             <label className="flex items-start gap-3 rounded-xl border p-3 text-sm font-semibold">
               <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-5 accent-primary" />
               Confirmo que recibí el pago de {formatMoney(preview.total)}.

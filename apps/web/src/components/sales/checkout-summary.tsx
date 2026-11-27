@@ -42,8 +42,12 @@ export function CheckoutSummary({ preview }: { preview: SalePreview }) {
       )}
       <dl className="grid gap-1 rounded-xl bg-muted/60 p-3 text-sm">
         <Row label="Subtotal" value={formatMoney(preview.subtotal)} />
-        {Number(preview.itemsDiscount) > 0 && <Row label="Descuentos por prenda" value={`- ${formatMoney(preview.itemsDiscount)}`} tone="flex justify-between text-success-foreground" />}
-        {Number(preview.discountAmount) > 0 && <Row label="Descuento general" value={`- ${formatMoney(preview.discountAmount)}`} tone="flex justify-between text-success-foreground" />}
+        {Number(preview.itemsDiscount) > 0 && (
+          <Row label="Descuentos por prenda" value={`- ${formatMoney(preview.itemsDiscount)}`} tone="flex justify-between text-success-foreground" />
+        )}
+        {Number(preview.discountAmount) > 0 && (
+          <Row label="Descuento general" value={`- ${formatMoney(preview.discountAmount)}`} tone="flex justify-between text-success-foreground" />
+        )}
         <Row label="Total" value={formatMoney(preview.total)} tone="flex justify-between border-t pt-1.5 text-xl font-extrabold" />
       </dl>
     </>

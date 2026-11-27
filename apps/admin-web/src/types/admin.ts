@@ -45,9 +45,23 @@ export interface AdminDashboard {
 }
 
 export interface AdminStatistics extends AdminDashboard {
-  revenue: { inPeriod: string; paymentsInPeriod: number; newSubscriptions: number; byPlan: { plan: string; total: string; payments: number }[]; monthly: { month: string; total: string }[] };
+  revenue: {
+    inPeriod: string;
+    paymentsInPeriod: number;
+    newSubscriptions: number;
+    byPlan: { plan: string; total: string; payments: number }[];
+    monthly: { month: string; total: string }[];
+  };
   conversion: { registeredUsers: number; trialTenants: number; convertedTenants: number; conversionPct: number | null };
-  usage: { tenants: number; activeProducts: number; aiAnalyses: number; salesRegistered: number; catalogsWithProducts: number; catalogRequests: number; activeUsers30d: number };
+  usage: {
+    tenants: number;
+    activeProducts: number;
+    aiAnalyses: number;
+    salesRegistered: number;
+    catalogsWithProducts: number;
+    catalogRequests: number;
+    activeUsers30d: number;
+  };
 }
 
 export interface AdminTenantRow {
@@ -68,10 +82,36 @@ export interface AdminTenantDetail {
   createdAt: string;
   stores: { id: string; name: string; slug: string; publicCode: string; city: string | null; whatsapp: string; createdAt: string }[];
   memberships: { role: string; createdAt: string; user: { id: string; name: string; email: string; status: string; lastLoginAt: string | null } }[];
-  subscription: { id: string; status: SubscriptionStatus; effectiveStatus: SubscriptionStatus; startedAt: string; currentPeriodEnd: string; plan: { code: string; name: string; isTrial: boolean }; planVersion: { version: number; code: string; priceCents: number; honoredUntil: string | null; supersededAt: string | null } | null } | null;
-  subscriptionHistory: { id: string; action: string; fromStatus: string | null; toStatus: string | null; reason: string | null; createdAt: string; actor: { name: string } | null; actorStaff: { name: string } | null }[];
+  subscription: {
+    id: string;
+    status: SubscriptionStatus;
+    effectiveStatus: SubscriptionStatus;
+    startedAt: string;
+    currentPeriodEnd: string;
+    plan: { code: string; name: string; isTrial: boolean };
+    planVersion: { version: number; code: string; priceCents: number; honoredUntil: string | null; supersededAt: string | null } | null;
+  } | null;
+  subscriptionHistory: {
+    id: string;
+    action: string;
+    fromStatus: string | null;
+    toStatus: string | null;
+    reason: string | null;
+    createdAt: string;
+    actor: { name: string } | null;
+    actorStaff: { name: string } | null;
+  }[];
   subscriptionPeriods: { id: string; kind: PeriodKind; periodStart: string; periodEnd: string; amount: string; plan: { name: string } }[];
-  planChangeRequests: { id: string; status: PaymentStatus; amountExpected: string | null; method: PlatformMethod | null; createdAt: string; submittedAt: string | null; reviewedAt: string | null; toPlan: { name: string } }[];
+  planChangeRequests: {
+    id: string;
+    status: PaymentStatus;
+    amountExpected: string | null;
+    method: PlatformMethod | null;
+    createdAt: string;
+    submittedAt: string | null;
+    reviewedAt: string | null;
+    toPlan: { name: string };
+  }[];
   usage: { activeProducts: number; completedSales: number };
 }
 

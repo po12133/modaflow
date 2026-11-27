@@ -1,26 +1,7 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  HttpCode,
-  HttpStatus,
-  Param,
-  ParseUUIDPipe,
-  Post,
-  UploadedFile,
-  UseInterceptors,
-} from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
-import {
-  ApiBody,
-  ApiConsumes,
-  ApiCreatedResponse,
-  ApiNoContentResponse,
-  ApiOperation,
-  ApiProperty,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiBody, ApiConsumes, ApiCreatedResponse, ApiNoContentResponse, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { IsUUID } from 'class-validator';
 import { CurrentAuth } from '../auth/decorators.js';
 import { AppError } from '../common/app-error.js';
@@ -65,11 +46,7 @@ export class ImagesController {
       // First filter on the declared type; the real content is verified by decoding it.
       fileFilter: (_req, file, cb) => {
         if (ACCEPTED_MIME.test(file.mimetype)) cb(null, true);
-        else
-          cb(
-            new AppError(HttpStatus.UNSUPPORTED_MEDIA_TYPE, 'INVALID_IMAGE', 'Usa fotos JPG, PNG o WebP.'),
-            false,
-          );
+        else cb(new AppError(HttpStatus.UNSUPPORTED_MEDIA_TYPE, 'INVALID_IMAGE', 'Usa fotos JPG, PNG o WebP.'), false);
       },
     }),
   )
@@ -99,10 +76,7 @@ export class ImagesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar una foto que aún no se guardó con un producto' })
   @ApiNoContentResponse()
-  async deletePending(
-    @CurrentTenant() tenant: TenantContext,
-    @Param('id', new ParseUUIDPipe()) id: string,
-  ): Promise<void> {
+  async deletePending(@CurrentTenant() tenant: TenantContext, @Param('id', new ParseUUIDPipe()) id: string): Promise<void> {
     await this.images.deletePending(tenant.tenantId, id);
   }
 }

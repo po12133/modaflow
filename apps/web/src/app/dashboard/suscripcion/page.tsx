@@ -15,7 +15,13 @@ export const metadata: Metadata = { title: "Suscripción" };
 export const instant = false;
 
 export default async function SubscriptionPage() {
-  const [{ me, subscription: sub }, plans, info, payments, discounts] = await Promise.all([getDashboardContext(), getPlans(), getPaymentInfo(), getPaymentRequests(), getDiscounts()]);
+  const [{ me, subscription: sub }, plans, info, payments, discounts] = await Promise.all([
+    getDashboardContext(),
+    getPlans(),
+    getPaymentInfo(),
+    getPaymentRequests(),
+    getDiscounts(),
+  ]);
   const pending = payments.find((p) => p.status === "PENDING");
   const isOwner = me.membership.role === "OWNER";
   const canPay = isOwner && sub.status !== "SUSPENDED" && !pending;
@@ -28,20 +34,31 @@ export default async function SubscriptionPage() {
         <UsageCard sub={sub} />
       </section>
       {pending && (
-        <Link href={`/dashboard/suscripcion/pago/${pending.id}`} className="rounded-2xl border border-amber/40 bg-[#fff7e6] p-4 text-sm font-semibold text-[#7a4f00]">
-          {pending.submittedAt ? `Tu comprobante para el plan ${pending.toPlan.name} está en revisión.` : `Tienes un pago pendiente para el plan ${pending.toPlan.name}. Toca para completarlo.`}
+        <Link
+          href={`/dashboard/suscripcion/pago/${pending.id}`}
+          className="rounded-2xl border border-amber/40 bg-[#fff7e6] p-4 text-sm font-semibold text-[#7a4f00]"
+        >
+          {pending.submittedAt
+            ? `Tu comprobante para el plan ${pending.toPlan.name} está en revisión.`
+            : `Tienes un pago pendiente para el plan ${pending.toPlan.name}. Toca para completarlo.`}
         </Link>
       )}
       <DiscountsCard view={discounts} isOwner={isOwner} />
       <section aria-labelledby="plans-title" className="grid gap-4">
-        <h2 id="plans-title" className="text-lg font-extrabold">Planes</h2>
+        <h2 id="plans-title" className="text-lg font-extrabold">
+          Planes
+        </h2>
         <PlanCards
           plans={plans}
           currentPlanCode={sub.plan.code}
           currentPriceCents={sub.pricing && !sub.pricing.ended ? sub.plan.priceCents : undefined}
           renderAction={(plan) =>
             plan.isTrial || !canPay ? null : (
-              <PayPlanButton planCode={plan.code} methods={info.methods} label={plan.code === sub.plan.code ? "Renovar este plan" : `Pagar plan ${plan.name}`} />
+              <PayPlanButton
+                planCode={plan.code}
+                methods={info.methods}
+                label={plan.code === sub.plan.code ? "Renovar este plan" : `Pagar plan ${plan.name}`}
+              />
             )
           }
         />

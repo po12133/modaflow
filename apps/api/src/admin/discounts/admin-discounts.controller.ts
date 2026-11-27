@@ -48,7 +48,13 @@ export class AdminDiscountsController {
   @Post('plans/:id/versions/:versionId/discounts')
   @SuperadminOnly()
   @ApiOperation({ summary: 'Programar un descuento temporal en la versión vigente de un plan' })
-  createPlanDiscount(@Param('id', new ParseUUIDPipe()) id: string, @Param('versionId', new ParseUUIDPipe()) versionId: string, @Body() dto: CreatePlanDiscountDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
+  createPlanDiscount(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('versionId', new ParseUUIDPipe()) versionId: string,
+    @Body() dto: CreatePlanDiscountDto,
+    @CurrentStaff() a: StaffContext,
+    @Req() req: Request,
+  ) {
     return this.planDiscounts.create(id, versionId, dto, a.staffId, clientIp(req));
   }
 

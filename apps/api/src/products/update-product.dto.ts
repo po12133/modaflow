@@ -51,32 +51,53 @@ export class UpdateProductDto {
   @ApiPropertyOptional({ nullable: true }) @TrimToNull() @IsOptional() @IsString() @MaxLength(60) garmentType?: string | null;
   @ApiPropertyOptional({ nullable: true }) @TrimToNull() @IsOptional() @IsString() @MaxLength(40) color?: string | null;
   @ApiPropertyOptional({ type: [String] })
-  @IsOptional() @IsArray() @ArrayMaxSize(5) @IsString({ each: true }) @MaxLength(40, { each: true })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(5)
+  @IsString({ each: true })
+  @MaxLength(40, { each: true })
   secondaryColors?: string[];
   @ApiPropertyOptional({ nullable: true }) @TrimToNull() @IsOptional() @IsString() @MaxLength(60) style?: string | null;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsUUID('4') categoryId?: string | null;
   @ApiPropertyOptional({ type: [String], description: 'Reemplaza las etiquetas' })
-  @IsOptional() @IsArray() @ArrayMaxSize(20) @IsString({ each: true }) @MaxLength(40, { each: true })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsString({ each: true })
+  @MaxLength(40, { each: true })
   tags?: string[];
   @ApiPropertyOptional({ example: '69.00' })
-  @IsOptional() @Transform(toMoneyString) @Matches(MONEY, { message: 'Ingresa un precio válido, por ejemplo 69 o 69.50.' })
+  @IsOptional()
+  @Transform(toMoneyString)
+  @Matches(MONEY, { message: 'Ingresa un precio válido, por ejemplo 69 o 69.50.' })
   salePrice?: string;
   @ApiPropertyOptional({ nullable: true })
   @Transform(({ value }: { value: unknown }) => (value === '' ? null : toMoneyString({ value })))
-  @IsOptional() @Matches(MONEY, { message: 'Ingresa un precio de compra válido o déjalo vacío.' })
+  @IsOptional()
+  @Matches(MONEY, { message: 'Ingresa un precio de compra válido o déjalo vacío.' })
   purchasePrice?: string | null;
   @ApiPropertyOptional() @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(10_000) lowStockThreshold?: number;
   @ApiPropertyOptional() @IsOptional() @Transform(toUpper) @Matches(SKU, { message: SKU_MESSAGE }) sku?: string;
 
   @ApiPropertyOptional({ type: ImagesUpdateDto })
-  @IsOptional() @ValidateNested() @Type(() => ImagesUpdateDto)
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ImagesUpdateDto)
   images?: ImagesUpdateDto;
 
   @ApiPropertyOptional({ type: [VariantUpdateDto], description: 'Cambiar talla, color o código de variantes existentes' })
-  @IsOptional() @IsArray() @ArrayMaxSize(50) @ValidateNested({ each: true }) @Type(() => VariantUpdateDto)
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => VariantUpdateDto)
   variantsUpdate?: VariantUpdateDto[];
 
   @ApiPropertyOptional({ type: [VariantInputDto], description: 'Nuevas variantes con su stock inicial' })
-  @IsOptional() @IsArray() @ArrayMaxSize(50) @ValidateNested({ each: true }) @Type(() => VariantInputDto)
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => VariantInputDto)
   variantsAdd?: VariantInputDto[];
 }

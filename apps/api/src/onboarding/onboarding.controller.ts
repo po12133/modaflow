@@ -1,13 +1,5 @@
 import { Body, Controller, Post } from '@nestjs/common';
-import {
-  ApiConflictResponse,
-  ApiCookieAuth,
-  ApiCreatedResponse,
-  ApiOperation,
-  ApiProperty,
-  ApiPropertyOptional,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiConflictResponse, ApiCookieAuth, ApiCreatedResponse, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { CurrentAuth } from '../auth/decorators.js';
 import { SESSION_COOKIE } from '../auth/session.service.js';
 import type { AuthContext } from '../common/request-context.js';

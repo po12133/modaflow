@@ -27,6 +27,10 @@ describe('plan versions', () => {
   it('requires the configured notice and reports the subscriber pricing', () => {
     expect(minimumHonorDate('2026-11-24', 30)).toBe('2026-12-24');
     expect(versionPricing(v('a', 'p', null, null), 9900, '2026-11-24')).toBeNull();
-    expect(versionPricing(v('a', 'p', day('2026-11-01'), day('2026-12-31')), 9900, '2026-11-24')).toEqual({ listPriceCents: 9900, keepsPriceUntil: '2026-12-31', ended: false });
+    expect(versionPricing(v('a', 'p', day('2026-11-01'), day('2026-12-31')), 9900, '2026-11-24')).toEqual({
+      listPriceCents: 9900,
+      keepsPriceUntil: '2026-12-31',
+      ended: false,
+    });
   });
 });

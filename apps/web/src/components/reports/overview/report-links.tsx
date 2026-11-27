@@ -11,7 +11,11 @@ export function ReportLinks({ query }: { query: string }) {
   return (
     <nav aria-label="Reportes detallados" className="grid gap-2 sm:grid-cols-3">
       {LINKS.map(([path, title, sub, Icon]) => (
-        <Link key={path} href={`/dashboard/reportes${path}${query}`} className="flex items-center gap-3 rounded-2xl border bg-card p-3.5 shadow-sm hover:border-ring">
+        <Link
+          key={path}
+          href={`/dashboard/reportes${path}${query}`}
+          className="flex items-center gap-3 rounded-2xl border bg-card p-3.5 shadow-sm hover:border-ring"
+        >
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
             <Icon className="size-5" aria-hidden="true" />
           </span>

@@ -52,7 +52,14 @@ export default async function SalesReportPage({ searchParams }: PageProps<"/dash
             <SalesReportTable items={report.items} />
           </>
         )}
-        <Pagination basePath="/dashboard/reportes/ventas" params={{ ...pq, ...filters }} page={report.page} totalPages={report.totalPages} total={report.total} noun="ventas" />
+        <Pagination
+          basePath="/dashboard/reportes/ventas"
+          params={{ ...pq, ...filters }}
+          page={report.page}
+          totalPages={report.totalPages}
+          total={report.total}
+          noun="ventas"
+        />
       </section>
     </ReportShell>
   );

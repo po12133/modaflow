@@ -20,19 +20,42 @@ export class DiscountsService {
       this.prisma.tenantDiscount.findMany({
         where: { tenantId, OR: [{ paymentsLeft: null }, { paymentsLeft: { gt: 0 } }] },
         orderBy: { createdAt: 'desc' },
-        select: { id: true, source: true, kind: true, value: true, paymentsLeft: true, usedPayments: true, createdAt: true, plan: { select: { name: true } }, discountCode: { select: { code: true, description: true } } },
+        select: {
+          id: true,
+          source: true,
+          kind: true,
+          value: true,
+          paymentsLeft: true,
+          usedPayments: true,
+          createdAt: true,
+          plan: { select: { name: true } },
+          discountCode: { select: { code: true, description: true } },
+        },
       }),
       this.prisma.tenant.count({ where: { referredById: tenantId } }),
       this.prisma.tenantDiscount.count({ where: { referrerTenantId: tenantId, referrerRewardedAt: { not: null }, referrerRewardDays: { gt: 0 } } }),
       this.hasPaid(this.prisma, tenantId),
     ]);
     const referral = settings.referralEnabled
-      ? { code: tenant.referralCode, discount: termsText({ kind: settings.referralDiscountKind, value: settings.referralDiscountValue }), payments: settings.referralPayments, rewardDays: settings.referralRewardDays, invited, rewarded }
+      ? {
+          code: tenant.referralCode,
+          discount: termsText({ kind: settings.referralDiscountKind, value: settings.referralDiscountValue }),
+          payments: settings.referralPayments,
+          rewardDays: settings.referralRewardDays,
+          invited,
+          rewarded,
+        }
       : null;
     return {
       referral,
       canUseReferral: settings.referralEnabled && !tenant.referredById && !paid,
-      grants: grants.map(({ discountCode, plan, ...g }) => ({ ...g, label: discountCode ? codeLabel(discountCode.code) : REFERRAL_LABEL, description: discountCode?.description ?? null, terms: termsText(g), planName: plan?.name ?? null })),
+      grants: grants.map(({ discountCode, plan, ...g }) => ({
+        ...g,
+        label: discountCode ? codeLabel(discountCode.code) : REFERRAL_LABEL,
+        description: discountCode?.description ?? null,
+        terms: termsText(g),
+        planName: plan?.name ?? null,
+      })),
     };
   }
 
@@ -59,7 +82,9 @@ export class DiscountsService {
     if (await tx.tenantDiscount.findFirst({ where: { tenantId, discountCodeId: d.id }, select: { id: true } })) throw invalid('Ya usaste este código.');
     const problem = codeProblem(d, await tx.tenantDiscount.count({ where: { discountCodeId: d.id } }), today);
     if (problem) throw invalid(problem);
-    await tx.tenantDiscount.create({ data: { tenantId, source: 'CODE', discountCodeId: d.id, kind: d.kind, value: d.value, planId: d.planId, paymentsLeft: d.maxPayments } });
+    await tx.tenantDiscount.create({
+      data: { tenantId, source: 'CODE', discountCodeId: d.id, kind: d.kind, value: d.value, planId: d.planId, paymentsLeft: d.maxPayments },
+    });
   }
 
   private async redeemReferral(tx: Tx, tenantId: string, referrerId: string) {
@@ -69,7 +94,16 @@ export class DiscountsService {
     if (await this.hasPaid(tx, tenantId)) throw invalid('Los códigos de invitación son para tiendas que todavía no pagaron un plan.');
     const updated = await tx.tenant.updateMany({ where: { id: tenantId, referredById: null }, data: { referredById: referrerId } });
     if (updated.count === 0) throw invalid('Ya usaste un código de invitación.');
-    await tx.tenantDiscount.create({ data: { tenantId, source: 'REFERRAL', referrerTenantId: referrerId, kind: s.referralDiscountKind, value: s.referralDiscountValue, paymentsLeft: s.referralPayments } });
+    await tx.tenantDiscount.create({
+      data: {
+        tenantId,
+        source: 'REFERRAL',
+        referrerTenantId: referrerId,
+        kind: s.referralDiscountKind,
+        value: s.referralDiscountValue,
+        paymentsLeft: s.referralPayments,
+      },
+    });
   }
 
   private async hasPaid(db: Tx, tenantId: string) {

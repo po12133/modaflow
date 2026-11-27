@@ -29,11 +29,24 @@ export function RankChart({ items, format, label }: { items: RankItem[]; format:
               content={({ active, payload }) => {
                 if (!active || !payload?.length) return null;
                 const d = payload[0]!.payload as (typeof data)[number];
-                return <TooltipBox title={d.name} rows={[{ label: format === "money" ? "Ingresos" : "Prendas", value: fmt(d.value) }, ...(d.detail ? [{ label: "Detalle", value: d.detail }] : [])]} />;
+                return (
+                  <TooltipBox
+                    title={d.name}
+                    rows={[
+                      { label: format === "money" ? "Ingresos" : "Prendas", value: fmt(d.value) },
+                      ...(d.detail ? [{ label: "Detalle", value: d.detail }] : []),
+                    ]}
+                  />
+                );
               }}
             />
             <Bar dataKey="value" fill={CHART_COLORS.current} radius={[0, 4, 4, 0]} barSize={18} isAnimationActive={false}>
-              <LabelList dataKey="value" position="right" formatter={(v: unknown) => fmt(Number(v)).replace(" ", " ")} style={{ fontSize: 11, fill: CHART_COLORS.ink, fontWeight: 700 }} />
+              <LabelList
+                dataKey="value"
+                position="right"
+                formatter={(v: unknown) => fmt(Number(v)).replace(" ", " ")}
+                style={{ fontSize: 11, fill: CHART_COLORS.ink, fontWeight: 700 }}
+              />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

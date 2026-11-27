@@ -50,9 +50,15 @@ export function ReceiptView({ receipt }: { receipt: Receipt }) {
         </ul>
 
         <dl className="grid gap-1 border-t border-dashed pt-3 text-sm">
-          <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMoney(receipt.subtotal)}</dd></div>
+          <div className="flex justify-between">
+            <dt>Subtotal</dt>
+            <dd>{formatMoney(receipt.subtotal)}</dd>
+          </div>
           {Number(receipt.itemsDiscount) > 0 && (
-            <div className="flex justify-between text-muted-foreground"><dt>Descuentos por prenda</dt><dd>− {formatMoney(receipt.itemsDiscount)}</dd></div>
+            <div className="flex justify-between text-muted-foreground">
+              <dt>Descuentos por prenda</dt>
+              <dd>− {formatMoney(receipt.itemsDiscount)}</dd>
+            </div>
           )}
           {Number(receipt.discountAmount) > 0 && (
             <div className="flex justify-between text-muted-foreground">
@@ -60,15 +66,30 @@ export function ReceiptView({ receipt }: { receipt: Receipt }) {
               <dd>− {formatMoney(receipt.discountAmount)}</dd>
             </div>
           )}
-          <div className="flex justify-between pt-1 text-xl font-extrabold"><dt>Total</dt><dd>{formatMoney(receipt.total)}</dd></div>
-          <div className="flex justify-between text-xs"><dt className="text-muted-foreground">Pago</dt><dd className="font-semibold">{PAYMENT_LABELS[receipt.paymentMethod]}</dd></div>
+          <div className="flex justify-between pt-1 text-xl font-extrabold">
+            <dt>Total</dt>
+            <dd>{formatMoney(receipt.total)}</dd>
+          </div>
+          <div className="flex justify-between text-xs">
+            <dt className="text-muted-foreground">Pago</dt>
+            <dd className="font-semibold">{PAYMENT_LABELS[receipt.paymentMethod]}</dd>
+          </div>
           {receipt.amountReceived && (
-            <div className="flex justify-between text-xs"><dt className="text-muted-foreground">Recibido</dt><dd>{formatMoney(receipt.amountReceived)}</dd></div>
+            <div className="flex justify-between text-xs">
+              <dt className="text-muted-foreground">Recibido</dt>
+              <dd>{formatMoney(receipt.amountReceived)}</dd>
+            </div>
           )}
           {receipt.changeGiven && (
-            <div className="flex justify-between text-xs"><dt className="text-muted-foreground">Cambio</dt><dd>{formatMoney(receipt.changeGiven)}</dd></div>
+            <div className="flex justify-between text-xs">
+              <dt className="text-muted-foreground">Cambio</dt>
+              <dd>{formatMoney(receipt.changeGiven)}</dd>
+            </div>
           )}
-          <div className="flex justify-between text-xs"><dt className="text-muted-foreground">Prendas</dt><dd>{receipt.unitCount}</dd></div>
+          <div className="flex justify-between text-xs">
+            <dt className="text-muted-foreground">Prendas</dt>
+            <dd>{receipt.unitCount}</dd>
+          </div>
         </dl>
 
         <footer className="border-t border-dashed pt-3 text-center">

@@ -10,7 +10,8 @@ interface LogoPickerProps {
   disabled?: boolean;
 }
 
-const BUTTON = "inline-flex h-10 items-center gap-2 rounded-xl border bg-card px-3 text-sm font-semibold text-ink-2 transition hover:bg-muted disabled:opacity-50";
+const BUTTON =
+  "inline-flex h-10 items-center gap-2 rounded-xl border bg-card px-3 text-sm font-semibold text-ink-2 transition hover:bg-muted disabled:opacity-50";
 
 export function LogoPicker({ value, onChange, disabled }: LogoPickerProps) {
   const cameraRef = useRef<HTMLInputElement>(null);
@@ -19,9 +20,12 @@ export function LogoPicker({ value, onChange, disabled }: LogoPickerProps) {
   const [preparing, setPreparing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => () => {
-    if (preview) URL.revokeObjectURL(preview);
-  }, [preview]);
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
 
   async function pick(files: FileList | null) {
     const file = files?.[0];
@@ -52,7 +56,12 @@ export function LogoPicker({ value, onChange, disabled }: LogoPickerProps) {
             <Store className="size-7 text-muted-foreground" aria-hidden="true" />
           )}
           {value && !busy && (
-            <button type="button" onClick={() => onChange(null)} aria-label="Quitar logo" className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-black/60 text-white">
+            <button
+              type="button"
+              onClick={() => onChange(null)}
+              aria-label="Quitar logo"
+              className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-black/60 text-white"
+            >
               <X className="size-3.5" aria-hidden="true" />
             </button>
           )}
@@ -66,10 +75,31 @@ export function LogoPicker({ value, onChange, disabled }: LogoPickerProps) {
           </button>
         </div>
       </div>
-      <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void pick(e.target.files); e.target.value = ""; }} />
-      <input ref={galleryRef} type="file" accept="image/jpeg,image/png,image/webp,image/*" hidden onChange={(e) => { void pick(e.target.files); e.target.value = ""; }} />
+      <input
+        ref={cameraRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        onChange={(e) => {
+          void pick(e.target.files);
+          e.target.value = "";
+        }}
+      />
+      <input
+        ref={galleryRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/*"
+        hidden
+        onChange={(e) => {
+          void pick(e.target.files);
+          e.target.value = "";
+        }}
+      />
       {error ? (
-        <p role="alert" className="text-xs font-medium text-destructive">{error}</p>
+        <p role="alert" className="text-xs font-medium text-destructive">
+          {error}
+        </p>
       ) : (
         <p className="text-xs text-muted-foreground">Puedes usar una foto del celular; la optimizamos antes de subirla.</p>
       )}

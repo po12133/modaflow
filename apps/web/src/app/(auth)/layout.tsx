@@ -14,9 +14,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       <aside className="relative hidden overflow-hidden bg-night p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <BrandLogo asset={BRAND_ASSETS.verticalNegative} className="relative w-[160px]" />
         <div className="relative max-w-md">
-          <h2 className="text-4xl leading-tight font-extrabold tracking-tight">
-            El sistema inteligente para gestionar tu tienda de ropa desde tu celular.
-          </h2>
+          <h2 className="text-4xl leading-tight font-extrabold tracking-tight">El sistema inteligente para gestionar tu tienda de ropa desde tu celular.</h2>
           <ul className="mt-8 grid gap-4">
             {VALUE_PROPS.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-3 text-base font-semibold text-white/95">

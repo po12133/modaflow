@@ -18,7 +18,9 @@ export function TenantHistory({ tenant }: { tenant: AdminTenantDetail }) {
               <li key={p.id}>
                 <Link href={`/pagos/${p.id}`} className="flex items-center justify-between gap-2 py-2">
                   <span>
-                    <b className="block">{p.toPlan.name} · {p.amountExpected ? formatMoney(p.amountExpected) : ""}</b>
+                    <b className="block">
+                      {p.toPlan.name} · {p.amountExpected ? formatMoney(p.amountExpected) : ""}
+                    </b>
                     <span className="text-xs text-muted-foreground">{formatDate(p.createdAt)}</span>
                   </span>
                   <PaymentStatusBadge status={p.status} />
@@ -33,8 +35,12 @@ export function TenantHistory({ tenant }: { tenant: AdminTenantDetail }) {
           {tenant.subscriptionPeriods.map((p) => (
             <li key={p.id} className="flex justify-between gap-2 py-2">
               <span>
-                <b className="block">{PERIOD_KIND_LABELS[p.kind]} · {p.plan.name}</b>
-                <span className="text-xs text-muted-foreground">{formatDate(p.periodStart)} – {formatDate(p.periodEnd)}</span>
+                <b className="block">
+                  {PERIOD_KIND_LABELS[p.kind]} · {p.plan.name}
+                </b>
+                <span className="text-xs text-muted-foreground">
+                  {formatDate(p.periodStart)} – {formatDate(p.periodEnd)}
+                </span>
               </span>
               <b>{formatMoney(p.amount)}</b>
             </li>
@@ -46,7 +52,10 @@ export function TenantHistory({ tenant }: { tenant: AdminTenantDetail }) {
           {tenant.subscriptionHistory.map((h) => (
             <li key={h.id} className="py-2">
               <b>{HISTORY_LABELS[h.action] ?? h.action}</b>
-              <span className="text-xs text-muted-foreground"> · {formatDateTime(h.createdAt)} · {h.actorStaff?.name ?? h.actor?.name ?? "Sistema"}</span>
+              <span className="text-xs text-muted-foreground">
+                {" "}
+                · {formatDateTime(h.createdAt)} · {h.actorStaff?.name ?? h.actor?.name ?? "Sistema"}
+              </span>
               {h.reason && <span className="block text-xs text-ink-2">{h.reason}</span>}
             </li>
           ))}

@@ -24,15 +24,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         hint={PASSWORD_HINT}
         state={state}
       />
-      <TextField
-        label="Repite la contraseña"
-        name="confirmPassword"
-        type="password"
-        autoComplete="new-password"
-        minLength={8}
-        maxLength={128}
-        state={state}
-      />
+      <TextField label="Repite la contraseña" name="confirmPassword" type="password" autoComplete="new-password" minLength={8} maxLength={128} state={state} />
       <SubmitButton pending={pending} className="w-full">
         Guardar contraseña
       </SubmitButton>

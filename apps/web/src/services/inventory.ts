@@ -5,4 +5,5 @@ import type { InventoryResponse, Movement, Paginated } from "@/types";
 
 export const getInventory = (params: QueryParams) => api<InventoryResponse>(`/inventory?${toQuery(params)}`);
 
-export const getMovements = (params: QueryParams, pageSize: number) => api<Paginated<Movement>>(`/inventory/movements?${toQuery(params, { pageSize: String(pageSize) })}`);
+export const getMovements = (params: QueryParams, pageSize: number) =>
+  api<Paginated<Movement>>(`/inventory/movements?${toQuery(params, { pageSize: String(pageSize) })}`);

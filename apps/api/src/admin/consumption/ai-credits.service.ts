@@ -27,7 +27,17 @@ export class AiCreditsService {
       _count: true,
       _sum: { inputTokens: true, outputTokens: true, cacheReadTokens: true, cacheWriteTokens: true },
     });
-    return sumAiUsage(rows.map((r) => ({ model: r.model, succeeded: r._count, failed: 0, input: r._sum.inputTokens ?? 0, output: r._sum.outputTokens ?? 0, cacheRead: r._sum.cacheReadTokens ?? 0, cacheWrite: r._sum.cacheWriteTokens ?? 0 })));
+    return sumAiUsage(
+      rows.map((r) => ({
+        model: r.model,
+        succeeded: r._count,
+        failed: 0,
+        input: r._sum.inputTokens ?? 0,
+        output: r._sum.outputTokens ?? 0,
+        cacheRead: r._sum.cacheReadTokens ?? 0,
+        cacheWrite: r._sum.cacheWriteTokens ?? 0,
+      })),
+    );
   }
 
   private async gateway(): Promise<GatewayUsage | null> {
@@ -36,7 +46,10 @@ export class AiCreditsService {
     const key = `${ai.baseUrl}|${ai.apiKey.slice(-6)}`;
     if (this.gatewayCache && this.gatewayCache.key === key && Date.now() - this.gatewayCache.at < GATEWAY_CACHE_MS) return this.gatewayCache.value;
     const quota = await fetchGatewayQuota(ai.baseUrl, ai.apiKey);
-    const value = quota && { usedFraction: quota.used / quota.granted, expiresOn: quota.expiresAt ? formatLocalDate(localDateOf(quota.expiresAt, DEFAULT_TIMEZONE)) : null };
+    const value = quota && {
+      usedFraction: quota.used / quota.granted,
+      expiresOn: quota.expiresAt ? formatLocalDate(localDateOf(quota.expiresAt, DEFAULT_TIMEZONE)) : null,
+    };
     this.gatewayCache = { at: Date.now(), key, value };
     return value;
   }

@@ -68,7 +68,16 @@ async function requestCompatible<S extends z.ZodType>(client: Anthropic, req: St
     cacheWriteTokens += res.usage.cache_creation_input_tokens ?? 0;
     const text = res.content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('');
     const parsed = req.schema.safeParse(extractJsonObject(text));
-    result = { parsed: parsed.success ? parsed.data : null, model: res.model, stopReason: res.stop_reason, refusalCategory: null, inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens };
+    result = {
+      parsed: parsed.success ? parsed.data : null,
+      model: res.model,
+      stopReason: res.stop_reason,
+      refusalCategory: null,
+      inputTokens,
+      outputTokens,
+      cacheReadTokens,
+      cacheWriteTokens,
+    };
     if (parsed.success || res.stop_reason === 'refusal' || res.stop_reason === 'max_tokens') break;
   }
   return result!;

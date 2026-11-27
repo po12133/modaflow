@@ -87,7 +87,15 @@ export class PaymentRequestsService {
             planVersionId: version.id,
             amountExpected: fromCents(quote.amountCents),
             method: dto.method,
-            ...(d ? { listAmount: fromCents(quote.listCents), discountSource: d.source, discountLabel: d.label, planDiscountId: d.planDiscountId ?? null, tenantDiscountId: d.tenantDiscountId ?? null } : {}),
+            ...(d
+              ? {
+                  listAmount: fromCents(quote.listCents),
+                  discountSource: d.source,
+                  discountLabel: d.label,
+                  planDiscountId: d.planDiscountId ?? null,
+                  tenantDiscountId: d.tenantDiscountId ?? null,
+                }
+              : {}),
           },
           select: PAYMENT_SELECT,
         });
@@ -112,7 +120,10 @@ export class PaymentRequestsService {
   }
 
   private async pending(tenantId: string, id: string) {
-    const row = await this.prisma.planChangeRequest.findFirst({ where: { id, tenantId, amountExpected: { not: null } }, select: { ...PAYMENT_SELECT, tenantId: true } });
+    const row = await this.prisma.planChangeRequest.findFirst({
+      where: { id, tenantId, amountExpected: { not: null } },
+      select: { ...PAYMENT_SELECT, tenantId: true },
+    });
     if (!row) throw new AppError(HttpStatus.NOT_FOUND, 'PAYMENT_NOT_FOUND', 'No se encontró la solicitud de pago.');
     return row;
   }
@@ -131,7 +142,10 @@ export class PaymentRequestsService {
     const keys = imageKeys(key);
     await this.storage.put(keys.main, processed.main, processed.contentType);
     await this.storage.put(keys.thumb, processed.thumb, processed.contentType);
-    const updated = await this.prisma.planChangeRequest.updateMany({ where: { id, tenantId, status: 'PENDING', submittedAt: null }, data: { receiptKey: key, receiptUploadedAt: new Date() } });
+    const updated = await this.prisma.planChangeRequest.updateMany({
+      where: { id, tenantId, status: 'PENDING', submittedAt: null },
+      data: { receiptKey: key, receiptUploadedAt: new Date() },
+    });
     if (updated.count === 0) throw this.locked();
     if (row.receiptKey) await this.storage.deleteMany(Object.values(imageKeys(row.receiptKey))).catch(() => undefined);
     return this.get(tenantId, id);

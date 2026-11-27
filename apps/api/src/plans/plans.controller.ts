@@ -64,7 +64,10 @@ export class PlansController {
     ]);
     const promo = (planId: string, priceCents: number): PlanPromoDto | null => {
       const own = discounts.filter((d) => d.planVersion.planId === planId);
-      const q = bestQuote(priceCents, own.map((d, i) => ({ source: 'SCHEDULED' as const, kind: d.kind, value: d.value, label: d.label, planDiscountId: String(i) })));
+      const q = bestQuote(
+        priceCents,
+        own.map((d, i) => ({ source: 'SCHEDULED' as const, kind: d.kind, value: d.value, label: d.label, planDiscountId: String(i) })),
+      );
       const d = q.discount ? own[Number(q.discount.planDiscountId)] : undefined;
       return d ? { priceCents: q.amountCents, label: d.label, endsOn: d.endsOn.toISOString().slice(0, 10) } : null;
     };

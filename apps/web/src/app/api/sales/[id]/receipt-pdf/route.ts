@@ -10,7 +10,10 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/api/s
   const token = (await cookies()).get("mf_session")?.value;
   if (!token) return new Response("Unauthorized", { status: 401 });
   const res = await fetch(`${API_URL}/sales/${id}/receipt/pdf`, {
-    headers: { cookie: `mf_session=${encodeURIComponent(token)}`, ...(request.headers.get("x-forwarded-for") ? { "x-forwarded-for": request.headers.get("x-forwarded-for")! } : {}) },
+    headers: {
+      cookie: `mf_session=${encodeURIComponent(token)}`,
+      ...(request.headers.get("x-forwarded-for") ? { "x-forwarded-for": request.headers.get("x-forwarded-for")! } : {}),
+    },
     cache: "no-store",
   });
   if (!res.ok) return new Response(res.status === 404 ? "Comprobante no encontrado" : "No se pudo generar el PDF", { status: res.status });

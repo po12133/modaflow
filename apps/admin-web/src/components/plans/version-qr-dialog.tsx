@@ -1,6 +1,15 @@
 "use client";
 
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@modaflow/ui/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@modaflow/ui/components/ui/dialog";
 import { formatMoney } from "@modaflow/ui/lib/format";
 import { QrExpiry } from "@/components/qr-expiry";
 import { QrUpload } from "@/components/settings-form";

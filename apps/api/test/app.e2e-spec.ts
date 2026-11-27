@@ -54,7 +54,10 @@ describe('ModaFlow API (e2e)', () => {
 
   async function registerAndOnboard(name: string, store: Record<string, unknown> = {}) {
     const a = agent();
-    await a.post('/auth/register').send({ name, email: email(name), password: PASSWORD }).expect(201);
+    await a
+      .post('/auth/register')
+      .send({ name, email: email(name), password: PASSWORD })
+      .expect(201);
     await verifyPending();
     const res = await a.post('/onboarding').send(storeBody(store)).expect(201);
     return { agent: a, onboarding: res.body as { tenantId: string; trialGranted: boolean; store: { id: string } } };
@@ -132,7 +135,10 @@ describe('ModaFlow API (e2e)', () => {
 
     it('rejects duplicate emails and weak passwords with field errors', async () => {
       const a = agent();
-      await a.post('/auth/register').send({ name: 'Dup', email: email('dup'), password: PASSWORD }).expect(201);
+      await a
+        .post('/auth/register')
+        .send({ name: 'Dup', email: email('dup'), password: PASSWORD })
+        .expect(201);
       await verifyPending();
       const dup = await a
         .post('/auth/register')
@@ -140,35 +146,50 @@ describe('ModaFlow API (e2e)', () => {
         .expect(409);
       expect(dup.body.code).toBe('EMAIL_TAKEN');
 
-      const weak = await agent()
-        .post('/auth/register')
-        .send({ name: 'W', email: 'no-es-correo', password: 'corta' })
-        .expect(400);
+      const weak = await agent().post('/auth/register').send({ name: 'W', email: 'no-es-correo', password: 'corta' }).expect(400);
       expect(weak.body.code).toBe('VALIDATION_ERROR');
       expect(Object.keys(weak.body.errors).sort()).toEqual(['email', 'name', 'password']);
     });
 
     it('logs in, logs out and revokes the session', async () => {
       const a = agent();
-      await a.post('/auth/register').send({ name: 'Luz', email: email('luz'), password: PASSWORD }).expect(201);
+      await a
+        .post('/auth/register')
+        .send({ name: 'Luz', email: email('luz'), password: PASSWORD })
+        .expect(201);
       await verifyPending();
       await a.post('/auth/logout').expect(204);
       await a.get('/auth/me').expect(401);
 
-      const bad = await a.post('/auth/login').send({ email: email('luz'), password: 'incorrecta1' }).expect(401);
+      const bad = await a
+        .post('/auth/login')
+        .send({ email: email('luz'), password: 'incorrecta1' })
+        .expect(401);
       expect(bad.body.code).toBe('INVALID_CREDENTIALS');
-      await a.post('/auth/login').send({ email: email('LUZ'), password: PASSWORD }).expect(200);
+      await a
+        .post('/auth/login')
+        .send({ email: email('LUZ'), password: PASSWORD })
+        .expect(200);
       await a.get('/auth/me').expect(200);
     });
 
     it('locks the account after 5 failed attempts', async () => {
       const a = agent();
-      await a.post('/auth/register').send({ name: 'Lock', email: email('lock'), password: PASSWORD }).expect(201);
+      await a
+        .post('/auth/register')
+        .send({ name: 'Lock', email: email('lock'), password: PASSWORD })
+        .expect(201);
       await verifyPending();
       for (let i = 0; i < 5; i++) {
-        await a.post('/auth/login').send({ email: email('lock'), password: 'incorrecta1' }).expect(401);
+        await a
+          .post('/auth/login')
+          .send({ email: email('lock'), password: 'incorrecta1' })
+          .expect(401);
       }
-      const locked = await a.post('/auth/login').send({ email: email('lock'), password: PASSWORD }).expect(429);
+      const locked = await a
+        .post('/auth/login')
+        .send({ email: email('lock'), password: PASSWORD })
+        .expect(429);
       expect(locked.body.code).toBe('ACCOUNT_LOCKED');
     });
 
@@ -188,14 +209,23 @@ describe('ModaFlow API (e2e)', () => {
 
     it('resets the password with a single-use token and closes all sessions', async () => {
       const a = agent();
-      await a.post('/auth/register').send({ name: 'Rosa', email: email('rosa'), password: PASSWORD }).expect(201);
+      await a
+        .post('/auth/register')
+        .send({ name: 'Rosa', email: email('rosa'), password: PASSWORD })
+        .expect(201);
       await verifyPending();
 
       const mail = app.get(MailService);
       const spy = vi.spyOn(mail, 'deliver');
-      const generic = await agent().post('/auth/password/forgot').send({ email: email('nadie') }).expect(202);
+      const generic = await agent()
+        .post('/auth/password/forgot')
+        .send({ email: email('nadie') })
+        .expect(202);
       expect(spy).not.toHaveBeenCalled();
-      const res = await agent().post('/auth/password/forgot').send({ email: email('rosa') }).expect(202);
+      const res = await agent()
+        .post('/auth/password/forgot')
+        .send({ email: email('rosa') })
+        .expect(202);
       expect(res.body).toEqual(generic.body);
 
       const resetText = spy.mock.calls.map(([e]) => e).find((e) => e.kind === 'PASSWORD_RESET')?.text ?? '';
@@ -206,7 +236,10 @@ describe('ModaFlow API (e2e)', () => {
       await a.get('/auth/me').expect(401);
       const reused = await agent().post('/auth/password/reset').send({ token, password: 'OtraClave2026' }).expect(400);
       expect(reused.body.code).toBe('INVALID_RESET_TOKEN');
-      await agent().post('/auth/login').send({ email: email('rosa'), password: 'NuevaClave2026' }).expect(200);
+      await agent()
+        .post('/auth/login')
+        .send({ email: email('rosa'), password: 'NuevaClave2026' })
+        .expect(200);
       expect(spy.mock.calls.some(([e]) => e.kind === 'PASSWORD_CHANGED')).toBe(true);
       spy.mockRestore();
     });
@@ -251,11 +284,20 @@ describe('ModaFlow API (e2e)', () => {
 
     it('validates store data and rejects client-supplied tenant ids', async () => {
       const a = agent();
-      await a.post('/auth/register').send({ name: 'Val', email: email('val'), password: PASSWORD }).expect(201);
+      await a
+        .post('/auth/register')
+        .send({ name: 'Val', email: email('val'), password: PASSWORD })
+        .expect(201);
       await verifyPending();
-      const bad = await a.post('/onboarding').send(storeBody({ whatsapp: '123', primaryColor: 'rojo' })).expect(400);
+      const bad = await a
+        .post('/onboarding')
+        .send(storeBody({ whatsapp: '123', primaryColor: 'rojo' }))
+        .expect(400);
       expect(Object.keys(bad.body.errors).sort()).toEqual(['primaryColor', 'whatsapp']);
-      await a.post('/onboarding').send({ ...storeBody(), tenantId: '00000000-0000-0000-0000-000000000000' }).expect(400);
+      await a
+        .post('/onboarding')
+        .send({ ...storeBody(), tenantId: '00000000-0000-0000-0000-000000000000' })
+        .expect(400);
       // Nothing was persisted by the rejected attempts.
       expect((await a.get('/auth/me').expect(200)).body.needsOnboarding).toBe(true);
     });
@@ -288,7 +330,10 @@ describe('ModaFlow API (e2e)', () => {
       await A.agent.get(`/subscription/payment-requests/${req.body.id}`).expect(404);
       const cross = await A.agent.post(`/subscription/payment-requests/${req.body.id}/cancel`).expect(404);
       expect(cross.body.code).toBe('PAYMENT_NOT_FOUND');
-      await A.agent.put('/stores/current').send({ ...storeBody(), tenantId: B.onboarding.tenantId }).expect(400);
+      await A.agent
+        .put('/stores/current')
+        .send({ ...storeBody(), tenantId: B.onboarding.tenantId })
+        .expect(400);
       expect((await B.agent.get('/stores/current').expect(200)).body.name).toBe('Tienda B');
     });
   });

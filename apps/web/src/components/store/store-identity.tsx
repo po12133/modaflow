@@ -6,7 +6,9 @@ function Address({ label, url, hint }: { label: string; url: string; hint: strin
   return (
     <div className="grid gap-0.5">
       <span className="text-xs font-bold text-ink-2">{label}</span>
-      <span className="truncate font-mono text-sm" title={url}>{url}</span>
+      <span className="truncate font-mono text-sm" title={url}>
+        {url}
+      </span>
       <span className="text-xs text-muted-foreground">{hint}</span>
     </div>
   );

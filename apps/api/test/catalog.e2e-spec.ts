@@ -12,12 +12,7 @@ import sharp from 'sharp';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { ClaudeGarmentRecognizer } from './../src/ai/claude-garment-recognizer.js';
-import {
-  GarmentRecognizer,
-  RecognitionError,
-  type RecognitionImage,
-  type RecognitionResult,
-} from './../src/ai/garment-recognizer.js';
+import { GarmentRecognizer, RecognitionError, type RecognitionImage, type RecognitionResult } from './../src/ai/garment-recognizer.js';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
@@ -77,7 +72,9 @@ const PASSWORD = 'Moda2026segura';
 const idem = () => randomUUID().replace(/-/g, '');
 
 async function photo(color = '#c0392b', width = 900, height = 1200): Promise<Buffer> {
-  return sharp({ create: { width, height, channels: 3, background: color } }).jpeg({ quality: 90 }).toBuffer();
+  return sharp({ create: { width, height, channels: 3, background: color } })
+    .jpeg({ quality: 90 })
+    .toBuffer();
 }
 
 describe('Catalog, inventory and AI (e2e)', () => {
@@ -130,10 +127,7 @@ describe('Catalog, inventory and AI (e2e)', () => {
 
   beforeAll(async () => {
     defaultPhoto = await photo();
-    const moduleRef = await testModule(AppModule, 'modaflow_app')
-      .overrideProvider(GarmentRecognizer)
-      .useValue(fake)
-      .compile();
+    const moduleRef = await testModule(AppModule, 'modaflow_app').overrideProvider(GarmentRecognizer).useValue(fake).compile();
     app = moduleRef.createNestApplication<NestExpressApplication>();
     configureApp(app);
     await app.init();
@@ -276,7 +270,12 @@ describe('Catalog, inventory and AI (e2e)', () => {
       expect(neg.body.code).toBe('VALIDATION_ERROR');
       const noVariants = await createProduct(a, { variants: [] }).expect(400);
       expect(noVariants.body.errors.variants).toBeDefined();
-      const dup = await createProduct(a, { variants: [{ size: 'm', quantity: 1 }, { size: ' M ', quantity: 1 }] }).expect(409);
+      const dup = await createProduct(a, {
+        variants: [
+          { size: 'm', quantity: 1 },
+          { size: ' M ', quantity: 1 },
+        ],
+      }).expect(409);
       expect(dup.body.code).toBe('DUPLICATE_VARIANT');
       await createProduct(a, { salePrice: 12.345 }).expect(400);
       await createProduct(a, { tenantId: randomUUID() }).expect(400);
@@ -319,9 +318,17 @@ describe('Catalog, inventory and AI (e2e)', () => {
       const { a } = await newStore('buscar');
       const cats = (await a.get('/categories').expect(200)).body as { id: string; name: string }[];
       const vestidos = cats.find((c) => c.name === 'Vestidos')!;
-      await createProduct(a, { name: 'Vestido floral', categoryId: vestidos.id, color: 'Azul', salePrice: '150', tags: ['verano', 'Floral'], variants: [{ size: 'S', quantity: 1 }] }).expect(201);
+      await createProduct(a, {
+        name: 'Vestido floral',
+        categoryId: vestidos.id,
+        color: 'Azul',
+        salePrice: '150',
+        tags: ['verano', 'Floral'],
+        variants: [{ size: 'S', quantity: 1 }],
+      }).expect(201);
       await createProduct(a, { name: 'Camisa blanca', color: 'Blanco', salePrice: '90', variants: [{ size: 'L', quantity: 0 }] }).expect(201);
-      const jean = (await createProduct(a, { name: 'Jean clásico', color: 'Azul', salePrice: '120', variants: [{ size: 'M', quantity: 10 }] }).expect(201)).body;
+      const jean = (await createProduct(a, { name: 'Jean clásico', color: 'Azul', salePrice: '120', variants: [{ size: 'M', quantity: 10 }] }).expect(201))
+        .body;
 
       const q = async (qs: string) => (await a.get(`/products?${qs}`).expect(200)).body;
       expect((await q('search=floral')).items.map((p: { name: string }) => p.name)).toEqual(['Vestido floral']);
@@ -381,9 +388,7 @@ describe('Catalog, inventory and AI (e2e)', () => {
       const p = (await createProduct(a, { variants: [{ size: 'M', quantity: 5 }] }).expect(201)).body;
       const variantId = p.variants[0].id;
       const results = await Promise.all(
-        Array.from({ length: 12 }, () =>
-          a.post('/inventory/exits').send({ variantId, quantity: 1, reason: 'Prueba simultánea', idempotencyKey: idem() }),
-        ),
+        Array.from({ length: 12 }, () => a.post('/inventory/exits').send({ variantId, quantity: 1, reason: 'Prueba simultánea', idempotencyKey: idem() })),
       );
       expect(results.filter((r) => r.status === 201)).toHaveLength(5);
       expect(results.filter((r) => r.status === 409)).toHaveLength(7);
@@ -402,7 +407,13 @@ describe('Catalog, inventory and AI (e2e)', () => {
       const user = await prisma.tenantMembership.findFirstOrThrow({ where: { tenantId } });
       await prisma.product.createMany({
         data: Array.from({ length: 28 }, (_, i) => ({
-          tenantId, storeId: store.id, createdById: user.userId, sku: `SEED-${i}`, slug: `seed-${i}`, name: `Seed ${i}`, salePrice: '10',
+          tenantId,
+          storeId: store.id,
+          createdById: user.userId,
+          sku: `SEED-${i}`,
+          slug: `seed-${i}`,
+          name: `Seed ${i}`,
+          salePrice: '10',
         })),
       });
       const results = await Promise.all(Array.from({ length: 6 }, (_, i) => createProduct(a, { name: `Carrera ${i}` })));
@@ -468,11 +479,16 @@ describe('Catalog, inventory and AI (e2e)', () => {
     it('lists the global categories and does not let stores create or rename them', async () => {
       const { a } = await newStore('categorias');
       const list = (await a.get('/categories').expect(200)).body as { id: string; name: string }[];
-      expect(list.map((c) => c.name)).toEqual(expect.arrayContaining(['Blusas', 'Camisas', 'Pantalones', 'Vestidos', 'Faldas', 'Chaquetas', 'Poleras', 'Shorts', 'Accesorios', 'Otros']));
+      expect(list.map((c) => c.name)).toEqual(
+        expect.arrayContaining(['Blusas', 'Camisas', 'Pantalones', 'Vestidos', 'Faldas', 'Chaquetas', 'Poleras', 'Shorts', 'Accesorios', 'Otros']),
+      );
       expect(list.at(-1)!.name).toBe('Otros');
       await a.post('/categories').send({ name: 'Lencería' }).expect(404);
       await a.patch(`/categories/${list[0]!.id}`).send({ name: 'Lencería' }).expect(404);
-      await a.post('/products').send({ id: randomUUID(), name: 'Prenda', categoryName: 'Lencería', salePrice: '10', variants: [{ quantity: 1 }] }).expect(400);
+      await a
+        .post('/products')
+        .send({ id: randomUUID(), name: 'Prenda', categoryName: 'Lencería', salePrice: '10', variants: [{ quantity: 1 }] })
+        .expect(400);
     });
   });
 
@@ -490,13 +506,22 @@ describe('Catalog, inventory and AI (e2e)', () => {
       await B.a.delete(`/products/${pA.id}`).expect(404);
       expect((await B.a.get('/products').expect(200)).body.total).toBe(0);
       expect((await B.a.get(`/inventory/movements?productId=${pA.id}`).expect(200)).body.total).toBe(0);
-      expect((await B.a.post('/inventory/exits').send({ variantId: pA.variants[0].id, quantity: 1, reason: 'robo', idempotencyKey: idem() }).expect(404)).body.code).toBe('VARIANT_NOT_FOUND');
+      expect(
+        (await B.a.post('/inventory/exits').send({ variantId: pA.variants[0].id, quantity: 1, reason: 'robo', idempotencyKey: idem() }).expect(404)).body.code,
+      ).toBe('VARIANT_NOT_FOUND');
       // Photos: cannot upload into A's product, attach A's photo, delete it or analyze it.
       await upload(B.a, pA.id).expect(404);
       await createProduct(B.a, { imageIds: [imgA.id] }).expect(404);
       await B.a.delete(`/product-images/${imgA.id}`).expect(404);
       const usedBefore = (await B.a.get('/ai/usage').expect(200)).body.used;
-      expect((await B.a.post('/ai/analyze-garment').send({ imageIds: [imgA.id], idempotencyKey: idem() }).expect(404)).body.code).toBe('IMAGE_NOT_FOUND');
+      expect(
+        (
+          await B.a
+            .post('/ai/analyze-garment')
+            .send({ imageIds: [imgA.id], idempotencyKey: idem() })
+            .expect(404)
+        ).body.code,
+      ).toBe('IMAGE_NOT_FOUND');
       expect((await B.a.get('/ai/usage').expect(200)).body.used).toBe(usedBefore);
 
       const stillA = await prisma.product.findUniqueOrThrow({ where: { id: pA.id } });
@@ -518,7 +543,10 @@ describe('Catalog, inventory and AI (e2e)', () => {
       const i1 = (await upload(a, draft).expect(201)).body;
       const i2 = (await upload(a, draft, await photo('#eeeeee')).expect(201)).body;
 
-      const res = await a.post('/ai/analyze-garment').send({ imageIds: [i1.id, i2.id], idempotencyKey: idem() }).expect(200);
+      const res = await a
+        .post('/ai/analyze-garment')
+        .send({ imageIds: [i1.id, i2.id], idempotencyKey: idem() })
+        .expect(200);
       expect(res.body).toMatchObject({ status: 'SUCCEEDED', creditsCharged: 1, usage: { limit: 10, used: 1, remaining: 9 } });
       expect(res.body.suggestion).toMatchObject({
         name: 'Blusa roja de manga larga',
@@ -536,7 +564,16 @@ describe('Catalog, inventory and AI (e2e)', () => {
       const product = (
         await a
           .post('/products')
-          .send({ id: draft, name: 'Blusa roja manga larga', categoryId: res.body.suggestion.category.id, tags: res.body.suggestion.tags, salePrice: '75', variants: [{ size: 'M', quantity: 1 }], imageIds: [i1.id, i2.id], aiAnalysisId: res.body.id })
+          .send({
+            id: draft,
+            name: 'Blusa roja manga larga',
+            categoryId: res.body.suggestion.category.id,
+            tags: res.body.suggestion.tags,
+            salePrice: '75',
+            variants: [{ size: 'M', quantity: 1 }],
+            imageIds: [i1.id, i2.id],
+            aiAnalysisId: res.body.id,
+          })
           .expect(201)
       ).body;
       expect(product.aiAssisted).toBe(true);
@@ -547,8 +584,14 @@ describe('Catalog, inventory and AI (e2e)', () => {
       const img = (await upload(a, randomUUID()).expect(201)).body;
       const key = idem();
       const callsBefore = fake.calls;
-      const first = await a.post('/ai/analyze-garment').send({ imageIds: [img.id], idempotencyKey: key }).expect(200);
-      const second = await a.post('/ai/analyze-garment').send({ imageIds: [img.id], idempotencyKey: key }).expect(200);
+      const first = await a
+        .post('/ai/analyze-garment')
+        .send({ imageIds: [img.id], idempotencyKey: key })
+        .expect(200);
+      const second = await a
+        .post('/ai/analyze-garment')
+        .send({ imageIds: [img.id], idempotencyKey: key })
+        .expect(200);
       expect(second.body.id).toBe(first.body.id);
       expect(second.body.usage.used).toBe(1);
       expect(fake.calls - callsBefore).toBe(1);
@@ -558,7 +601,10 @@ describe('Catalog, inventory and AI (e2e)', () => {
       const { a } = await newStore('iafalla');
       const img = (await upload(a, randomUUID()).expect(201)).body;
       fake.mode = 'fail';
-      const res = await a.post('/ai/analyze-garment').send({ imageIds: [img.id], idempotencyKey: idem() }).expect(503);
+      const res = await a
+        .post('/ai/analyze-garment')
+        .send({ imageIds: [img.id], idempotencyKey: idem() })
+        .expect(503);
       expect(res.body.code).toBe('AI_UNAVAILABLE');
       const usage = (await a.get('/ai/usage').expect(200)).body;
       expect(usage.used).toBe(0);
@@ -574,9 +620,7 @@ describe('Catalog, inventory and AI (e2e)', () => {
         data: { tenantId, metric: 'AI_ANALYSES', periodStart: sub.startedAt, periodEnd: sub.currentPeriodEnd, used: 8 },
       });
       fake.delayMs = 150;
-      const results = await Promise.all(
-        Array.from({ length: 6 }, () => a.post('/ai/analyze-garment').send({ imageIds: [img.id], idempotencyKey: idem() })),
-      );
+      const results = await Promise.all(Array.from({ length: 6 }, () => a.post('/ai/analyze-garment').send({ imageIds: [img.id], idempotencyKey: idem() })));
       expect(results.filter((r) => r.status === 200)).toHaveLength(2);
       const limited = results.filter((r) => r.status === 403);
       expect(limited).toHaveLength(4);
@@ -590,8 +634,14 @@ describe('Catalog, inventory and AI (e2e)', () => {
     it('validates the request (1 to 3 photos, idempotency key)', async () => {
       const { a } = await newStore('iavalida');
       await a.post('/ai/analyze-garment').send({ imageIds: [], idempotencyKey: idem() }).expect(400);
-      await a.post('/ai/analyze-garment').send({ imageIds: Array.from({ length: 4 }, () => randomUUID()), idempotencyKey: idem() }).expect(400);
-      await a.post('/ai/analyze-garment').send({ imageIds: [randomUUID()] }).expect(400);
+      await a
+        .post('/ai/analyze-garment')
+        .send({ imageIds: Array.from({ length: 4 }, () => randomUUID()), idempotencyKey: idem() })
+        .expect(400);
+      await a
+        .post('/ai/analyze-garment')
+        .send({ imageIds: [randomUUID()] })
+        .expect(400);
     });
   });
 });

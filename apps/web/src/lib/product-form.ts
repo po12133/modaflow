@@ -50,7 +50,10 @@ export function aiUsageText(usage: AiUsage): string {
 export function productPayload(fields: ProductFields, originalSku: string | undefined) {
   return {
     ...fields,
-    secondaryColors: fields.secondaryColors.split(",").map((c) => c.trim()).filter(Boolean),
+    secondaryColors: fields.secondaryColors
+      .split(",")
+      .map((c) => c.trim())
+      .filter(Boolean),
     categoryId: fields.categoryId || null,
     salePrice: String(fields.salePrice),
     purchasePrice: String(fields.purchasePrice ?? ""),

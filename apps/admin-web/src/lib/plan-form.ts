@@ -16,7 +16,10 @@ export function planBody(form: FormData) {
     onlineCatalog: text(form, "onlineCatalog"),
     isActive: bool("isActive"),
     isRecommended: bool("isRecommended"),
-    highlights: text(form, "highlights").split("\n").map((h) => h.trim()).filter(Boolean),
+    highlights: text(form, "highlights")
+      .split("\n")
+      .map((h) => h.trim())
+      .filter(Boolean),
     reason: text(form, "reason"),
   };
 }

@@ -7,7 +7,6 @@ import type { CatalogAccess, SubscriptionStatus, UsagePeriod } from '../generate
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
-
 export type FeatureKey = 'inventoryAndSales' | 'advancedReports' | 'onlineCatalog' | 'advancedManagement';
 export type LimitKey = 'products' | 'aiAnalyses' | 'users' | 'branches';
 
@@ -112,15 +111,7 @@ export function addMonths(date: Date, months: number): Date {
   const m = date.getUTCMonth() + months;
   const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   return new Date(
-    Date.UTC(
-      y,
-      m,
-      Math.min(date.getUTCDate(), lastDay),
-      date.getUTCHours(),
-      date.getUTCMinutes(),
-      date.getUTCSeconds(),
-      date.getUTCMilliseconds(),
-    ),
+    Date.UTC(y, m, Math.min(date.getUTCDate(), lastDay), date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds(), date.getUTCMilliseconds()),
   );
 }
 

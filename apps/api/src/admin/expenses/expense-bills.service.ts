@@ -27,7 +27,10 @@ export class ExpenseBillsService {
         data: { status: 'PAID', spentOn: dateOnly(dto.spentOn), currency: dto.currency, ...money, ...(dto.note !== undefined && { note: dto.note }) },
         select: EXPENSE_SELECT,
       });
-      await this.audit.record({ actorId, action: 'EXPENSE_PAID', entityType: 'PlatformExpense', entityId: id, before: auditSnapshot(before), after: auditSnapshot(after), ip }, tx);
+      await this.audit.record(
+        { actorId, action: 'EXPENSE_PAID', entityType: 'PlatformExpense', entityId: id, before: auditSnapshot(before), after: auditSnapshot(after), ip },
+        tx,
+      );
       const next = await this.scheduleNext(tx, after, actorId, ip);
       return { expense: expenseView(after), next: next && expenseView(next) };
     });
@@ -35,8 +38,16 @@ export class ExpenseBillsService {
 
   readonly scheduleNext = async (tx: Prisma.TransactionClient, paid: ExpenseRow, actorId: string, ip: string | null): Promise<ExpenseRow | null> => {
     if (paid.billing !== 'POSTPAID' || !paid.repeatMonths || !paid.serviceFrom || !paid.serviceTo || !paid.dueOn) return null;
-    const dates = nextBill({ serviceFrom: isoDate(paid.serviceFrom)!, serviceTo: isoDate(paid.serviceTo)!, dueOn: isoDate(paid.dueOn)!, repeatMonths: paid.repeatMonths });
-    const exists = await tx.platformExpense.findFirst({ where: { billing: 'POSTPAID', concept: paid.concept, serviceFrom: dateOnly(dates.serviceFrom) }, select: { id: true } });
+    const dates = nextBill({
+      serviceFrom: isoDate(paid.serviceFrom)!,
+      serviceTo: isoDate(paid.serviceTo)!,
+      dueOn: isoDate(paid.dueOn)!,
+      repeatMonths: paid.repeatMonths,
+    });
+    const exists = await tx.platformExpense.findFirst({
+      where: { billing: 'POSTPAID', concept: paid.concept, serviceFrom: dateOnly(dates.serviceFrom) },
+      select: { id: true },
+    });
     if (exists) return null;
     const row = await tx.platformExpense.create({
       data: {
@@ -56,7 +67,10 @@ export class ExpenseBillsService {
       },
       select: EXPENSE_SELECT,
     });
-    await this.audit.record({ actorId, action: 'EXPENSE_BILL_SCHEDULED', entityType: 'PlatformExpense', entityId: row.id, after: { ...auditSnapshot(row), previousId: paid.id }, ip }, tx);
+    await this.audit.record(
+      { actorId, action: 'EXPENSE_BILL_SCHEDULED', entityType: 'PlatformExpense', entityId: row.id, after: { ...auditSnapshot(row), previousId: paid.id }, ip },
+      tx,
+    );
     return row;
   };
 }

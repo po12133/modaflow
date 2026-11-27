@@ -7,9 +7,7 @@ import { publicProductOrder, publicProductWhere } from './public-filters.js';
 import { StorefrontAccessService, type PublicStoreContext } from './storefront-access.service.js';
 import { PUBLIC_STOCK_CAP, toSlug } from './storefront-rules.js';
 
-const sizesOf = (variants: { size: string | null; stock: number }[]) => [
-  ...new Set(variants.filter((v) => v.stock > 0 && v.size).map((v) => v.size!)),
-];
+const sizesOf = (variants: { size: string | null; stock: number }[]) => [...new Set(variants.filter((v) => v.stock > 0 && v.size).map((v) => v.size!))];
 
 @Injectable()
 export class PublicProductsService {
@@ -26,9 +24,7 @@ export class PublicProductsService {
     const ids = groups.map((g) => g.categoryId!);
     const cats = await this.prisma.category.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } });
     const counts = new Map(groups.map((g) => [g.categoryId, g._count]));
-    return cats
-      .map((c) => ({ slug: toSlug(c.name), name: c.name, products: counts.get(c.id) ?? 0 }))
-      .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    return cats.map((c) => ({ slug: toSlug(c.name), name: c.name, products: counts.get(c.id) ?? 0 })).sort((a, b) => a.name.localeCompare(b.name, 'es'));
   }
 
   private async categoryId(store: PublicStoreContext, slug: string | undefined): Promise<string | null | undefined> {
@@ -79,7 +75,13 @@ export class PublicProductsService {
   async detail(slug: string, productSlug: string) {
     const store = await this.access.resolvePublic(slug);
     const p = await this.prisma.product.findFirst({
-      where: { tenantId: store.tenantId, slug: productSlug, status: 'ACTIVE', catalogPublished: true, ...(store.hideOutOfStock ? { totalStock: { gt: 0 } } : {}) },
+      where: {
+        tenantId: store.tenantId,
+        slug: productSlug,
+        status: 'ACTIVE',
+        catalogPublished: true,
+        ...(store.hideOutOfStock ? { totalStock: { gt: 0 } } : {}),
+      },
       select: {
         slug: true,
         name: true,

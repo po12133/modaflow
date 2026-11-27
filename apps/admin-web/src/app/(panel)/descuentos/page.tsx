@@ -19,7 +19,8 @@ export default async function DiscountsPage() {
     <div className="grid gap-4">
       <h1 className="text-2xl font-extrabold tracking-tight">Descuentos</h1>
       <p className="text-sm text-muted-foreground">
-        Los descuentos no se suman: en cada pago se aplica el mayor entre el descuento programado de la versión (se programa en Planes), el código y la invitación. Un pago nunca baja de Bs 1. Con descuento, la tienda ve el QR general para pagar el monto rebajado.
+        Los descuentos no se suman: en cada pago se aplica el mayor entre el descuento programado de la versión (se programa en Planes), el código y la
+        invitación. Un pago nunca baja de Bs 1. Con descuento, la tienda ve el QR general para pagar el monto rebajado.
       </p>
       <div className="grid gap-4 lg:grid-cols-[1fr_380px] lg:items-start">
         <section className="grid gap-3 rounded-2xl border bg-card p-4 shadow-sm">

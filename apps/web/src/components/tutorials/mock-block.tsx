@@ -28,7 +28,12 @@ export function MockBlockView({ block }: { block: MockBlock }) {
       );
     case "photo":
       return (
-        <div className={cn("grid h-16 place-items-center rounded-xl border-2 border-dashed text-[0.7rem] font-semibold", block.filled ? "border-transparent bg-gradient-to-br from-secondary to-pink/20 text-violet-strong" : "bg-white text-muted-foreground")}>
+        <div
+          className={cn(
+            "grid h-16 place-items-center rounded-xl border-2 border-dashed text-[0.7rem] font-semibold",
+            block.filled ? "border-transparent bg-gradient-to-br from-secondary to-pink/20 text-violet-strong" : "bg-white text-muted-foreground",
+          )}
+        >
           <span className="flex items-center gap-1.5">
             {block.label.includes("QR") ? <QrCode className="size-4" aria-hidden="true" /> : <Camera className="size-4" aria-hidden="true" />}
             {block.label}
@@ -39,7 +44,13 @@ export function MockBlockView({ block }: { block: MockBlock }) {
       return (
         <div className="flex flex-wrap gap-1">
           {block.items.map((item, i) => (
-            <span key={item} className={cn("rounded-full border px-2 py-0.5 text-[0.65rem] font-semibold", i === block.selected ? "border-foreground bg-foreground text-white" : "bg-white")}>
+            <span
+              key={item}
+              className={cn(
+                "rounded-full border px-2 py-0.5 text-[0.65rem] font-semibold",
+                i === block.selected ? "border-foreground bg-foreground text-white" : "bg-white",
+              )}
+            >
               {item}
             </span>
           ))}

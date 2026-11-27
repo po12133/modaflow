@@ -35,7 +35,11 @@ export function writeInventoryPdf(pdf: PdfWriter, inv: Inventory) {
     ['Stock bajo', String(inv.lowStock.total)],
   ];
   if (inv.value) {
-    cards.push([inv.value.complete ? 'Valor (costo)' : 'Valor (costo, parcial)', bs(inv.value.costValue), inv.value.complete ? undefined : `${inv.value.unitsWithoutCost} u. sin costo`]);
+    cards.push([
+      inv.value.complete ? 'Valor (costo)' : 'Valor (costo, parcial)',
+      bs(inv.value.costValue),
+      inv.value.complete ? undefined : `${inv.value.unitsWithoutCost} u. sin costo`,
+    ]);
     cards.push(['Valor a precio de venta', bs(inv.value.retailValue)]);
   }
   pdf.cards(cards);

@@ -13,16 +13,7 @@ export function LoginForm() {
   return (
     <form action={action} className="grid gap-4" noValidate={false}>
       <FormMessage state={state} />
-      <TextField
-        label="Correo electrónico"
-        name="email"
-        type="email"
-        autoComplete="email"
-        inputMode="email"
-        autoFocus
-        maxLength={254}
-        state={state}
-      />
+      <TextField label="Correo electrónico" name="email" type="email" autoComplete="email" inputMode="email" autoFocus maxLength={254} state={state} />
       <PasswordField label="Contraseña" name="password" autoComplete="current-password" maxLength={128} state={state} />
       <div className="-mt-1 text-right">
         <Link href="/recuperar-contrasena" className="text-sm font-semibold text-primary hover:underline">

@@ -32,16 +32,33 @@ export function CartLines({ base }: { base: string }) {
             </span>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center rounded-xl border" role="group" aria-label={`Cantidad de ${l.name}`}>
-                <button type="button" onClick={() => setQuantity(l.sku, l.quantity - 1)} disabled={l.quantity <= 1} className="grid size-9 place-items-center disabled:opacity-40" aria-label="Restar una unidad">
+                <button
+                  type="button"
+                  onClick={() => setQuantity(l.sku, l.quantity - 1)}
+                  disabled={l.quantity <= 1}
+                  className="grid size-9 place-items-center disabled:opacity-40"
+                  aria-label="Restar una unidad"
+                >
                   <Minus className="size-4" aria-hidden="true" />
                 </button>
                 <span className="w-7 text-center text-sm font-bold">{l.quantity}</span>
-                <button type="button" onClick={() => setQuantity(l.sku, l.quantity + 1)} disabled={l.quantity >= Math.min(l.max, CART_MAX_QUANTITY)} className="grid size-9 place-items-center disabled:opacity-40" aria-label="Sumar una unidad">
+                <button
+                  type="button"
+                  onClick={() => setQuantity(l.sku, l.quantity + 1)}
+                  disabled={l.quantity >= Math.min(l.max, CART_MAX_QUANTITY)}
+                  className="grid size-9 place-items-center disabled:opacity-40"
+                  aria-label="Sumar una unidad"
+                >
                   <Plus className="size-4" aria-hidden="true" />
                 </button>
               </div>
               <b className="text-sm">{formatMoney(lineTotal(l))}</b>
-              <button type="button" onClick={() => remove(l.sku)} className="grid size-9 place-items-center text-muted-foreground" aria-label={`Quitar ${l.name}`}>
+              <button
+                type="button"
+                onClick={() => remove(l.sku)}
+                className="grid size-9 place-items-center text-muted-foreground"
+                aria-label={`Quitar ${l.name}`}
+              >
                 <Trash2 className="size-4" aria-hidden="true" />
               </button>
             </div>

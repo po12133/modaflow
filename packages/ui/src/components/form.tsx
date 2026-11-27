@@ -56,8 +56,7 @@ export function Field({ label, name, state, hint, optional, showRequired, classN
   );
 }
 
-type TextFieldProps = Omit<FieldProps, "children"> &
-  Omit<ComponentProps<typeof Input>, "name" | "id">;
+type TextFieldProps = Omit<FieldProps, "children"> & Omit<ComponentProps<typeof Input>, "name" | "id">;
 
 export function TextField({ label, name, state, hint, optional, showRequired, className, defaultValue, ...input }: TextFieldProps) {
   return (
@@ -117,9 +116,7 @@ export function FormMessage({ state }: { state?: FormState }) {
   return (
     <Alert
       role={ok ? "status" : "alert"}
-      className={cn(
-        ok ? "border-success/30 bg-success/10 text-success-foreground" : "border-destructive/30 bg-destructive/5 text-destructive",
-      )}
+      className={cn(ok ? "border-success/30 bg-success/10 text-success-foreground" : "border-destructive/30 bg-destructive/5 text-destructive")}
     >
       {ok ? <CircleCheck aria-hidden="true" /> : <CircleAlert aria-hidden="true" />}
       <AlertDescription className="text-current">{state.message}</AlertDescription>

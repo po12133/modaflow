@@ -39,7 +39,9 @@ export default async function PaymentPage({ params }: PageProps<"/dashboard/susc
           Pago aprobado. Tu plan {request.toPlan.name} está activo hasta el {formatDate(request.period.periodEnd)}.
         </p>
       )}
-      {request.status === "REJECTED" && <p className="rounded-xl bg-destructive/5 px-3 py-2 text-sm text-destructive">Pago no aprobado: {request.reviewNote}</p>}
+      {request.status === "REJECTED" && (
+        <p className="rounded-xl bg-destructive/5 px-3 py-2 text-sm text-destructive">Pago no aprobado: {request.reviewNote}</p>
+      )}
       {request.status === "PENDING" && <PaymentInstructions info={info} request={request} />}
       {editable && <ReceiptUploader request={request} />}
     </div>

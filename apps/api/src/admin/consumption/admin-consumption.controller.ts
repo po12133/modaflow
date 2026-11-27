@@ -32,7 +32,9 @@ export class AdminConsumptionController {
   }
 
   @Get('ai-credits')
-  @ApiOperation({ summary: 'Crédito de IA cargado vs consumido: Claude (saldo hasta agotarse) y TeamSocLo (paquete vigente con vencimiento), con el costo real en Bs' })
+  @ApiOperation({
+    summary: 'Crédito de IA cargado vs consumido: Claude (saldo hasta agotarse) y TeamSocLo (paquete vigente con vencimiento), con el costo real en Bs',
+  })
   aiCredits() {
     return this.credits.status();
   }

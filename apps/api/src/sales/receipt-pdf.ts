@@ -58,13 +58,19 @@ function draw(doc: PDFKit.PDFDocument, r: ReceiptData): number {
   let y = MARGIN;
   const text = (s: string, opts: PDFKit.Mixins.TextOptions & { size?: number; color?: string; bold?: boolean } = {}) => {
     const { size = 8, color = INK, bold = false, ...rest } = opts;
-    doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(size).fillColor(color);
+    doc
+      .font(bold ? 'Helvetica-Bold' : 'Helvetica')
+      .fontSize(size)
+      .fillColor(color);
     doc.text(s, MARGIN, y, { width: INNER, ...rest });
     y = doc.y;
   };
   const row = (left: string, right: string, opts: { size?: number; bold?: boolean; color?: string } = {}) => {
     const { size = 8, bold = false, color = INK } = opts;
-    doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(size).fillColor(color);
+    doc
+      .font(bold ? 'Helvetica-Bold' : 'Helvetica')
+      .fontSize(size)
+      .fillColor(color);
     const rightWidth = doc.widthOfString(right) + 2;
     const top = y;
     doc.text(left, MARGIN, top, { width: INNER - rightWidth - 6 });
@@ -74,7 +80,14 @@ function draw(doc: PDFKit.PDFDocument, r: ReceiptData): number {
   };
   const rule = () => {
     y += 4;
-    doc.moveTo(MARGIN, y).lineTo(WIDTH - MARGIN, y).dash(2, { space: 2 }).strokeColor('#c9c5d8').lineWidth(0.6).stroke().undash();
+    doc
+      .moveTo(MARGIN, y)
+      .lineTo(WIDTH - MARGIN, y)
+      .dash(2, { space: 2 })
+      .strokeColor('#c9c5d8')
+      .lineWidth(0.6)
+      .stroke()
+      .undash();
     y += 6;
   };
 

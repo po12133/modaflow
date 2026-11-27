@@ -67,7 +67,16 @@ export function CancelSaleDialog({ saleId, number, units }: { saleId: string; nu
           </p>
           <div className="grid gap-1.5">
             <Label htmlFor="cancel-reason">Motivo</Label>
-            <Input id="cancel-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} required minLength={3} placeholder="Ej. Se registró una talla equivocada" className="h-11 text-base md:text-sm" />
+            <Input
+              id="cancel-reason"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              maxLength={200}
+              required
+              minLength={3}
+              placeholder="Ej. Se registró una talla equivocada"
+              className="h-11 text-base md:text-sm"
+            />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="cancel-notes">
@@ -75,10 +84,16 @@ export function CancelSaleDialog({ saleId, number, units }: { saleId: string; nu
             </Label>
             <Textarea id="cancel-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} className="min-h-16 text-base md:text-sm" />
           </div>
-          {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
+          {error && (
+            <p role="alert" className="text-sm font-semibold text-destructive">
+              {error}
+            </p>
+          )}
           <DialogFooter className="gap-2">
             <DialogClose asChild>
-              <Button type="button" variant="outline" size="lg" className="h-11">Volver</Button>
+              <Button type="button" variant="outline" size="lg" className="h-11">
+                Volver
+              </Button>
             </DialogClose>
             <Button type="submit" size="lg" className="h-11 bg-destructive text-white hover:bg-destructive/90" disabled={pending || reason.trim().length < 3}>
               {pending && <LoaderCircle className="animate-spin" aria-hidden="true" />}

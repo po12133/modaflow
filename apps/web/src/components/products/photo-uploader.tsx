@@ -29,21 +29,14 @@ export function PhotoUploader({ productId, photos, onChange, primaryKey, onPrima
     for (const file of files) {
       const key = crypto.randomUUID();
       const preview = URL.createObjectURL(file);
-      const invalid =
-        !file.type.startsWith("image/")
-          ? "El archivo no es una imagen."
-          : file.size > MAX_INPUT_BYTES
-            ? "La foto es demasiado grande."
-            : null;
+      const invalid = !file.type.startsWith("image/") ? "El archivo no es una imagen." : file.size > MAX_INPUT_BYTES ? "La foto es demasiado grande." : null;
       onChange((prev) => [...prev, { key, preview, status: invalid ? "error" : "uploading", error: invalid ?? undefined }]);
       if (invalid) continue;
       try {
         const image = await uploadPhoto(productId, await prepareImage(file, { maxSide: 2000, keepUnderBytes: 2_500_000 }));
         onChange((prev) => prev.map((p) => (p.key === key ? { ...p, id: image.id, status: "ready" } : p)));
       } catch (error) {
-        onChange((prev) =>
-          prev.map((p) => (p.key === key ? { ...p, status: "error", error: (error as Error).message } : p)),
-        );
+        onChange((prev) => prev.map((p) => (p.key === key ? { ...p, status: "error", error: (error as Error).message } : p)));
       }
     }
   }
@@ -115,9 +108,7 @@ export function PhotoUploader({ productId, photos, onChange, primaryKey, onPrima
           e.target.value = "";
         }}
       />
-      <p className="text-xs text-muted-foreground">
-        Hasta {MAX_PHOTOS} fotos (JPG, PNG o WebP). La primera o la marcada con estrella es la principal.
-      </p>
+      <p className="text-xs text-muted-foreground">Hasta {MAX_PHOTOS} fotos (JPG, PNG o WebP). La primera o la marcada con estrella es la principal.</p>
 
       {photos.length > 0 && (
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4" aria-label="Fotos de la prenda">
@@ -140,7 +131,10 @@ export function PhotoUploader({ productId, photos, onChange, primaryKey, onPrima
                   </div>
                 )}
                 {photo.status === "error" && (
-                  <div className="absolute inset-0 grid place-items-center bg-destructive/80 p-1 text-center text-[0.65rem] leading-tight font-semibold text-white" role="alert">
+                  <div
+                    className="absolute inset-0 grid place-items-center bg-destructive/80 p-1 text-center text-[0.65rem] leading-tight font-semibold text-white"
+                    role="alert"
+                  >
                     <TriangleAlert className="mx-auto size-4" aria-hidden="true" />
                     {photo.error}
                   </div>
@@ -160,18 +154,27 @@ export function PhotoUploader({ productId, photos, onChange, primaryKey, onPrima
                       onClick={() => onPrimaryChange(photo.key)}
                       aria-label={isPrimary ? `Foto ${i + 1}: principal` : `Usar foto ${i + 1} como principal`}
                       aria-pressed={isPrimary}
-                      className={cn(
-                        "grid size-8 place-items-center rounded-full",
-                        isPrimary ? "bg-primary text-white" : "bg-white/85 text-ink-2",
-                      )}
+                      className={cn("grid size-8 place-items-center rounded-full", isPrimary ? "bg-primary text-white" : "bg-white/85 text-ink-2")}
                     >
                       <Star className={cn("size-4", isPrimary && "fill-current")} aria-hidden="true" />
                     </button>
                     <span className="flex gap-1">
-                      <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Mover foto ${i + 1} antes`} className="grid size-8 place-items-center rounded-full bg-white/85 text-ink-2 disabled:opacity-30">
+                      <button
+                        type="button"
+                        onClick={() => move(i, -1)}
+                        disabled={i === 0}
+                        aria-label={`Mover foto ${i + 1} antes`}
+                        className="grid size-8 place-items-center rounded-full bg-white/85 text-ink-2 disabled:opacity-30"
+                      >
                         <ArrowLeft className="size-4" aria-hidden="true" />
                       </button>
-                      <button type="button" onClick={() => move(i, 1)} disabled={i === photos.length - 1} aria-label={`Mover foto ${i + 1} después`} className="grid size-8 place-items-center rounded-full bg-white/85 text-ink-2 disabled:opacity-30">
+                      <button
+                        type="button"
+                        onClick={() => move(i, 1)}
+                        disabled={i === photos.length - 1}
+                        aria-label={`Mover foto ${i + 1} después`}
+                        className="grid size-8 place-items-center rounded-full bg-white/85 text-ink-2 disabled:opacity-30"
+                      >
                         <ArrowRight className="size-4" aria-hidden="true" />
                       </button>
                     </span>

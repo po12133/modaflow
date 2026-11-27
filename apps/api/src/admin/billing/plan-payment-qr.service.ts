@@ -66,7 +66,15 @@ export class PlanPaymentQrService {
     await this.storage.put(keys.main, processed.main, processed.contentType);
     await this.storage.put(keys.thumb, processed.thumb, processed.contentType);
     await this.prisma.planVersion.update({ where: { id: version.id }, data: { paymentQrKey: key, paymentQrExpiresOn: null } });
-    await this.audit.record({ actorId, action: 'PLAN_PAYMENT_QR_UPDATED', entityType: 'PlanVersion', entityId: version.id, before: { versionCode: version.code, paymentQrKey: version.paymentQrKey }, after: { versionCode: version.code, paymentQrKey: key }, ip });
+    await this.audit.record({
+      actorId,
+      action: 'PLAN_PAYMENT_QR_UPDATED',
+      entityType: 'PlanVersion',
+      entityId: version.id,
+      before: { versionCode: version.code, paymentQrKey: version.paymentQrKey },
+      after: { versionCode: version.code, paymentQrKey: key },
+      ip,
+    });
     await this.discard(version.paymentQrKey);
     return this.list();
   }
@@ -75,7 +83,15 @@ export class PlanPaymentQrService {
     const version = await this.payable(versionId);
     if (!version.paymentQrKey) return this.list();
     await this.prisma.planVersion.update({ where: { id: version.id }, data: { paymentQrKey: null, paymentQrExpiresOn: null } });
-    await this.audit.record({ actorId, action: 'PLAN_PAYMENT_QR_REMOVED', entityType: 'PlanVersion', entityId: version.id, before: { versionCode: version.code, paymentQrKey: version.paymentQrKey }, after: { versionCode: version.code, paymentQrKey: null }, ip });
+    await this.audit.record({
+      actorId,
+      action: 'PLAN_PAYMENT_QR_REMOVED',
+      entityType: 'PlanVersion',
+      entityId: version.id,
+      before: { versionCode: version.code, paymentQrKey: version.paymentQrKey },
+      after: { versionCode: version.code, paymentQrKey: null },
+      ip,
+    });
     await this.discard(version.paymentQrKey);
     return this.list();
   }
@@ -86,13 +102,25 @@ export class PlanPaymentQrService {
     if (!version.paymentQrKey) throw new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'Primero sube el QR de esta versión.');
     const after = expiresOn ? new Date(`${expiresOn}T00:00:00.000Z`) : null;
     await this.prisma.planVersion.update({ where: { id: version.id }, data: { paymentQrExpiresOn: after } });
-    await this.audit.record({ actorId, action: 'PLAN_PAYMENT_QR_EXPIRY_SET', entityType: 'PlanVersion', entityId: version.id, before: { versionCode: version.code, expiresOn: isoDay(version.paymentQrExpiresOn) }, after: { versionCode: version.code, expiresOn }, ip });
+    await this.audit.record({
+      actorId,
+      action: 'PLAN_PAYMENT_QR_EXPIRY_SET',
+      entityType: 'PlanVersion',
+      entityId: version.id,
+      before: { versionCode: version.code, expiresOn: isoDay(version.paymentQrExpiresOn) },
+      after: { versionCode: version.code, expiresOn },
+      ip,
+    });
     return this.list();
   }
 
   private async payable(versionId: string) {
-    const version = await this.prisma.planVersion.findUnique({ where: { id: versionId }, select: { id: true, code: true, isTrial: true, priceCents: true, paymentQrKey: true, paymentQrExpiresOn: true } });
-    if (!version || version.isTrial || version.priceCents <= 0) throw new AppError(HttpStatus.NOT_FOUND, 'PLAN_NOT_FOUND', 'Esa versión del plan no se cobra con QR.');
+    const version = await this.prisma.planVersion.findUnique({
+      where: { id: versionId },
+      select: { id: true, code: true, isTrial: true, priceCents: true, paymentQrKey: true, paymentQrExpiresOn: true },
+    });
+    if (!version || version.isTrial || version.priceCents <= 0)
+      throw new AppError(HttpStatus.NOT_FOUND, 'PLAN_NOT_FOUND', 'Esa versión del plan no se cobra con QR.');
     return version;
   }
 

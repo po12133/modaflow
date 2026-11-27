@@ -60,7 +60,10 @@ export type ProductFormInput = z.input<typeof createSchema>;
 export type ProductUpdateInput = z.input<typeof updateSchema>;
 
 export const analyzeSchema = z.object({
-  imageIds: z.array(z.string().uuid()).min(1, { error: "Sube al menos una foto." }).max(MAX_PHOTOS, { error: `Analiza hasta ${MAX_PHOTOS} fotos.` }),
+  imageIds: z
+    .array(z.string().uuid())
+    .min(1, { error: "Sube al menos una foto." })
+    .max(MAX_PHOTOS, { error: `Analiza hasta ${MAX_PHOTOS} fotos.` }),
   idempotencyKey: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/),
 });
 

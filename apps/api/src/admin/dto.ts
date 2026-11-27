@@ -59,7 +59,13 @@ export class SubscriptionsQueryDto extends PageQueryDto {
 export class UpdatePlanDto {
   @ApiPropertyOptional() @IsOptional() @Trim() @IsString() @Length(2, 60) name?: string;
   @ApiPropertyOptional() @IsOptional() @Trim() @IsString() @Length(2, 200) tagline?: string;
-  @ApiPropertyOptional({ description: 'Precio en centavos (Bs 69 = 6900)' }) @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(10_000_000) priceCents?: number;
+  @ApiPropertyOptional({ description: 'Precio en centavos (Bs 69 = 6900)' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(10_000_000)
+  priceCents?: number;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(366) durationDays?: number;
   @ApiPropertyOptional() @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(1_000_000) maxProducts?: number;
   @ApiPropertyOptional() @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(100_000) aiAnalysesLimit?: number;
@@ -67,12 +73,19 @@ export class UpdatePlanDto {
   @ApiPropertyOptional() @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(1000) maxBranches?: number;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() inventoryAndSales?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() advancedReports?: boolean;
-  @ApiPropertyOptional({ enum: ['NONE', 'TEMPORARY', 'FULL'] }) @IsOptional() @IsIn(['NONE', 'TEMPORARY', 'FULL']) onlineCatalog?: 'NONE' | 'TEMPORARY' | 'FULL';
+  @ApiPropertyOptional({ enum: ['NONE', 'TEMPORARY', 'FULL'] }) @IsOptional() @IsIn(['NONE', 'TEMPORARY', 'FULL']) onlineCatalog?:
+    'NONE' | 'TEMPORARY' | 'FULL';
   @ApiPropertyOptional() @IsOptional() @IsBoolean() advancedManagement?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() isActive?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() isRecommended?: boolean;
   @ApiPropertyOptional() @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(100) sortOrder?: number;
-  @ApiPropertyOptional({ type: [String] }) @IsOptional() @IsArray() @ArrayMaxSize(10) @IsString({ each: true }) @MaxLength(120, { each: true }) highlights?: string[];
+  @ApiPropertyOptional({ type: [String] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsString({ each: true })
+  @MaxLength(120, { each: true })
+  highlights?: string[];
   @ApiProperty({ description: 'Motivo del cambio' }) @Trim() @IsString() @Length(5, 500) reason!: string;
 }
 

@@ -71,7 +71,15 @@ export class InventoryService {
     const ids = [...new Set(variantIds)];
     if (ids.length === 0) return new Map();
     const products = await tx.$queryRaw<
-      { id: string; status: string; name: string; sale_price: string; purchase_price: string | null; category_id: string | null; category_name: string | null }[]
+      {
+        id: string;
+        status: string;
+        name: string;
+        sale_price: string;
+        purchase_price: string | null;
+        category_id: string | null;
+        category_name: string | null;
+      }[]
     >`
       SELECT p.id, p.status, p.name, p.sale_price::text AS sale_price, p.purchase_price::text AS purchase_price,
              c.id AS category_id, c.name AS category_name

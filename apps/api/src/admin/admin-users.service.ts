@@ -22,7 +22,13 @@ export class AdminUsersService {
     const where: Prisma.UserWhereInput = {
       ...(q.status ? { status: q.status } : {}),
       ...(search
-        ? { OR: [{ name: { contains: search, mode: 'insensitive' } }, { email: { contains: search.toLowerCase() } }, ...(isUuid(search) ? [{ id: search }] : [])] }
+        ? {
+            OR: [
+              { name: { contains: search, mode: 'insensitive' } },
+              { email: { contains: search.toLowerCase() } },
+              ...(isUuid(search) ? [{ id: search }] : []),
+            ],
+          }
         : {}),
     };
     const [items, total] = await this.prisma.$transaction([
@@ -41,7 +47,11 @@ export class AdminUsersService {
   async detail(id: string) {
     const user = await this.prisma.user.findUnique({
       where: { id },
-      select: { ...USER_PUBLIC, memberships: { orderBy: { createdAt: 'asc' }, select: { role: true, createdAt: true, tenant: { select: { id: true, name: true } } } }, _count: { select: { sessions: true } } },
+      select: {
+        ...USER_PUBLIC,
+        memberships: { orderBy: { createdAt: 'asc' }, select: { role: true, createdAt: true, tenant: { select: { id: true, name: true } } } },
+        _count: { select: { sessions: true } },
+      },
     });
     if (!user) throw new AppError(HttpStatus.NOT_FOUND, 'USER_NOT_FOUND', 'No se encontró el usuario.');
     const { _count, ...rest } = user;
@@ -54,11 +64,26 @@ export class AdminUsersService {
       if (!before) throw new AppError(HttpStatus.NOT_FOUND, 'USER_NOT_FOUND', 'No se encontró el usuario.');
       await tx.user.update({
         where: { id },
-        data: dto.status === 'SUSPENDED' ? { status: 'SUSPENDED', suspendedAt: new Date(), suspendedReason: dto.reason } : { status: 'ACTIVE', suspendedAt: null, suspendedReason: null },
+        data:
+          dto.status === 'SUSPENDED'
+            ? { status: 'SUSPENDED', suspendedAt: new Date(), suspendedReason: dto.reason }
+            : { status: 'ACTIVE', suspendedAt: null, suspendedReason: null },
         select: { id: true },
       });
       if (dto.status === 'SUSPENDED') await tx.session.deleteMany({ where: { userId: id } });
-      await this.audit.record({ actorId, action: dto.status === 'SUSPENDED' ? 'USER_SUSPENDED' : 'USER_REACTIVATED', entityType: 'User', entityId: id, before: { status: before.status }, after: { status: dto.status }, reason: dto.reason, ip }, tx);
+      await this.audit.record(
+        {
+          actorId,
+          action: dto.status === 'SUSPENDED' ? 'USER_SUSPENDED' : 'USER_REACTIVATED',
+          entityType: 'User',
+          entityId: id,
+          before: { status: before.status },
+          after: { status: dto.status },
+          reason: dto.reason,
+          ip,
+        },
+        tx,
+      );
     });
     return this.detail(id);
   }

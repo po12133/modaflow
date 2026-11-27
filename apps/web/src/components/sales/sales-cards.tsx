@@ -15,7 +15,9 @@ export function SalesCards({ items }: { items: SaleListItem[] }) {
                 <p className="text-xs text-muted-foreground">{formatDateTime(s.createdAt)}</p>
               </div>
               <div className="text-right">
-                <p className={s.status === "CANCELED" ? "font-extrabold text-muted-foreground line-through" : "text-lg font-extrabold"}>{formatMoney(s.total)}</p>
+                <p className={s.status === "CANCELED" ? "font-extrabold text-muted-foreground line-through" : "text-lg font-extrabold"}>
+                  {formatMoney(s.total)}
+                </p>
                 <SaleStatusBadge status={s.status} />
               </div>
             </div>

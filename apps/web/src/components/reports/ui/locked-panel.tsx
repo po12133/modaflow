@@ -21,7 +21,10 @@ export function LockedPanel({ title, features = ADVANCED_FEATURES, operational =
           <li key={f}>• {f}</li>
         ))}
       </ul>
-      <Link href="/dashboard/suscripcion" className="inline-flex h-11 items-center justify-center justify-self-start rounded-xl bg-primary px-4 text-sm font-bold text-white">
+      <Link
+        href="/dashboard/suscripcion"
+        className="inline-flex h-11 items-center justify-center justify-self-start rounded-xl bg-primary px-4 text-sm font-bold text-white"
+      >
         Ver planes
       </Link>
     </section>

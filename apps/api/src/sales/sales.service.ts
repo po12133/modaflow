@@ -78,7 +78,11 @@ export class SalesService {
     let saleId: string;
     try {
       saleId = await this.prisma.$transaction(async (tx) => {
-        const locked = await this.inventory.lockVariants(tx, tenantId, dto.items.map((i) => i.variantId));
+        const locked = await this.inventory.lockVariants(
+          tx,
+          tenantId,
+          dto.items.map((i) => i.variantId),
+        );
         const lines: PricedLine[] = dto.items.map((item, i) => {
           const variant = locked.get(item.variantId);
           if (!variant || variant.productStatus !== 'ACTIVE') throw unavailable(i);
@@ -158,7 +162,11 @@ export class SalesService {
       }
 
       const items = await tx.saleItem.findMany({ where: { saleId: id }, orderBy: { position: 'asc' } });
-      const locked = await this.inventory.lockVariants(tx, tenantId, items.map((i) => i.variantId));
+      const locked = await this.inventory.lockVariants(
+        tx,
+        tenantId,
+        items.map((i) => i.variantId),
+      );
       let restocked = 0;
       for (const item of items) {
         const variant = locked.get(item.variantId);

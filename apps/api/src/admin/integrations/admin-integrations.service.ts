@@ -59,7 +59,8 @@ export class AdminIntegrationsService {
     const { plain, secrets } = SECTION_FIELDS[section];
     const input = dto as unknown as Record<string, unknown>;
     const row = await this.prisma.integrationSettings.findUniqueOrThrow({ where: { id: 1 } });
-    if (section === 'ai') this.assertModelMatchesProvider({ ...row, ...(Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined)) as Partial<IntegrationRow>) });
+    if (section === 'ai')
+      this.assertModelMatchesProvider({ ...row, ...(Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined)) as Partial<IntegrationRow>) });
     const data: Record<string, unknown> = {};
     const changed: Record<string, unknown> = {};
     const replaced: string[] = [];
@@ -72,7 +73,12 @@ export class AdminIntegrationsService {
       const value = input[name];
       if (value === undefined || (value === null && !row[f.enc])) continue;
       if (typeof value === 'string') {
-        if (!this.integrations.canEncrypt) throw new AppError(HttpStatus.SERVICE_UNAVAILABLE, 'ENCRYPTION_KEY_MISSING', 'Falta SETTINGS_ENCRYPTION_KEY en el servidor: no se pueden guardar llaves desde el panel.');
+        if (!this.integrations.canEncrypt)
+          throw new AppError(
+            HttpStatus.SERVICE_UNAVAILABLE,
+            'ENCRYPTION_KEY_MISSING',
+            'Falta SETTINGS_ENCRYPTION_KEY en el servidor: no se pueden guardar llaves desde el panel.',
+          );
         data[f.enc] = this.integrations.encrypt(value);
         data[f.hint] = secretHint(value);
       } else {
@@ -81,8 +87,18 @@ export class AdminIntegrationsService {
       replaced.push(name);
     }
     if (Object.keys(data).length > 0) {
-      await this.prisma.integrationSettings.update({ where: { id: 1 }, data: { ...(data as Prisma.IntegrationSettingsUpdateInput), updatedBy: { connect: { id: staffId } } } });
-      await this.audit.record({ actorId: staffId, action: 'INTEGRATION_UPDATED', entityType: 'Integration', entityId: section, after: { changed, credentialsReplaced: replaced }, ip });
+      await this.prisma.integrationSettings.update({
+        where: { id: 1 },
+        data: { ...(data as Prisma.IntegrationSettingsUpdateInput), updatedBy: { connect: { id: staffId } } },
+      });
+      await this.audit.record({
+        actorId: staffId,
+        action: 'INTEGRATION_UPDATED',
+        entityType: 'Integration',
+        entityId: section,
+        after: { changed, credentialsReplaced: replaced },
+        ip,
+      });
       await this.integrations.refresh();
     }
     return this.view();
@@ -91,7 +107,10 @@ export class AdminIntegrationsService {
   async reset(section: IntegrationSection, currentPassword: string, staffId: string, ip: string | null) {
     await this.reauth(staffId, currentPassword);
     const data = Object.fromEntries(sectionColumns(section).map((c) => [c, null]));
-    await this.prisma.integrationSettings.update({ where: { id: 1 }, data: { ...(data as Prisma.IntegrationSettingsUpdateInput), updatedBy: { connect: { id: staffId } } } });
+    await this.prisma.integrationSettings.update({
+      where: { id: 1 },
+      data: { ...(data as Prisma.IntegrationSettingsUpdateInput), updatedBy: { connect: { id: staffId } } },
+    });
     await this.audit.record({ actorId: staffId, action: 'INTEGRATION_RESET', entityType: 'Integration', entityId: section, after: { source: 'env' }, ip });
     await this.integrations.refresh();
     return this.view();
@@ -104,21 +123,32 @@ export class AdminIntegrationsService {
     const draft = row as unknown as Record<string, unknown>;
     const { plain, secrets } = SECTION_FIELDS[section];
     for (const [name, f] of Object.entries(plain)) if (input[name] !== undefined) draft[f.column] = input[name] === '' ? null : input[name];
-    for (const [name, f] of Object.entries(secrets)) if (input[name] !== undefined) draft[f.enc] = typeof input[name] === 'string' ? `${PLAIN_MARK}${input[name] as string}` : null;
+    for (const [name, f] of Object.entries(secrets))
+      if (input[name] !== undefined) draft[f.enc] = typeof input[name] === 'string' ? `${PLAIN_MARK}${input[name] as string}` : null;
     const candidate = this.integrations.resolve(row, (blob) => (blob.startsWith(PLAIN_MARK) ? blob.slice(PLAIN_MARK.length) : this.integrations.decrypt(blob)));
     let result: TestResult;
     if (section === 'storage') result = candidate.storage ? await testStorage(candidate.storage) : { ok: false, message: MISSING.storage };
     else if (section === 'ai') result = candidate.ai ? await testAi(candidate.ai) : { ok: false, message: MISSING.ai };
     else if (section === 'email') result = candidate.email ? await testEmail(candidate.email, staff.email) : { ok: false, message: MISSING.email };
     else result = candidate.push ? await testPush(candidate.push) : { ok: false, message: MISSING.push };
-    await this.audit.record({ actorId: staffId, action: 'INTEGRATION_TESTED', entityType: 'Integration', entityId: section, after: { ok: result.ok }, result: result.ok ? 'SUCCESS' : 'FAILURE', ip });
+    await this.audit.record({
+      actorId: staffId,
+      action: 'INTEGRATION_TESTED',
+      entityType: 'Integration',
+      entityId: section,
+      after: { ok: result.ok },
+      result: result.ok ? 'SUCCESS' : 'FAILURE',
+      ip,
+    });
     return result;
   }
 
   private async reauth(staffId: string, password: string) {
     const staff = await this.prisma.staff.findUniqueOrThrow({ where: { id: staffId }, select: { email: true, passwordHash: true } });
     if (!staff.passwordHash || !(await this.passwords.verify(staff.passwordHash, password))) {
-      throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_PASSWORD', 'Tu contraseña actual no es correcta.', { errors: { currentPassword: ['Tu contraseña actual no es correcta.'] } });
+      throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_PASSWORD', 'Tu contraseña actual no es correcta.', {
+        errors: { currentPassword: ['Tu contraseña actual no es correcta.'] },
+      });
     }
     return staff;
   }

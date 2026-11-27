@@ -43,11 +43,29 @@ export function invalid({ field, message }: FieldError): AppError {
 
 export function scheduleData(s: Schedule) {
   const d = (v: string | null) => (v ? dateOnly(v) : null);
-  return { status: s.status, billing: s.billing, repeatMonths: s.repeatMonths, remindDays: s.remindDays, spentOn: d(s.spentOn), serviceFrom: d(s.serviceFrom), serviceTo: d(s.serviceTo), dueOn: d(s.dueOn) };
+  return {
+    status: s.status,
+    billing: s.billing,
+    repeatMonths: s.repeatMonths,
+    remindDays: s.remindDays,
+    spentOn: d(s.spentOn),
+    serviceFrom: d(s.serviceFrom),
+    serviceTo: d(s.serviceTo),
+    dueOn: d(s.dueOn),
+  };
 }
 
 export function rowSchedule(r: ExpenseRow): Schedule {
-  return { status: r.status, billing: r.billing, repeatMonths: r.repeatMonths, remindDays: r.remindDays, spentOn: isoDate(r.spentOn), serviceFrom: isoDate(r.serviceFrom), serviceTo: isoDate(r.serviceTo), dueOn: isoDate(r.dueOn) };
+  return {
+    status: r.status,
+    billing: r.billing,
+    repeatMonths: r.repeatMonths,
+    remindDays: r.remindDays,
+    spentOn: isoDate(r.spentOn),
+    serviceFrom: isoDate(r.serviceFrom),
+    serviceTo: isoDate(r.serviceTo),
+    dueOn: isoDate(r.dueOn),
+  };
 }
 
 export function expenseView({ receiptKey, createdBy, ...r }: ExpenseRow) {

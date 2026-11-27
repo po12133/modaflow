@@ -37,10 +37,15 @@ export function VersionList({ planId, versions, qrs, today, noticeDays, canEdit 
                 <span className="font-mono text-xs">{v.code}</span> · {formatMoney(v.priceCents / 100)} · {v._count.subscriptions} tiendas
               </span>
               <span className={cn("text-xs font-bold", s.tone)}>{s.text}</span>
-              {qr?.isChargeable && <span className="text-xs text-muted-foreground">{qr.qrImageUrl ? `QR propio${qr.qrExpiresOn ? ` · vence el ${qr.qrExpiresOn}` : ""}` : "Sin QR propio: se muestra el QR general"}</span>}
+              {qr?.isChargeable && (
+                <span className="text-xs text-muted-foreground">
+                  {qr.qrImageUrl ? `QR propio${qr.qrExpiresOn ? ` · vence el ${qr.qrExpiresOn}` : ""}` : "Sin QR propio: se muestra el QR general"}
+                </span>
+              )}
               <VersionDiscounts discounts={v.discounts} priceCents={v.priceCents} today={today} canEdit={canEdit} />
               <span className="text-xs text-muted-foreground">
-                Creada el {formatDate(v.createdAt)}{v.createdBy ? ` por ${v.createdBy.name}` : ""} · {v.maxProducts} productos · {v.aiAnalysesLimit} IA
+                Creada el {formatDate(v.createdAt)}
+                {v.createdBy ? ` por ${v.createdBy.name}` : ""} · {v.maxProducts} productos · {v.aiAnalysesLimit} IA
               </span>
             </div>
             {canEdit && !v.supersededAt && v.priceCents > 0 && <PlanDiscountDialog planId={planId} versionId={v.id} code={v.code} today={today} />}

@@ -22,16 +22,33 @@ export default async function RequestsPage({ searchParams }: PageProps<"/dashboa
   return (
     <div className="grid gap-4">
       <Breadcrumbs items={[{ label: "Catálogo", href: "/dashboard/catalogo" }, { label: "Solicitudes" }]} />
-      <PageHeader title="Solicitudes de pedido" description="Consultas preparadas desde tu catálogo. No son ventas: regístralas en el punto de venta cuando se concreten." />
+      <PageHeader
+        title="Solicitudes de pedido"
+        description="Consultas preparadas desde tu catálogo. No son ventas: regístralas en el punto de venta cuando se concreten."
+      />
       <nav aria-label="Estado" className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
         {tabs.map(([v, l]) => (
-          <Link key={v} href={v ? `?status=${v}` : "?"} className={cn("h-9 shrink-0 rounded-full border px-3.5 text-sm leading-9 font-semibold", (status ?? "") === v ? "border-foreground bg-foreground text-white" : "bg-card")}>
+          <Link
+            key={v}
+            href={v ? `?status=${v}` : "?"}
+            className={cn(
+              "h-9 shrink-0 rounded-full border px-3.5 text-sm leading-9 font-semibold",
+              (status ?? "") === v ? "border-foreground bg-foreground text-white" : "bg-card",
+            )}
+          >
             {l}
           </Link>
         ))}
       </nav>
       <RequestList items={data.items} />
-      <Pagination basePath="/dashboard/catalogo/solicitudes" params={{ status }} page={data.page} totalPages={data.totalPages} total={data.total} noun="solicitudes" />
+      <Pagination
+        basePath="/dashboard/catalogo/solicitudes"
+        params={{ status }}
+        page={data.page}
+        totalPages={data.totalPages}
+        total={data.total}
+        noun="solicitudes"
+      />
     </div>
   );
 }

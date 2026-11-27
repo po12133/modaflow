@@ -21,7 +21,13 @@ function items(data: Data): Item[] {
     daysLeft: q.daysLeft,
     href: "/configuracion?tab=pagos",
   }));
-  const renewals = (data.expenses?.renewals ?? []).map((e) => ({ key: e.id, title: `Renovar: ${e.concept}`, detail: `${dueText(e.daysLeft)} (${e.serviceTo})`, daysLeft: e.daysLeft, href: "/gastos" }));
+  const renewals = (data.expenses?.renewals ?? []).map((e) => ({
+    key: e.id,
+    title: `Renovar: ${e.concept}`,
+    detail: `${dueText(e.daysLeft)} (${e.serviceTo})`,
+    daysLeft: e.daysLeft,
+    href: "/gastos",
+  }));
   const bills = (data.expenses?.bills ?? [])
     .filter((e) => e.notify)
     .map((e) => ({ key: e.id, title: `Pagar: ${e.concept}`, detail: `${dueText(e.daysLeft)} (${e.dueOn})`, daysLeft: e.daysLeft, href: "/gastos" }));
@@ -39,7 +45,10 @@ export function PanelReminders({ data }: { data: Data }) {
   const list = items(data);
   if (list.length === 0) return null;
   return (
-    <section aria-labelledby="panel-reminders" className="grid gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-4 shadow-sm dark:border-amber-700 dark:bg-amber-950/40">
+    <section
+      aria-labelledby="panel-reminders"
+      className="grid gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-4 shadow-sm dark:border-amber-700 dark:bg-amber-950/40"
+    >
       <h2 id="panel-reminders" className="flex items-center gap-2 text-sm font-extrabold">
         <BellRing className="size-4" aria-hidden="true" />
         Pendientes ({list.length})
@@ -50,7 +59,9 @@ export function PanelReminders({ data }: { data: Data }) {
             <Link href={i.href} className="flex items-center gap-3 rounded-xl border bg-card px-3 py-2">
               <span className="grid min-w-0 flex-1 gap-0.5">
                 <span className="font-semibold">{i.title}</span>
-                <span className={cn("text-xs font-bold", i.daysLeft !== null && i.daysLeft < 0 ? "text-destructive" : "text-amber-700 dark:text-amber-400")}>{i.detail}</span>
+                <span className={cn("text-xs font-bold", i.daysLeft !== null && i.daysLeft < 0 ? "text-destructive" : "text-amber-700 dark:text-amber-400")}>
+                  {i.detail}
+                </span>
               </span>
               <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
             </Link>

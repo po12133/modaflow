@@ -11,7 +11,8 @@ const badge = "rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap";
 function StateBadge({ s }: { s: StaffMember }) {
   if (s.status === "DISABLED") return <span className={cn(badge, "bg-muted text-ink-2")}>Desactivado</span>;
   if (!s.hasPassword) return <span className={cn(badge, "bg-amber/15 text-[#8a5a00]")}>Invitación pendiente</span>;
-  if (s.lockedUntil && new Date(s.lockedUntil) > new Date()) return <span className={cn(badge, "bg-destructive/10 text-destructive")}>Bloqueado temporalmente</span>;
+  if (s.lockedUntil && new Date(s.lockedUntil) > new Date())
+    return <span className={cn(badge, "bg-destructive/10 text-destructive")}>Bloqueado temporalmente</span>;
   return <span className={cn(badge, "bg-success/15 text-success-foreground")}>Activo</span>;
 }
 
@@ -28,7 +29,8 @@ export function StaffRow({ s, isMe, canEdit }: { s: StaffMember; isMe: boolean; 
         </p>
         <p className="truncate text-sm text-muted-foreground">{s.email}</p>
         <p className="text-xs text-ink-2">
-          Último ingreso {s.lastLoginAt ? formatDateTime(s.lastLoginAt) : "nunca"} · {s.activeSessions} {s.activeSessions === 1 ? "sesión abierta" : "sesiones abiertas"} · alta {formatDateTime(s.createdAt)}
+          Último ingreso {s.lastLoginAt ? formatDateTime(s.lastLoginAt) : "nunca"} · {s.activeSessions}{" "}
+          {s.activeSessions === 1 ? "sesión abierta" : "sesiones abiertas"} · alta {formatDateTime(s.createdAt)}
         </p>
       </div>
       {canEdit && !isMe && (
@@ -38,15 +40,32 @@ export function StaffRow({ s, isMe, canEdit }: { s: StaffMember; isMe: boolean; 
             <ActionDialog
               trigger={otherRole === "SUPERADMIN" ? "Hacer superadmin" : "Pasar a soporte"}
               title={`Cambiar rol de ${s.name}`}
-              description={otherRole === "SUPERADMIN" ? "Podrá aprobar pagos, cambiar planes, configuración y gestionar al equipo." : "Solo podrá consultar el panel, sin hacer cambios."}
+              description={
+                otherRole === "SUPERADMIN"
+                  ? "Podrá aprobar pagos, cambiar planes, configuración y gestionar al equipo."
+                  : "Solo podrá consultar el panel, sin hacer cambios."
+              }
               confirm="Cambiar rol"
               action={staffRoleAction.bind(null, s.id, otherRole)}
             />
           )}
           {s.status === "ACTIVE" ? (
-            <ActionDialog trigger="Desactivar" title={`Desactivar a ${s.name}`} description="Se cierran sus sesiones y ya no podrá ingresar. Su historial y auditoría se conservan." confirm="Desactivar" danger action={staffStatusAction.bind(null, s.id, "DISABLED")} />
+            <ActionDialog
+              trigger="Desactivar"
+              title={`Desactivar a ${s.name}`}
+              description="Se cierran sus sesiones y ya no podrá ingresar. Su historial y auditoría se conservan."
+              confirm="Desactivar"
+              danger
+              action={staffStatusAction.bind(null, s.id, "DISABLED")}
+            />
           ) : (
-            <ActionDialog trigger="Reactivar" title={`Reactivar a ${s.name}`} description="Podrá volver a ingresar con su contraseña. Si no la recuerda, genera un enlace nuevo." confirm="Reactivar" action={staffStatusAction.bind(null, s.id, "ACTIVE")} />
+            <ActionDialog
+              trigger="Reactivar"
+              title={`Reactivar a ${s.name}`}
+              description="Podrá volver a ingresar con su contraseña. Si no la recuerda, genera un enlace nuevo."
+              confirm="Reactivar"
+              action={staffStatusAction.bind(null, s.id, "ACTIVE")}
+            />
           )}
         </div>
       )}

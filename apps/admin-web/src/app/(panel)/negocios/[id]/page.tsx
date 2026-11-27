@@ -35,7 +35,11 @@ export default async function TenantPage({ params }: PageProps<"/negocios/[id]">
       </Link>
       <header>
         <h1 className="text-2xl font-extrabold tracking-tight">{tenant.name}</h1>
-        {owner && <p className="text-sm text-muted-foreground">{owner.name} · {owner.email}</p>}
+        {owner && (
+          <p className="text-sm text-muted-foreground">
+            {owner.name} · {owner.email}
+          </p>
+        )}
       </header>
       {me?.role === "SUPERADMIN" && <SubscriptionActions tenant={tenant} plans={plans} />}
       <TenantOverview tenant={tenant} />

@@ -21,7 +21,14 @@ export function Gallery({ images, name }: { images: PublicProductDetail["images"
     <div className="grid gap-2">
       <button type="button" onClick={() => setZoom(true)} className="relative overflow-hidden rounded-3xl bg-muted" aria-label="Ver foto ampliada">
         {/* eslint-disable-next-line @next/next/no-img-element -- signed S3 URL */}
-        <img src={current.url} alt={`${name}, foto ${index + 1} de ${images.length}`} width={current.width} height={current.height} fetchPriority="high" className="aspect-[4/5] w-full object-cover" />
+        <img
+          src={current.url}
+          alt={`${name}, foto ${index + 1} de ${images.length}`}
+          width={current.width}
+          height={current.height}
+          fetchPriority="high"
+          className="aspect-[4/5] w-full object-cover"
+        />
         <span className="absolute right-3 bottom-3 grid size-9 place-items-center rounded-full bg-white/90 shadow">
           <ZoomIn className="size-4" aria-hidden="true" />
         </span>
@@ -30,7 +37,13 @@ export function Gallery({ images, name }: { images: PublicProductDetail["images"
         <ul className="flex gap-2 overflow-x-auto" aria-label="Fotos">
           {images.map((img, i) => (
             <li key={img.thumbUrl ?? i}>
-              <button type="button" onClick={() => setIndex(i)} aria-label={`Ver foto ${i + 1}`} aria-current={i === index} className={cn("block size-16 overflow-hidden rounded-xl border-2", i === index ? "border-[var(--brand)]" : "border-transparent")}>
+              <button
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-label={`Ver foto ${i + 1}`}
+                aria-current={i === index}
+                className={cn("block size-16 overflow-hidden rounded-xl border-2", i === index ? "border-[var(--brand)]" : "border-transparent")}
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element -- signed S3 URL */}
                 <img src={img.thumbUrl ?? img.url ?? ""} alt="" loading="lazy" className="size-full object-cover" />
               </button>

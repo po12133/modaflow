@@ -1,4 +1,13 @@
-import { addMonthsUtc, assertTransition, BillingRuleError, extendedTrialEnd, monthlyRecurringCents, periodEnd, plannedPeriod, reactivatedStatus } from './billing-rules.js';
+import {
+  addMonthsUtc,
+  assertTransition,
+  BillingRuleError,
+  extendedTrialEnd,
+  monthlyRecurringCents,
+  periodEnd,
+  plannedPeriod,
+  reactivatedStatus,
+} from './billing-rules.js';
 
 const iso = (d: Date) => d.toISOString();
 const monthly = { billingPeriod: 'MONTHLY' as const, durationDays: null };
@@ -19,19 +28,39 @@ describe('billing rules', () => {
   });
 
   it('activates from approval date after a trial or an expired plan', () => {
-    const trial = plannedPeriod({ status: 'TRIALING', planId: 'gratis', planIsTrial: true, currentPeriodEnd: new Date('2026-11-20T00:00:00Z') }, 'TRIALING', 'pro', monthly, now);
+    const trial = plannedPeriod(
+      { status: 'TRIALING', planId: 'gratis', planIsTrial: true, currentPeriodEnd: new Date('2026-11-20T00:00:00Z') },
+      'TRIALING',
+      'pro',
+      monthly,
+      now,
+    );
     expect([trial.kind, iso(trial.start), iso(trial.end)]).toEqual(['ACTIVATION', iso(now), '2026-12-15T15:00:00.000Z']);
-    const expired = plannedPeriod({ status: 'ACTIVE', planId: 'pro', planIsTrial: false, currentPeriodEnd: new Date('2026-11-01T00:00:00Z') }, 'EXPIRED', 'pro', monthly, now);
+    const expired = plannedPeriod(
+      { status: 'ACTIVE', planId: 'pro', planIsTrial: false, currentPeriodEnd: new Date('2026-11-01T00:00:00Z') },
+      'EXPIRED',
+      'pro',
+      monthly,
+      now,
+    );
     expect([expired.kind, iso(expired.start)]).toEqual(['ACTIVATION', iso(now)]);
   });
 
   it('changes plan immediately when moving between paid plans', () => {
-    const p = plannedPeriod({ status: 'ACTIVE', planId: 'basico', planIsTrial: false, currentPeriodEnd: new Date('2026-12-01T00:00:00Z') }, 'ACTIVE', 'pro', monthly, now);
+    const p = plannedPeriod(
+      { status: 'ACTIVE', planId: 'basico', planIsTrial: false, currentPeriodEnd: new Date('2026-12-01T00:00:00Z') },
+      'ACTIVE',
+      'pro',
+      monthly,
+      now,
+    );
     expect([p.kind, iso(p.start)]).toEqual(['PLAN_CHANGE', iso(now)]);
   });
 
   it('refuses payments for suspended subscriptions', () => {
-    expect(() => plannedPeriod({ status: 'SUSPENDED', planId: 'pro', planIsTrial: false, currentPeriodEnd: now }, 'SUSPENDED', 'pro', monthly, now)).toThrow(BillingRuleError);
+    expect(() => plannedPeriod({ status: 'SUSPENDED', planId: 'pro', planIsTrial: false, currentPeriodEnd: now }, 'SUSPENDED', 'pro', monthly, now)).toThrow(
+      BillingRuleError,
+    );
   });
 
   it('validates administrative transitions', () => {

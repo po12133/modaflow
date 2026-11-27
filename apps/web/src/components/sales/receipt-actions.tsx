@@ -99,7 +99,12 @@ export function ReceiptActions({
   return (
     <div className="grid gap-2 print:hidden">
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={shareWhatsApp} disabled={pending} className="col-span-2 flex h-12 items-center justify-center gap-2 rounded-xl bg-[#1fa855] text-sm font-bold text-white">
+        <button
+          type="button"
+          onClick={shareWhatsApp}
+          disabled={pending}
+          className="col-span-2 flex h-12 items-center justify-center gap-2 rounded-xl bg-[#1fa855] text-sm font-bold text-white"
+        >
           {pending ? <LoaderCircle className="size-5 animate-spin" aria-hidden="true" /> : <WhatsAppIcon />} Compartir por WhatsApp
         </button>
         <a href={`/api/sales/${saleId}/receipt-pdf?download=1`} className={button}>
@@ -122,7 +127,11 @@ export function ReceiptActions({
           )}
         </div>
       )}
-      {message && <p role="status" className="text-sm font-semibold text-ink-2">{message}</p>}
+      {message && (
+        <p role="status" className="text-sm font-semibold text-ink-2">
+          {message}
+        </p>
+      )}
     </div>
   );
 }

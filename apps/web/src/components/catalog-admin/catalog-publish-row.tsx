@@ -7,7 +7,13 @@ export function CatalogPublishRow({ id, published, enabled }: { id: string; publ
       <span className="text-sm">
         <b className="block">Mostrar en catálogo online</b>
         <span className="text-xs text-muted-foreground">
-          {enabled ? "No cambia el stock ni el estado del producto." : <Link href="/dashboard/suscripcion" className="font-semibold text-primary">Disponible en el plan Pro</Link>}
+          {enabled ? (
+            "No cambia el stock ni el estado del producto."
+          ) : (
+            <Link href="/dashboard/suscripcion" className="font-semibold text-primary">
+              Disponible en el plan Pro
+            </Link>
+          )}
         </span>
       </span>
       <PublishToggle id={id} published={published} disabled={!enabled} />

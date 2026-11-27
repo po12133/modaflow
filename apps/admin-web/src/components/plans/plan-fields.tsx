@@ -22,8 +22,14 @@ function Check({ name, label, value }: { name: string; label: string; value: boo
 export function PlanFields({ plan }: { plan: AdminPlan }) {
   return (
     <>
-      <label className="grid gap-1 text-xs font-semibold">Nombre<input name="name" defaultValue={plan.name} required className={dialogField} /></label>
-      <label className="grid gap-1 text-xs font-semibold">Descripción<input name="tagline" defaultValue={plan.tagline} required className={dialogField} /></label>
+      <label className="grid gap-1 text-xs font-semibold">
+        Nombre
+        <input name="name" defaultValue={plan.name} required className={dialogField} />
+      </label>
+      <label className="grid gap-1 text-xs font-semibold">
+        Descripción
+        <input name="tagline" defaultValue={plan.tagline} required className={dialogField} />
+      </label>
       <div className="grid grid-cols-2 gap-2">
         <Num name="price" label="Precio (Bs)" value={plan.priceCents / 100} step="0.01" />
         <Num name="sortOrder" label="Orden" value={plan.sortOrder} />

@@ -33,7 +33,10 @@ describe('Online catalog (e2e)', () => {
 
   async function newStore(name: string) {
     const a = agent();
-    await a.post('/auth/register').send({ name: `${name} Pérez`, email: `${name}.${run}.${ipCounter}@e2e.test`, password: PASSWORD }).expect(201);
+    await a
+      .post('/auth/register')
+      .send({ name: `${name} Pérez`, email: `${name}.${run}.${ipCounter}@e2e.test`, password: PASSWORD })
+      .expect(201);
     await verifyPending();
     const res = await a
       .post('/onboarding')
@@ -48,7 +51,15 @@ describe('Online catalog (e2e)', () => {
 
   const setPlan = async (tenantId: string, code: string, extra: Record<string, unknown> = {}) => {
     const plan = await prisma.plan.findUniqueOrThrow({ where: { code } });
-    await prisma.subscription.update({ where: { tenantId }, data: { planId: plan.id, planVersionId: (await prisma.planVersion.findFirstOrThrow({ where: { planId: plan.id }, orderBy: { version: 'desc' } })).id, status: 'ACTIVE', ...extra } });
+    await prisma.subscription.update({
+      where: { tenantId },
+      data: {
+        planId: plan.id,
+        planVersionId: (await prisma.planVersion.findFirstOrThrow({ where: { planId: plan.id }, orderBy: { version: 'desc' } })).id,
+        status: 'ACTIVE',
+        ...extra,
+      },
+    });
   };
 
   beforeAll(async () => {
@@ -78,7 +89,10 @@ describe('Online catalog (e2e)', () => {
       slug = `mio-${run}`;
       const settings = (await s.a.get('/catalog/settings').expect(200)).body;
       expect(settings).toMatchObject({ status: 'PUBLISHED', outOfStock: 'SHOW', planAllowsCatalog: true, isPublic: true });
-      await s.a.patch('/catalog/settings').send({ name: `Mío ${run}`, description: 'Moda femenina', secondaryColor: '#c98b98' }).expect(200);
+      await s.a
+        .patch('/catalog/settings')
+        .send({ name: `Mío ${run}`, description: 'Moda femenina', secondaryColor: '#c98b98' })
+        .expect(200);
       blusa = await product(s.a, {
         name: 'Blusa roja',
         salePrice: '85',
@@ -86,12 +100,19 @@ describe('Online catalog (e2e)', () => {
         color: 'Rojo',
         tags: ['verano'],
         categoryId: s.cat('Blusas'),
-        variants: [{ size: 'S', quantity: 2 }, { size: 'M', quantity: 15 }, { size: 'L', quantity: 0 }],
+        variants: [
+          { size: 'S', quantity: 2 },
+          { size: 'M', quantity: 15 },
+          { size: 'L', quantity: 0 },
+        ],
       });
       vestido = await product(s.a, { name: 'Vestido azul', salePrice: '150', color: 'Azul', categoryId: s.cat('Vestidos'), variants: [{ quantity: 1 }] });
       agotada = await product(s.a, { name: 'Falda agotada', salePrice: '60', categoryId: s.cat('Faldas'), variants: [{ size: 'M', quantity: 0 }] });
       await product(s.a, { name: 'Polera privada', salePrice: '40', variants: [{ quantity: 3 }] });
-      await s.a.post('/catalog/products/bulk-update').send({ ids: [blusa.id, vestido.id, agotada.id], catalogPublished: true }).expect(201);
+      await s.a
+        .post('/catalog/products/bulk-update')
+        .send({ ids: [blusa.id, vestido.id, agotada.id], catalogPublished: true })
+        .expect(201);
     });
 
     it('builds the address from the name and gives a permanent code', async () => {
@@ -107,23 +128,50 @@ describe('Online catalog (e2e)', () => {
     it('moves the address when the name changes and keeps the permanent code', async () => {
       const other = await newStore('otra');
       const before = (await other.a.get('/stores/current').expect(200)).body;
-      const fields = { description: before.description, whatsapp: before.whatsapp, city: before.city, address: before.address, primaryColor: before.primaryColor };
-      const taken = (await other.a.put('/stores/current').send({ ...fields, name: `Mio ${run}` }).expect(200)).body;
+      const fields = {
+        description: before.description,
+        whatsapp: before.whatsapp,
+        city: before.city,
+        address: before.address,
+        primaryColor: before.primaryColor,
+      };
+      const taken = (
+        await other.a
+          .put('/stores/current')
+          .send({ ...fields, name: `Mio ${run}` })
+          .expect(200)
+      ).body;
       expect(taken.slug).toMatch(new RegExp(`^${slug}-[a-z0-9]{4}$`));
       expect(taken.publicCode).toBe(before.publicCode);
-      const renamed = (await other.a.put('/stores/current').send({ ...fields, name: `Nueva Etapa ${run}` }).expect(200)).body;
+      const renamed = (
+        await other.a
+          .put('/stores/current')
+          .send({ ...fields, name: `Nueva Etapa ${run}` })
+          .expect(200)
+      ).body;
       expect(renamed.slug).toBe(`nueva-etapa-${run}`);
       await pub().get(`/public/stores/${before.slug}`).expect(404);
       expect((await pub().get(`/public/stores/${before.publicCode}`).expect(200)).body.slug).toBe(renamed.slug);
-      const same = (await other.a.put('/stores/current').send({ ...fields, name: `Nueva Etapa ${run}`, city: 'Sucre' }).expect(200)).body;
+      const same = (
+        await other.a
+          .put('/stores/current')
+          .send({ ...fields, name: `Nueva Etapa ${run}`, city: 'Sucre' })
+          .expect(200)
+      ).body;
       expect(same.slug).toBe(renamed.slug);
     });
 
     it('never gives a new store an address that collides with a system page', async () => {
       const a = agent();
-      await a.post('/auth/register').send({ name: 'Login Pérez', email: `login.${run}@e2e.test`, password: PASSWORD }).expect(201);
+      await a
+        .post('/auth/register')
+        .send({ name: 'Login Pérez', email: `login.${run}@e2e.test`, password: PASSWORD })
+        .expect(201);
       await verifyPending();
-      await a.post('/onboarding').send({ name: 'Login', whatsapp: `7${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, city: 'La Paz', primaryColor: '#E8457E' }).expect(201);
+      await a
+        .post('/onboarding')
+        .send({ name: 'Login', whatsapp: `7${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, city: 'La Paz', primaryColor: '#E8457E' })
+        .expect(201);
       const { slug: given } = (await a.get('/catalog/settings').expect(200)).body as { slug: string };
       expect(given).toMatch(/^login-[a-z0-9]+$/);
     });
@@ -142,7 +190,8 @@ describe('Online catalog (e2e)', () => {
     });
 
     it('searches, filters, sorts and paginates on the server', async () => {
-      const names = async (qs: string) => (await pub().get(`/public/stores/${slug}/products?${qs}`).expect(200)).body.items.map((p: { name: string }) => p.name);
+      const names = async (qs: string) =>
+        (await pub().get(`/public/stores/${slug}/products?${qs}`).expect(200)).body.items.map((p: { name: string }) => p.name);
       expect(await names('search=verano')).toEqual(['Blusa roja']);
       expect(await names('search=vestidos')).toEqual(['Vestido azul']);
       expect(await names('category=blusas')).toEqual(['Blusa roja']);
@@ -161,7 +210,11 @@ describe('Online catalog (e2e)', () => {
     it('product detail exposes variants with capped availability', async () => {
       const d = (await pub().get(`/public/stores/${slug}/products/${blusa.slug}`).expect(200)).body;
       expect(d).toMatchObject({ name: 'Blusa roja', price: '85.00', category: 'Blusas', available: true });
-      expect(d.variants.map((v: { size: string; available: number }) => [v.size, v.available])).toEqual([['S', 2], ['M', 10], ['L', 0]]);
+      expect(d.variants.map((v: { size: string; available: number }) => [v.size, v.available])).toEqual([
+        ['S', 2],
+        ['M', 10],
+        ['L', 0],
+      ]);
       expect(JSON.stringify(d)).not.toContain('purchasePrice');
     });
 
@@ -181,7 +234,12 @@ describe('Online catalog (e2e)', () => {
       const m = blusa.variants.find((v) => v.size === 'M')!;
       const res = await pub()
         .post(`/public/stores/${slug}/order-requests`)
-        .send({ items: [{ productSlug: blusa.slug, sku: m.sku, quantity: 2 }, { productSlug: vestido.slug, sku: vestido.variants[0]!.sku, quantity: 1 }] })
+        .send({
+          items: [
+            { productSlug: blusa.slug, sku: m.sku, quantity: 2 },
+            { productSlug: vestido.slug, sku: vestido.variants[0]!.sku, quantity: 1 },
+          ],
+        })
         .expect(201);
       expect(res.body.total).toBe('320.00');
       expect(res.body.message).toContain('1. Blusa roja — Talla M — 2 unidades — Bs 170');
@@ -191,7 +249,10 @@ describe('Online catalog (e2e)', () => {
       expect((await prisma.productVariant.findUniqueOrThrow({ where: { id: m.id } })).stock).toBe(15);
       expect(await prisma.sale.count({ where: { tenantId: s.tenantId } })).toBe(0);
 
-      await pub().post(`/public/stores/${slug}/order-requests/${res.body.code}/whatsapp`).send({ token: 'x'.repeat(32) }).expect(404);
+      await pub()
+        .post(`/public/stores/${slug}/order-requests/${res.body.code}/whatsapp`)
+        .send({ token: 'x'.repeat(32) })
+        .expect(404);
       await pub().post(`/public/stores/${slug}/order-requests/${res.body.code}/whatsapp`).send({ token: res.body.token }).expect(200);
       const list = (await s.a.get('/catalog/order-requests').expect(200)).body;
       expect(list.items[0]).toMatchObject({ code: res.body.code, status: 'WHATSAPP_OPENED', total: '320.00', itemCount: 2, unitCount: 3 });
@@ -203,7 +264,10 @@ describe('Online catalog (e2e)', () => {
 
     it('rejects unavailable or excessive quantities and unpublished products', async () => {
       const s1 = blusa.variants.find((v) => v.size === 'S')!;
-      const tooMany = await pub().post(`/public/stores/${slug}/order-requests`).send({ items: [{ productSlug: blusa.slug, sku: s1.sku, quantity: 3 }] }).expect(409);
+      const tooMany = await pub()
+        .post(`/public/stores/${slug}/order-requests`)
+        .send({ items: [{ productSlug: blusa.slug, sku: s1.sku, quantity: 3 }] })
+        .expect(409);
       expect(tooMany.body.issues).toEqual([{ index: 0, code: 'INSUFFICIENT_STOCK', available: 2 }]);
       const out = await pub()
         .post(`/public/stores/${slug}/order-requests`)
@@ -211,9 +275,15 @@ describe('Online catalog (e2e)', () => {
         .expect(409);
       expect(out.body.issues[0].code).toBe('OUT_OF_STOCK');
       const privada = await prisma.product.findFirstOrThrow({ where: { tenantId: s.tenantId, name: 'Polera privada' }, include: { variants: true } });
-      const hidden = await pub().post(`/public/stores/${slug}/order-requests`).send({ items: [{ productSlug: privada.slug, sku: privada.variants[0]!.sku, quantity: 1 }] }).expect(409);
+      const hidden = await pub()
+        .post(`/public/stores/${slug}/order-requests`)
+        .send({ items: [{ productSlug: privada.slug, sku: privada.variants[0]!.sku, quantity: 1 }] })
+        .expect(409);
       expect(hidden.body.issues[0].code).toBe('NOT_FOUND');
-      await pub().post(`/public/stores/${slug}/order-requests`).send({ items: [{ productSlug: blusa.slug, sku: s1.sku, quantity: 11 }] }).expect(400);
+      await pub()
+        .post(`/public/stores/${slug}/order-requests`)
+        .send({ items: [{ productSlug: blusa.slug, sku: s1.sku, quantity: 11 }] })
+        .expect(400);
     });
 
     it('isolates tenants: other stores cannot reach these products', async () => {
@@ -221,7 +291,10 @@ describe('Online catalog (e2e)', () => {
       const otherSlug = (await other.a.get('/catalog/settings').expect(200)).body.slug;
       await pub().get(`/public/stores/${otherSlug}/products/${blusa.slug}`).expect(404);
       const m = blusa.variants.find((v) => v.size === 'M')!;
-      const res = await pub().post(`/public/stores/${otherSlug}/order-requests`).send({ items: [{ productSlug: blusa.slug, sku: m.sku, quantity: 1 }] }).expect(409);
+      const res = await pub()
+        .post(`/public/stores/${otherSlug}/order-requests`)
+        .send({ items: [{ productSlug: blusa.slug, sku: m.sku, quantity: 1 }] })
+        .expect(409);
       expect(res.body.issues[0].code).toBe('NOT_FOUND');
       expect((await other.a.get('/catalog/order-requests').expect(200)).body.total).toBe(0);
       await other.a.patch(`/catalog/products/${blusa.id}`).send({ catalogPublished: false }).expect(404);

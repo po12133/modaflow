@@ -4,7 +4,17 @@ import { useState, useTransition } from "react";
 import { setProductPublishedAction } from "@/actions/catalog";
 import { cn } from "@modaflow/ui/lib/utils";
 
-export function PublishToggle({ id, published, disabled, label = "Mostrar en catálogo online" }: { id: string; published: boolean; disabled?: boolean; label?: string }) {
+export function PublishToggle({
+  id,
+  published,
+  disabled,
+  label = "Mostrar en catálogo online",
+}: {
+  id: string;
+  published: boolean;
+  disabled?: boolean;
+  label?: string;
+}) {
   const [value, setValue] = useState(published);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -35,7 +45,11 @@ export function PublishToggle({ id, published, disabled, label = "Mostrar en cat
       >
         <span className={cn("absolute top-1 size-5 rounded-full bg-white shadow transition-transform", value ? "translate-x-6" : "translate-x-1")} />
       </button>
-      {error && <span role="alert" className="text-xs font-semibold text-destructive">{error}</span>}
+      {error && (
+        <span role="alert" className="text-xs font-semibold text-destructive">
+          {error}
+        </span>
+      )}
     </span>
   );
 }

@@ -52,7 +52,18 @@ export class ExpenseRemindersService {
       if (before.billing !== 'PREPAID') throw invalid({ field: 'id', message: 'Este gasto no tiene recordatorio de renovación.' });
       if (before.reminderClosedAt) return expenseView(before);
       const after = await tx.platformExpense.update({ where: { id }, data: { reminderClosedAt: new Date() }, select: EXPENSE_SELECT });
-      await this.audit.record({ actorId, action: 'EXPENSE_REMINDER_CLOSED', entityType: 'PlatformExpense', entityId: id, before: auditSnapshot(before), after: auditSnapshot(after), ip }, tx);
+      await this.audit.record(
+        {
+          actorId,
+          action: 'EXPENSE_REMINDER_CLOSED',
+          entityType: 'PlatformExpense',
+          entityId: id,
+          before: auditSnapshot(before),
+          after: auditSnapshot(after),
+          ip,
+        },
+        tx,
+      );
       return expenseView(after);
     });
   }

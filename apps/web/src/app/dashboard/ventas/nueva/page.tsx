@@ -10,11 +10,7 @@ export const metadata: Metadata = { title: "Nueva venta" };
 export const instant = false;
 
 export default async function NewSalePage() {
-  const [{ store, subscription }, categories, initial] = await Promise.all([
-    getDashboardContext(),
-    getCategories(),
-    getPosProducts(),
-  ]);
+  const [{ store, subscription }, categories, initial] = await Promise.all([getDashboardContext(), getCategories(), getPosProducts()]);
 
   return (
     <div className="grid gap-3">
@@ -32,7 +28,9 @@ export default async function NewSalePage() {
       ) : (
         <p className="rounded-2xl bg-[#fdeeee] p-4 text-sm text-[#9b1f26]">
           Tu suscripción no está activa: no puedes registrar ventas nuevas. Puedes consultar el historial.{" "}
-          <Link href="/dashboard/suscripcion" className="font-bold underline">Ver planes</Link>
+          <Link href="/dashboard/suscripcion" className="font-bold underline">
+            Ver planes
+          </Link>
         </p>
       )}
     </div>

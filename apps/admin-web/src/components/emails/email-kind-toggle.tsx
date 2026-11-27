@@ -25,7 +25,11 @@ export function EmailKindToggle({ kind, enabled, required, disabled }: { kind: s
         />
         {pending ? "Guardando…" : enabled ? "Activo" : "Desactivado"}
       </label>
-      {error && <span role="alert" className="text-xs font-semibold text-destructive">{error}</span>}
+      {error && (
+        <span role="alert" className="text-xs font-semibold text-destructive">
+          {error}
+        </span>
+      )}
     </span>
   );
 }

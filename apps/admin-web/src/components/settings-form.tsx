@@ -20,12 +20,19 @@ export function SettingsForm({ section, children, disabled }: { section: string;
     >
       <fieldset disabled={disabled} className="grid gap-3 disabled:opacity-60">
         {children}
-        <button type="submit" className="inline-flex h-11 items-center justify-center gap-2 justify-self-start rounded-xl bg-primary px-4 text-sm font-bold text-white">
+        <button
+          type="submit"
+          className="inline-flex h-11 items-center justify-center gap-2 justify-self-start rounded-xl bg-primary px-4 text-sm font-bold text-white"
+        >
           {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
           Guardar
         </button>
       </fieldset>
-      {message && <p role="status" className={message.ok ? "text-sm font-semibold text-success-foreground" : "text-sm font-semibold text-destructive"}>{message.text}</p>}
+      {message && (
+        <p role="status" className={message.ok ? "text-sm font-semibold text-success-foreground" : "text-sm font-semibold text-destructive"}>
+          {message.text}
+        </p>
+      )}
     </form>
   );
 }
@@ -57,8 +64,18 @@ export function QrUpload({ url, disabled, version, alt }: { url: string | null; 
   return (
     <div className="grid gap-2">
       {/* eslint-disable-next-line @next/next/no-img-element -- S3 URL */}
-      {url ? <img src={url} alt={alt} className="size-40 rounded-xl border bg-white object-contain p-2" /> : <p className="text-sm text-muted-foreground">Sin QR cargado.</p>}
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+      {url ? (
+        <img src={url} alt={alt} className="size-40 rounded-xl border bg-white object-contain p-2" />
+      ) : (
+        <p className="text-sm text-muted-foreground">Sin QR cargado.</p>
+      )}
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
+      />
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={disabled || pending} onClick={() => input.current?.click()} className={btn}>
           {pending ? "Procesando…" : url ? "Cambiar QR" : "Subir QR"}
@@ -69,7 +86,11 @@ export function QrUpload({ url, disabled, version, alt }: { url: string | null; 
           </button>
         )}
       </div>
-      {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm font-semibold text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

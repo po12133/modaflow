@@ -34,8 +34,22 @@ export function SalesTrendChart({ points, previousLabel }: { points: ChartPoint[
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="18%">
             <CartesianGrid vertical={false} stroke={GRID} />
-            <XAxis dataKey="label" tick={{ fontSize: 11, fill: AXIS }} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={12} interval="preserveStartEnd" />
-            <YAxis tick={{ fontSize: 11, fill: AXIS }} tickLine={false} axisLine={false} width={58} tickFormatter={(v: number) => shortMoney(v)} allowDecimals={false} />
+            <XAxis
+              dataKey="label"
+              tick={{ fontSize: 11, fill: AXIS }}
+              tickLine={false}
+              axisLine={{ stroke: GRID }}
+              minTickGap={12}
+              interval="preserveStartEnd"
+            />
+            <YAxis
+              tick={{ fontSize: 11, fill: AXIS }}
+              tickLine={false}
+              axisLine={false}
+              width={58}
+              tickFormatter={(v: number) => shortMoney(v)}
+              allowDecimals={false}
+            />
             <Tooltip
               cursor={{ fill: "rgba(108,76,245,0.08)" }}
               content={({ active, payload, label }) => {
@@ -54,7 +68,16 @@ export function SalesTrendChart({ points, previousLabel }: { points: ChartPoint[
               }}
             />
             <Bar dataKey="total" fill={CURRENT} radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
-            <Line dataKey="previous" stroke={PREVIOUS} strokeWidth={2} strokeDasharray="5 4" dot={false} activeDot={{ r: 4, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} connectNulls />
+            <Line
+              dataKey="previous"
+              stroke={PREVIOUS}
+              strokeWidth={2}
+              strokeDasharray="5 4"
+              dot={false}
+              activeDot={{ r: 4, stroke: "#fff", strokeWidth: 2 }}
+              isAnimationActive={false}
+              connectNulls
+            />
           </ComposedChart>
         </ResponsiveContainer>
       </div>

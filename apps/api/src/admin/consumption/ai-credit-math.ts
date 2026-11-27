@@ -50,7 +50,16 @@ export function creditStatus(
   if (gateway) consumedUsd = creditUsd * Math.min(1, Math.max(0, gateway.usedFraction));
   const paidBob = loads.reduce((n, l) => n + l.paidBob, 0);
   const from = loads.map((l) => l.serviceFrom).sort()[0]!;
-  const to = provider === 'teamsoclo' ? (gateway?.expiresOn ?? loads.map((l) => l.serviceTo).filter((v): v is string => Boolean(v)).sort().at(-1) ?? null) : null;
+  const to =
+    provider === 'teamsoclo'
+      ? (gateway?.expiresOn ??
+        loads
+          .map((l) => l.serviceTo)
+          .filter((v): v is string => Boolean(v))
+          .sort()
+          .at(-1) ??
+        null)
+      : null;
   const remainingUsd = Math.max(0, creditUsd - consumedUsd);
   const percentLeft = creditUsd > 0 ? Math.round((remainingUsd / creditUsd) * 1000) / 10 : 0;
   const bobPerUsd = creditUsd > 0 ? paidBob / creditUsd : 0;
@@ -79,5 +88,7 @@ export function creditStatus(
 
 export function activePackage<T extends { serviceFrom: string; serviceTo: string | null }>(packages: T[], today: string): T | null {
   const sorted = [...packages].sort((a, b) => b.serviceFrom.localeCompare(a.serviceFrom));
-  return sorted.find((p) => p.serviceFrom <= today && (!p.serviceTo || p.serviceTo >= today)) ?? sorted.find((p) => p.serviceFrom <= today) ?? sorted[0] ?? null;
+  return (
+    sorted.find((p) => p.serviceFrom <= today && (!p.serviceTo || p.serviceTo >= today)) ?? sorted.find((p) => p.serviceFrom <= today) ?? sorted[0] ?? null
+  );
 }

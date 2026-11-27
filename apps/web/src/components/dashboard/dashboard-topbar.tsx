@@ -32,9 +32,7 @@ export function DashboardTopbar({ me, store, subscription }: DashboardContext) {
         className="hidden shrink-0 items-center gap-2.5 rounded-xl p-1 hover:bg-white lg:flex"
         aria-label={`Mi cuenta: ${me.user.name}`}
       >
-        <span className="grid size-9 place-items-center rounded-full bg-brand-gradient text-xs font-extrabold text-white">
-          {initials(me.user.name)}
-        </span>
+        <span className="grid size-9 place-items-center rounded-full bg-brand-gradient text-xs font-extrabold text-white">{initials(me.user.name)}</span>
         <span className="hidden min-w-0 text-left lg:block">
           <span className="block max-w-40 truncate text-sm font-bold">{me.user.name}</span>
           <span className="block text-xs text-muted-foreground">{ROLE_LABELS[me.membership.role]}</span>

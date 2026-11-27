@@ -30,8 +30,14 @@ export class AdminCategoriesService {
     const name = displayName(dto.name);
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const row = await tx.category.create({ data: { name, normalizedName: normalizeKey(name), ...(dto.sortOrder !== undefined && { sortOrder: dto.sortOrder }) }, select: SELECT });
-        await this.audit.record({ actorId, action: 'CATEGORY_CREATED', entityType: 'Category', entityId: row.id, after: { name: row.name, sortOrder: row.sortOrder }, ip }, tx);
+        const row = await tx.category.create({
+          data: { name, normalizedName: normalizeKey(name), ...(dto.sortOrder !== undefined && { sortOrder: dto.sortOrder }) },
+          select: SELECT,
+        });
+        await this.audit.record(
+          { actorId, action: 'CATEGORY_CREATED', entityType: 'Category', entityId: row.id, after: { name: row.name, sortOrder: row.sortOrder }, ip },
+          tx,
+        );
         return row;
       });
     } catch (error) {
@@ -45,11 +51,18 @@ export class AdminCategoriesService {
       return await this.prisma.$transaction(async (tx) => {
         const before = await tx.category.findUnique({ where: { id }, select: SELECT });
         if (!before) throw new AppError(HttpStatus.NOT_FOUND, 'CATEGORY_NOT_FOUND', 'No se encontró la categoría.');
-        const data = { ...(name !== undefined && { name, normalizedName: normalizeKey(name) }), ...(dto.sortOrder !== undefined && { sortOrder: dto.sortOrder }), ...(dto.isActive !== undefined && { isActive: dto.isActive }) };
+        const data = {
+          ...(name !== undefined && { name, normalizedName: normalizeKey(name) }),
+          ...(dto.sortOrder !== undefined && { sortOrder: dto.sortOrder }),
+          ...(dto.isActive !== undefined && { isActive: dto.isActive }),
+        };
         const after = await tx.category.update({ where: { id }, data, select: SELECT });
         const keys = (['name', 'sortOrder', 'isActive'] as const).filter((k) => before[k] !== after[k]);
         if (keys.length) {
-          await this.audit.record({ actorId, action: 'CATEGORY_UPDATED', entityType: 'Category', entityId: id, before: pick(before, keys), after: pick(after, keys), ip }, tx);
+          await this.audit.record(
+            { actorId, action: 'CATEGORY_UPDATED', entityType: 'Category', entityId: id, before: pick(before, keys), after: pick(after, keys), ip },
+            tx,
+          );
         }
         return after;
       });
@@ -64,7 +77,10 @@ export class AdminCategoriesService {
       if (!before) throw new AppError(HttpStatus.NOT_FOUND, 'CATEGORY_NOT_FOUND', 'No se encontró la categoría.');
       const products = await tx.product.count({ where: { categoryId: id } });
       await tx.category.delete({ where: { id } });
-      await this.audit.record({ actorId, action: 'CATEGORY_DELETED', entityType: 'Category', entityId: id, before: { name: before.name, sortOrder: before.sortOrder, products }, ip }, tx);
+      await this.audit.record(
+        { actorId, action: 'CATEGORY_DELETED', entityType: 'Category', entityId: id, before: { name: before.name, sortOrder: before.sortOrder, products }, ip },
+        tx,
+      );
       return { id, products };
     });
   }

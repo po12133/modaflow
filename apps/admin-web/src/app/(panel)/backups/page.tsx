@@ -20,16 +20,18 @@ export default async function BackupsPage() {
       <header>
         <h1 className="text-2xl font-extrabold tracking-tight">Backups</h1>
         <p className="text-sm text-muted-foreground">
-          Copia completa de la base de datos (panel admin y suscriptores) con el inventario de archivos del bucket. Cada backup se guarda cifrado en el S3 configurado,
-          también los que importes.
+          Copia completa de la base de datos (panel admin y suscriptores) con el inventario de archivos del bucket. Cada backup se guarda cifrado en el S3
+          configurado, también los que importes.
         </p>
       </header>
       <BackupReadiness ready={ready} />
-      {superadmin && <BackupToolbar canCreate={ready.storage && ready.encryption && ready.database && !running} canImport={ready.storage && ready.encryption} />}
+      {superadmin && (
+        <BackupToolbar canCreate={ready.storage && ready.encryption && ready.database && !running} canImport={ready.storage && ready.encryption} />
+      )}
       <BackupList items={data.items} canManage={superadmin} canRestore={ready.restore && ready.storage && ready.encryption && ready.database && !running} />
       <p className="text-xs text-muted-foreground">
-        Los archivos están cifrados: solo se abren en el servidor con su clave. Restaurar reemplaza todos los datos; antes se crea un backup automático del estado actual. Las fotos y
-        comprobantes viven en el bucket; protégelos activando el versionado del bucket en Hetzner.
+        Los archivos están cifrados: solo se abren en el servidor con su clave. Restaurar reemplaza todos los datos; antes se crea un backup automático del
+        estado actual. Las fotos y comprobantes viven en el bucket; protégelos activando el versionado del bucket en Hetzner.
       </p>
       <AutoRefresh active={running} />
     </div>

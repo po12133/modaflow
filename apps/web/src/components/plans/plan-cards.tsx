@@ -47,10 +47,10 @@ export function PlanCards({
               </p>
             )}
             <p className={cn("flex items-baseline gap-1", promo ? "mt-1" : "mt-3")}>
-              <span className="text-3xl font-extrabold tracking-tight">{formatPrice(promo ? promo.priceCents : keepsOldPrice ? currentPriceCents : plan.priceCents)}</span>
-              <span className="text-sm font-semibold text-muted-foreground">
-                {plan.isTrial ? `· ${plan.durationDays} días` : "/mes"}
+              <span className="text-3xl font-extrabold tracking-tight">
+                {formatPrice(promo ? promo.priceCents : keepsOldPrice ? currentPriceCents : plan.priceCents)}
               </span>
+              <span className="text-sm font-semibold text-muted-foreground">{plan.isTrial ? `· ${plan.durationDays} días` : "/mes"}</span>
             </p>
             <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
               {[

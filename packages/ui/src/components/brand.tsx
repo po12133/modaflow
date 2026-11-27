@@ -5,16 +5,7 @@ import { cn } from "../lib/utils";
 
 export function LogoMark({ className }: { className?: string }) {
   const { src, width, height } = BRAND_ASSETS.appIcon;
-  return (
-    <Image
-      src={src}
-      width={width}
-      height={height}
-      alt=""
-      aria-hidden="true"
-      className={cn("size-8 shrink-0 rounded-[22%]", className)}
-    />
-  );
+  return <Image src={src} width={width} height={height} alt="" aria-hidden="true" className={cn("size-8 shrink-0 rounded-[22%]", className)} />;
 }
 
 interface BrandLogoProps {

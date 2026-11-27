@@ -32,15 +32,10 @@ export class SessionService {
     config: ConfigService<EnvironmentVariables, true>,
   ) {
     this.ttlMs = config.get('SESSION_TTL_DAYS', { infer: true }) * DAY_MS;
-    this.secureCookie =
-      config.get('COOKIE_SECURE', { infer: true }) ?? config.get('NODE_ENV', { infer: true }) === 'production';
+    this.secureCookie = config.get('COOKIE_SECURE', { infer: true }) ?? config.get('NODE_ENV', { infer: true }) === 'production';
   }
 
-  async create(
-    userId: string,
-    meta: SessionMeta,
-    activeTenantId: string | null = null,
-  ): Promise<{ token: string; expiresAt: Date }> {
+  async create(userId: string, meta: SessionMeta, activeTenantId: string | null = null): Promise<{ token: string; expiresAt: Date }> {
     const token = generateToken();
     const expiresAt = new Date(Date.now() + this.ttlMs);
     await this.prisma.session.create({

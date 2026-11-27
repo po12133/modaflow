@@ -88,7 +88,15 @@ describe('report periods', () => {
   it('builds every bucket, including empty ones', () => {
     expect(buckets('2026-11-15', '2026-11-15', 'hour')).toHaveLength(24);
     const days = buckets('2026-11-09', '2026-11-15', 'day');
-    expect(days.map((b) => b.key)).toEqual(['2026-11-09T00', '2026-11-10T00', '2026-11-11T00', '2026-11-12T00', '2026-11-13T00', '2026-11-14T00', '2026-11-15T00']);
+    expect(days.map((b) => b.key)).toEqual([
+      '2026-11-09T00',
+      '2026-11-10T00',
+      '2026-11-11T00',
+      '2026-11-12T00',
+      '2026-11-13T00',
+      '2026-11-14T00',
+      '2026-11-15T00',
+    ]);
     // ISO weeks start on Monday, like PostgreSQL date_trunc('week').
     expect(buckets('2026-11-01', '2026-11-30', 'week')[0]!.key).toBe('2026-10-26T00');
     expect(buckets('2026-01-01', '2026-12-31', 'month')).toHaveLength(12);

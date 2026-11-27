@@ -22,7 +22,12 @@ export function StoreNav({ base, variant }: { base: string; variant: "top" | "bo
     return (
       <nav aria-label="Secciones de la tienda" className="ml-6 hidden gap-1 lg:flex">
         {ITEMS.filter(([path]) => path !== "/carrito").map(([path, label]) => (
-          <Link key={path} href={`${base}${path}`} aria-current={active(path) ? "page" : undefined} className={cn("rounded-full px-3 py-1.5 text-sm font-semibold", active(path) ? "bg-[var(--brand-soft)] text-foreground" : "text-ink-2")}>
+          <Link
+            key={path}
+            href={`${base}${path}`}
+            aria-current={active(path) ? "page" : undefined}
+            className={cn("rounded-full px-3 py-1.5 text-sm font-semibold", active(path) ? "bg-[var(--brand-soft)] text-foreground" : "text-ink-2")}
+          >
             {label}
           </Link>
         ))}
@@ -37,12 +42,17 @@ export function StoreNav({ base, variant }: { base: string; variant: "top" | "bo
             <Link
               href={`${base}${path}`}
               aria-current={active(path) ? "page" : undefined}
-              className={cn("relative flex h-full flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold", active(path) ? "text-foreground" : "text-muted-foreground")}
+              className={cn(
+                "relative flex h-full flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold",
+                active(path) ? "text-foreground" : "text-muted-foreground",
+              )}
             >
               <Icon className="size-[22px]" aria-hidden="true" />
               {label}
               {path === "/carrito" && ready && units > 0 && (
-                <span className="absolute top-1.5 left-1/2 ml-2 grid min-w-5 place-items-center rounded-full bg-[var(--brand)] px-1 text-[0.65rem] font-extrabold text-[var(--brand-ink)]">{units}</span>
+                <span className="absolute top-1.5 left-1/2 ml-2 grid min-w-5 place-items-center rounded-full bg-[var(--brand)] px-1 text-[0.65rem] font-extrabold text-[var(--brand-ink)]">
+                  {units}
+                </span>
               )}
             </Link>
           </li>

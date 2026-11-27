@@ -7,7 +7,8 @@ export function MockScreen({ step, children }: { step: TutorialStep; children?: 
   return (
     <div className="relative mx-auto w-full max-w-[17rem] rounded-[2rem] border-[6px] border-night bg-night shadow-[0_24px_50px_-24px_rgba(27,31,59,0.7)]">
       {children && (
-        <div className="absolute inset-x-0 bottom-8 z-10 flex justify-center motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:fill-mode-both motion-safe:duration-500"
+        <div
+          className="absolute inset-x-0 bottom-8 z-10 flex justify-center motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:fill-mode-both motion-safe:duration-500"
           style={{ animationDelay: `${step.blocks.length * 120 + 300}ms` }}
         >
           {children}

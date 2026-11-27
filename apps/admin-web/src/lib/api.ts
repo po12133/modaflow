@@ -33,7 +33,12 @@ export async function apiRequest<T>(path: string, options: ApiOptions = {}): Pro
 
   let response: Response;
   try {
-    response = await fetch(`${ADMIN_API_URL}${path}`, { method, headers: reqHeaders, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
+    response = await fetch(`${ADMIN_API_URL}${path}`, {
+      method,
+      headers: reqHeaders,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      cache: "no-store",
+    });
   } catch {
     throw new ApiError(503, { statusCode: 503, code: "API_UNAVAILABLE", message: "No pudimos conectar con el servidor. Intenta de nuevo en unos segundos." });
   }
@@ -41,7 +46,8 @@ export async function apiRequest<T>(path: string, options: ApiOptions = {}): Pro
   const text = await response.text();
   const parsed = text ? parse(text) : undefined;
   if (!response.ok) {
-    const errorBody = parsed && typeof parsed === "object" ? (parsed as ApiErrorBody) : { statusCode: response.status, message: "Ocurrió un error inesperado." };
+    const errorBody =
+      parsed && typeof parsed === "object" ? (parsed as ApiErrorBody) : { statusCode: response.status, message: "Ocurrió un error inesperado." };
     throw new ApiError(response.status, errorBody);
   }
   return { data: parsed as T, response };

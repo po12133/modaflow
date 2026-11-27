@@ -30,7 +30,9 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-30 grid gap-2 border-b bg-background/95 px-4 pt-3 backdrop-blur lg:hidden">
           <div className="flex items-center justify-between">
             <Brand href="/" />
-            <Link href="/cuenta" className="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold text-violet-strong">Mi cuenta</Link>
+            <Link href="/cuenta" className="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold text-violet-strong">
+              Mi cuenta
+            </Link>
           </div>
           <AdminNav variant="top" pendingPayments={pending} />
         </header>

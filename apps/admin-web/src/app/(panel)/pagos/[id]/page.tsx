@@ -29,7 +29,9 @@ export default async function PaymentReviewPage({ params }: PageProps<"/pagos/[i
       </Link>
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-extrabold tracking-tight">
-          <Link href={`/negocios/${payment.tenant.id}`} className="hover:text-primary">{payment.tenant.name}</Link>
+          <Link href={`/negocios/${payment.tenant.id}`} className="hover:text-primary">
+            {payment.tenant.name}
+          </Link>
         </h1>
         <PaymentStatusBadge status={payment.status} />
       </header>

@@ -22,7 +22,9 @@ export default async function AdminNotificationsPage({ searchParams }: PageProps
         </div>
         {me?.role === "SUPERADMIN" && (
           <form action={runExpiryAction}>
-            <button type="submit" className="h-10 rounded-xl border bg-card px-3 text-sm font-bold">Revisar vencimientos ahora</button>
+            <button type="submit" className="h-10 rounded-xl border bg-card px-3 text-sm font-bold">
+              Revisar vencimientos ahora
+            </button>
           </form>
         )}
       </header>

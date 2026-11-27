@@ -9,9 +9,7 @@ export interface Span {
 export const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 export function fortnightOf(date: LocalDate): Span {
-  return date.d <= 15
-    ? { from: { ...date, d: 1 }, to: { ...date, d: 15 } }
-    : { from: { ...date, d: 16 }, to: { ...date, d: daysInMonth(date.y, date.m) } };
+  return date.d <= 15 ? { from: { ...date, d: 1 }, to: { ...date, d: 15 } } : { from: { ...date, d: 16 }, to: { ...date, d: daysInMonth(date.y, date.m) } };
 }
 
 export function previousFortnight(span: Span): Span {

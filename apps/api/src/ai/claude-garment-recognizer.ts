@@ -8,12 +8,7 @@ import { clientCacheKey, createAnthropicClient } from './anthropic-client.js';
 import { GARMENT_SYSTEM_PROMPT, GARMENT_USER_PROMPT, GarmentSchema } from './garment-prompt.js';
 import { renderUserPrompt } from './prompt-template.js';
 import { requestStructured } from './structured-request.js';
-import {
-  GarmentRecognizer,
-  RecognitionError,
-  type RecognitionImage,
-  type RecognitionResult,
-} from './garment-recognizer.js';
+import { GarmentRecognizer, RecognitionError, type RecognitionImage, type RecognitionResult } from './garment-recognizer.js';
 
 @Injectable()
 export class ClaudeGarmentRecognizer extends GarmentRecognizer {
@@ -54,18 +49,22 @@ export class ClaudeGarmentRecognizer extends GarmentRecognizer {
     const model = ai.model;
 
     const content: Anthropic.Beta.BetaContentBlockParam[] = [
-      ...images.map(
-        (img): Anthropic.Beta.BetaContentBlockParam => ({
-          type: 'image',
-          source: { type: 'base64', media_type: img.mediaType, data: img.data.toString('base64') },
-        }),
-      ),
+      ...images.map((img): Anthropic.Beta.BetaContentBlockParam => ({
+        type: 'image',
+        source: { type: 'base64', media_type: img.mediaType, data: img.data.toString('base64') },
+      })),
       { type: 'text', text: renderUserPrompt(ai.userPrompt ?? GARMENT_USER_PROMPT, storeCategories, images.length) },
     ];
 
     let response;
     try {
-      response = await requestStructured(client, ai, { model, maxTokens: 4096, system: ai.systemPrompt ?? GARMENT_SYSTEM_PROMPT, content, schema: GarmentSchema });
+      response = await requestStructured(client, ai, {
+        model,
+        maxTokens: 4096,
+        system: ai.systemPrompt ?? GARMENT_SYSTEM_PROMPT,
+        content,
+        schema: GarmentSchema,
+      });
     } catch (error) {
       throw this.mapError(error);
     }

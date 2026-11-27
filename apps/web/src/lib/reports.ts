@@ -12,11 +12,9 @@ export function periodParams(sp: Record<string, string | string[] | undefined>):
   return from && to && from <= to ? { period: valid, from, to } : {};
 }
 
-
 const dayFmt = new Intl.DateTimeFormat("es-BO", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const fmtDay = (d: string) => dayFmt.format(new Date(`${d}T12:00:00Z`));
 
 export function periodRangeText(p: ReportPeriodView): string {
   return p.from === p.to ? fmtDay(p.from) : `${fmtDay(p.from)} – ${fmtDay(p.to)}`;
 }
-

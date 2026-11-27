@@ -3,7 +3,8 @@ import type { DiscountGrant, DiscountsView } from "@modaflow/ui/types/billing";
 import { RedeemCodeForm } from "./redeem-code-form";
 import { ReferralShare } from "./referral-share";
 
-const left = (g: DiscountGrant) => (g.paymentsLeft === null ? "en todos tus pagos" : g.paymentsLeft === 1 ? "en tu próximo pago" : `en tus próximos ${g.paymentsLeft} pagos`);
+const left = (g: DiscountGrant) =>
+  g.paymentsLeft === null ? "en todos tus pagos" : g.paymentsLeft === 1 ? "en tu próximo pago" : `en tus próximos ${g.paymentsLeft} pagos`;
 const payments = (n: number) => (n === 1 ? "su primer pago" : `sus primeros ${n} pagos`);
 
 export function DiscountsCard({ view, isOwner }: { view: DiscountsView; isOwner: boolean }) {
@@ -27,7 +28,10 @@ export function DiscountsCard({ view, isOwner }: { view: DiscountsView; isOwner:
         ) : (
           <p className="text-sm text-muted-foreground">No tienes descuentos activos.</p>
         )}
-        <p className="text-xs text-muted-foreground">Los descuentos no se suman: en cada pago se aplica el mayor. Si ya tienes un pago pendiente, cancélalo y vuelve a crearlo para aplicar un código nuevo.</p>
+        <p className="text-xs text-muted-foreground">
+          Los descuentos no se suman: en cada pago se aplica el mayor. Si ya tienes un pago pendiente, cancélalo y vuelve a crearlo para aplicar un código
+          nuevo.
+        </p>
         {isOwner && <RedeemCodeForm hint={hint} />}
       </div>
       {referral && (
@@ -37,7 +41,10 @@ export function DiscountsCard({ view, isOwner }: { view: DiscountsView; isOwner:
             Comparte tu código. La tienda que lo use tiene −{referral.discount} en {payments(referral.payments)}
             {referral.rewardDays > 0 ? ` y tú ganas ${referral.rewardDays} días gratis cuando pague su plan.` : "."}
           </p>
-          <ReferralShare code={referral.code} message={`Te invito a ${BRAND_NAME}: usa mi código ${referral.code} en Suscripción y obtén −${referral.discount} en tu plan.`} />
+          <ReferralShare
+            code={referral.code}
+            message={`Te invito a ${BRAND_NAME}: usa mi código ${referral.code} en Suscripción y obtén −${referral.discount} en tu plan.`}
+          />
           <p className="text-xs text-muted-foreground">
             {referral.invited === 1 ? "1 tienda usó tu código" : `${referral.invited} tiendas usaron tu código`} · {referral.rewarded} ya pagaron su plan.
           </p>

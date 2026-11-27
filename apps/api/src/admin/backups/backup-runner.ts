@@ -39,7 +39,23 @@ export async function pgDump(databaseUrl: string, password: string): Promise<Buf
 export async function pgRestore(ownerUrl: string, dumpFile: string): Promise<void> {
   const url = new URL(ownerUrl);
   const c = pgConnection(ownerUrl, decodeURIComponent(url.username));
-  const args = ['--clean', '--if-exists', '--no-owner', '--single-transaction', '--exit-on-error', '--no-password', '-h', c.host, '-p', c.port, '-U', c.user, '-d', c.database, dumpFile];
+  const args = [
+    '--clean',
+    '--if-exists',
+    '--no-owner',
+    '--single-transaction',
+    '--exit-on-error',
+    '--no-password',
+    '-h',
+    c.host,
+    '-p',
+    c.port,
+    '-U',
+    c.user,
+    '-d',
+    c.database,
+    dumpFile,
+  ];
   try {
     await run('pg_restore', args, { env: { ...process.env, PGPASSWORD: decodeURIComponent(url.password) }, maxBuffer: MAX_OUTPUT });
   } catch (error) {

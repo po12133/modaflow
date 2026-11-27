@@ -10,7 +10,8 @@ type State = "checking" | "unsupported" | "denied" | "off" | "on";
 
 const MESSAGES: Record<Exclude<State, "on" | "off">, string> = {
   checking: "Revisando este dispositivo…",
-  unsupported: "Este navegador no admite notificaciones. En iPhone, primero agrega ModaFlow a la pantalla de inicio (Compartir › Agregar a inicio) y ábrelo desde ahí.",
+  unsupported:
+    "Este navegador no admite notificaciones. En iPhone, primero agrega ModaFlow a la pantalla de inicio (Compartir › Agregar a inicio) y ábrelo desde ahí.",
   denied: "Bloqueaste las notificaciones para ModaFlow. Actívalas en los permisos del sitio de tu navegador y vuelve a intentarlo.",
 };
 
@@ -22,7 +23,13 @@ export function PushToggle({ config }: { config: PushClientConfig }) {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const next: State = !(await pushSupported()) ? "unsupported" : Notification.permission === "denied" ? "denied" : (await currentPushToken(config)) ? "on" : "off";
+      const next: State = !(await pushSupported())
+        ? "unsupported"
+        : Notification.permission === "denied"
+          ? "denied"
+          : (await currentPushToken(config))
+            ? "on"
+            : "off";
       if (alive) setState(next);
     })();
     return () => {
@@ -64,16 +71,28 @@ export function PushToggle({ config }: { config: PushClientConfig }) {
       <div className="min-w-0 flex-1">
         <p className="font-bold">Notificaciones en este dispositivo</p>
         <p className="text-sm text-muted-foreground">
-          {state === "on" ? "Activadas: recibirás los avisos aunque ModaFlow esté cerrado." : state === "off" ? "Recibe los mismos avisos que llegan a tu correo, al instante." : MESSAGES[state]}
+          {state === "on"
+            ? "Activadas: recibirás los avisos aunque ModaFlow esté cerrado."
+            : state === "off"
+              ? "Recibe los mismos avisos que llegan a tu correo, al instante."
+              : MESSAGES[state]}
         </p>
-        {error && <p role="alert" className="mt-1 text-sm font-semibold text-destructive">{error}</p>}
+        {error && (
+          <p role="alert" className="mt-1 text-sm font-semibold text-destructive">
+            {error}
+          </p>
+        )}
       </div>
       {(state === "on" || state === "off") && (
         <button
           type="button"
           onClick={on ? disable : enable}
           disabled={pending}
-          className={on ? "inline-flex h-10 items-center gap-2 rounded-xl border bg-card px-4 text-sm font-bold" : "inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white"}
+          className={
+            on
+              ? "inline-flex h-10 items-center gap-2 rounded-xl border bg-card px-4 text-sm font-bold"
+              : "inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white"
+          }
         >
           {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
           {on ? "Desactivar" : "Activar"}

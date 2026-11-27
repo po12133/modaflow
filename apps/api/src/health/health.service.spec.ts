@@ -10,11 +10,7 @@ describe('HealthService', () => {
   beforeEach(async () => {
     ping.mockReset();
     const moduleRef = await Test.createTestingModule({
-      providers: [
-        HealthService,
-        { provide: PrismaService, useValue: { ping } },
-        { provide: ConfigService, useValue: { get: () => 'staging' } },
-      ],
+      providers: [HealthService, { provide: PrismaService, useValue: { ping } }, { provide: ConfigService, useValue: { get: () => 'staging' } }],
     }).compile();
     service = moduleRef.get(HealthService);
   });

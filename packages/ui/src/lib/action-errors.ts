@@ -12,11 +12,7 @@ export function zodFailure(error: z.ZodError, values: Record<string, string>): F
   return { ok: false, message: "Revisa los campos marcados.", fieldErrors, values };
 }
 
-export function apiFailure(
-  error: unknown,
-  values: Record<string, string>,
-  fieldForCode: Record<string, string> = {},
-): FormState {
+export function apiFailure(error: unknown, values: Record<string, string>, fieldForCode: Record<string, string> = {}): FormState {
   if (!(error instanceof ApiError)) throw error;
   const message = error.message || "Ocurrió un error inesperado.";
   if (error.body.errors) {

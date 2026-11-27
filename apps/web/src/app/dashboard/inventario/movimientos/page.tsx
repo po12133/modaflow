@@ -33,7 +33,10 @@ export default async function MovementsPage({ searchParams }: PageProps<"/dashbo
         key={label}
         href={s ? `/dashboard/inventario/movimientos?${s}` : "/dashboard/inventario/movimientos"}
         aria-current={type === value ? "true" : undefined}
-        className={cn("shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold", type === value ? "border-primary bg-primary text-white" : "bg-card text-ink-2")}
+        className={cn(
+          "shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold",
+          type === value ? "border-primary bg-primary text-white" : "bg-card text-ink-2",
+        )}
       >
         {label}
       </Link>

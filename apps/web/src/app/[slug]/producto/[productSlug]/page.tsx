@@ -17,7 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [store, product, origin] = await Promise.all([getPublicStore(slug), getPublicProduct(slug, productSlug), siteOrigin()]);
   if (!store || !product) return { title: "Prenda no disponible", robots: { index: false, follow: false } };
   const url = `${origin}/${store.slug}/producto/${product.slug}`;
-  const description = `${formatMoney(product.price)} · ${product.available ? "Disponible" : "Agotado"}${product.description ? ` · ${product.description}` : ""}`.slice(0, 200);
+  const description =
+    `${formatMoney(product.price)} · ${product.available ? "Disponible" : "Agotado"}${product.description ? ` · ${product.description}` : ""}`.slice(0, 200);
   return {
     title: product.name,
     description,
@@ -45,11 +46,23 @@ export default async function ProductPage({ params }: Props) {
           {product.category && <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{product.category}</p>}
           <h1 className="text-2xl font-extrabold tracking-tight">{product.name}</h1>
           <p className="text-2xl font-extrabold text-[color-mix(in_srgb,var(--brand)_80%,black)]">{formatMoney(product.price)}</p>
-          <p className={product.available ? "text-sm font-semibold text-success-foreground" : "text-sm font-semibold text-destructive"}>{product.available ? "Disponible" : "Agotado"}</p>
+          <p className={product.available ? "text-sm font-semibold text-success-foreground" : "text-sm font-semibold text-destructive"}>
+            {product.available ? "Disponible" : "Agotado"}
+          </p>
         </header>
-        {product.color && <p className="text-sm"><b>Color:</b> {product.color}</p>}
+        {product.color && (
+          <p className="text-sm">
+            <b>Color:</b> {product.color}
+          </p>
+        )}
         {product.description && <p className="text-sm leading-relaxed whitespace-pre-line text-ink-2">{product.description}</p>}
-        <AddToCart product={product} storeName={store.name} whatsapp={store.whatsapp} productUrl={`${origin}${base}/producto/${product.slug}`} cartHref={`${base}/carrito`} />
+        <AddToCart
+          product={product}
+          storeName={store.name}
+          whatsapp={store.whatsapp}
+          productUrl={`${origin}${base}/producto/${product.slug}`}
+          cartHref={`${base}/carrito`}
+        />
       </div>
     </article>
   );

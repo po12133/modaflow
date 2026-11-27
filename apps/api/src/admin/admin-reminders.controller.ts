@@ -17,9 +17,16 @@ export class AdminRemindersController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Pendientes del panel: QR de pago por vencer o sin fecha, crédito de IA bajo o vencido y, para superadmin, prepagos por renovar y facturas por pagar' })
+  @ApiOperation({
+    summary:
+      'Pendientes del panel: QR de pago por vencer o sin fecha, crédito de IA bajo o vencido y, para superadmin, prepagos por renovar y facturas por pagar',
+  })
   async list(@CurrentStaff() me: StaffContext) {
-    const [qrs, expenses, credits] = await Promise.all([this.qrs.due(REMINDER_WINDOW_DAYS), me.role === 'SUPERADMIN' ? this.expenses.due() : null, this.credits.status()]);
+    const [qrs, expenses, credits] = await Promise.all([
+      this.qrs.due(REMINDER_WINDOW_DAYS),
+      me.role === 'SUPERADMIN' ? this.expenses.due() : null,
+      this.credits.status(),
+    ]);
     const aiCredits = [credits.anthropic, credits.teamsoclo].filter((c) => c && (c.low || (c.expired && credits.currentProvider === c.provider)));
     return { windowDays: REMINDER_WINDOW_DAYS, qrs, expenses, aiCredits };
   }

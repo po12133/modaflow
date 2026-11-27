@@ -40,8 +40,16 @@ export class AdminExpensesService {
 
   async list(p: ResolvedPeriod, category?: ExpenseCategoryCode) {
     const [rows, revenue] = await Promise.all([
-      this.prisma.platformExpense.findMany({ where: { status: 'PAID', spentOn: { gte: dateOnly(p.from), lte: dateOnly(p.to) } }, orderBy: [{ spentOn: 'desc' }, { createdAt: 'desc' }], select: EXPENSE_SELECT }),
-      this.prisma.planChangeRequest.aggregate({ where: { status: 'APPROVED', reviewedAt: { gte: p.start, lt: p.end } }, _sum: { amountConfirmed: true }, _count: true }),
+      this.prisma.platformExpense.findMany({
+        where: { status: 'PAID', spentOn: { gte: dateOnly(p.from), lte: dateOnly(p.to) } },
+        orderBy: [{ spentOn: 'desc' }, { createdAt: 'desc' }],
+        select: EXPENSE_SELECT,
+      }),
+      this.prisma.planChangeRequest.aggregate({
+        where: { status: 'APPROVED', reviewedAt: { gte: p.start, lt: p.end } },
+        _sum: { amountConfirmed: true },
+        _count: true,
+      }),
     ]);
     const summary = summarizeExpenses(
       numericCents(revenue._sum.amountConfirmed?.toFixed(2)),
@@ -58,17 +66,43 @@ export class AdminExpensesService {
     const ai = checkedAi(dto.category, dto.aiProvider, dto.creditUsd);
     const openEnded = isOpenEndedCredit(ai.aiProvider);
     const schedule = checkedSchedule(
-      { ...dto, status, billing: dto.billing ?? defaultBilling(dto.category), openEnded, serviceFrom: openEnded ? (dto.serviceFrom ?? dto.spentOn) : dto.serviceFrom },
+      {
+        ...dto,
+        status,
+        billing: dto.billing ?? defaultBilling(dto.category),
+        openEnded,
+        serviceFrom: openEnded ? (dto.serviceFrom ?? dto.spentOn) : dto.serviceFrom,
+      },
       dto.category,
     );
     const money = checkedMoney(status, dto);
     return this.prisma.$transaction(async (tx) => {
       if (dto.renewsId) await this.closeRenewed(tx, dto.renewsId, actorId, ip);
       const row = await tx.platformExpense.create({
-        data: { ...schedule, ...ai, concept: dto.concept, category: dto.category, provider: dto.provider ?? null, currency: dto.currency, note: dto.note ?? null, ...money, createdById: actorId },
+        data: {
+          ...schedule,
+          ...ai,
+          concept: dto.concept,
+          category: dto.category,
+          provider: dto.provider ?? null,
+          currency: dto.currency,
+          note: dto.note ?? null,
+          ...money,
+          createdById: actorId,
+        },
         select: EXPENSE_SELECT,
       });
-      await this.audit.record({ actorId, action: 'EXPENSE_CREATED', entityType: 'PlatformExpense', entityId: row.id, after: { ...auditSnapshot(row), renewsId: dto.renewsId ?? null }, ip }, tx);
+      await this.audit.record(
+        {
+          actorId,
+          action: 'EXPENSE_CREATED',
+          entityType: 'PlatformExpense',
+          entityId: row.id,
+          after: { ...auditSnapshot(row), renewsId: dto.renewsId ?? null },
+          ip,
+        },
+        tx,
+      );
       if (onPaid && row.status === 'PAID') await onPaid(tx, row);
       return expenseView(row);
     });
@@ -80,7 +114,11 @@ export class AdminExpensesService {
       const current = rowSchedule(before);
       const patch = Object.fromEntries(Object.entries(dto).filter(([, v]) => v !== undefined)) as UpdateExpenseDto;
       const category = dto.category ?? before.category;
-      const ai = checkedAi(category, dto.aiProvider !== undefined ? dto.aiProvider : before.aiProvider, dto.creditUsd !== undefined ? dto.creditUsd : before.creditUsd?.toFixed(2));
+      const ai = checkedAi(
+        category,
+        dto.aiProvider !== undefined ? dto.aiProvider : before.aiProvider,
+        dto.creditUsd !== undefined ? dto.creditUsd : before.creditUsd?.toFixed(2),
+      );
       const openEnded = isOpenEndedCredit(ai.aiProvider);
       const merged = { ...current, ...patch, status: before.status, billing: dto.billing ?? before.billing, openEnded };
       const schedule = checkedSchedule({ ...merged, serviceFrom: openEnded ? (merged.serviceFrom ?? merged.spentOn) : merged.serviceFrom }, category);
@@ -110,7 +148,10 @@ export class AdminExpensesService {
         },
         select: EXPENSE_SELECT,
       });
-      await this.audit.record({ actorId, action: 'EXPENSE_UPDATED', entityType: 'PlatformExpense', entityId: id, before: auditSnapshot(before), after: auditSnapshot(after), ip }, tx);
+      await this.audit.record(
+        { actorId, action: 'EXPENSE_UPDATED', entityType: 'PlatformExpense', entityId: id, before: auditSnapshot(before), after: auditSnapshot(after), ip },
+        tx,
+      );
       return expenseView(after);
     });
   }
@@ -120,7 +161,10 @@ export class AdminExpensesService {
     if (previous.billing !== 'PREPAID') throw invalid({ field: 'renewsId', message: 'Solo se renuevan gastos prepago.' });
     if (previous.reminderClosedAt) throw invalid({ field: 'renewsId', message: 'Ese pago ya se renovó.' });
     const after = await tx.platformExpense.update({ where: { id }, data: { reminderClosedAt: new Date() }, select: EXPENSE_SELECT });
-    await this.audit.record({ actorId, action: 'EXPENSE_RENEWED', entityType: 'PlatformExpense', entityId: id, before: auditSnapshot(previous), after: auditSnapshot(after), ip }, tx);
+    await this.audit.record(
+      { actorId, action: 'EXPENSE_RENEWED', entityType: 'PlatformExpense', entityId: id, before: auditSnapshot(previous), after: auditSnapshot(after), ip },
+      tx,
+    );
   }
 
   async remove(id: string, actorId: string, ip: string | null): Promise<string | null> {

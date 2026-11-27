@@ -41,7 +41,8 @@ class PricingDto {
 
 export class EntitlementsDto {
   @ApiProperty({ type: CurrentPlanDto }) plan!: CurrentPlanDto;
-  @ApiPropertyOptional({ type: PricingDto, nullable: true, description: 'Solo si la tienda está en una versión anterior del plan' }) pricing!: PricingDto | null;
+  @ApiPropertyOptional({ type: PricingDto, nullable: true, description: 'Solo si la tienda está en una versión anterior del plan' })
+  pricing!: PricingDto | null;
   @ApiProperty({ enum: ['TRIALING', 'ACTIVE', 'EXPIRED', 'CANCELED', 'SUSPENDED'] }) status!: string;
   @ApiProperty({ description: 'false => solo lectura: no se permiten operaciones nuevas' }) isOperational!: boolean;
   @ApiProperty() startedAt!: Date;

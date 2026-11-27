@@ -13,7 +13,11 @@ export function PaymentInstructions({ info, request }: { info: PaymentInfo; requ
       {request.method === "QR" && info.qrImageUrl && (
         <figure className="grid justify-items-center gap-1">
           {/* eslint-disable-next-line @next/next/no-img-element -- signed S3 URL */}
-          <img src={info.qrImageUrl} alt="QR bancario de ModaFlow para pagar la suscripción" className="size-56 rounded-xl border bg-white object-contain p-2" />
+          <img
+            src={info.qrImageUrl}
+            alt="QR bancario de ModaFlow para pagar la suscripción"
+            className="size-56 rounded-xl border bg-white object-contain p-2"
+          />
           <figcaption className="text-xs text-muted-foreground">QR bancario de ModaFlow (pago de suscripción)</figcaption>
         </figure>
       )}
@@ -22,8 +26,11 @@ export function PaymentInstructions({ info, request }: { info: PaymentInfo; requ
         <p className="text-3xl font-extrabold text-primary">{request.amountExpected ? formatMoney(request.amountExpected) : "—"}</p>
         {request.listAmount && (
           <p className="text-sm">
-            <span className="text-muted-foreground line-through">{formatMoney(request.listAmount)}</span> · <b className="text-success-foreground">{request.discountLabel}</b>
-            {request.method === "QR" && <span className="block text-xs text-muted-foreground">Con descuento, escribe el importe exacto al pagar con el QR.</span>}
+            <span className="text-muted-foreground line-through">{formatMoney(request.listAmount)}</span> ·{" "}
+            <b className="text-success-foreground">{request.discountLabel}</b>
+            {request.method === "QR" && (
+              <span className="block text-xs text-muted-foreground">Con descuento, escribe el importe exacto al pagar con el QR.</span>
+            )}
           </p>
         )}
         <p className="text-sm">

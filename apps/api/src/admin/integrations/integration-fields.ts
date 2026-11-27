@@ -93,14 +93,27 @@ export function describeSection(section: IntegrationSection, row: IntegrationRow
     Object.entries(plain).map(([name, f]) => {
       const value = (row?.[f.column] ?? null) as Plain;
       const envValue = (f.env ? (env[f.env] ?? null) : null) as Plain;
-      return [name, { value, envValue, source: fieldSource(value, envValue, f), ...(f.defaultValue !== undefined && { defaultValue: f.defaultValue }), ...(f.options && { options: f.options }), ...(f.optionGroups && { optionGroups: f.optionGroups }) }];
+      return [
+        name,
+        {
+          value,
+          envValue,
+          source: fieldSource(value, envValue, f),
+          ...(f.defaultValue !== undefined && { defaultValue: f.defaultValue }),
+          ...(f.options && { options: f.options }),
+          ...(f.optionGroups && { optionGroups: f.optionGroups }),
+        },
+      ];
     }),
   );
   const secretFields = Object.fromEntries(
     Object.entries(secrets).map(([name, f]) => {
       const blob = row?.[f.enc] as string | null | undefined;
       const source: FieldSource = blob ? 'panel' : env[f.env] ? 'env' : 'none';
-      return [name, { configured: source !== 'none', source, hint: blob ? ((row?.[f.hint] as string | null) ?? null) : null, unreadable: blob ? !readable(blob) : false }];
+      return [
+        name,
+        { configured: source !== 'none', source, hint: blob ? ((row?.[f.hint] as string | null) ?? null) : null, unreadable: blob ? !readable(blob) : false },
+      ];
     }),
   );
   return { fields, secrets: secretFields };

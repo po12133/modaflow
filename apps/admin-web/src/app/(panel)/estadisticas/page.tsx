@@ -18,11 +18,16 @@ export default async function StatisticsPage({ searchParams }: PageProps<"/estad
     <div className="grid gap-5">
       <header>
         <h1 className="text-2xl font-extrabold tracking-tight">Estadísticas</h1>
-        <p className="text-sm font-semibold text-ink-2">{stats.period.label} · {stats.period.from} a {stats.period.to}</p>
+        <p className="text-sm font-semibold text-ink-2">
+          {stats.period.label} · {stats.period.from} a {stats.period.to}
+        </p>
       </header>
       <PeriodPicker period={stats.period.key} from={stats.period.from} to={stats.period.to} options={ADMIN_PERIODS} />
       <StatsSections stats={stats} />
-      <p className="text-xs text-muted-foreground">Ingresos = suscripciones cobradas (pagos aprobados). Las ventas de ropa de las tiendas no son ingresos de ModaFlow y solo se muestran como conteo agregado.</p>
+      <p className="text-xs text-muted-foreground">
+        Ingresos = suscripciones cobradas (pagos aprobados). Las ventas de ropa de las tiendas no son ingresos de ModaFlow y solo se muestran como conteo
+        agregado.
+      </p>
     </div>
   );
 }

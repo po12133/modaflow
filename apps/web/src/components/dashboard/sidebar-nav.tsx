@@ -19,11 +19,7 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
     >
       <Icon className={cn("size-[18px]", active ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
       {item.label}
-      {item.soon && (
-        <span className="ml-auto rounded-full bg-muted px-1.5 py-0.5 text-[0.62rem] font-bold text-muted-foreground">
-          Pronto
-        </span>
-      )}
+      {item.soon && <span className="ml-auto rounded-full bg-muted px-1.5 py-0.5 text-[0.62rem] font-bold text-muted-foreground">Pronto</span>}
     </Link>
   );
 }

@@ -39,7 +39,12 @@ export function DiscountEditor({ value, onChange, label, error }: Props) {
           className="h-9 w-24 text-base md:text-sm"
         />
         {value && (
-          <button type="button" onClick={() => onChange(null)} className="grid size-8 place-items-center rounded-lg text-muted-foreground" aria-label={`Quitar ${label.toLowerCase()}`}>
+          <button
+            type="button"
+            onClick={() => onChange(null)}
+            className="grid size-8 place-items-center rounded-lg text-muted-foreground"
+            aria-label={`Quitar ${label.toLowerCase()}`}
+          >
             <X className="size-4" aria-hidden="true" />
           </button>
         )}

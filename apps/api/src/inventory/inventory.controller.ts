@@ -1,11 +1,5 @@
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
-import {
-  ApiConflictResponse,
-  ApiCreatedResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiConflictResponse, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentAuth } from '../auth/decorators.js';
 import type { AuthContext, TenantContext } from '../common/request-context.js';
 import { CurrentTenant, TenantRoles, TenantScoped } from '../tenancy/decorators.js';
@@ -67,10 +61,6 @@ export class InventoryController {
   @ApiCreatedResponse({ description: 'Movimiento registrado' })
   @ApiConflictResponse({ description: 'INSUFFICIENT_STOCK' })
   adjust(@CurrentTenant() tenant: TenantContext, @CurrentAuth() auth: AuthContext, @Body() dto: StockAdjustmentDto) {
-    return this.inventory.move(
-      tenant.tenantId,
-      auth.userId,
-      movementInput(dto, dto.direction === 'IN' ? 'ADJUSTMENT_IN' : 'ADJUSTMENT_OUT'),
-    );
+    return this.inventory.move(tenant.tenantId, auth.userId, movementInput(dto, dto.direction === 'IN' ? 'ADJUSTMENT_IN' : 'ADJUSTMENT_OUT'));
   }
 }

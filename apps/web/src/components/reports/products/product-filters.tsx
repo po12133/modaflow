@@ -23,7 +23,12 @@ export function ProductFilters({ values, categories, productName, clearProductHr
     <>
       <UrlChips name="sort" label="Ordenar" value={values.sort ?? "units_desc"} options={PRODUCT_SORTS} />
       <div className="grid grid-cols-2 gap-2">
-        <UrlSelect name="categoryId" label="Categoría" value={values.categoryId ?? ""} options={[["", "Todas"], ...categories.map((c) => [c.id, c.name] as [string, string])]} />
+        <UrlSelect
+          name="categoryId"
+          label="Categoría"
+          value={values.categoryId ?? ""}
+          options={[["", "Todas"], ...categories.map((c) => [c.id, c.name] as [string, string])]}
+        />
         <div className="grid min-w-0 gap-1 text-xs font-semibold text-ink-2">
           Producto
           <UrlSearch name="search" label="Buscar producto" placeholder="Nombre" value={values.search ?? ""} />

@@ -61,7 +61,11 @@ export async function markNotificationReadAction(id: string): Promise<void> {
 }
 
 export async function redeemCodeAction(form: FormData): Promise<ActionResult<null>> {
-  const parsed = z.string().trim().regex(/^[A-Za-z0-9_-]{3,30}$/).safeParse(String(form.get("code") ?? ""));
+  const parsed = z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9_-]{3,30}$/)
+    .safeParse(String(form.get("code") ?? ""));
   if (!parsed.success) return { ok: false, message: "Escribe un código válido: letras, números, guion o guion bajo." };
   try {
     await api("/subscription/discounts/redeem", { method: "POST", body: { code: parsed.data } });

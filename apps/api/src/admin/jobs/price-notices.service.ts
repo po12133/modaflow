@@ -34,12 +34,18 @@ export class PriceNoticesService {
     const settings = await this.prisma.platformSettings.findUniqueOrThrow({ where: { id: 1 }, select: { timezone: true } });
     const today = formatLocalDate(localDateOf(now, settings.timezone));
     const versions = await this.prisma.planVersion.findMany({
-      where: { supersededAt: { not: null }, honoredUntil: { gte: new Date(`${today}T00:00:00Z`), lte: new Date(`${minimumHonorDate(today, PRICE_REMINDER_DAYS)}T00:00:00Z`) } },
+      where: {
+        supersededAt: { not: null },
+        honoredUntil: { gte: new Date(`${today}T00:00:00Z`), lte: new Date(`${minimumHonorDate(today, PRICE_REMINDER_DAYS)}T00:00:00Z`) },
+      },
       select: { id: true, priceCents: true, honoredUntil: true, plan: { select: { name: true, priceCents: true } } },
     });
     let sent = 0;
     for (const v of versions) {
-      const subs = await this.prisma.subscription.findMany({ where: { planVersionId: v.id, status: { in: [...PRICE_KEEPING_STATUSES] } }, select: { tenantId: true } });
+      const subs = await this.prisma.subscription.findMany({
+        where: { planVersionId: v.id, status: { in: [...PRICE_KEEPING_STATUSES] } },
+        select: { tenantId: true },
+      });
       for (const s of subs) {
         const created = await this.notifications.notify({
           audience: 'TENANT',

@@ -22,15 +22,31 @@ export function RedeemCodeForm({ hint }: { hint: string }) {
         ¿Tienes un código?
       </label>
       <div className="flex gap-2">
-        <input id="discount-code" name="code" required minLength={3} maxLength={30} autoComplete="off" placeholder="VERANO26" className="h-11 min-w-0 flex-1 rounded-xl border bg-card px-3 text-base uppercase md:text-sm" />
-        <button type="submit" disabled={pending} className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white disabled:opacity-60">
+        <input
+          id="discount-code"
+          name="code"
+          required
+          minLength={3}
+          maxLength={30}
+          autoComplete="off"
+          placeholder="VERANO26"
+          className="h-11 min-w-0 flex-1 rounded-xl border bg-card px-3 text-base uppercase md:text-sm"
+        />
+        <button
+          type="submit"
+          disabled={pending}
+          className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white disabled:opacity-60"
+        >
           {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
           Aplicar
         </button>
       </div>
       <p className="text-xs text-muted-foreground">{hint}</p>
       {message && (
-        <p role={message.ok ? "status" : "alert"} className={message.ok ? "text-sm font-semibold text-success-foreground" : "text-sm font-semibold text-destructive"}>
+        <p
+          role={message.ok ? "status" : "alert"}
+          className={message.ok ? "text-sm font-semibold text-success-foreground" : "text-sm font-semibold text-destructive"}
+        >
           {message.text}
         </p>
       )}

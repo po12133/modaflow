@@ -46,7 +46,13 @@ export async function accessToken(sa: ServiceAccount): Promise<string> {
   return body.access_token;
 }
 
-export async function sendToToken(projectId: string, bearer: string, token: string, message: PushMessage, validateOnly = false): Promise<{ outcome: SendOutcome; status: number }> {
+export async function sendToToken(
+  projectId: string,
+  bearer: string,
+  token: string,
+  message: PushMessage,
+  validateOnly = false,
+): Promise<{ outcome: SendOutcome; status: number }> {
   const res = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/messages:send`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${bearer}`, 'Content-Type': 'application/json' },

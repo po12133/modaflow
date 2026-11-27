@@ -8,7 +8,8 @@ export function ReferralSettings({ s, canEdit }: { s: Settings; canEdit: boolean
     <SettingsForm section="referrals" disabled={!canEdit}>
       <b>Programa de referidos</b>
       <p className="text-xs text-muted-foreground">
-        Cada tienda tiene un código para invitar a otras. La tienda invitada lo canjea antes de su primer pago y recibe el descuento. Cuando paga, la tienda que la invitó recibe días gratis en su plan.
+        Cada tienda tiene un código para invitar a otras. La tienda invitada lo canjea antes de su primer pago y recibe el descuento. Cuando paga, la tienda que
+        la invitó recibe días gratis en su plan.
       </p>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" name="referralEnabled" defaultChecked={s.referralEnabled} className="size-5 accent-primary" />

@@ -30,7 +30,16 @@ export function AddToCart({ product, storeName, whatsapp, productUrl, cartHref }
 
   function addLine() {
     if (!variant) return;
-    const ok = add({ productSlug: product.slug, sku: variant.sku, name: product.name, variant: variantText(variant), price: product.price, quantity, max: variant.available, image: product.images[0]?.thumbUrl ?? null });
+    const ok = add({
+      productSlug: product.slug,
+      sku: variant.sku,
+      name: product.name,
+      variant: variantText(variant),
+      price: product.price,
+      quantity,
+      max: variant.available,
+      image: product.images[0]?.thumbUrl ?? null,
+    });
     setAdded(ok ? `${product.name} agregado al carrito.` : "Tu carrito ya tiene el máximo de prendas distintas.");
   }
 
@@ -51,7 +60,10 @@ export function AddToCart({ product, storeName, whatsapp, productUrl, cartHref }
                   setQuantity(1);
                   setAdded(null);
                 }}
-                className={cn("min-h-11 rounded-xl border px-3.5 text-sm font-bold disabled:line-through disabled:opacity-40", sku === v.sku ? "border-transparent bg-[var(--brand)] text-[var(--brand-ink)]" : "bg-white")}
+                className={cn(
+                  "min-h-11 rounded-xl border px-3.5 text-sm font-bold disabled:line-through disabled:opacity-40",
+                  sku === v.sku ? "border-transparent bg-[var(--brand)] text-[var(--brand-ink)]" : "bg-white",
+                )}
               >
                 {variantText(v)}
               </button>
@@ -63,22 +75,48 @@ export function AddToCart({ product, storeName, whatsapp, productUrl, cartHref }
         <div className="flex items-center gap-3">
           <span className="text-sm font-bold">Cantidad</span>
           <div className="flex items-center rounded-xl border bg-white" role="group" aria-label="Cantidad">
-            <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1} className="grid size-11 place-items-center disabled:opacity-40" aria-label="Restar una unidad">
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              disabled={quantity <= 1}
+              className="grid size-11 place-items-center disabled:opacity-40"
+              aria-label="Restar una unidad"
+            >
               <Minus className="size-4" aria-hidden="true" />
             </button>
-            <span className="w-8 text-center font-bold" aria-live="polite">{quantity}</span>
-            <button type="button" onClick={() => setQuantity((q) => Math.min(max, q + 1))} disabled={!variant || quantity >= max} className="grid size-11 place-items-center disabled:opacity-40" aria-label="Sumar una unidad">
+            <span className="w-8 text-center font-bold" aria-live="polite">
+              {quantity}
+            </span>
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.min(max, q + 1))}
+              disabled={!variant || quantity >= max}
+              className="grid size-11 place-items-center disabled:opacity-40"
+              aria-label="Sumar una unidad"
+            >
               <Plus className="size-4" aria-hidden="true" />
             </button>
           </div>
-          {variant && <span className="text-xs text-muted-foreground">{variant.available >= CART_MAX_QUANTITY ? "Disponible" : `Quedan ${variant.available}`}</span>}
+          {variant && (
+            <span className="text-xs text-muted-foreground">{variant.available >= CART_MAX_QUANTITY ? "Disponible" : `Quedan ${variant.available}`}</span>
+          )}
         </div>
       )}
       <div className="grid gap-2 sm:grid-cols-2">
-        <button type="button" onClick={addLine} disabled={!variant || !product.available} className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--brand)] font-bold text-[var(--brand-ink)] disabled:opacity-50">
+        <button
+          type="button"
+          onClick={addLine}
+          disabled={!variant || !product.available}
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--brand)] font-bold text-[var(--brand-ink)] disabled:opacity-50"
+        >
           <ShoppingBag className="size-5" aria-hidden="true" /> {product.available ? (variant ? "Agregar al carrito" : "Elige una opción") : "Agotado"}
         </button>
-        <a href={whatsappLink(whatsapp, productInquiry(storeName, product.name, productUrl))} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#1fa855] font-bold text-white">
+        <a
+          href={whatsappLink(whatsapp, productInquiry(storeName, product.name, productUrl))}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#1fa855] font-bold text-white"
+        >
           <WhatsAppIcon /> Consultar por WhatsApp
         </a>
       </div>

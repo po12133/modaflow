@@ -18,6 +18,10 @@ describe('email kinds', () => {
   });
 
   it('marks only code and link emails as secret', () => {
-    expect(EMAIL_KINDS.filter((k) => k.secret).map((k) => k.kind).sort()).toEqual(['PASSWORD_RESET', 'VERIFICATION']);
+    expect(
+      EMAIL_KINDS.filter((k) => k.secret)
+        .map((k) => k.kind)
+        .sort(),
+    ).toEqual(['PASSWORD_RESET', 'VERIFICATION']);
   });
 });

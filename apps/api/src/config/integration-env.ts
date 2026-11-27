@@ -21,8 +21,7 @@ export const toBoolean = (args: TransformArgs): unknown => {
   return typeof raw === 'string' ? raw.trim().toLowerCase() === 'true' : raw;
 };
 
-export const toOptionalBoolean = (args: TransformArgs): unknown =>
-  emptyToUndefined(args) === undefined ? undefined : toBoolean(args);
+export const toOptionalBoolean = (args: TransformArgs): unknown => (emptyToUndefined(args) === undefined ? undefined : toBoolean(args));
 
 /** Defaults for S3, Claude and SMTP. Values saved in the admin panel take precedence. */
 export class IntegrationEnvironmentVariables {

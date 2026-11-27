@@ -27,7 +27,9 @@ export default async function TenantsPage({ searchParams }: PageProps<"/negocios
           <select name="plan" defaultValue={f.plan ?? ""} className={filterField}>
             <option value="">Todos</option>
             {plans.map((p) => (
-              <option key={p.code} value={p.code}>{p.name}</option>
+              <option key={p.code} value={p.code}>
+                {p.name}
+              </option>
             ))}
           </select>
         </FilterField>
@@ -35,14 +37,24 @@ export default async function TenantsPage({ searchParams }: PageProps<"/negocios
           <select name="status" defaultValue={f.status ?? ""} className={filterField}>
             <option value="">Todos</option>
             {Object.entries(STATUS_LABELS).map(([k, l]) => (
-              <option key={k} value={k}>{l}</option>
+              <option key={k} value={k}>
+                {l}
+              </option>
             ))}
           </select>
         </FilterField>
-        <FilterField label="Registro desde"><input type="date" name="createdFrom" defaultValue={f.createdFrom} className={filterField} /></FilterField>
-        <FilterField label="Registro hasta"><input type="date" name="createdTo" defaultValue={f.createdTo} className={filterField} /></FilterField>
-        <FilterField label="Vence desde"><input type="date" name="expiresFrom" defaultValue={f.expiresFrom} className={filterField} /></FilterField>
-        <FilterField label="Vence hasta"><input type="date" name="expiresTo" defaultValue={f.expiresTo} className={filterField} /></FilterField>
+        <FilterField label="Registro desde">
+          <input type="date" name="createdFrom" defaultValue={f.createdFrom} className={filterField} />
+        </FilterField>
+        <FilterField label="Registro hasta">
+          <input type="date" name="createdTo" defaultValue={f.createdTo} className={filterField} />
+        </FilterField>
+        <FilterField label="Vence desde">
+          <input type="date" name="expiresFrom" defaultValue={f.expiresFrom} className={filterField} />
+        </FilterField>
+        <FilterField label="Vence hasta">
+          <input type="date" name="expiresTo" defaultValue={f.expiresTo} className={filterField} />
+        </FilterField>
       </FilterBar>
       <TenantsTable items={data.items} />
       <Pagination basePath="/negocios" params={f} page={data.page} totalPages={data.totalPages} total={data.total} noun="negocios" />

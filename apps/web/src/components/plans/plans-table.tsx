@@ -28,8 +28,7 @@ const ROWS: { label: string; value: (p: Plan) => ReactNode }[] = [
   { label: "Reportes avanzados", value: (p) => (p.features.advancedReports ? yes : no) },
   {
     label: "Catálogo online",
-    value: (p) =>
-      p.features.onlineCatalog === "FULL" ? yes : p.features.onlineCatalog === "TEMPORARY" ? "Temporal" : no,
+    value: (p) => (p.features.onlineCatalog === "FULL" ? yes : p.features.onlineCatalog === "TEMPORARY" ? "Temporal" : no),
   },
   { label: "Gestión avanzada", value: (p) => (p.features.advancedManagement ? yes : no) },
 ];
@@ -48,11 +47,7 @@ export function PlansTable({ plans, currentPlanCode }: { plans: Plan[]; currentP
               Función
             </th>
             {plans.map((p) => (
-              <th
-                key={p.id}
-                scope="col"
-                className={cn("px-3 py-3 text-center", p.isRecommended && "bg-secondary text-violet-strong")}
-              >
+              <th key={p.id} scope="col" className={cn("px-3 py-3 text-center", p.isRecommended && "bg-secondary text-violet-strong")}>
                 <span className="block font-extrabold">{p.name}</span>
                 {p.isRecommended && <span className="block text-[0.65rem] font-bold uppercase">Recomendado</span>}
                 {p.code === currentPlanCode && <span className="block text-[0.65rem] font-bold text-primary uppercase">Tu plan</span>}

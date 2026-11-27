@@ -3,7 +3,8 @@ import { validTerms, type DiscountTerms } from '../../billing/discount-rules.js'
 import { isRealDay } from '../../billing/qr-validity.js';
 import { AppError } from '../../common/app-error.js';
 
-export const invalidDiscount = (field: string, message: string) => new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', message, { errors: { [field]: [message] } });
+export const invalidDiscount = (field: string, message: string) =>
+  new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', message, { errors: { [field]: [message] } });
 
 export function checkTerms(t: DiscountTerms) {
   const problem = validTerms(t);

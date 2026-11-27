@@ -32,17 +32,25 @@ export function StatsSections({ stats }: { stats: AdminStatistics }) {
       </section>
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Ingresos por plan (periodo)">
-          <RankChart items={revenue.byPlan.map((r) => ({ name: r.plan, value: Number(r.total), detail: `${r.payments} pagos` }))} format="money" label="Ingresos por plan" />
+          <RankChart
+            items={revenue.byPlan.map((r) => ({ name: r.plan, value: Number(r.total), detail: `${r.payments} pagos` }))}
+            format="money"
+            label="Ingresos por plan"
+          />
         </Panel>
         <Panel title="Evolución mensual (12 meses)">
           <RankChart items={revenue.monthly.map((m) => ({ name: m.month, value: Number(m.total) }))} format="money" label="Ingresos por mes" />
         </Panel>
         <Panel title="Conversión">
           <dl className="grid grid-cols-2 gap-2 text-sm">
-            <dt className="text-muted-foreground">Usuarios registrados</dt><dd className="font-bold">{conversion.registeredUsers}</dd>
-            <dt className="text-muted-foreground">Negocios con prueba</dt><dd className="font-bold">{conversion.trialTenants}</dd>
-            <dt className="text-muted-foreground">Convertidos a pago</dt><dd className="font-bold">{conversion.convertedTenants}</dd>
-            <dt className="text-muted-foreground">Conversión</dt><dd className="font-bold">{conversion.conversionPct === null ? "—" : `${conversion.conversionPct} %`}</dd>
+            <dt className="text-muted-foreground">Usuarios registrados</dt>
+            <dd className="font-bold">{conversion.registeredUsers}</dd>
+            <dt className="text-muted-foreground">Negocios con prueba</dt>
+            <dd className="font-bold">{conversion.trialTenants}</dd>
+            <dt className="text-muted-foreground">Convertidos a pago</dt>
+            <dd className="font-bold">{conversion.convertedTenants}</dd>
+            <dt className="text-muted-foreground">Conversión</dt>
+            <dd className="font-bold">{conversion.conversionPct === null ? "—" : `${conversion.conversionPct} %`}</dd>
           </dl>
         </Panel>
         <Panel title="Uso de la plataforma (agregado)">

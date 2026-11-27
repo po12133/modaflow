@@ -13,14 +13,22 @@ export function ProductRankings({ report, sort, showRanking }: { report: Product
             <RankChart
               items={report.items
                 .slice(0, 10)
-                .map((i) => (byRevenue ? { name: i.name, value: Number(i.revenue), detail: `${i.units} u.` } : { name: i.name, value: i.units, detail: formatMoney(i.revenue) }))}
+                .map((i) =>
+                  byRevenue
+                    ? { name: i.name, value: Number(i.revenue), detail: `${i.units} u.` }
+                    : { name: i.name, value: i.units, detail: formatMoney(i.revenue) },
+                )}
               format={byRevenue ? "money" : "units"}
               label="Ranking de productos"
             />
           </Panel>
         )}
         <Panel title="Categorías más vendidas">
-          <RankChart items={report.categories.map((c) => ({ name: c.name, value: Number(c.revenue), detail: `${c.units} u.` }))} format="money" label="Ingresos por categoría" />
+          <RankChart
+            items={report.categories.map((c) => ({ name: c.name, value: Number(c.revenue), detail: `${c.units} u.` }))}
+            format="money"
+            label="Ingresos por categoría"
+          />
         </Panel>
       </div>
       <Panel title="Variantes más vendidas">

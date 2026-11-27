@@ -32,7 +32,9 @@ export class PaymentReviewService {
       ...(q.status ? { status: q.status } : {}),
       ...(q.planId ? { toPlanId: q.planId } : {}),
       ...(q.tenantId ? { tenantId: q.tenantId } : {}),
-      ...(q.from || q.to ? { createdAt: { ...(q.from ? { gte: localDateStart(q.from) } : {}), ...(q.to ? { lt: new Date(localDateStart(q.to).getTime() + 86_400_000) } : {}) } } : {}),
+      ...(q.from || q.to
+        ? { createdAt: { ...(q.from ? { gte: localDateStart(q.from) } : {}), ...(q.to ? { lt: new Date(localDateStart(q.to).getTime() + 86_400_000) } : {}) } }
+        : {}),
     };
     const [rows, total, pending] = await this.prisma.$transaction([
       this.prisma.planChangeRequest.findMany({
@@ -40,12 +42,30 @@ export class PaymentReviewService {
         orderBy: [{ status: 'asc' }, { submittedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
-        select: { id: true, status: true, method: true, amountExpected: true, amountConfirmed: true, discountLabel: true, submittedAt: true, createdAt: true, reviewedAt: true, receiptKey: true, tenant: { select: { id: true, name: true } }, toPlan: { select: { name: true } } },
+        select: {
+          id: true,
+          status: true,
+          method: true,
+          amountExpected: true,
+          amountConfirmed: true,
+          discountLabel: true,
+          submittedAt: true,
+          createdAt: true,
+          reviewedAt: true,
+          receiptKey: true,
+          tenant: { select: { id: true, name: true } },
+          toPlan: { select: { name: true } },
+        },
       }),
       this.prisma.planChangeRequest.count({ where }),
       this.prisma.planChangeRequest.count({ where: { status: 'PENDING', submittedAt: { not: null } } }),
     ]);
-    const items = rows.map(({ receiptKey, ...r }) => ({ ...r, hasReceipt: Boolean(receiptKey), amountExpected: r.amountExpected?.toFixed(2) ?? null, amountConfirmed: r.amountConfirmed?.toFixed(2) ?? null }));
+    const items = rows.map(({ receiptKey, ...r }) => ({
+      ...r,
+      hasReceipt: Boolean(receiptKey),
+      amountExpected: r.amountExpected?.toFixed(2) ?? null,
+      amountConfirmed: r.amountConfirmed?.toFixed(2) ?? null,
+    }));
     return { items, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)), pendingReview: pending };
   }
 
@@ -78,9 +98,13 @@ export class PaymentReviewService {
     const result = await this.prisma.$transaction(async (tx) => {
       const rows = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM plan_change_requests WHERE id = ${id}::uuid AND amount_expected IS NOT NULL FOR UPDATE`;
       if (!rows[0]) throw new AppError(HttpStatus.NOT_FOUND, 'PAYMENT_NOT_FOUND', 'No se encontró la solicitud de pago.');
-      const request = await tx.planChangeRequest.findUniqueOrThrow({ where: { id }, include: { toPlan: { select: { name: true } }, tenant: { select: { name: true } } } });
+      const request = await tx.planChangeRequest.findUniqueOrThrow({
+        where: { id },
+        include: { toPlan: { select: { name: true } }, tenant: { select: { name: true } } },
+      });
       if (request.status !== 'PENDING') throw this.reviewed(request.status);
-      if (!request.submittedAt || !request.receiptKey) throw new AppError(HttpStatus.CONFLICT, 'RECEIPT_REQUIRED', 'El suscriptor todavía no envió su comprobante.');
+      if (!request.submittedAt || !request.receiptKey)
+        throw new AppError(HttpStatus.CONFLICT, 'RECEIPT_REQUIRED', 'El suscriptor todavía no envió su comprobante.');
       const now = new Date();
       const approved = await tx.planChangeRequest.update({
         where: { id },
@@ -89,11 +113,31 @@ export class PaymentReviewService {
       const { period, previous } = await this.lifecycle.applyPayment(tx, approved, actorId, now);
       const referral = await this.discounts.onApproved(tx, approved, actorId, now);
       await this.audit.record(
-        { actorId, action: 'PAYMENT_APPROVED', entityType: 'PaymentRequest', entityId: id, before: { requestStatus: 'PENDING', subscriptionStatus: previous.status, planId: previous.planId, currentPeriodEnd: previous.currentPeriodEnd }, after: { status: 'APPROVED', amountConfirmed: approved.amountConfirmed?.toFixed(2), periodKind: period.kind, periodStart: period.periodStart, periodEnd: period.periodEnd, discount: approved.discountLabel, referral }, reason: note, ip },
+        {
+          actorId,
+          action: 'PAYMENT_APPROVED',
+          entityType: 'PaymentRequest',
+          entityId: id,
+          before: { requestStatus: 'PENDING', subscriptionStatus: previous.status, planId: previous.planId, currentPeriodEnd: previous.currentPeriodEnd },
+          after: {
+            status: 'APPROVED',
+            amountConfirmed: approved.amountConfirmed?.toFixed(2),
+            periodKind: period.kind,
+            periodStart: period.periodStart,
+            periodEnd: period.periodEnd,
+            discount: approved.discountLabel,
+            referral,
+          },
+          reason: note,
+          ip,
+        },
         tx,
       );
       const data = { planName: request.toPlan.name, amount: approved.amountConfirmed?.toFixed(2), date: dateText(period.periodEnd) };
-      await this.notifications.notify({ audience: 'TENANT', tenantId: request.tenantId, type: 'PAYMENT_APPROVED', dedupeKey: `tenant:payment-approved:${id}`, data }, tx);
+      await this.notifications.notify(
+        { audience: 'TENANT', tenantId: request.tenantId, type: 'PAYMENT_APPROVED', dedupeKey: `tenant:payment-approved:${id}`, data },
+        tx,
+      );
       return period;
     });
     return { ...(await this.get(id)), period: { ...result, amount: result.amount.toFixed(2) } };
@@ -106,13 +150,38 @@ export class PaymentReviewService {
       const request = await tx.planChangeRequest.findUniqueOrThrow({ where: { id }, include: { toPlan: { select: { name: true } } } });
       if (request.status !== 'PENDING') throw this.reviewed(request.status);
       await tx.planChangeRequest.update({ where: { id }, data: { status: 'REJECTED', reviewedById: actorId, reviewedAt: new Date(), reviewNote: reason } });
-      await this.audit.record({ actorId, action: 'PAYMENT_REJECTED', entityType: 'PaymentRequest', entityId: id, before: { status: 'PENDING' }, after: { status: 'REJECTED' }, reason, ip }, tx);
-      await this.notifications.notify({ audience: 'TENANT', tenantId: request.tenantId, type: 'PAYMENT_REJECTED', dedupeKey: `tenant:payment-rejected:${id}`, data: { planName: request.toPlan.name, reason } }, tx);
+      await this.audit.record(
+        {
+          actorId,
+          action: 'PAYMENT_REJECTED',
+          entityType: 'PaymentRequest',
+          entityId: id,
+          before: { status: 'PENDING' },
+          after: { status: 'REJECTED' },
+          reason,
+          ip,
+        },
+        tx,
+      );
+      await this.notifications.notify(
+        {
+          audience: 'TENANT',
+          tenantId: request.tenantId,
+          type: 'PAYMENT_REJECTED',
+          dedupeKey: `tenant:payment-rejected:${id}`,
+          data: { planName: request.toPlan.name, reason },
+        },
+        tx,
+      );
     });
     return this.get(id);
   }
 
   private reviewed(status: string) {
-    return new AppError(HttpStatus.CONFLICT, 'PAYMENT_ALREADY_REVIEWED', `Esta solicitud ya fue ${status === 'APPROVED' ? 'aprobada' : status === 'REJECTED' ? 'rechazada' : 'cancelada'}.`);
+    return new AppError(
+      HttpStatus.CONFLICT,
+      'PAYMENT_ALREADY_REVIEWED',
+      `Esta solicitud ya fue ${status === 'APPROVED' ? 'aprobada' : status === 'REJECTED' ? 'rechazada' : 'cancelada'}.`,
+    );
   }
 }

@@ -1,13 +1,4 @@
-import {
-  cashChange,
-  computeSale,
-  discountAmount,
-  formatSaleNumber,
-  fromCents,
-  parseSaleNumber,
-  SaleRuleError,
-  toCents,
-} from './sale-math.js';
+import { cashChange, computeSale, discountAmount, formatSaleNumber, fromCents, parseSaleNumber, SaleRuleError, toCents } from './sale-math.js';
 
 describe('money conversion', () => {
   it('parses decimal strings exactly', () => {
@@ -82,7 +73,10 @@ describe('computeSale', () => {
 
   it('reports the field of the error', () => {
     try {
-      computeSale([{ unitPriceCents: 100, quantity: 1 }, { unitPriceCents: 100, quantity: 0 }]);
+      computeSale([
+        { unitPriceCents: 100, quantity: 1 },
+        { unitPriceCents: 100, quantity: 0 },
+      ]);
     } catch (e) {
       expect((e as SaleRuleError).field).toBe('items.1.quantity');
     }

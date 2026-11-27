@@ -4,7 +4,8 @@ import { cn } from "../lib/utils";
 import type { AppNotification } from "../types/billing";
 
 export function NotificationList({ items }: { items: AppNotification[] }) {
-  if (items.length === 0) return <p className="rounded-2xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">No tienes notificaciones.</p>;
+  if (items.length === 0)
+    return <p className="rounded-2xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">No tienes notificaciones.</p>;
   return (
     <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
       {items.map((n) => {

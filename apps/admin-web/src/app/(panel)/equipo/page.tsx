@@ -17,7 +17,10 @@ export default async function TeamPage() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight">Equipo</h1>
-          <p className="text-sm text-muted-foreground">Personas con acceso al panel de administración · {active} {active === 1 ? "activa" : "activas"} de {staff.length}. Son cuentas separadas de las de tiendas.</p>
+          <p className="text-sm text-muted-foreground">
+            Personas con acceso al panel de administración · {active} {active === 1 ? "activa" : "activas"} de {staff.length}. Son cuentas separadas de las de
+            tiendas.
+          </p>
         </div>
         {canEdit && <InviteStaff />}
       </header>
@@ -27,7 +30,8 @@ export default async function TeamPage() {
         ))}
       </ul>
       <p className="text-xs text-muted-foreground">
-        Las contraseñas no se ven ni se cambian desde aquí: cada persona la define con su enlace o la cambia en Mi cuenta. Todo cambio pide un motivo y queda en la auditoría.
+        Las contraseñas no se ven ni se cambian desde aquí: cada persona la define con su enlace o la cambia en Mi cuenta. Todo cambio pide un motivo y queda en
+        la auditoría.
         {!canEdit && " Tu rol de soporte solo permite consultar esta lista."}
       </p>
     </div>

@@ -1,4 +1,23 @@
-import { BarChart3, DatabaseBackup, Gauge, Bell, Building2, ClipboardList, CreditCard, LayoutDashboard, Layers, Mail, Percent, Receipt, Settings, Tags, UserCog, Users, Wallet, type LucideIcon } from "lucide-react";
+import {
+  BarChart3,
+  DatabaseBackup,
+  Gauge,
+  Bell,
+  Building2,
+  ClipboardList,
+  CreditCard,
+  LayoutDashboard,
+  Layers,
+  Mail,
+  Percent,
+  Receipt,
+  Settings,
+  Tags,
+  UserCog,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 
 export const ADMIN_NAV: [string, string, LucideIcon][] = [
   ["/", "Dashboard", LayoutDashboard],

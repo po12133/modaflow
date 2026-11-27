@@ -22,7 +22,9 @@ export function AdminNav({ variant, pendingPayments }: { variant: "side" | "top"
         >
           <Icon className="size-[18px]" aria-hidden="true" />
           {label}
-          {href === "/pagos" && pendingPayments > 0 && <span className="ml-auto rounded-full bg-destructive px-1.5 text-xs font-bold text-white">{pendingPayments}</span>}
+          {href === "/pagos" && pendingPayments > 0 && (
+            <span className="ml-auto rounded-full bg-destructive px-1.5 text-xs font-bold text-white">{pendingPayments}</span>
+          )}
         </Link>
       ))}
     </nav>

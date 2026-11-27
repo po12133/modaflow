@@ -28,7 +28,12 @@ export class PaymentInfoService {
   async paymentInfo(target?: PaymentQrTarget) {
     const [s, version] = await Promise.all([this.prisma.platformSettings.findUniqueOrThrow({ where: { id: 1 } }), target ? this.versionQr(target) : null]);
     const today = formatLocalDate(localDateOf(new Date(), s.timezone));
-    const qrKey = version && qrUsable(version.paymentQrKey, version.paymentQrExpiresOn, today) ? version.paymentQrKey : qrUsable(s.qrImageKey, s.qrExpiresOn, today) ? s.qrImageKey : null;
+    const qrKey =
+      version && qrUsable(version.paymentQrKey, version.paymentQrExpiresOn, today)
+        ? version.paymentQrKey
+        : qrUsable(s.qrImageKey, s.qrExpiresOn, today)
+          ? s.qrImageKey
+          : null;
     return {
       methods: [...(s.qrEnabled ? ['QR' as const] : []), ...(s.transferEnabled ? ['TRANSFER' as const] : [])],
       accountHolder: s.accountHolder,

@@ -9,7 +9,12 @@ import type { FormState } from "@/types";
 import { formValues } from "@/lib/validation";
 import type { ActionResult } from "@modaflow/ui/types/actions";
 
-const nullable = (max: number) => z.string().trim().max(max).transform((v) => v || null);
+const nullable = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((v) => v || null);
 
 const settingsSchema = z.object({
   name: z.string().trim().min(2, { error: "Escribe el nombre de la tienda." }).max(80),
