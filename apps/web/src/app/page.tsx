@@ -5,6 +5,7 @@ import { Brand, BrandLogo } from "@modaflow/ui/components/brand";
 import { BRAND_ASSETS } from "@modaflow/ui/config/brand";
 import { PlanCards } from "@/components/plans/plan-cards";
 import { Button } from "@modaflow/ui/components/ui/button";
+import { AccountNav, GuestNav } from "@/components/home/account-nav";
 import { getPlans } from "@/lib/dal";
 
 const STEPS = [
@@ -41,12 +42,9 @@ export default function Home() {
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <Brand />
           <nav aria-label="Cuenta" className="ml-auto flex items-center gap-2">
-            <Button asChild variant="ghost" size="lg" className="h-10">
-              <Link href="/login">Ingresar</Link>
-            </Button>
-            <Button asChild size="lg" className="hidden h-10 sm:inline-flex">
-              <Link href="/registro">Crear cuenta</Link>
-            </Button>
+            <Suspense fallback={<GuestNav />}>
+              <AccountNav />
+            </Suspense>
           </nav>
         </div>
       </header>

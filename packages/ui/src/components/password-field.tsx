@@ -11,15 +11,16 @@ type PasswordFieldProps = {
   name: string;
   state?: FormState;
   hint?: string;
+  showRequired?: boolean;
   className?: string;
 } & Omit<ComponentProps<typeof Input>, "name" | "id" | "type" | "defaultValue">;
 
-export function PasswordField({ label, name, state, hint, className, ...input }: PasswordFieldProps) {
+export function PasswordField({ label, name, state, hint, showRequired, className, ...input }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
   const Icon = visible ? EyeOff : Eye;
 
   return (
-    <Field label={label} name={name} state={state} hint={hint} className={className}>
+    <Field label={label} name={name} state={state} hint={hint} showRequired={showRequired} className={className}>
       {(a11y) => (
         <div className="relative">
           <Input

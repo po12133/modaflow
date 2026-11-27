@@ -50,7 +50,7 @@ export function TenantOverview({ tenant }: { tenant: AdminTenantDetail }) {
           {tenant.stores.map((s) => (
             <li key={s.id} className="py-2">
               <b>{s.name}</b>
-              <span className="block text-xs text-muted-foreground">{s.city} · {s.whatsapp} · /{s.slug} · {s.publicCode}</span>
+              <span className="block text-xs text-muted-foreground">{[s.city, s.whatsapp, `/${s.slug}`, s.publicCode].filter(Boolean).join(" · ")}</span>
             </li>
           ))}
         </ul>

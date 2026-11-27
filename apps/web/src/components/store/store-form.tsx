@@ -1,44 +1,51 @@
 "use client";
 
-import { Check } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, type ReactNode } from "react";
 import { Field, FormMessage, SubmitButton, TextAreaField, TextField } from "@modaflow/ui/components/form";
+import { ColorField } from "@/components/store/color-field";
+import { WhatsappField } from "@/components/store/whatsapp-field";
 import type { FormState, Store } from "@/lib/types";
 import { STORE_TIMEZONES } from "@/lib/validation";
-import { cn } from "@modaflow/ui/lib/utils";
-
-const COLOR_PRESETS = [
-  { value: "#5B3DF5", name: "Morado" },
-  { value: "#F24B8A", name: "Coral" },
-  { value: "#A52CC0", name: "Orquídea" },
-  { value: "#12A88F", name: "Menta" },
-  { value: "#2F7CF6", name: "Azul" },
-  { value: "#E8970C", name: "Ámbar" },
-  { value: "#E0444B", name: "Rojo" },
-  { value: "#1B1F3B", name: "Noche" },
-];
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
 interface StoreFormProps {
   action: Action;
   store?: Pick<Store, "name" | "description" | "whatsapp" | "city" | "address" | "primaryColor"> & { timezone?: string };
+  initialName?: string;
   submitLabel: string;
   pendingText?: string;
+  leading?: ReactNode;
+  busy?: boolean;
+  onSuccess?: () => void;
 }
 
-export function StoreForm({ action, store, submitLabel, pendingText }: StoreFormProps) {
+export function StoreForm({ action, store, initialName, submitLabel, pendingText, leading, busy, onSuccess }: StoreFormProps) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
-  const [color, setColor] = useState((state.values?.primaryColor ?? store?.primaryColor ?? "#5B3DF5").toUpperCase());
+
+  const handled = useRef<FormState | null>(null);
+
+  useEffect(() => {
+    if (!state.ok || handled.current === state) return;
+    handled.current = state;
+    onSuccess?.();
+  }, [state, onSuccess]);
 
   return (
     <form action={formAction} className="grid gap-5">
       <FormMessage state={state} />
 
+      <p className="text-xs text-muted-foreground">
+        Los campos con <span className="text-destructive">*</span> son obligatorios.
+      </p>
+
+      {leading}
+
       <TextField
         label="Nombre comercial"
         name="name"
-        defaultValue={store?.name}
+        showRequired
+        defaultValue={store?.name ?? initialName}
         autoComplete="organization"
         minLength={2}
         maxLength={80}
@@ -58,24 +65,13 @@ export function StoreForm({ action, store, submitLabel, pendingText }: StoreForm
       />
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <TextField
-          label="WhatsApp"
-          name="whatsapp"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          defaultValue={store?.whatsapp}
-          placeholder="71234567"
-          maxLength={20}
-          hint="Número de Bolivia (8 dígitos) o con código de país."
-          state={state}
-        />
+        <WhatsappField state={state} defaultValue={store?.whatsapp} />
         <TextField
           label="Ciudad"
           name="city"
-          defaultValue={store?.city}
+          optional
+          defaultValue={store?.city ?? ""}
           autoComplete="address-level2"
-          minLength={2}
           maxLength={80}
           placeholder="Ej. Cochabamba"
           state={state}
@@ -112,51 +108,9 @@ export function StoreForm({ action, store, submitLabel, pendingText }: StoreForm
         </Field>
       )}
 
-      <Field label="Color principal" name="primaryColor" state={state} hint="Se usará en tu catálogo y documentos.">
-        {(a11y) => (
-          <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Colores sugeridos">
-            {COLOR_PRESETS.map((preset) => {
-              const selected = color === preset.value;
-              return (
-                <button
-                  key={preset.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  aria-label={preset.name}
-                  title={preset.name}
-                  onClick={() => setColor(preset.value)}
-                  className={cn(
-                    "grid size-10 place-items-center rounded-full ring-offset-2 transition-transform active:scale-95",
-                    selected ? "ring-2 ring-foreground" : "ring-1 ring-black/10",
-                  )}
-                  style={{ backgroundColor: preset.value }}
-                >
-                  {selected && <Check className="size-4 text-white drop-shadow" aria-hidden="true" />}
-                </button>
-              );
-            })}
-            <label className="relative grid size-10 cursor-pointer place-items-center overflow-hidden rounded-full ring-1 ring-black/10">
-              <span className="sr-only">Elegir otro color</span>
-              <span aria-hidden="true" className="absolute inset-0 bg-[conic-gradient(red,yellow,lime,cyan,blue,magenta,red)]" />
-              <input
-                type="color"
-                value={color.toLowerCase()}
-                onChange={(e) => setColor(e.target.value.toUpperCase())}
-                className="absolute inset-0 size-full cursor-pointer opacity-0"
-                {...a11y}
-              />
-            </label>
-            <span className="ml-1 inline-flex items-center gap-2 rounded-lg bg-muted px-2.5 py-1.5 font-mono text-xs font-semibold">
-              <span aria-hidden="true" className="size-3 rounded-full" style={{ backgroundColor: color }} />
-              {color}
-            </span>
-            <input type="hidden" name="primaryColor" value={color} />
-          </div>
-        )}
-      </Field>
+      <ColorField state={state} defaultValue={store?.primaryColor} />
 
-      <SubmitButton pending={pending} pendingText={pendingText} className="w-full sm:w-auto sm:justify-self-end">
+      <SubmitButton pending={pending || Boolean(busy)} pendingText={pendingText} className="w-full sm:w-auto sm:justify-self-end">
         {submitLabel}
       </SubmitButton>
     </form>

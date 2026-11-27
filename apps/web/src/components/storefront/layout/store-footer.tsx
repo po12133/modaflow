@@ -7,7 +7,8 @@ export function StoreFooter({ store }: { store: PublicStore }) {
     <footer className="mt-10 border-t bg-white pb-24 lg:pb-8">
       <div className="mx-auto grid max-w-6xl gap-2 px-4 py-6 text-sm text-muted-foreground">
         <p>
-          <b className="text-foreground">{store.name}</b> · {store.city}
+          <b className="text-foreground">{store.name}</b>
+          {store.city ? ` · ${store.city}` : ""}
           {store.address ? ` · ${store.address}` : ""}
         </p>
         <p>Los precios son referenciales. La disponibilidad se confirma por WhatsApp con la tienda.</p>

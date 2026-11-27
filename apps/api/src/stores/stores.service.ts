@@ -4,6 +4,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { StoreDto, UpdateStoreDto } from './dto.js';
 import { slugForName, slugRace } from './store-address.js';
+import { PLATFORM_PRIMARY_COLOR } from './store-fields.js';
 
 export const STORE_SELECT = {
   id: true,
@@ -46,9 +47,9 @@ export class StoresService {
         slug,
         description: dto.description ?? null,
         whatsapp: dto.whatsapp,
-        city: dto.city,
+        city: dto.city ?? null,
         address: dto.address ?? null,
-        primaryColor: dto.primaryColor,
+        primaryColor: dto.primaryColor ?? PLATFORM_PRIMARY_COLOR,
         ...(dto.timezone ? { timezone: dto.timezone } : {}),
       },
     }).catch((error: unknown) => {

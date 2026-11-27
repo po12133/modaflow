@@ -16,12 +16,14 @@ interface FieldProps {
   state?: FormState;
   hint?: ReactNode;
   optional?: boolean;
+  /** Marks the label with an asterisk. */
+  showRequired?: boolean;
   className?: string;
   children?: (props: { id: string; "aria-invalid"?: true; "aria-describedby"?: string }) => ReactNode;
 }
 
 /** Label + control + hint + server/client error, wired for screen readers. */
-export function Field({ label, name, state, hint, optional, className, children }: FieldProps) {
+export function Field({ label, name, state, hint, optional, showRequired, className, children }: FieldProps) {
   // Deterministic id (field names are unique per page); useId can differ between
   // the prerendered shell and the client when Suspense siblings are present.
   const id = `field-${name}`;
@@ -31,9 +33,14 @@ export function Field({ label, name, state, hint, optional, className, children 
   const describedBy = [errorId, hintId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className={cn("grid gap-1.5", className)}>
+    <div className={cn("grid content-start gap-1.5", className)}>
       <Label htmlFor={id} className="text-sm font-semibold text-ink-2">
         {label}
+        {showRequired && !optional && (
+          <span aria-hidden="true" className="-ml-1 text-destructive">
+            *
+          </span>
+        )}
         {optional && <span className="font-normal text-muted-foreground">(opcional)</span>}
       </Label>
       {children?.({ id, "aria-invalid": errors?.length ? true : undefined, "aria-describedby": describedBy })}
@@ -53,9 +60,9 @@ export function Field({ label, name, state, hint, optional, className, children 
 type TextFieldProps = Omit<FieldProps, "children"> &
   Omit<ComponentProps<typeof Input>, "name" | "id">;
 
-export function TextField({ label, name, state, hint, optional, className, defaultValue, ...input }: TextFieldProps) {
+export function TextField({ label, name, state, hint, optional, showRequired, className, defaultValue, ...input }: TextFieldProps) {
   return (
-    <Field label={label} name={name} state={state} hint={hint} optional={optional} className={className}>
+    <Field label={label} name={name} state={state} hint={hint} optional={optional} showRequired={showRequired} className={className}>
       {(a11y) => (
         <Input
           name={name}

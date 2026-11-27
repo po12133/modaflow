@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { STORE_SELECT } from '../stores/stores.service.js';
 import type { StoreFieldsDto } from '../stores/dto.js';
 import { freeStoreSlug, newPublicCode } from '../stores/store-address.js';
+import { PLATFORM_PRIMARY_COLOR } from '../stores/store-fields.js';
 import { addDays } from '../subscriptions/entitlement-rules.js';
 import { latestVersion } from '../billing/plan-versions.js';
 
@@ -58,9 +59,9 @@ export class OnboardingService {
             name: dto.name,
             description: dto.description ?? null,
             whatsapp: dto.whatsapp,
-            city: dto.city,
+            city: dto.city ?? null,
             address: dto.address ?? null,
-            primaryColor: dto.primaryColor,
+            primaryColor: dto.primaryColor ?? PLATFORM_PRIMARY_COLOR,
           },
           select: STORE_SELECT,
         });

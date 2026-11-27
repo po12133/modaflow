@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CircleCheck } from "lucide-react";
 import { AuthHeader } from "@modaflow/ui/components/auth-card";
+import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in";
 import { GoogleNoticeMessage, GoogleSignIn } from "@/components/auth/google-sign-in";
 import { LoginForm } from "@/components/auth/login-form";
 import { getGoogleEnabled } from "@/lib/dal";
@@ -28,6 +29,9 @@ async function GoogleButton({ label }: { label: string }) {
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <>
+      <Suspense fallback={null}>
+        <RedirectIfSignedIn />
+      </Suspense>
       <AuthHeader title="Hola de nuevo" description="Ingresa para administrar tu tienda." />
       <Suspense fallback={null}>
         <ResetNotice searchParams={searchParams} />

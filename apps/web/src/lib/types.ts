@@ -30,7 +30,7 @@ export interface Store {
   publicCode: string;
   description: string | null;
   whatsapp: string;
-  city: string;
+  city: string | null;
   address: string | null;
   primaryColor: string;
   timezone: string;
@@ -360,7 +360,7 @@ export interface Receipt {
   createdAt: string;
   canceledAt: string | null;
   seller: string;
-  store: { name: string; city: string; whatsapp: string; address: string | null; primaryColor: string };
+  store: { name: string; city: string | null; whatsapp: string; address: string | null; primaryColor: string };
   items: Omit<SaleItem, "id" | "productId" | "variantId">[];
   subtotal: string;
   itemsDiscount: string;

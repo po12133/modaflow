@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[slug]">): Prom
   const [store, origin] = await Promise.all([getPublicStore(slug), siteOrigin()]);
   if (!store) return { title: "Catálogo no disponible", robots: { index: false, follow: false } };
   const url = `${origin}/${store.slug}`;
-  const description = store.description ?? `Catálogo de ${store.name} en ${store.city}. Consulta y pide por WhatsApp.`;
+  const description = store.description ?? `Catálogo de ${store.name}${store.city ? ` en ${store.city}` : ""}. Consulta y pide por WhatsApp.`;
   return {
     metadataBase: new URL(origin),
     title: { default: `${store.name} · Catálogo`, template: `%s · ${store.name}` },

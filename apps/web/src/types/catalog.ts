@@ -10,7 +10,7 @@ export interface CatalogSettings {
   publicCode: string;
   description: string | null;
   whatsapp: string;
-  city: string;
+  city: string | null;
   primaryColor: string;
   secondaryColor: string;
   welcomeMessage: string | null;
@@ -83,7 +83,7 @@ export interface PublicStore {
   slug: string;
   name: string;
   description: string | null;
-  city: string;
+  city: string | null;
   address: string | null;
   whatsapp: string;
   primaryColor: string;

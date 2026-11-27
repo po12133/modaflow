@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthHeader } from "@modaflow/ui/components/auth-card";
 import { Suspense } from "react";
+import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { RegisterForm } from "@/components/auth/register-form";
 import { getGoogleEnabled } from "@/lib/dal";
@@ -15,6 +16,9 @@ async function GoogleButton() {
 export default function RegisterPage() {
   return (
     <>
+      <Suspense fallback={null}>
+        <RedirectIfSignedIn />
+      </Suspense>
       <AuthHeader
         title="Crea tu cuenta"
         description="Después configuras tu tienda y empiezas tu prueba gratuita de 14 días, sin tarjeta."

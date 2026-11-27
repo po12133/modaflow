@@ -5,7 +5,7 @@ export interface ReceiptData {
   status: 'COMPLETED' | 'CANCELED';
   createdAt: Date;
   seller: string;
-  store: { name: string; city: string; whatsapp: string; address: string | null; primaryColor: string };
+  store: { name: string; city: string | null; whatsapp: string; address: string | null; primaryColor: string };
   items: {
     productName: string;
     sku: string;

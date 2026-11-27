@@ -23,7 +23,7 @@ export default async function StoreInfoPage({ params }: PageProps<"/[slug]/info"
       {store.description && <p className="text-sm leading-relaxed text-ink-2">{store.description}</p>}
       <p className="flex items-start gap-2 text-sm">
         <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        {store.address ? `${store.address}, ${store.city}` : store.city}
+        {[store.address, store.city].filter(Boolean).join(", ") || "Atención por WhatsApp"}
       </p>
       <a href={whatsappLink(store.whatsapp, `Hola ${store.name}, quiero hacer una consulta.`)} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#1fa855] font-bold text-white">
         <WhatsAppIcon /> Escribir por WhatsApp

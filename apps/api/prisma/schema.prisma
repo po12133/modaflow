@@ -193,7 +193,7 @@ model Store {
   description  String?  @db.VarChar(280)
   /// E.164 format, e.g. +59171234567.
   whatsapp     String   @db.VarChar(20)
-  city         String   @db.VarChar(80)
+  city         String?  @db.VarChar(80)
   address      String?  @db.VarChar(200)
   /// Hex color, e.g. #5B3DF5.
   primaryColor String   @default("#5B3DF5") @map("primary_color") @db.Char(7)

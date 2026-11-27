@@ -6,9 +6,7 @@ import { deletePendingImageAction } from "@/actions/products";
 import { MAX_PHOTOS } from "@/config/products";
 import type { ProductImage } from "@/lib/types";
 import { cn } from "@modaflow/ui/lib/utils";
-
-const ACCEPTED = /^image\/(jpeg|png|webp)$/;
-const MAX_INPUT_BYTES = 25 * 1024 * 1024;
+import { MAX_INPUT_IMAGE_BYTES as MAX_INPUT_BYTES, prepareImage } from "@/lib/image-prepare";
 
 export interface Photo {
   /** Local key (stable while uploading); equals the image id once uploaded. */
@@ -23,32 +21,6 @@ export interface Photo {
 
 export function photosFromImages(images: ProductImage[]): Photo[] {
   return images.map((img) => ({ key: img.id, id: img.id, preview: img.thumbUrl ?? img.url ?? "", status: "ready", saved: true }));
-}
-
-/**
- * Downscales camera photos in the browser before uploading (max 2000px,
- * JPEG 85%): a 6 MB photo becomes ~300 KB, which matters on mobile data.
- * The server validates and re-encodes it anyway.
- */
-async function prepareForUpload(file: File): Promise<Blob> {
-  try {
-    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
-    if (scale === 1 && file.size <= 2_500_000 && ACCEPTED.test(file.type)) {
-      bitmap.close();
-      return file;
-    }
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    return await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob"))), "image/jpeg", 0.85),
-    );
-  } catch {
-    return file; // Let the server decide (it rejects unsupported formats).
-  }
 }
 
 async function uploadPhoto(productId: string, blob: Blob): Promise<ProductImage> {
@@ -90,7 +62,7 @@ export function PhotoUploader({ productId, photos, onChange, primaryKey, onPrima
       onChange((prev) => [...prev, { key, preview, status: invalid ? "error" : "uploading", error: invalid ?? undefined }]);
       if (invalid) continue;
       try {
-        const image = await uploadPhoto(productId, await prepareForUpload(file));
+        const image = await uploadPhoto(productId, await prepareImage(file, { maxSide: 2000, keepUnderBytes: 2_500_000 }));
         onChange((prev) => prev.map((p) => (p.key === key ? { ...p, id: image.id, status: "ready" } : p)));
       } catch (error) {
         onChange((prev) =>

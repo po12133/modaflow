@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { composePhone } from "@/lib/phone";
 
 /**
  * Frontend validation (mirrors the API rules in apps/api). Used by Server
@@ -60,19 +61,6 @@ export const changePasswordSchema = z
     path: ["confirmPassword"],
   });
 
-/** Same normalization as the API: Bolivian 8-digit mobiles get +591. */
-export function normalizeWhatsapp(input: string): string | null {
-  const trimmed = input.trim();
-  if (!/^\+?[\d\s\-().]+$/.test(trimmed)) return null;
-  const digits = trimmed.replace(/\D/g, "");
-  if (!trimmed.startsWith("+")) {
-    if (/^[67]\d{7}$/.test(digits)) return `+591${digits}`;
-    if (/^591[67]\d{7}$/.test(digits)) return `+${digits}`;
-    return null;
-  }
-  return /^[1-9]\d{7,14}$/.test(digits) ? `+${digits}` : null;
-}
-
 const optionalText = (max: number, label: string) =>
   z
     .string()
@@ -80,35 +68,40 @@ const optionalText = (max: number, label: string) =>
     .max(max, { error: `${label} no puede superar ${max} caracteres.` })
     .transform((v) => (v === "" ? null : v));
 
-export const storeSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, { error: "El nombre comercial debe tener entre 2 y 80 caracteres." })
-    .max(80, { error: "El nombre comercial debe tener entre 2 y 80 caracteres." }),
-  description: optionalText(280, "La descripción"),
-  whatsapp: z
-    .string()
-    .transform((v, ctx) => {
-      const normalized = normalizeWhatsapp(v);
-      if (!normalized) {
-        ctx.addIssue({ code: "custom", message: "Ingresa un WhatsApp válido, por ejemplo 71234567 o +59171234567." });
-        return z.NEVER;
-      }
-      return normalized;
-    }),
-  city: z
-    .string()
-    .trim()
-    .min(2, { error: "Ingresa la ciudad (mínimo 2 caracteres)." })
-    .max(80, { error: "La ciudad no puede superar 80 caracteres." }),
-  address: optionalText(200, "La dirección"),
-  primaryColor: z
-    .string()
-    .trim()
-    .regex(/^#[0-9A-Fa-f]{6}$/, { error: "Elige un color válido." })
-    .transform((v) => v.toUpperCase()),
-});
+const WHATSAPP_ERROR = "Ingresa un WhatsApp válido, por ejemplo 71234567.";
+
+export const storeSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, { error: "El nombre comercial debe tener entre 2 y 80 caracteres." })
+      .max(80, { error: "El nombre comercial debe tener entre 2 y 80 caracteres." }),
+    description: optionalText(280, "La descripción"),
+    whatsappCountry: z.string().optional(),
+    whatsapp: z.string(),
+    city: z
+      .string()
+      .trim()
+      .max(80, { error: "La ciudad no puede superar 80 caracteres." })
+      .refine((v) => v === "" || v.length >= 2, { error: "La ciudad debe tener al menos 2 caracteres." })
+      .transform((v) => (v === "" ? null : v)),
+    address: optionalText(200, "La dirección"),
+    primaryColor: z
+      .string()
+      .trim()
+      .optional()
+      .refine((v) => !v || /^#[0-9A-Fa-f]{6}$/.test(v), { error: "Elige un color válido." })
+      .transform((v) => (v ? v.toUpperCase() : undefined)),
+  })
+  .transform(({ whatsappCountry, whatsapp, ...rest }, ctx) => {
+    const normalized = composePhone(whatsappCountry, whatsapp);
+    if (!normalized) {
+      ctx.addIssue({ code: "custom", path: ["whatsapp"], message: WHATSAPP_ERROR });
+      return z.NEVER;
+    }
+    return { ...rest, whatsapp: normalized };
+  });
 
 export type StoreInput = z.infer<typeof storeSchema>;
 

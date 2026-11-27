@@ -11,7 +11,7 @@ export interface PublicStoreContext {
   slug: string;
   name: string;
   description: string | null;
-  city: string;
+  city: string | null;
   address: string | null;
   whatsapp: string;
   primaryColor: string;

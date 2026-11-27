@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Gift } from "lucide-react";
-import { onboardingAction } from "@/actions/store";
 import { Brand } from "@modaflow/ui/components/brand";
-import { StoreForm } from "@/components/store/store-form";
+import { LogoutButton } from "@/components/dashboard/common";
+import { OnboardingForm } from "@/components/store/onboarding-form";
 import { requireUser } from "@/lib/dal";
 
 export const metadata: Metadata = { title: "Configura tu tienda" };
@@ -36,7 +36,7 @@ async function OnboardingContent() {
         </p>
       </div>
       <div className="rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
-        <StoreForm action={onboardingAction} submitLabel="Crear mi tienda" pendingText="Creando tu tienda…" />
+        <OnboardingForm initialName={me.user.name.slice(0, 80)} />
       </div>
     </>
   );
@@ -46,7 +46,10 @@ export default function OnboardingPage() {
   return (
     <main className="min-h-dvh px-4 py-6 sm:px-8 sm:py-10">
       <div className="mx-auto w-full max-w-2xl">
-        <Brand className="mb-8" />
+        <div className="mb-8 flex items-center justify-between gap-3">
+          <Brand />
+          <LogoutButton className="w-auto" />
+        </div>
         <Suspense fallback={<div className="h-[36rem] animate-pulse rounded-2xl bg-muted" />}>
           <OnboardingContent />
         </Suspense>

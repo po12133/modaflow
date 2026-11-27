@@ -27,7 +27,7 @@ export function StoreHeader({ store }: { store: PublicStore }) {
           <StoreLogo store={store} />
           <span className="min-w-0">
             <b className="block truncate text-lg leading-tight font-extrabold">{store.name}</b>
-            <small className="block truncate text-xs text-muted-foreground">{store.city}</small>
+            {store.city && <small className="block truncate text-xs text-muted-foreground">{store.city}</small>}
           </span>
         </Link>
         <StoreNav base={base} variant="top" />

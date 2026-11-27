@@ -24,11 +24,12 @@ export class StoreFieldsDto {
   @Matches(WHATSAPP_E164, { message: WHATSAPP_MESSAGE })
   whatsapp!: string;
 
-  @ApiProperty({ example: 'Cochabamba' })
-  @Trim()
+  @ApiPropertyOptional({ example: 'Cochabamba', nullable: true })
+  @TrimToNull()
+  @IsOptional()
   @IsString()
   @Length(2, 80, { message: 'La ciudad debe tener entre 2 y 80 caracteres.' })
-  city!: string;
+  city?: string | null;
 
   @ApiPropertyOptional({ example: 'Av. Heroínas 123', nullable: true })
   @TrimToNull()
@@ -37,11 +38,12 @@ export class StoreFieldsDto {
   @MaxLength(200, { message: 'La dirección no puede superar 200 caracteres.' })
   address?: string | null;
 
-  @ApiProperty({ example: '#5B3DF5' })
+  @ApiPropertyOptional({ example: '#5B3DF5', description: 'Si se omite se usa el color de la plataforma' })
   @UppercaseHex()
+  @IsOptional()
   @IsString()
   @Matches(HEX_COLOR, { message: 'El color debe tener formato hexadecimal, por ejemplo #5B3DF5.' })
-  primaryColor!: string;
+  primaryColor?: string;
 }
 
 /** Time zones offered for business days in reports (America/La_Paz by default). */
@@ -73,7 +75,7 @@ export class StoreDto {
   @ApiProperty() slug!: string;
   @ApiProperty({ nullable: true, type: String }) description!: string | null;
   @ApiProperty() whatsapp!: string;
-  @ApiProperty() city!: string;
+  @ApiProperty({ nullable: true, type: String }) city!: string | null;
   @ApiProperty({ nullable: true, type: String }) address!: string | null;
   @ApiProperty() primaryColor!: string;
   @ApiProperty({ example: 'America/La_Paz' }) timezone!: string;
