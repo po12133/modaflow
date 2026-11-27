@@ -185,6 +185,7 @@ services:
       args:
         # Inlined into the browser bundle at build time (public value).
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.staging.modaflow.amicornios.com}
+        WEB_APP_URL: ${WEB_APP_URL:-https://staging.modaflow.amicornios.com}
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -192,6 +193,8 @@ services:
       HOSTNAME: 0.0.0.0
       # Server-side calls from Next.js to the API over the internal network.
       API_INTERNAL_URL: http://api:3001
+      # Public site URL for absolute links in metadata (share images, canonical URLs).
+      WEB_APP_URL: ${WEB_APP_URL:-https://staging.modaflow.amicornios.com}
     expose:
       - "3000"
     depends_on:

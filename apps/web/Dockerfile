@@ -44,6 +44,9 @@ FROM deps AS build
 # Public variables are inlined into the client bundle at build time.
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+# Public site URL for absolute links in metadata (share images, canonical URLs) of prerendered pages.
+ARG WEB_APP_URL
+ENV WEB_APP_URL=${WEB_APP_URL}
 COPY packages/ui packages/ui
 COPY apps/web apps/web
 RUN npm run build --workspace @modaflow/web
