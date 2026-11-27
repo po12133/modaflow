@@ -354,13 +354,13 @@ model SubscriptionUsage {
   @@schema("public")
 }
 
-/// Records that a free trial was granted. Unique per user, tenant and business
-/// WhatsApp so the trial cannot be restarted by recreating a store.
+/// Records that a free trial was granted. Unique per user (the account is
+/// identified by its email) and per tenant; the WhatsApp is kept as history only.
 model TrialGrant {
   id                 String   @id @default(uuid()) @db.Uuid
   userId             String   @unique @map("user_id") @db.Uuid
   tenantId           String   @unique @map("tenant_id") @db.Uuid
-  whatsappNormalized String   @unique @map("whatsapp_normalized") @db.VarChar(20)
+  whatsappNormalized String   @map("whatsapp_normalized") @db.VarChar(20)
   grantedAt          DateTime @default(now()) @map("granted_at") @db.Timestamptz(3)
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)

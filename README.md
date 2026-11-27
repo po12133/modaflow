@@ -106,7 +106,7 @@ La API valida sus variables al arrancar ([env.validation.ts](apps/api/src/config
 - Los planes (Gratis, Básico, Pro, Premium) viven en la tabla `plans` y se cargan con el seed
   ([plan-catalog.ts](apps/api/src/plans/plan-catalog.ts)). Pro es el recomendado. No existe el plan Empresarial.
 - La prueba de 14 días se activa al crear la primera tienda, en la misma transacción que crea el tenant.
-  Se concede una sola vez por usuario y por WhatsApp del negocio (`trial_grants`).
+  Se concede una sola vez por usuario (la cuenta se identifica por su correo; varias cuentas pueden compartir WhatsApp) (`trial_grants`).
 - Al vencer, la cuenta queda en solo lectura: los datos se pueden consultar y se puede entrar a la sección de
   suscripción. Los datos se conservan al menos 30 días más (`dataRetentionUntil`, sin borrado automático).
 - `EntitlementsService` es el servicio central de límites y funciones. Los futuros módulos lo usan con

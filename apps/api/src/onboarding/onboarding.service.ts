@@ -23,8 +23,8 @@ export class OnboardingService {
 
   /**
    * Creates tenant + first store + OWNER membership + subscription in a single
-   * transaction. The 14-day trial is granted only once per user and per
-   * business WhatsApp (TrialGrant), so recreating a store cannot restart it.
+   * transaction. The 14-day trial is granted only once per user (TrialGrant);
+   * several accounts may share the same business WhatsApp.
    */
   async createFirstStore(auth: AuthContext, dto: StoreFieldsDto) {
     try {
@@ -42,10 +42,7 @@ export class OnboardingService {
           throw new Error(`Plan "${TRIAL_PLAN_CODE}" missing: run the Prisma seed.`);
         }
 
-        const previousGrant = await tx.trialGrant.findFirst({
-          where: { OR: [{ userId: auth.userId }, { whatsappNormalized: dto.whatsapp }] },
-          select: { id: true },
-        });
+        const previousGrant = await tx.trialGrant.findUnique({ where: { userId: auth.userId }, select: { id: true } });
         const trialGranted = !previousGrant;
 
         const tenant = await tx.tenant.create({ data: { name: dto.name } });
@@ -101,7 +98,7 @@ export class OnboardingService {
       return result;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        // Concurrent onboarding with the same WhatsApp or slug: nothing was persisted.
+        // Concurrent onboarding with the same slug: nothing was persisted.
         throw new AppError(HttpStatus.CONFLICT, 'ALREADY_ONBOARDED', 'No se pudo crear la tienda. Intenta de nuevo.');
       }
       throw error;

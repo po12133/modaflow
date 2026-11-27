@@ -17,7 +17,7 @@ import { OnboardingService } from './onboarding.service.js';
 export class OnboardingResultDto {
   @ApiProperty() tenantId!: string;
   @ApiProperty({ type: StoreDto }) store!: StoreDto;
-  @ApiProperty({ description: 'false si este usuario o WhatsApp ya usó la prueba gratuita' }) trialGranted!: boolean;
+  @ApiProperty({ description: 'false si este usuario ya usó la prueba gratuita' }) trialGranted!: boolean;
   @ApiPropertyOptional({ nullable: true, type: Date }) trialEndsAt!: Date | null;
 }
 
