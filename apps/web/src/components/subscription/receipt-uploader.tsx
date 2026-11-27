@@ -12,6 +12,7 @@ export function ReceiptUploader({ request }: { request: PaymentRequest }) {
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const submitted = Boolean(request.submittedAt);
 
   function upload(file: File) {
     setError(null);
@@ -55,38 +56,46 @@ export function ReceiptUploader({ request }: { request: PaymentRequest }) {
         {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Upload className="size-4" aria-hidden="true" />}
         {request.hasReceipt ? "Cambiar comprobante" : "Subir comprobante"}
       </button>
-      <label className="flex items-start gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={confirmed}
-          onChange={(e) => setConfirmed(e.target.checked)}
-          disabled={!request.hasReceipt}
-          className="mt-0.5 size-5 accent-primary"
-        />
-        Confirmo que realicé el pago y que el comprobante corresponde a esta solicitud.
-      </label>
-      <button
-        type="button"
-        disabled={!request.hasReceipt || !confirmed || pending}
-        onClick={() => run(() => submitPaymentAction(request.id))}
-        className="h-12 rounded-xl bg-primary text-sm font-bold text-white disabled:opacity-50"
-      >
-        Enviar comprobante para revisión
-      </button>
-      <button
-        type="button"
-        disabled={pending}
-        onClick={() => run(() => cancelPaymentAction(request.id))}
-        className="text-sm font-semibold text-muted-foreground underline"
-      >
-        Cancelar esta solicitud
-      </button>
+      {submitted ? (
+        <p className="text-xs text-muted-foreground">Si te equivocaste de imagen, cámbiala: el equipo de ModaFlow revisará la nueva.</p>
+      ) : (
+        <>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(e) => setConfirmed(e.target.checked)}
+              disabled={!request.hasReceipt}
+              className="mt-0.5 size-5 accent-primary"
+            />
+            Confirmo que realicé el pago y que el comprobante corresponde a esta solicitud.
+          </label>
+          <button
+            type="button"
+            disabled={!request.hasReceipt || !confirmed || pending}
+            onClick={() => run(() => submitPaymentAction(request.id))}
+            className="h-12 rounded-xl bg-primary text-sm font-bold text-white disabled:opacity-50"
+          >
+            Enviar comprobante para revisión
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => run(() => cancelPaymentAction(request.id))}
+            className="text-sm font-semibold text-muted-foreground underline"
+          >
+            Cancelar esta solicitud
+          </button>
+        </>
+      )}
       {error && (
         <p role="alert" className="text-sm font-semibold text-destructive">
           {error}
         </p>
       )}
-      <p className="text-xs text-muted-foreground">El comprobante no activa el plan automáticamente: el equipo de ModaFlow lo revisa y te avisa.</p>
+      {!submitted && (
+        <p className="text-xs text-muted-foreground">El comprobante no activa el plan automáticamente: el equipo de ModaFlow lo revisa y te avisa.</p>
+      )}
     </section>
   );
 }

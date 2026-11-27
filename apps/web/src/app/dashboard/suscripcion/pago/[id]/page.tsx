@@ -20,7 +20,6 @@ export default async function PaymentPage({ params }: PageProps<"/dashboard/susc
     throw e;
   });
   const info = await getPaymentInfo({ request: request.id });
-  const editable = request.status === "PENDING" && !request.submittedAt;
 
   return (
     <div className="grid max-w-3xl gap-4">
@@ -43,7 +42,7 @@ export default async function PaymentPage({ params }: PageProps<"/dashboard/susc
         <p className="rounded-xl bg-destructive/5 px-3 py-2 text-sm text-destructive">Pago no aprobado: {request.reviewNote}</p>
       )}
       {request.status === "PENDING" && <PaymentInstructions info={info} request={request} />}
-      {editable && <ReceiptUploader request={request} />}
+      {request.status === "PENDING" && <ReceiptUploader request={request} />}
     </div>
   );
 }

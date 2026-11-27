@@ -136,19 +136,35 @@ export class PaymentRequestsService {
   async uploadReceipt(tenantId: string, id: string, file: Buffer) {
     this.storage.assertConfigured();
     const row = await this.pending(tenantId, id);
-    if (row.status !== 'PENDING' || row.submittedAt) throw this.locked();
+    if (row.status !== 'PENDING') throw this.locked();
     const processed = await processProductImage(file);
     const key = `tenants/${tenantId}/payments/${id}-${randomUUID()}`;
     const keys = imageKeys(key);
     await this.storage.put(keys.main, processed.main, processed.contentType);
     await this.storage.put(keys.thumb, processed.thumb, processed.contentType);
+    const uploadedAt = new Date();
     const updated = await this.prisma.planChangeRequest.updateMany({
-      where: { id, tenantId, status: 'PENDING', submittedAt: null },
-      data: { receiptKey: key, receiptUploadedAt: new Date() },
+      where: { id, tenantId, status: 'PENDING' },
+      data: { receiptKey: key, receiptUploadedAt: uploadedAt },
     });
-    if (updated.count === 0) throw this.locked();
+    if (updated.count === 0) {
+      await this.storage.deleteMany(Object.values(keys)).catch(() => undefined);
+      throw this.locked();
+    }
     if (row.receiptKey) await this.storage.deleteMany(Object.values(imageKeys(row.receiptKey))).catch(() => undefined);
+    if (row.submittedAt) await this.notifyReceiptChanged(tenantId, row, uploadedAt);
     return this.get(tenantId, id);
+  }
+
+  private async notifyReceiptChanged(tenantId: string, row: PaymentRow & { id: string }, at: Date) {
+    const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { name: true } });
+    const data = { tenantName: tenant.name, planName: row.toPlan.name, amount: row.amountExpected?.toFixed(2), requestId: row.id, replaced: true };
+    await this.notifications.notify({
+      audience: 'ADMIN',
+      type: 'PAYMENT_SUBMITTED',
+      dedupeKey: `admin:payment-receipt-replaced:${row.id}:${at.getTime()}`,
+      data,
+    });
   }
 
   async submit(tenantId: string, id: string) {

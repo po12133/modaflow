@@ -9,6 +9,7 @@ export interface TemplateData {
   days?: number;
   reason?: string;
   requestId?: string;
+  replaced?: boolean;
 }
 
 interface Rendered {
@@ -22,8 +23,8 @@ const bs = (amount?: string) => (amount ? `Bs ${Number(amount).toLocaleString('e
 export function notificationTemplate(type: NotificationType, audience: 'TENANT' | 'ADMIN', d: TemplateData): Rendered {
   if (audience === 'ADMIN') {
     return {
-      title: `Nuevo comprobante de ${d.tenantName ?? 'un negocio'}`,
-      body: `${d.tenantName ?? 'Un negocio'} envió un comprobante por ${bs(d.amount)} para el plan ${d.planName ?? ''}. Revísalo en Pagos.`,
+      title: `${d.replaced ? 'Comprobante actualizado' : 'Nuevo comprobante'} de ${d.tenantName ?? 'un negocio'}`,
+      body: `${d.tenantName ?? 'Un negocio'} ${d.replaced ? 'cambió el' : 'envió un'} comprobante por ${bs(d.amount)} para el plan ${d.planName ?? ''}. Revísalo en Pagos.`,
       link: d.requestId ? `/admin/pagos/${d.requestId}` : '/admin/pagos',
     };
   }
