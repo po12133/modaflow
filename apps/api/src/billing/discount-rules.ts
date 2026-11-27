@@ -1,4 +1,4 @@
-import type { DiscountKind, DiscountSource } from '../generated/prisma/enums.js';
+import type { DiscountKind, DiscountSource, SubscriptionStatus } from '../generated/prisma/enums.js';
 
 /** A discount never takes a payment below this amount, so every payment still needs a receipt. */
 export const MIN_CHARGE_CENTS = 100;
@@ -81,4 +81,10 @@ export function validTerms(t: DiscountTerms): string | null {
 /** A promotion is used once per shop: rows sharing a group with a pending or approved payment of the shop no longer apply. */
 export function unusedPromotions<T extends { groupId: string }>(rows: T[], usedGroups: ReadonlySet<string>): T[] {
   return rows.filter((r) => !usedGroups.has(r.groupId));
+}
+
+/** Free days for the shop that invited: only on a paid plan (running or expired) that is not suspended or canceled. */
+export function referralRewardDays(days: number, referrer: { planIsTrial: boolean; effective: SubscriptionStatus }): number {
+  if (days <= 0 || referrer.planIsTrial) return 0;
+  return referrer.effective === 'SUSPENDED' || referrer.effective === 'CANCELED' ? 0 : days;
 }

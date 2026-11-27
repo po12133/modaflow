@@ -1,6 +1,7 @@
 import type { CatalogAccess, UsagePeriod } from '../generated/prisma/enums.js';
 
 export interface HighlightSource {
+  isTrial: boolean;
   maxProducts: number;
   aiAnalysesLimit: number;
   aiAnalysesPeriod: UsagePeriod;
@@ -32,6 +33,6 @@ export function planHighlights(p: HighlightSource): string[] {
     p.inventoryAndSales ? 'Inventario y ventas' : null,
     p.advancedReports ? 'Reportes avanzados, gráficos y exportación' : 'Reportes básicos',
     CATALOG[p.onlineCatalog],
-    p.catalogAnalytics ? 'Estadísticas de visitas y clics de tu catálogo' : null,
+    p.catalogAnalytics ? `Estadísticas de visitas y clics de tu catálogo${p.isTrial ? ' durante la prueba' : ''}` : null,
   ].filter((h): h is string => h !== null);
 }

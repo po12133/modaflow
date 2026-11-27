@@ -15,7 +15,11 @@ export async function checkCodeTerms(db: Db, dto: CodeTermsDto, today: string): 
   const plans = await db.plan.findMany({ where: { id: { in: ids } }, select: { id: true, isTrial: true, isActive: true } });
   const byId = new Map(plans.map((p) => [p.id, p]));
   if (planIds.some((id) => !byId.has(id))) throw invalidDiscount('planIds', 'Uno de los planes elegidos no existe.');
-  if (dto.type === 'DISCOUNT' && planIds.some((id) => byId.get(id)?.isTrial)) throw invalidDiscount('planIds', 'Los descuentos son para planes de pago.');
+  if (dto.type !== 'FREE_PLAN' && planIds.some((id) => byId.get(id)?.isTrial))
+    throw invalidDiscount(
+      'planIds',
+      dto.type === 'DISCOUNT' ? 'Los descuentos son para planes de pago.' : 'Los días gratis son para planes pagados, no para la prueba.',
+    );
   if (dto.type === 'FREE_PLAN') {
     const gift = dto.giftPlanId ? byId.get(dto.giftPlanId) : undefined;
     if (!gift || gift.isTrial || !gift.isActive) throw invalidDiscount('giftPlanId', 'Elige un plan de pago activo para regalar.');

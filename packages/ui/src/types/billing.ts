@@ -65,7 +65,7 @@ export interface DiscountGift {
 export type RedeemedKind = "DISCOUNT" | "REFERRAL" | "GIFT";
 
 export interface DiscountsView {
-  referral: { code: string; discount: string; payments: number; rewardDays: number; invited: number; rewarded: number } | null;
+  referral: { code: string; discount: string; payments: number; rewardDays: number; rewardNeedsPaidPlan: boolean; invited: number; rewarded: number } | null;
   canUseReferral: boolean;
   grants: DiscountGrant[];
   gifts: DiscountGift[];

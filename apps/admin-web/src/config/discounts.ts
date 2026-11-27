@@ -2,7 +2,11 @@ import type { CodeType, UsageKind } from "@/types/discounts";
 
 export const CODE_TYPES: { value: CodeType; label: string; help: string }[] = [
   { value: "DISCOUNT", label: "Descuento", help: "Rebaja el precio de los pagos de la tienda (porcentaje o monto fijo)." },
-  { value: "FREE_DAYS", label: "Días gratis", help: "Suma días gratis al plan que la tienda ya tiene (alarga su prueba o su plan pagado)." },
+  {
+    value: "FREE_DAYS",
+    label: "Días gratis",
+    help: "Suma días gratis al plan pagado de la tienda, activo o vencido. No se puede usar durante la prueba gratis.",
+  },
   {
     value: "FREE_PLAN",
     label: "Plan gratis",

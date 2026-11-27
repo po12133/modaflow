@@ -1,6 +1,7 @@
 import { planHighlights, type HighlightSource } from './plan-highlights.js';
 
 const trial: HighlightSource = {
+  isTrial: true,
   maxProducts: 300,
   aiAnalysesLimit: 10,
   aiAnalysesPeriod: 'TOTAL',
@@ -20,12 +21,20 @@ describe('planHighlights', () => {
       'Inventario y ventas',
       'Reportes avanzados, gráficos y exportación',
       'Catálogo online durante la prueba',
-      'Estadísticas de visitas y clics de tu catálogo',
+      'Estadísticas de visitas y clics de tu catálogo durante la prueba',
     ]);
   });
 
   it('follows monthly scans, extra users and missing features', () => {
-    const basic = { ...trial, maxProducts: 1500, aiAnalysesLimit: 1, aiAnalysesPeriod: 'MONTHLY' as const, maxUsers: 3, advancedReports: false };
+    const basic = {
+      ...trial,
+      isTrial: false,
+      maxProducts: 1500,
+      aiAnalysesLimit: 1,
+      aiAnalysesPeriod: 'MONTHLY' as const,
+      maxUsers: 3,
+      advancedReports: false,
+    };
     expect(planHighlights({ ...basic, onlineCatalog: 'NONE', catalogAnalytics: false })).toEqual([
       'Hasta 1.500 productos',
       '1 escaneo con IA',

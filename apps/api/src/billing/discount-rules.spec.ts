@@ -1,4 +1,15 @@
-import { bestQuote, codeProblem, unusedPromotions, discountCents, grantApplies, inWindow, normalizeCode, termsText, validTerms } from './discount-rules.js';
+import {
+  bestQuote,
+  codeProblem,
+  referralRewardDays,
+  unusedPromotions,
+  discountCents,
+  grantApplies,
+  inWindow,
+  normalizeCode,
+  termsText,
+  validTerms,
+} from './discount-rules.js';
 
 const d = (v: string) => new Date(`${v}T00:00:00Z`);
 
@@ -61,5 +72,13 @@ describe('discount rules', () => {
     ];
     expect(unusedPromotions(rows, new Set(['g1'])).map((r) => r.id)).toEqual(['c']);
     expect(unusedPromotions(rows, new Set())).toHaveLength(3);
+  });
+
+  it('rewards the inviting shop only on a paid plan', () => {
+    expect(referralRewardDays(30, { planIsTrial: false, effective: 'ACTIVE' })).toBe(30);
+    expect(referralRewardDays(30, { planIsTrial: false, effective: 'EXPIRED' })).toBe(30);
+    expect(referralRewardDays(30, { planIsTrial: true, effective: 'TRIALING' })).toBe(0);
+    expect(referralRewardDays(30, { planIsTrial: false, effective: 'SUSPENDED' })).toBe(0);
+    expect(referralRewardDays(0, { planIsTrial: false, effective: 'ACTIVE' })).toBe(0);
   });
 });

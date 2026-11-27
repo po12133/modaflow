@@ -25,7 +25,7 @@ export class DiscountsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async view(tenantId: string) {
-    const [tenant, settings, grants, gifts, plans, invited, rewarded, paid] = await Promise.all([
+    const [tenant, settings, grants, gifts, plans, invited, rewarded, paid, sub] = await Promise.all([
       this.prisma.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { referralCode: true, referredById: true } }),
       this.prisma.platformSettings.findUniqueOrThrow({ where: { id: 1 } }),
       this.prisma.tenantDiscount.findMany({
@@ -48,6 +48,7 @@ export class DiscountsService {
       this.prisma.tenant.count({ where: { referredById: tenantId } }),
       this.prisma.tenantDiscount.count({ where: { referrerTenantId: tenantId, referrerRewardedAt: { not: null }, referrerRewardDays: { gt: 0 } } }),
       this.hasPaid(this.prisma, tenantId),
+      this.prisma.subscription.findUnique({ where: { tenantId }, select: { plan: { select: { isTrial: true } } } }),
     ]);
     const planName = new Map(plans.map((p) => [p.id, p.name]));
     const referral = settings.referralEnabled
@@ -56,6 +57,7 @@ export class DiscountsService {
           discount: termsText({ kind: settings.referralDiscountKind, value: settings.referralDiscountValue }),
           payments: settings.referralPayments,
           rewardDays: settings.referralRewardDays,
+          rewardNeedsPaidPlan: sub?.plan.isTrial ?? true,
           invited,
           rewarded,
         }

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { PlanChangeRequest, Prisma } from '../../generated/prisma/client.js';
+import { referralRewardDays } from '../../billing/discount-rules.js';
 import { NotificationsService } from '../../notifications/notifications.service.js';
 import { effectiveStatus } from '../../subscriptions/entitlement-rules.js';
 import { SubscriptionLifecycleService } from './subscription-lifecycle.service.js';
@@ -39,11 +40,11 @@ export class DiscountUsageService {
       tx.platformSettings.findUniqueOrThrow({ where: { id: 1 }, select: { referralRewardDays: true } }),
       tx.tenant.findUniqueOrThrow({ where: { id: invitedId }, select: { name: true } }),
     ]);
-    const days = settings.referralRewardDays;
-    if (days <= 0) return 0;
+    if (settings.referralRewardDays <= 0) return 0;
     const sub = await this.lifecycle.lock(tx, referrerId);
     const effective = effectiveStatus(sub, now);
-    if (effective === 'SUSPENDED' || effective === 'CANCELED') return 0;
+    const days = referralRewardDays(settings.referralRewardDays, { planIsTrial: sub.plan.isTrial, effective });
+    if (days === 0) return 0;
     const start = new Date(Math.max(sub.currentPeriodEnd.getTime(), now.getTime()));
     const end = new Date(start.getTime() + days * DAY_MS);
     const status = effective === 'EXPIRED' ? (sub.plan.isTrial ? 'TRIALING' : 'ACTIVE') : sub.status;

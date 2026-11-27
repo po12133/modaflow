@@ -9,7 +9,8 @@ export function ReferralSettings({ s, canEdit }: { s: Settings; canEdit: boolean
       <b>Códigos de referidos</b>
       <p className="text-xs text-muted-foreground">
         Cada tienda tiene su propio código para invitar a otras, sin límite de tiendas invitadas. La tienda invitada lo canjea antes de su primer pago y recibe
-        el descuento. Cuando paga su primer plan, la tienda que la invitó recibe los días gratis en su plan.
+        el descuento. Cuando paga su primer plan, la tienda que la invitó recibe los días gratis en su plan, solo si tiene un plan pagado (activo o vencido): en
+        la prueba gratis no se suman.
       </p>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" name="referralEnabled" defaultChecked={s.referralEnabled} className="size-5 accent-primary" />

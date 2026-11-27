@@ -32,6 +32,7 @@ export function giftOutcome(sub: GiftSubscription, code: GiftCode, now: Date): G
   if (sub.effective === 'SUSPENDED' || sub.effective === 'CANCELED') return { ok: false, reason: 'Tu negocio no está activo. Escribe a soporte de ModaFlow.' };
   const running = sub.effective === 'ACTIVE' || sub.effective === 'TRIALING';
   if (code.type === 'FREE_DAYS') {
+    if (sub.planIsTrial) return { ok: false, reason: 'Los días gratis son para tiendas con un plan pagado, activo o vencido. Elige un plan para usarlos.' };
     const start = running ? sub.currentPeriodEnd : now;
     return {
       ok: true,

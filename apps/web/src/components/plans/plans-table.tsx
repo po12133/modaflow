@@ -30,7 +30,7 @@ const ROWS: { label: string; value: (p: Plan) => ReactNode }[] = [
     label: "Catálogo online",
     value: (p) => (p.features.onlineCatalog === "FULL" ? yes : p.features.onlineCatalog === "TEMPORARY" ? "Temporal" : no),
   },
-  { label: "Analítica del catálogo", value: (p) => (p.features.catalogAnalytics ? yes : no) },
+  { label: "Analítica del catálogo", value: (p) => (!p.features.catalogAnalytics ? no : p.isTrial ? "Temporal" : yes) },
 ];
 
 /** Side-by-side comparison; scrolls horizontally on small screens with the first column pinned. */

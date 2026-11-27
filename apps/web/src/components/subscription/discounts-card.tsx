@@ -43,7 +43,10 @@ export function DiscountsCard({ view, isOwner }: { view: DiscountsView; isOwner:
           <h3 className="font-extrabold">Invita a otras tiendas</h3>
           <p className="text-sm">
             Comparte tu código. La tienda que lo use tiene −{referral.discount} en {payments(referral.payments)}
-            {referral.rewardDays > 0 ? ` y tú ganas ${referral.rewardDays} días gratis cuando pague su plan.` : "."}
+            {referral.rewardDays > 0 ? ` y tú ganas ${referral.rewardDays} días gratis en tu plan cuando pague el suyo.` : "."}
+            {referral.rewardDays > 0 &&
+              referral.rewardNeedsPaidPlan &&
+              " Los días gratis son para planes pagados: mientras estés en la prueba gratis no se suman."}
           </p>
           <ReferralShare
             code={referral.code}

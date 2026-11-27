@@ -89,7 +89,7 @@ export function CodeTypeFields({ plans, initial }: { plans: AdminPlan[]; initial
           </div>
           <PlanCheckboxes
             plans={plans}
-            includeTrial
+            includeTrial={type === "FREE_PLAN"}
             selected={initial?.planIds}
             legend="Solo para tiendas con estos planes"
             help="Plan que la tienda tiene al canjearlo. Sin marcar ninguno = cualquier plan."

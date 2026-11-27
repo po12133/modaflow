@@ -17,8 +17,13 @@ describe('code rules', () => {
   it('adds free days after the running period, or from today once it expired', () => {
     const running = giftOutcome(paid, days(10), now);
     expect(running.ok && [iso(running.start), iso(running.end), running.planId]).toEqual([iso(end), '2026-12-11T12:00:00.000Z', 'basico']);
-    const trial = giftOutcome({ ...paid, effective: 'EXPIRED', planId: 'gratis', planIsTrial: true }, days(7), now);
-    expect(trial.ok && [iso(trial.start), trial.status]).toEqual([iso(now), 'TRIALING']);
+    const expired = giftOutcome({ ...paid, effective: 'EXPIRED' }, days(7), now);
+    expect(expired.ok && [iso(expired.start), expired.status, expired.planId]).toEqual([iso(now), 'ACTIVE', 'basico']);
+  });
+
+  it('refuses free days on the trial plan, running or expired', () => {
+    expect(giftOutcome({ ...paid, effective: 'TRIALING', planId: 'gratis', planIsTrial: true }, days(7), now).ok).toBe(false);
+    expect(giftOutcome({ ...paid, effective: 'EXPIRED', planId: 'gratis', planIsTrial: true }, days(7), now).ok).toBe(false);
   });
 
   it('switches to the gifted plan right away during a trial or after expiry', () => {
