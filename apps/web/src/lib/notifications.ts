@@ -16,3 +16,11 @@ export function markedRead(page: NotificationPage, id: string, at = new Date().t
 export function allMarkedRead(page: NotificationPage, at = new Date().toISOString()): NotificationPage {
   return { ...page, unread: 0, items: page.items.map((n): AppNotification => (n.readAt ? n : { ...n, readAt: at })) };
 }
+
+export const TOAST_MS = 6000;
+
+export function newArrivals(previous: NotificationPage | null, next: NotificationPage): AppNotification[] {
+  if (!previous) return [];
+  const known = new Set(previous.items.map((n) => n.id));
+  return next.items.filter((n) => !n.readAt && !known.has(n.id));
+}

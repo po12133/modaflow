@@ -1,18 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import type { NotificationPage } from "@modaflow/ui/types/billing";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { AppNotification, NotificationPage } from "@modaflow/ui/types/billing";
 import { loadNotificationsAction, markNotificationReadAction } from "@/actions/notifications";
-import { allMarkedRead, markedRead } from "@/lib/notifications";
+import { allMarkedRead, markedRead, newArrivals } from "@/lib/notifications";
 
 const POLL_MS = 60_000;
 
 export function useNotifications() {
   const [page, setPage] = useState<NotificationPage | null>(null);
+  const [arrivals, setArrivals] = useState<AppNotification[]>([]);
+  const latest = useRef<NotificationPage | null>(null);
+
+  useEffect(() => {
+    latest.current = page;
+  }, [page]);
 
   const reload = useCallback(() => {
     void loadNotificationsAction().then((next) => {
-      if (next) setPage(next);
+      if (!next) return;
+      const fresh = newArrivals(latest.current, next);
+      latest.current = next;
+      setPage(next);
+      if (fresh.length) setArrivals(fresh);
     });
   }, []);
 
@@ -31,7 +41,10 @@ export function useNotifications() {
     };
   }, [reload]);
 
+  const dismissArrivals = useCallback(() => setArrivals([]), []);
+
   function markRead(id: string) {
+    setArrivals((list) => list.filter((n) => n.id !== id));
     setPage((p) => (p ? markedRead(p, id) : p));
     void markNotificationReadAction(id);
   }
@@ -41,5 +54,5 @@ export function useNotifications() {
     void markNotificationReadAction("all");
   }
 
-  return { page, unread: page?.unread ?? 0, reload, markRead, markAll };
+  return { page, unread: page?.unread ?? 0, arrivals, dismissArrivals, reload, markRead, markAll };
 }

@@ -5,10 +5,11 @@ import { Bell } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { badgeText, BELL_LIMIT } from "@/lib/notifications";
 import { NotificationItems } from "./notification-items";
+import { NotificationToast } from "./notification-toast";
 import { useNotifications } from "./use-notifications";
 
 export function NotificationBell() {
-  const { page, unread, markRead, markAll } = useNotifications();
+  const { page, unread, arrivals, dismissArrivals, markRead, markAll } = useNotifications();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const badge = badgeText(unread);
@@ -27,6 +28,7 @@ export function NotificationBell() {
 
   return (
     <div ref={box} className="relative shrink-0">
+      <NotificationToast items={open ? [] : arrivals} onRead={markRead} onDismiss={dismissArrivals} />
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

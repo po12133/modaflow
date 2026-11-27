@@ -10,24 +10,20 @@ function readPayload(event) {
   }
 }
 
-self.addEventListener("push", (event) => {
-  const data = readPayload(event);
+async function deliver(data) {
   const link = data.link || "/dashboard/notificaciones";
-  const notifyPages = self.clients
-    .matchAll({ type: "window", includeUncontrolled: true })
-    .then((windows) => windows.forEach((w) => w.postMessage({ type: "modaflow:notification" })));
-  event.waitUntil(
-    Promise.all([
-      notifyPages,
-      self.registration.showNotification(data.title || "ModaFlow", {
-        body: data.body || "",
-        icon: "/brand/app-icon-192.png",
-        badge: "/brand/app-icon-64.png",
-        data: { link },
-      }),
-    ]),
-  );
-});
+  const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  windows.forEach((w) => w.postMessage({ type: "modaflow:notification" }));
+  if (windows.some((w) => w.visibilityState === "visible" && w.focused)) return;
+  await self.registration.showNotification(data.title || "ModaFlow", {
+    body: data.body || "",
+    icon: "/brand/app-icon-192.png",
+    badge: "/brand/app-icon-64.png",
+    data: { link },
+  });
+}
+
+self.addEventListener("push", (event) => event.waitUntil(deliver(readPayload(event))));
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AppNotification, NotificationPage } from "@modaflow/ui/types/billing";
-import { allMarkedRead, badgeText, markedRead } from "./notifications";
+import { allMarkedRead, badgeText, markedRead, newArrivals } from "./notifications";
 
 const item = (id: string, readAt: string | null = null): AppNotification => ({
   id,
@@ -43,5 +43,14 @@ describe("notification bell", () => {
     const next = allMarkedRead(page([item("a", "before"), item("b")]), "now");
     expect(next.unread).toBe(0);
     expect(next.items.map((n) => n.readAt)).toEqual(["before", "now"]);
+  });
+});
+
+describe("new arrivals", () => {
+  it("ignores the first load and returns only unseen unread notifications", () => {
+    const first = page([item("a")]);
+    expect(newArrivals(null, first)).toEqual([]);
+    const next = page([item("c"), item("b", "read"), item("a")]);
+    expect(newArrivals(first, next).map((n) => n.id)).toEqual(["c"]);
   });
 });
