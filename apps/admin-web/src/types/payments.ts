@@ -1,5 +1,5 @@
 import type { Paginated, SubscriptionStatus } from "@modaflow/ui/types/common";
-import type { PaymentStatus, PeriodKind, PlatformMethod } from "@modaflow/ui/types/billing";
+import type { ChargeKind, PaymentStatus, PeriodKind, PlatformMethod } from "@modaflow/ui/types/billing";
 
 export interface AdminSubscriptionRow {
   id: string;
@@ -40,5 +40,6 @@ export interface AdminPaymentDetail extends Omit<AdminPaymentRow, "hasReceipt" |
   planVersion: { version: number; code: string; priceCents: number; honoredUntil: string | null; supersededAt: string | null } | null;
   listAmount: string | null;
   discountLabel: string | null;
+  chargeKind: ChargeKind;
   period: { kind: PeriodKind; periodStart: string; periodEnd: string; amount: string } | null;
 }

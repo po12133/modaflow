@@ -279,7 +279,8 @@ model Plan {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  subscriptions      Subscription[]
+  subscriptions      Subscription[]       @relation("SubscriptionPlan")
+  scheduledIn        Subscription[]       @relation("ScheduledPlan")
   versions           PlanVersion[]
   periods            SubscriptionPeriod[]
   changeRequestsFrom PlanChangeRequest[]  @relation("ChangeFromPlan")
@@ -305,24 +306,31 @@ enum SubscriptionStatus {
 /// also derived from `currentPeriodEnd`, so an elapsed trial counts as expired
 /// even before a job updates `status`.
 model Subscription {
-  id               String              @id @default(uuid()) @db.Uuid
-  tenantId         String              @unique @map("tenant_id") @db.Uuid
-  planId           String              @map("plan_id") @db.Uuid
-  status           SubscriptionStatus
-  startedAt        DateTime            @map("started_at") @db.Timestamptz(3)
-  currentPeriodEnd DateTime            @map("current_period_end") @db.Timestamptz(3)
-  canceledAt       DateTime?           @map("canceled_at") @db.Timestamptz(3)
-  planVersionId    String?             @map("plan_version_id") @db.Uuid
-  suspendedAt      DateTime?           @map("suspended_at") @db.Timestamptz(3)
-  suspendedFrom    SubscriptionStatus? @map("suspended_from")
-  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                     String              @id @default(uuid()) @db.Uuid
+  tenantId               String              @unique @map("tenant_id") @db.Uuid
+  planId                 String              @map("plan_id") @db.Uuid
+  status                 SubscriptionStatus
+  startedAt              DateTime            @map("started_at") @db.Timestamptz(3)
+  currentPeriodEnd       DateTime            @map("current_period_end") @db.Timestamptz(3)
+  canceledAt             DateTime?           @map("canceled_at") @db.Timestamptz(3)
+  planVersionId          String?             @map("plan_version_id") @db.Uuid
+  suspendedAt            DateTime?           @map("suspended_at") @db.Timestamptz(3)
+  suspendedFrom          SubscriptionStatus? @map("suspended_from")
+  /// Cheaper plan the shop switches to when its paid period ends.
+  scheduledPlanId        String?             @map("scheduled_plan_id") @db.Uuid
+  /// Version already paid in advance for the scheduled plan; set only by staff approval.
+  scheduledPlanVersionId String?             @map("scheduled_plan_version_id") @db.Uuid
+  scheduledFrom          DateTime?           @map("scheduled_from") @db.Timestamptz(3)
+  createdAt              DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  tenant      Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  plan        Plan                  @relation(fields: [planId], references: [id], onDelete: Restrict)
-  planVersion PlanVersion?          @relation(fields: [planVersionId], references: [id], onDelete: Restrict)
-  periods     SubscriptionPeriod[]
-  history     SubscriptionHistory[]
+  tenant               Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  plan                 Plan                  @relation("SubscriptionPlan", fields: [planId], references: [id], onDelete: Restrict)
+  planVersion          PlanVersion?          @relation("SubscriptionVersion", fields: [planVersionId], references: [id], onDelete: Restrict)
+  scheduledPlan        Plan?                 @relation("ScheduledPlan", fields: [scheduledPlanId], references: [id], onDelete: Restrict)
+  scheduledPlanVersion PlanVersion?          @relation("ScheduledVersion", fields: [scheduledPlanVersionId], references: [id], onDelete: Restrict)
+  periods              SubscriptionPeriod[]
+  history              SubscriptionHistory[]
 
   @@index([planId])
   @@index([status, currentPeriodEnd])
@@ -406,6 +414,7 @@ model PlanChangeRequest {
   discountLabel     String?                 @map("discount_label") @db.VarChar(120)
   planDiscountId    String?                 @map("plan_discount_id") @db.Uuid
   tenantDiscountId  String?                 @map("tenant_discount_id") @db.Uuid
+  chargeKind        ChargeKind              @default(FULL) @map("charge_kind")
   createdAt         DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -967,6 +976,15 @@ enum PlatformPaymentMethod {
   @@schema("public")
 }
 
+/// FULL: a whole period at list price. PRORATED_UPGRADE: price difference for the days left. SCHEDULED_DOWNGRADE: cheaper plan paid in advance, starts when the current period ends.
+enum ChargeKind {
+  FULL
+  PRORATED_UPGRADE
+  SCHEDULED_DOWNGRADE
+
+  @@schema("public")
+}
+
 enum PeriodKind {
   TRIAL
   ACTIVATION
@@ -1065,7 +1083,8 @@ model PlanVersion {
 
   plan          Plan                 @relation(fields: [planId], references: [id], onDelete: Restrict)
   createdBy     Staff?               @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  subscriptions Subscription[]
+  subscriptions Subscription[]       @relation("SubscriptionVersion")
+  scheduledIn   Subscription[]       @relation("ScheduledVersion")
   requests      PlanChangeRequest[]
   periods       SubscriptionPeriod[]
   discounts     PlanDiscount[]
@@ -1245,6 +1264,12 @@ model PlatformSettings {
   paymentInstructions   String?      @map("payment_instructions") @db.VarChar(1000)
   qrImageKey            String?      @map("qr_image_key") @db.VarChar(300)
   qrExpiresOn           DateTime?    @map("qr_expires_on") @db.Date
+  /// Open-amount QR shown for payments that carry a discount.
+  discountQrKey         String?      @map("discount_qr_key") @db.VarChar(300)
+  discountQrExpiresOn   DateTime?    @map("discount_qr_expires_on") @db.Date
+  /// Open-amount QR shown for plan upgrades and prepaid downgrades.
+  planChangeQrKey       String?      @map("plan_change_qr_key") @db.VarChar(300)
+  planChangeQrExpiresOn DateTime?    @map("plan_change_qr_expires_on") @db.Date
   notificationEmails    String[]     @map("notification_emails")
   emailTemplates        Json?        @map("email_templates")
   /// Email kinds switched off from the admin panel (verification and password reset cannot be disabled).

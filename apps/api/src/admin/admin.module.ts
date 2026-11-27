@@ -3,6 +3,7 @@ import { NotificationsCoreModule } from '../notifications/notifications-core.mod
 import { AdminAccountsController } from './admin-accounts.controller.js';
 import { AdminBillingController } from './admin-billing.controller.js';
 import { AdminPaymentQrController } from './admin-payment-qr.controller.js';
+import { AdminSettingsQrController } from './admin-settings-qr.controller.js';
 import { AdminRemindersController } from './admin-reminders.controller.js';
 import { QrRemindersService } from './billing/qr-reminders.service.js';
 import { AdminBackupsController } from './backups/admin-backups.controller.js';
@@ -51,6 +52,7 @@ import { AdminPlanDiscountsService } from './discounts/admin-plan-discounts.serv
     AdminAccountsController,
     AdminBillingController,
     AdminPaymentQrController,
+    AdminSettingsQrController,
     AdminBackupsController,
     AdminStaffController,
     AdminIntegrationsController,

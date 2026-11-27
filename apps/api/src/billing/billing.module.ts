@@ -5,10 +5,12 @@ import { DiscountsService } from './discounts.service.js';
 import { PaymentInfoService } from './payment-info.service.js';
 import { PaymentRequestsController } from './payment-requests.controller.js';
 import { PaymentRequestsService } from './payment-requests.service.js';
+import { PlanScheduleController } from './plan-schedule.controller.js';
+import { PlanScheduleService } from './plan-schedule.service.js';
 
 @Module({
   imports: [NotificationsCoreModule],
-  controllers: [PaymentRequestsController, DiscountsController],
-  providers: [PaymentInfoService, PaymentRequestsService, DiscountsService],
+  controllers: [PaymentRequestsController, PlanScheduleController, DiscountsController],
+  providers: [PaymentInfoService, PaymentRequestsService, PlanScheduleService, DiscountsService],
 })
 export class BillingModule {}

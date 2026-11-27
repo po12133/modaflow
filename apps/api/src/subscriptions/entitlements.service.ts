@@ -41,7 +41,7 @@ export class EntitlementsService {
   async getForTenant(tenantId: string, now = new Date()): Promise<Entitlements> {
     const sub = await this.prisma.subscription.findUnique({
       where: { tenantId },
-      include: { plan: true, planVersion: true },
+      include: { plan: true, planVersion: true, scheduledPlan: { select: { code: true, name: true, maxProducts: true } } },
     });
     if (!sub) {
       throw new AppError(HttpStatus.NOT_FOUND, 'SUBSCRIPTION_NOT_FOUND', 'La tienda no tiene una suscripción.');
@@ -72,6 +72,8 @@ export class EntitlementsService {
         billingPeriod: sub.plan.billingPeriod,
       },
       pricing: versionPricing(sub.planVersion, sub.plan.priceCents, formatLocalDate(localDateOf(now, DEFAULT_TIMEZONE))),
+      scheduledChange:
+        sub.scheduledPlan && sub.scheduledFrom ? { ...sub.scheduledPlan, from: sub.scheduledFrom, paid: sub.scheduledPlanVersionId !== null } : null,
       status,
       isOperational: operational,
       startedAt: sub.startedAt,

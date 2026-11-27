@@ -41,7 +41,7 @@ export function SettingsPanel({ tab, s, canEdit }: { tab: string; s: PlatformSet
             maxLength={1000}
             defaultValue={
               s.renewalPolicy ??
-              "Renovación de plan activo: desde el vencimiento vigente. Plan vencido o en prueba: desde la fecha de aprobación. Cambio de plan: inmediato, sin prorrateo."
+              "Renovación de plan activo: desde el vencimiento vigente. Plan vencido o en prueba: desde la fecha de aprobación. Subida de plan: inmediata, pagando solo la diferencia por los días restantes. Bajada de plan: al vencer el plan actual, sin devoluciones."
             }
           />
         </Field>
@@ -70,7 +70,7 @@ export function SettingsPanel({ tab, s, canEdit }: { tab: string; s: PlatformSet
             <Area name="paymentInstructions" maxLength={1000} defaultValue={s.paymentInstructions ?? ""} />
           </Field>
         </SettingsForm>
-        <PaymentQrs general={s.qrImageUrl} generalExpiresOn={s.qrExpiresOn} canEdit={canEdit} />
+        <PaymentQrs settings={s} canEdit={canEdit} />
       </div>
     );
   }

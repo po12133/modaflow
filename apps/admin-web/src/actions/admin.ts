@@ -125,7 +125,3 @@ export async function runExpiryAction(): Promise<void> {
 export async function markAdminNotificationReadAction(id: string): Promise<void> {
   if (uuid.safeParse(id).success) await mutate(`/admin/notifications/${id}/read`, "POST", {});
 }
-
-export async function removePlanQrAction(versionId: string): Promise<Result> {
-  return uuid.safeParse(versionId).success ? mutate(`/admin/settings/plan-qrs/${versionId}`, "DELETE") : { ok: false, message: "Versión no válida." };
-}

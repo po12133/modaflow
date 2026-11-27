@@ -70,9 +70,18 @@ export interface LimitUsage {
   used: number;
 }
 
+export interface ScheduledChange {
+  code: string;
+  name: string;
+  maxProducts: number;
+  from: string;
+  paid: boolean;
+}
+
 export interface Entitlements {
   plan: { id: string; code: string; name: string; isTrial: boolean; priceCents: number; billingPeriod: string };
   pricing: { listPriceCents: number; keepsPriceUntil: string | null; ended: boolean } | null;
+  scheduledChange: ScheduledChange | null;
   status: SubscriptionStatus;
   isOperational: boolean;
   startedAt: string;

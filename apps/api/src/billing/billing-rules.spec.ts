@@ -24,7 +24,7 @@ describe('billing rules', () => {
   it('renews an active paid plan from its current end, not from today', () => {
     const end = new Date('2026-12-01T12:00:00Z');
     const p = plannedPeriod({ status: 'ACTIVE', planId: 'pro', planIsTrial: false, currentPeriodEnd: end }, 'ACTIVE', 'pro', monthly, now);
-    expect(p).toEqual({ kind: 'RENEWAL', start: end, end: new Date('2027-01-01T12:00:00Z') });
+    expect(p).toEqual({ kind: 'RENEWAL', start: end, end: new Date('2027-01-01T12:00:00Z'), deferred: false, keepsStart: true });
   });
 
   it('activates from approval date after a trial or an expired plan', () => {
@@ -55,6 +55,32 @@ describe('billing rules', () => {
       now,
     );
     expect([p.kind, iso(p.start)]).toEqual(['PLAN_CHANGE', iso(now)]);
+  });
+
+  it('keeps the period end when a prorated upgrade is approved', () => {
+    const end = new Date('2026-12-01T00:00:00Z');
+    const sub = { status: 'ACTIVE' as const, planId: 'basico', planIsTrial: false, currentPeriodEnd: end };
+    expect(plannedPeriod(sub, 'ACTIVE', 'pro', monthly, now, 'PRORATED_UPGRADE')).toEqual({
+      kind: 'PLAN_CHANGE',
+      start: now,
+      end,
+      deferred: false,
+      keepsStart: true,
+    });
+    expect(() => plannedPeriod(sub, 'EXPIRED', 'pro', monthly, now, 'PRORATED_UPGRADE')).toThrow(BillingRuleError);
+  });
+
+  it('starts a prepaid downgrade when the current period ends', () => {
+    const end = new Date('2026-12-01T00:00:00Z');
+    const sub = { status: 'ACTIVE' as const, planId: 'pro', planIsTrial: false, currentPeriodEnd: end };
+    expect(plannedPeriod(sub, 'ACTIVE', 'basico', monthly, now, 'SCHEDULED_DOWNGRADE')).toEqual({
+      kind: 'RENEWAL',
+      start: end,
+      end: new Date('2027-01-01T00:00:00Z'),
+      deferred: true,
+      keepsStart: true,
+    });
+    expect(plannedPeriod({ ...sub, planId: 'basico' }, 'EXPIRED', 'basico', monthly, now, 'SCHEDULED_DOWNGRADE').kind).toBe('ACTIVATION');
   });
 
   it('refuses payments for suspended subscriptions', () => {

@@ -10,30 +10,9 @@ import { StorageService } from '../storage/storage.service.js';
 import { effectiveStatus } from '../subscriptions/entitlement-rules.js';
 import type { CreatePaymentRequestDto } from './dto/payments.dto.js';
 import { DEFAULT_TIMEZONE, formatLocalDate, localDateOf } from '../common/zoned-time.js';
-import { quoteFor } from './discount-quote.js';
-import { chargeableVersion, latestVersion } from './plan-versions.js';
+import { chargeForPlan } from './plan-change-charge.js';
 import { PaymentInfoService } from './payment-info.service.js';
-
-export const PAYMENT_SELECT = {
-  id: true,
-  status: true,
-  method: true,
-  amountExpected: true,
-  amountConfirmed: true,
-  listAmount: true,
-  discountLabel: true,
-  receiptKey: true,
-  receiptUploadedAt: true,
-  submittedAt: true,
-  reviewedAt: true,
-  reviewNote: true,
-  createdAt: true,
-  toPlan: { select: { code: true, name: true } },
-  fromPlan: { select: { name: true } },
-  period: { select: { kind: true, periodStart: true, periodEnd: true } },
-} as const;
-
-type PaymentRow = Prisma.PlanChangeRequestGetPayload<{ select: typeof PAYMENT_SELECT }>;
+import { PAYMENT_SELECT, type PaymentRow } from './payment-select.js';
 
 @Injectable()
 export class PaymentRequestsService {
@@ -59,14 +38,16 @@ export class PaymentRequestsService {
   async create(tenantId: string, userId: string, dto: CreatePaymentRequestDto) {
     const [plan, sub, info] = await Promise.all([
       this.prisma.plan.findUnique({ where: { code: dto.planCode } }),
-      this.prisma.subscription.findUnique({ where: { tenantId }, include: { planVersion: true } }),
+      this.prisma.subscription.findUnique({ where: { tenantId }, include: { plan: true, planVersion: true } }),
       this.settings.paymentInfo(),
     ]);
     if (!plan || !plan.isActive || plan.isTrial || plan.priceCents <= 0) {
       throw new AppError(HttpStatus.BAD_REQUEST, 'PLAN_NOT_PAYABLE', 'Ese plan no se puede contratar.');
     }
     if (!sub) throw new AppError(HttpStatus.NOT_FOUND, 'SUBSCRIPTION_NOT_FOUND', 'La tienda no tiene una suscripción.');
-    if (effectiveStatus(sub, new Date()) === 'SUSPENDED') {
+    const now = new Date();
+    const effective = effectiveStatus(sub, now);
+    if (effective === 'SUSPENDED') {
       throw new AppError(HttpStatus.CONFLICT, 'SUBSCRIPTION_SUSPENDED', 'Tu negocio está suspendido. Escribe a soporte de ModaFlow.');
     }
     if (!info.methods.includes(dto.method)) {
@@ -74,22 +55,22 @@ export class PaymentRequestsService {
     }
     try {
       const row = await this.prisma.$transaction(async (tx) => {
-        const today = formatLocalDate(localDateOf(new Date(), DEFAULT_TIMEZONE));
-        const version = chargeableVersion(sub.planVersion, plan.id, await latestVersion(tx, plan.id), today);
-        const quote = await quoteFor(tx, tenantId, version, today);
-        const d = quote.discount;
+        const today = formatLocalDate(localDateOf(now, DEFAULT_TIMEZONE));
+        const charge = await chargeForPlan(tx, tenantId, sub, effective, plan.id, today, now);
+        const d = charge.discount;
         return tx.planChangeRequest.create({
           data: {
             tenantId,
             requestedById: userId,
             fromPlanId: sub.planId,
             toPlanId: plan.id,
-            planVersionId: version.id,
-            amountExpected: fromCents(quote.amountCents),
+            planVersionId: charge.version.id,
+            amountExpected: fromCents(charge.amountCents),
+            chargeKind: charge.kind,
             method: dto.method,
             ...(d
               ? {
-                  listAmount: fromCents(quote.listCents),
+                  listAmount: fromCents(charge.listCents),
                   discountSource: d.source,
                   discountLabel: d.label,
                   planDiscountId: d.planDiscountId ?? null,

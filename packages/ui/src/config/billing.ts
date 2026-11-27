@@ -1,4 +1,4 @@
-import type { PaymentStatus, PeriodKind, PlatformMethod } from "../types/billing";
+import type { ChargeKind, PaymentStatus, PeriodKind, PlatformMethod } from "../types/billing";
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   PENDING: "Pendiente",
@@ -22,4 +22,10 @@ export const PERIOD_KIND_LABELS: Record<PeriodKind, string> = {
   RENEWAL: "Renovación",
   PLAN_CHANGE: "Cambio de plan",
   EXTENSION: "Extensión de prueba",
+};
+
+export const CHARGE_KIND_NOTES: Record<ChargeKind, string | null> = {
+  FULL: null,
+  PRORATED_UPGRADE: "Subida de plan: se cobra solo la diferencia por los días que faltan. El plan mantiene su fecha de vencimiento.",
+  SCHEDULED_DOWNGRADE: "Bajada de plan pagada por adelantado: el plan nuevo empieza cuando vence el actual.",
 };

@@ -9,6 +9,7 @@ import type { UpdatePlatformSettingsDto } from './dto/settings.dto.js';
 import { isoDay, isRealDay } from '../../billing/qr-validity.js';
 import { AppError } from '../../common/app-error.js';
 import { MAX_PERCENT } from '../../billing/discount-rules.js';
+import { QR_SLOT_FIELDS, type QrSlot } from '../../billing/payment-qr-slots.js';
 
 @Injectable()
 export class PlatformSettingsService {
@@ -24,7 +25,20 @@ export class PlatformSettingsService {
 
   async view() {
     const s = await this.get();
-    return { ...s, qrExpiresOn: s.qrImageKey ? isoDay(s.qrExpiresOn) : null, qrImageUrl: await this.qrUrl(s.qrImageKey) };
+    const [qrImageUrl, discountQrImageUrl, planChangeQrImageUrl] = await Promise.all([
+      this.qrUrl(s.qrImageKey),
+      this.qrUrl(s.discountQrKey),
+      this.qrUrl(s.planChangeQrKey),
+    ]);
+    return {
+      ...s,
+      qrExpiresOn: s.qrImageKey ? isoDay(s.qrExpiresOn) : null,
+      qrImageUrl,
+      discountQrExpiresOn: s.discountQrKey ? isoDay(s.discountQrExpiresOn) : null,
+      discountQrImageUrl,
+      planChangeQrExpiresOn: s.planChangeQrKey ? isoDay(s.planChangeQrExpiresOn) : null,
+      planChangeQrImageUrl,
+    };
   }
 
   async update(dto: UpdatePlatformSettingsDto, actorId: string, ip: string | null) {
@@ -50,45 +64,70 @@ export class PlatformSettingsService {
     return this.view();
   }
 
-  async uploadQr(file: Buffer, actorId: string, ip: string | null) {
+  async uploadQr(slot: QrSlot, file: Buffer, actorId: string, ip: string | null) {
     this.storage.assertConfigured();
+    const f = QR_SLOT_FIELDS[slot];
     const processed = await processProductImage(file);
-    const key = `platform/payments/qr-${randomUUID()}`;
+    const key = `platform/payments/${slot}-qr-${randomUUID()}`;
     const keys = imageKeys(key);
     await this.storage.put(keys.main, processed.main, processed.contentType);
     await this.storage.put(keys.thumb, processed.thumb, processed.contentType);
     const before = await this.get();
-    await this.prisma.platformSettings.update({ where: { id: 1 }, data: { qrImageKey: key, qrExpiresOn: null, updatedById: actorId } });
+    await this.prisma.platformSettings.update({ where: { id: 1 }, data: { [f.key]: key, [f.expiresOn]: null, updatedById: actorId } });
+    await this.deleteImage(before[f.key]);
     await this.audit.record({
       actorId,
       action: 'PAYMENT_QR_UPDATED',
       entityType: 'PlatformSettings',
       entityId: '1',
-      before: { qrImageKey: before.qrImageKey },
-      after: { qrImageKey: key },
+      before: { slot, key: before[f.key] },
+      after: { slot, key },
       ip,
     });
     return this.view();
   }
 
-  async setQrExpiry(expiresOn: string | null, actorId: string, ip: string | null) {
+  async setQrExpiry(slot: QrSlot, expiresOn: string | null, actorId: string, ip: string | null) {
     if (expiresOn && !isRealDay(expiresOn)) throw new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'Fecha de vencimiento no válida.');
+    const f = QR_SLOT_FIELDS[slot];
     const before = await this.get();
-    if (!before.qrImageKey) throw new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'Primero sube el QR general.');
+    if (!before[f.key]) throw new AppError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', `Primero sube el ${f.label}.`);
     await this.prisma.platformSettings.update({
       where: { id: 1 },
-      data: { qrExpiresOn: expiresOn ? new Date(`${expiresOn}T00:00:00.000Z`) : null, updatedById: actorId },
+      data: { [f.expiresOn]: expiresOn ? new Date(`${expiresOn}T00:00:00.000Z`) : null, updatedById: actorId },
     });
     await this.audit.record({
       actorId,
       action: 'PAYMENT_QR_EXPIRY_SET',
       entityType: 'PlatformSettings',
       entityId: '1',
-      before: { expiresOn: isoDay(before.qrExpiresOn) },
-      after: { expiresOn },
+      before: { slot, expiresOn: isoDay(before[f.expiresOn]) },
+      after: { slot, expiresOn },
       ip,
     });
     return this.view();
+  }
+
+  async removeQr(slot: QrSlot, actorId: string, ip: string | null) {
+    const f = QR_SLOT_FIELDS[slot];
+    const before = await this.get();
+    if (!before[f.key]) return this.view();
+    await this.prisma.platformSettings.update({ where: { id: 1 }, data: { [f.key]: null, [f.expiresOn]: null, updatedById: actorId } });
+    await this.deleteImage(before[f.key]);
+    await this.audit.record({
+      actorId,
+      action: 'PAYMENT_QR_REMOVED',
+      entityType: 'PlatformSettings',
+      entityId: '1',
+      before: { slot, key: before[f.key] },
+      after: { slot },
+      ip,
+    });
+    return this.view();
+  }
+
+  private async deleteImage(key: string | null) {
+    if (key) await this.storage.deleteMany(Object.values(imageKeys(key))).catch(() => undefined);
   }
 
   private async qrUrl(key: string | null): Promise<string | null> {

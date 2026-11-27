@@ -159,6 +159,10 @@ export interface PlatformSettingsView extends ReferralSettings {
   paymentInstructions: string | null;
   qrImageUrl: string | null;
   qrExpiresOn: string | null;
+  discountQrImageUrl: string | null;
+  discountQrExpiresOn: string | null;
+  planChangeQrImageUrl: string | null;
+  planChangeQrExpiresOn: string | null;
   notificationEmails: string[];
   updatedAt: string;
 }

@@ -1,4 +1,4 @@
-import type { BillingPeriod, PeriodKind, SubscriptionStatus } from '../generated/prisma/enums.js';
+import type { BillingPeriod, ChargeKind, PeriodKind, SubscriptionStatus } from '../generated/prisma/enums.js';
 
 const DAY_MS = 86_400_000;
 
@@ -32,6 +32,8 @@ export interface PlannedPeriod {
   kind: Exclude<PeriodKind, 'TRIAL' | 'EXTENSION'>;
   start: Date;
   end: Date;
+  deferred: boolean;
+  keepsStart: boolean;
 }
 
 export class BillingRuleError extends Error {
@@ -43,13 +45,30 @@ export class BillingRuleError extends Error {
   }
 }
 
-export function plannedPeriod(sub: CurrentSubscription, effective: SubscriptionStatus, targetPlanId: string, terms: PeriodTerms, now: Date): PlannedPeriod {
+export function plannedPeriod(
+  sub: CurrentSubscription,
+  effective: SubscriptionStatus,
+  targetPlanId: string,
+  terms: PeriodTerms,
+  now: Date,
+  charge: ChargeKind = 'FULL',
+): PlannedPeriod {
   if (effective === 'SUSPENDED') throw new BillingRuleError('SUBSCRIPTION_SUSPENDED', 'La suscripción está suspendida. Reactívala antes de registrar un pago.');
   const paidAndCurrent = effective === 'ACTIVE' && !sub.planIsTrial;
-  if (paidAndCurrent && sub.planId === targetPlanId) {
-    return { kind: 'RENEWAL', start: sub.currentPeriodEnd, end: periodEnd(sub.currentPeriodEnd, terms) };
+  const changesPlan = sub.planId !== targetPlanId;
+  if (charge === 'PRORATED_UPGRADE') {
+    if (!paidAndCurrent || !changesPlan) {
+      throw new BillingRuleError(
+        'INVALID_TRANSITION',
+        'El plan del negocio venció o cambió desde que pidió subir de plan. Rechaza este pago y pide una solicitud nueva.',
+      );
+    }
+    return { kind: 'PLAN_CHANGE', start: now, end: sub.currentPeriodEnd, deferred: false, keepsStart: true };
   }
-  return { kind: paidAndCurrent ? 'PLAN_CHANGE' : 'ACTIVATION', start: now, end: periodEnd(now, terms) };
+  if (paidAndCurrent && (!changesPlan || charge === 'SCHEDULED_DOWNGRADE')) {
+    return { kind: 'RENEWAL', start: sub.currentPeriodEnd, end: periodEnd(sub.currentPeriodEnd, terms), deferred: changesPlan, keepsStart: true };
+  }
+  return { kind: paidAndCurrent ? 'PLAN_CHANGE' : 'ACTIVATION', start: now, end: periodEnd(now, terms), deferred: false, keepsStart: false };
 }
 
 export type AdminAction = 'SUSPEND' | 'REACTIVATE' | 'CANCEL' | 'EXTEND_TRIAL';

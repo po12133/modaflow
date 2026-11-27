@@ -31,18 +31,24 @@ export class SubscriptionLifecycleService {
         request.toPlanId,
         version,
         now,
+        request.chargeKind,
       ),
     );
     await tx.subscription.update({
       where: { id: sub.id },
-      data: {
-        planId: request.toPlanId,
-        planVersionId: version.id,
-        status: 'ACTIVE',
-        currentPeriodEnd: planned.end,
-        canceledAt: null,
-        ...(planned.kind === 'RENEWAL' ? {} : { startedAt: planned.start }),
-      },
+      data: planned.deferred
+        ? { currentPeriodEnd: planned.end, scheduledPlanVersionId: version.id }
+        : {
+            planId: request.toPlanId,
+            planVersionId: version.id,
+            status: 'ACTIVE',
+            currentPeriodEnd: planned.end,
+            canceledAt: null,
+            scheduledPlanId: null,
+            scheduledPlanVersionId: null,
+            scheduledFrom: null,
+            ...(planned.keepsStart ? {} : { startedAt: planned.start }),
+          },
     });
     const period = await tx.subscriptionPeriod.create({
       data: {

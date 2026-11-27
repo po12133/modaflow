@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PaymentStatusBadge } from "@modaflow/ui/components/payment-status-badge";
+import { CHARGE_KIND_NOTES } from "@modaflow/ui/config/billing";
 import { PaymentInstructions } from "@/components/subscription/payment-instructions";
 import { ReceiptUploader } from "@/components/subscription/receipt-uploader";
 import { ApiError } from "@/lib/api";
@@ -28,6 +29,9 @@ export default async function PaymentPage({ params }: PageProps<"/dashboard/susc
         <h1 className="text-2xl font-extrabold tracking-tight">Pago del plan {request.toPlan.name}</h1>
         <PaymentStatusBadge status={request.status} />
       </header>
+      {CHARGE_KIND_NOTES[request.chargeKind] && (
+        <p className="rounded-xl bg-secondary/60 px-3 py-2 text-sm font-semibold">{CHARGE_KIND_NOTES[request.chargeKind]}</p>
+      )}
       {request.status === "PENDING" && request.submittedAt && (
         <p role="status" className="rounded-xl bg-[#e7efff] px-3 py-2 text-sm text-[#2357b8]">
           Enviaste el comprobante el {formatDateTime(request.submittedAt)}. Lo estamos revisando; te avisaremos en Notificaciones.

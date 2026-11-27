@@ -3,7 +3,10 @@
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
-import { removePlanQrAction, updateSettingsAction } from "@/actions/admin";
+import { updateSettingsAction } from "@/actions/admin";
+import { removeQrAction } from "@/actions/qr-expiry";
+import type { QrTarget } from "@/config/payment-qrs";
+import { qrUploadQuery } from "@/lib/qr-target";
 
 export function SettingsForm({ section, children, disabled }: { section: string; children: ReactNode; disabled: boolean }) {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -37,7 +40,7 @@ export function SettingsForm({ section, children, disabled }: { section: string;
   );
 }
 
-export function QrUpload({ url, disabled, version, alt }: { url: string | null; disabled: boolean; version?: string; alt: string }) {
+export function QrUpload({ url, disabled, target, alt }: { url: string | null; disabled: boolean; target: QrTarget; alt: string }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,24 +50,23 @@ export function QrUpload({ url, disabled, version, alt }: { url: string | null; 
     start(async () => {
       const body = new FormData();
       body.append("file", file);
-      const res = await fetch(`/api/payment-qr${version ? `?version=${version}` : ""}`, { method: "POST", body });
+      const res = await fetch(`/api/payment-qr?${qrUploadQuery(target)}`, { method: "POST", body });
       if (res.ok) router.refresh();
       else setError(((await res.json().catch(() => null)) as { message?: string } | null)?.message ?? "No se pudo subir el QR.");
     });
   }
   function remove() {
-    if (!version) return;
     setError(null);
     start(async () => {
-      const res = await removePlanQrAction(version);
+      const res = await removeQrAction(target);
       if (!res.ok) setError(res.message);
     });
   }
   const btn = "h-10 rounded-xl border bg-card px-3 text-sm font-bold disabled:opacity-60";
   return (
     <div className="grid gap-2">
-      {/* eslint-disable-next-line @next/next/no-img-element -- S3 URL */}
       {url ? (
+        // eslint-disable-next-line @next/next/no-img-element -- S3 URL
         <img src={url} alt={alt} className="size-40 rounded-xl border bg-white object-contain p-2" />
       ) : (
         <p className="text-sm text-muted-foreground">Sin QR cargado.</p>
@@ -80,7 +82,7 @@ export function QrUpload({ url, disabled, version, alt }: { url: string | null; 
         <button type="button" disabled={disabled || pending} onClick={() => input.current?.click()} className={btn}>
           {pending ? "Procesando…" : url ? "Cambiar QR" : "Subir QR"}
         </button>
-        {version && url && (
+        {url && (
           <button type="button" disabled={disabled || pending} onClick={remove} className={`${btn} text-destructive`}>
             Quitar
           </button>

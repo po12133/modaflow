@@ -35,8 +35,8 @@ export function VersionQrDialog({ version: v }: { version: PlanQr }) {
           <DialogTitle>{`QR de pago de ${v.code}`}</DialogTitle>
           <DialogDescription>{description(v)}</DialogDescription>
         </DialogHeader>
-        <QrUpload url={v.qrImageUrl} version={v.id} alt={`QR de ${v.name} (${v.code})`} disabled={false} />
-        {v.qrImageUrl && <QrExpiry version={v.id} expiresOn={v.qrExpiresOn} disabled={false} />}
+        <QrUpload url={v.qrImageUrl} target={{ version: v.id }} alt={`QR de ${v.name} (${v.code})`} disabled={false} />
+        {v.qrImageUrl && <QrExpiry target={{ version: v.id }} expiresOn={v.qrExpiresOn} disabled={false} />}
         <p className="text-xs text-muted-foreground">Indica hasta cuándo vale el QR: te avisamos 7 días antes y, si vence, deja de mostrarse.</p>
         <DialogFooter>
           <DialogClose asChild>

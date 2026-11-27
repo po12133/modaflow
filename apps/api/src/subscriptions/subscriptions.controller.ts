@@ -39,10 +39,20 @@ class PricingDto {
   @ApiProperty({ description: 'Ya no conserva su precio: la próxima renovación es al precio de lista' }) ended!: boolean;
 }
 
+class ScheduledChangeDto {
+  @ApiProperty() code!: string;
+  @ApiProperty() name!: string;
+  @ApiProperty() maxProducts!: number;
+  @ApiProperty({ description: 'Fecha en que empieza el plan nuevo' }) from!: Date;
+  @ApiProperty({ description: 'El plan nuevo ya está pagado por adelantado' }) paid!: boolean;
+}
+
 export class EntitlementsDto {
   @ApiProperty({ type: CurrentPlanDto }) plan!: CurrentPlanDto;
   @ApiPropertyOptional({ type: PricingDto, nullable: true, description: 'Solo si la tienda está en una versión anterior del plan' })
   pricing!: PricingDto | null;
+  @ApiPropertyOptional({ type: ScheduledChangeDto, nullable: true, description: 'Bajada de plan programada para cuando venza el actual' })
+  scheduledChange!: ScheduledChangeDto | null;
   @ApiProperty({ enum: ['TRIALING', 'ACTIVE', 'EXPIRED', 'CANCELED', 'SUSPENDED'] }) status!: string;
   @ApiProperty({ description: 'false => solo lectura: no se permiten operaciones nuevas' }) isOperational!: boolean;
   @ApiProperty() startedAt!: Date;

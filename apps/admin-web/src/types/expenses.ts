@@ -71,7 +71,7 @@ export interface ExpenseReminders {
 }
 
 export interface QrReminder {
-  scope: "PLAN" | "GENERAL";
+  scope: "PLAN" | "GENERAL" | "DISCOUNTS" | "PLAN_CHANGE";
   planCode: string | null;
   versionCode: string | null;
   name: string;

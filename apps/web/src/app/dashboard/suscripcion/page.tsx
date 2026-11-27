@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageHeader } from "@/components/dashboard/common";
 import { PlanCards } from "@/components/plans/plan-cards";
 import { PlansTable } from "@/components/plans/plans-table";
 import { CurrentPlanCard } from "@/components/subscription/current-plan-card";
 import { DiscountsCard } from "@/components/subscription/discounts-card";
-import { PayPlanButton } from "@/components/subscription/pay-plan-button";
+import { PendingPaymentBanner } from "@/components/subscription/pending-payment-banner";
+import { PlanChangeAction } from "@/components/subscription/plan-change-action";
+import { ScheduledChangeNotice } from "@/components/subscription/scheduled-change-notice";
 import { UsageCard } from "@/components/subscription/usage-card";
 import { getDashboardContext, getPlans } from "@/lib/dal";
 import { getDiscounts, getPaymentInfo, getPaymentRequests } from "@/services/billing";
@@ -33,16 +34,8 @@ export default async function SubscriptionPage() {
         <CurrentPlanCard sub={sub} />
         <UsageCard sub={sub} />
       </section>
-      {pending && (
-        <Link
-          href={`/dashboard/suscripcion/pago/${pending.id}`}
-          className="rounded-2xl border border-amber/40 bg-[#fff7e6] p-4 text-sm font-semibold text-[#7a4f00]"
-        >
-          {pending.submittedAt
-            ? `Tu comprobante para el plan ${pending.toPlan.name} está en revisión.`
-            : `Tienes un pago pendiente para el plan ${pending.toPlan.name}. Toca para completarlo.`}
-        </Link>
-      )}
+      <PendingPaymentBanner pending={pending} />
+      <ScheduledChangeNotice sub={sub} isOwner={isOwner} />
       <DiscountsCard view={discounts} isOwner={isOwner} />
       <section aria-labelledby="plans-title" className="grid gap-4">
         <h2 id="plans-title" className="text-lg font-extrabold">
@@ -52,15 +45,7 @@ export default async function SubscriptionPage() {
           plans={plans}
           currentPlanCode={sub.plan.code}
           currentPriceCents={sub.pricing && !sub.pricing.ended ? sub.plan.priceCents : undefined}
-          renderAction={(plan) =>
-            plan.isTrial || !canPay ? null : (
-              <PayPlanButton
-                planCode={plan.code}
-                methods={info.methods}
-                label={plan.code === sub.plan.code ? "Renovar este plan" : `Pagar plan ${plan.name}`}
-              />
-            )
-          }
+          renderAction={(plan) => <PlanChangeAction plan={plan} sub={sub} canPay={canPay} methods={info.methods} />}
         />
         {!isOwner && <p className="text-sm text-muted-foreground">Solo el propietario puede pagar o cambiar el plan.</p>}
         <PlansTable plans={plans} />

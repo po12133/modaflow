@@ -1,6 +1,7 @@
 export type PaymentStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELED";
 export type PlatformMethod = "QR" | "TRANSFER";
 export type PeriodKind = "TRIAL" | "ACTIVATION" | "RENEWAL" | "PLAN_CHANGE" | "EXTENSION";
+export type ChargeKind = "FULL" | "PRORATED_UPGRADE" | "SCHEDULED_DOWNGRADE";
 
 export interface PaymentInfo {
   methods: PlatformMethod[];
@@ -22,6 +23,7 @@ export interface PaymentRequest {
   amountConfirmed: string | null;
   listAmount: string | null;
   discountLabel: string | null;
+  chargeKind: ChargeKind;
   hasReceipt: boolean;
   receiptUrl: string | null;
   receiptUploadedAt: string | null;

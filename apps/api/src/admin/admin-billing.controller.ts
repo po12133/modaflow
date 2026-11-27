@@ -1,11 +1,10 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, Req, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { CurrentStaff, type StaffContext } from './auth/staff-context.js';
 import { ApprovePaymentDto, ListPaymentsQueryDto, RejectPaymentDto } from './billing/dto/payment-review.dto.js';
-import { QrExpiryDto, UpdatePlatformSettingsDto } from './billing/dto/settings.dto.js';
-import { imageUpload } from '../images/image-upload.js';
+import { UpdatePlatformSettingsDto } from './billing/dto/settings.dto.js';
 import { PaymentReviewService } from './billing/payment-review.service.js';
 import { PlatformSettingsService } from './billing/platform-settings.service.js';
 import { AppError } from '../common/app-error.js';
@@ -155,21 +154,5 @@ export class AdminBillingController {
   @ApiOperation({ summary: 'Configuración general, suscripciones, pagos y notificaciones (sin secretos de infraestructura)' })
   updateSettings(@Body() dto: UpdatePlatformSettingsDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
     return this.settings.update(dto, a.staffId, clientIp(req));
-  }
-
-  @Post('settings/payment-qr')
-  @SuperadminOnly()
-  @UseInterceptors(imageUpload)
-  @ApiConsumes('multipart/form-data')
-  uploadQr(@UploadedFile() file: Express.Multer.File | undefined, @CurrentStaff() a: StaffContext, @Req() req: Request) {
-    if (!file) throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_IMAGE', 'Selecciona la imagen del QR bancario.');
-    return this.settings.uploadQr(file.buffer, a.staffId, clientIp(req));
-  }
-
-  @Patch('settings/payment-qr/expiry')
-  @SuperadminOnly()
-  @ApiOperation({ summary: 'Fecha de vencimiento del QR general. Vencido, deja de mostrarse a los suscriptores' })
-  setQrExpiry(@Body() dto: QrExpiryDto, @CurrentStaff() a: StaffContext, @Req() req: Request) {
-    return this.settings.setQrExpiry(dto.expiresOn ?? null, a.staffId, clientIp(req));
   }
 }

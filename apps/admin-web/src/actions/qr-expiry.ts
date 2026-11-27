@@ -2,17 +2,23 @@
 
 import { z } from "zod";
 import type { ActionResult } from "@modaflow/ui/types/actions";
-import { check, mutate, text, uuid } from "@/lib/actions";
+import type { QrTarget } from "@/config/payment-qrs";
+import { check, mutate, text } from "@/lib/actions";
+import { qrApiPath, validQrTarget } from "@/lib/qr-target";
 
-const schema = z.object({
-  version: z.union([z.literal(""), uuid]),
-  expiresOn: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Fecha de vencimiento no válida." })]),
-});
+const expiry = z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Fecha de vencimiento no válida." })]);
+const INVALID: ActionResult<null> = { ok: false, message: "QR no válido." };
 
-export async function setQrExpiryAction(version: string | null, form: FormData): Promise<ActionResult<null>> {
-  const v = check(schema, { version: version ?? "", expiresOn: text(form, "expiresOn") });
+export async function setQrExpiryAction(target: QrTarget, form: FormData): Promise<ActionResult<null>> {
+  if (!validQrTarget(target)) return INVALID;
+  const v = check(z.object({ expiresOn: expiry }), { expiresOn: text(form, "expiresOn") });
   if (!v.ok) return v;
-  const path = v.data.version ? `/admin/settings/plan-qrs/${v.data.version}/expiry` : "/admin/settings/payment-qr/expiry";
-  const res = await mutate(path, "PATCH", { expiresOn: v.data.expiresOn || null });
+  const res = await mutate(`${qrApiPath(target)}/expiry`, "PATCH", { expiresOn: v.data.expiresOn || null });
+  return res.ok ? { ok: true, data: null } : res;
+}
+
+export async function removeQrAction(target: QrTarget): Promise<ActionResult<null>> {
+  if (!validQrTarget(target)) return INVALID;
+  const res = await mutate(qrApiPath(target), "DELETE");
   return res.ok ? { ok: true, data: null } : res;
 }

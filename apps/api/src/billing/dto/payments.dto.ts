@@ -26,3 +26,10 @@ export class RedeemCodeDto {
   @Matches(/^\s*[A-Za-z0-9_-]{3,30}\s*$/, { message: 'Escribe un código válido: letras, números, guion o guion bajo.' })
   code!: string;
 }
+
+export class SchedulePlanChangeDto {
+  @ApiProperty({ example: 'basico', description: 'Plan más barato al que se pasará la tienda cuando venza su plan actual' })
+  @IsString()
+  @Matches(/^[a-z0-9_-]{2,32}$/)
+  planCode!: string;
+}

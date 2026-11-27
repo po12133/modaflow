@@ -5,7 +5,7 @@ import { formatLocalDate, localDateOf } from '../../common/zoned-time.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 
 export interface QrReminder {
-  scope: 'PLAN' | 'GENERAL';
+  scope: 'PLAN' | 'GENERAL' | 'DISCOUNTS' | 'PLAN_CHANGE';
   planCode: string | null;
   versionCode: string | null;
   name: string;
@@ -21,7 +21,18 @@ export class QrRemindersService {
 
   async due(windowDays: number): Promise<QrReminder[]> {
     const [settings, versions] = await Promise.all([
-      this.prisma.platformSettings.findUniqueOrThrow({ where: { id: 1 }, select: { timezone: true, qrImageKey: true, qrExpiresOn: true } }),
+      this.prisma.platformSettings.findUniqueOrThrow({
+        where: { id: 1 },
+        select: {
+          timezone: true,
+          qrImageKey: true,
+          qrExpiresOn: true,
+          discountQrKey: true,
+          discountQrExpiresOn: true,
+          planChangeQrKey: true,
+          planChangeQrExpiresOn: true,
+        },
+      }),
       this.prisma.planVersion.findMany({
         where: { isTrial: false, priceCents: { gt: 0 }, paymentQrKey: { not: null } },
         orderBy: [{ plan: { sortOrder: 'asc' } }, { version: 'desc' }],
@@ -36,6 +47,8 @@ export class QrRemindersService {
     const all = [
       ...versions.filter((v) => isHonored(v, today)).map((v) => entry('PLAN', v.plan.code, v.code, `${v.name} (${v.code})`, v.paymentQrExpiresOn)),
       ...(settings.qrImageKey ? [entry('GENERAL', null, null, 'QR general', settings.qrExpiresOn)] : []),
+      ...(settings.discountQrKey ? [entry('DISCOUNTS', null, null, 'QR de descuentos', settings.discountQrExpiresOn)] : []),
+      ...(settings.planChangeQrKey ? [entry('PLAN_CHANGE', null, null, 'QR de cambios de plan', settings.planChangeQrExpiresOn)] : []),
     ];
     return all.filter((q) => q.daysLeft === null || q.daysLeft <= windowDays);
   }

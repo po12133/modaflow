@@ -1,6 +1,6 @@
 import { approvePaymentAction, rejectPaymentAction } from "@/actions/admin";
 import { Panel } from "@modaflow/ui/components/panel";
-import { METHOD_LABELS, PERIOD_KIND_LABELS } from "@modaflow/ui/config/billing";
+import { CHARGE_KIND_NOTES, METHOD_LABELS, PERIOD_KIND_LABELS } from "@modaflow/ui/config/billing";
 import { formatDate, formatDateTime, formatMoney, STATUS_LABELS } from "@modaflow/ui/lib/format";
 import type { AdminPaymentDetail } from "@/types/admin";
 import { ActionDialog, dialogField } from "./action-dialog";
@@ -39,6 +39,12 @@ export function PaymentReview({ payment, canReview }: { payment: AdminPaymentDet
                 {payment.planVersion ? ` (${payment.planVersion.code})` : ""}
               </dd>
             </div>
+            {CHARGE_KIND_NOTES[payment.chargeKind] && (
+              <div>
+                <dt className="sr-only">Tipo de cobro</dt>
+                <dd className="rounded-lg bg-secondary/60 px-2.5 py-1.5 text-xs font-semibold">{CHARGE_KIND_NOTES[payment.chargeKind]}</dd>
+              </div>
+            )}
             <div className="flex justify-between">
               <dt>Método</dt>
               <dd>{payment.method ? METHOD_LABELS[payment.method] : "—"}</dd>
