@@ -1,6 +1,6 @@
 import type { IntegrationSection, SectionDef } from "@/types/integrations";
 
-export const INTEGRATION_TABS: Record<string, IntegrationSection> = { almacenamiento: "storage", ia: "ai", correo: "email" };
+export const INTEGRATION_TABS: Record<string, IntegrationSection> = { almacenamiento: "storage", ia: "ai", correo: "email", push: "push" };
 
 export const INTEGRATION_SECTIONS: Record<IntegrationSection, SectionDef> = {
   storage: {
@@ -45,6 +45,18 @@ export const INTEGRATION_SECTIONS: Record<IntegrationSection, SectionDef> = {
       { name: "smtpFromName", label: "Nombre del remitente", kind: "text", placeholder: "ModaFlow" },
     ],
     secrets: [{ name: "smtpPassword", label: "Contraseña SMTP", help: "En Gmail usa una contraseña de aplicación, no la de tu cuenta." }],
+  },
+  push: {
+    title: "Notificaciones push (Firebase)",
+    description: "Avisos en el navegador o celular de las tiendas, enviados junto con cada correo de notificación. Cada dueño los activa en su panel, en Notificaciones.",
+    fields: [
+      { name: "firebaseProjectId", label: "ID del proyecto", kind: "text", placeholder: "modaflow-app", help: "projectId de la configuración de la app web. Vacío = el de la cuenta de servicio." },
+      { name: "firebaseApiKey", label: "API key", kind: "text", placeholder: "AIza...", help: "apiKey de la configuración de la app web. Es pública: la usa el navegador." },
+      { name: "firebaseSenderId", label: "Sender ID", kind: "text", placeholder: "123456789012", help: "messagingSenderId de la configuración de la app web." },
+      { name: "firebaseAppId", label: "App ID", kind: "text", placeholder: "1:123456789012:web:abc123", help: "appId de la configuración de la app web." },
+      { name: "firebaseVapidKey", label: "Clave pública Web Push (VAPID)", kind: "text", wide: true, help: "Firebase › Configuración del proyecto › Cloud Messaging › Certificados push web › Par de claves." },
+    ],
+    secrets: [{ name: "firebaseServiceAccount", label: "JSON de la cuenta de servicio", help: "Firebase › Configuración del proyecto › Cuentas de servicio › Generar nueva clave privada. Abre el archivo y pega todo su contenido." }],
   },
 };
 

@@ -49,4 +49,20 @@ export class EmailIntegrationDto extends ReauthDto {
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @Trim() @IsString() @Length(1, 80, { message: 'El nombre del remitente debe tener hasta 80 caracteres.' }) smtpFromName?: string | null;
 }
 
-export type SectionDto = StorageIntegrationDto | AiIntegrationDto | EmailIntegrationDto;
+const FIREBASE_ID = /^[A-Za-z0-9:._-]{4,200}$/;
+
+export class PushIntegrationDto extends ReauthDto {
+  @ApiPropertyOptional({ nullable: true, example: 'modaflow-app', description: PLAIN }) @IsOptional() @Trim() @Matches(/^[a-z0-9-]{4,100}$/, { message: 'ID de proyecto no válido (minúsculas, números y guiones).' }) firebaseProjectId?: string | null;
+  @ApiPropertyOptional({ nullable: true, description: 'apiKey de la app web de Firebase. ' + PLAIN }) @IsOptional() @Trim() @Matches(FIREBASE_ID, { message: 'API key no válida.' }) @MaxLength(100) firebaseApiKey?: string | null;
+  @ApiPropertyOptional({ nullable: true, description: 'messagingSenderId. ' + PLAIN }) @IsOptional() @Trim() @Matches(/^\d{4,40}$/, { message: 'El Sender ID son solo números.' }) firebaseSenderId?: string | null;
+  @ApiPropertyOptional({ nullable: true, description: 'appId de la app web. ' + PLAIN }) @IsOptional() @Trim() @Matches(FIREBASE_ID, { message: 'App ID no válido.' }) @MaxLength(100) firebaseAppId?: string | null;
+  @ApiPropertyOptional({ nullable: true, description: 'Clave pública del par de claves de Web Push (VAPID). ' + PLAIN }) @IsOptional() @Trim() @Matches(/^[A-Za-z0-9_-]{40,200}$/, { message: 'Clave VAPID no válida: copia la "clave pública" del par de claves.' }) firebaseVapidKey?: string | null;
+  @ApiPropertyOptional({ nullable: true, description: 'Contenido completo del JSON de la cuenta de servicio. ' + SECRET })
+  @IsOptional()
+  @IsString()
+  @Length(100, 10_000, { message: 'Pega el contenido completo del archivo JSON de la cuenta de servicio.' })
+  @Matches(/"private_key"/, { message: 'El JSON no tiene "private_key": descarga una clave nueva de la cuenta de servicio.' })
+  firebaseServiceAccount?: string | null;
+}
+
+export type SectionDto = StorageIntegrationDto | AiIntegrationDto | EmailIntegrationDto | PushIntegrationDto;

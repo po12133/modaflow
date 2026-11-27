@@ -14,6 +14,7 @@ const empty: IntegrationRow = {
   s3AccessKeyIdEnc: null, s3AccessKeyIdHint: null, s3SecretAccessKeyEnc: null, s3SecretAccessKeyHint: null,
   s3KeyPrefix: null, s3PublicUrls: null, anthropicApiKeyEnc: null, anthropicApiKeyHint: null, anthropicModel: null, aiProvider: null, teamsocloApiKeyEnc: null, teamsocloApiKeyHint: null, aiSystemPrompt: null, aiUserPrompt: null,
   smtpHost: null, smtpPort: null, smtpSecure: null, smtpUser: null, smtpPasswordEnc: null, smtpPasswordHint: null, smtpFromEmail: null, smtpFromName: null,
+  firebaseProjectId: null, firebaseApiKey: null, firebaseSenderId: null, firebaseAppId: null, firebaseVapidKey: null, firebaseServiceAccountEnc: null, firebaseServiceAccountHint: null,
 };
 
 describe('secret box', () => {
@@ -82,7 +83,7 @@ describe('integration resolution', () => {
   });
 
   it('disables a section when required values are missing or a secret cannot be decrypted', () => {
-    expect(resolveIntegrations(null, {}, decrypt)).toEqual({ storage: null, ai: null, email: null });
+    expect(resolveIntegrations(null, {}, decrypt)).toEqual({ storage: null, ai: null, email: null, push: null });
     const broken = { ...empty, anthropicApiKeyEnc: encryptSecret('x', 'b'.repeat(64)) };
     expect(resolveIntegrations(broken, { ANTHROPIC_API_KEY: 'env-key' }, decrypt).ai).toBeNull();
     expect(resolveIntegrations({ ...empty, smtpHost: 'smtp.panel' }, {}, decrypt).email).toBeNull();

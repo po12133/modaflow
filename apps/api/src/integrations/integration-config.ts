@@ -1,10 +1,13 @@
 import type { IntegrationSettings } from '../generated/prisma/client.js';
+import { pick, type SecretReader } from './config-values.js';
+import { type PushConfig, resolvePush } from './push-config.js';
 import { AI_PROVIDERS, type AiProvider, DEFAULT_AI_PROVIDER, isAiProvider, offersModel } from './ai-providers.js';
 
 export { DEFAULT_AI_MODEL } from './ai-providers.js';
+export type { PushClientConfig, PushConfig, ServiceAccount } from './push-config.js';
 
-export type IntegrationSection = 'storage' | 'ai' | 'email';
-export const INTEGRATION_SECTIONS: IntegrationSection[] = ['storage', 'ai', 'email'];
+export type IntegrationSection = 'storage' | 'ai' | 'email' | 'push';
+export const INTEGRATION_SECTIONS: IntegrationSection[] = ['storage', 'ai', 'email', 'push'];
 
 export interface StorageConfig {
   endpoint?: string;
@@ -41,6 +44,7 @@ export interface ResolvedIntegrations {
   storage: StorageConfig | null;
   ai: AiConfig | null;
   email: EmailConfig | null;
+  push: PushConfig | null;
 }
 
 export interface IntegrationEnv {
@@ -64,6 +68,12 @@ export interface IntegrationEnv {
   SMTP_PASSWORD?: string;
   SMTP_FROM_EMAIL?: string;
   SMTP_FROM_NAME?: string;
+  FIREBASE_PROJECT_ID?: string;
+  FIREBASE_API_KEY?: string;
+  FIREBASE_SENDER_ID?: string;
+  FIREBASE_APP_ID?: string;
+  FIREBASE_VAPID_KEY?: string;
+  FIREBASE_SERVICE_ACCOUNT?: string;
 }
 
 export type IntegrationRow = Omit<IntegrationSettings, 'id' | 'updatedById' | 'updatedAt'>;
@@ -95,9 +105,6 @@ export function normalizeKeyPrefix(prefix: string | undefined): string {
   return clean ? `${clean}/` : '';
 }
 
-const pick = <T>(panel: T | null | undefined, env: T | undefined): T | undefined => (panel !== null && panel !== undefined && panel !== '' ? panel : env || undefined);
-
-type SecretReader = (blob: string | null | undefined, fallback: string | undefined) => string | undefined;
 
 export function resolveAiProvider(row: IntegrationRow | null, env: IntegrationEnv): AiProvider {
   const chosen = pick(row?.aiProvider, env.AI_PROVIDER);
@@ -159,5 +166,5 @@ export function resolveIntegrations(row: IntegrationRow | null, env: Integration
         }
       : null;
 
-  return { storage, ai, email };
+  return { storage, ai, email, push: resolvePush(row, env, secret) };
 }

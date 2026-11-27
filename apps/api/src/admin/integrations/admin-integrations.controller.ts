@@ -8,7 +8,7 @@ import { INTEGRATION_SECTIONS, type IntegrationSection } from '../../integration
 import { CurrentStaff, type StaffContext } from '../auth/staff-context.js';
 import { AdminArea, SuperadminOnly } from '../staff-roles.guard.js';
 import { AdminIntegrationsService } from './admin-integrations.service.js';
-import { AiIntegrationDto, EmailIntegrationDto, ReauthDto, StorageIntegrationDto } from './dto.js';
+import { AiIntegrationDto, EmailIntegrationDto, PushIntegrationDto, ReauthDto, StorageIntegrationDto } from './dto.js';
 
 const SENSITIVE = { default: { limit: 10, ttl: 60_000 } };
 
@@ -24,7 +24,7 @@ export class AdminIntegrationsController {
   constructor(private readonly integrations: AdminIntegrationsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Estado de S3, Claude y correo: valores no secretos, origen (panel o variable de entorno) y si cada llave está configurada. Nunca devuelve llaves.' })
+  @ApiOperation({ summary: 'Estado de S3, IA, correo y notificaciones push: valores no secretos, origen (panel o variable de entorno) y si cada llave está configurada. Nunca devuelve llaves.' })
   view() {
     return this.integrations.view();
   }
@@ -48,6 +48,13 @@ export class AdminIntegrationsController {
   @Throttle(SENSITIVE)
   email(@Body() dto: EmailIntegrationDto, @CurrentStaff() me: StaffContext, @Req() req: Request) {
     return this.integrations.update('email', dto, me.staffId, clientIp(req));
+  }
+
+  @Patch('push')
+  @SuperadminOnly()
+  @Throttle(SENSITIVE)
+  push(@Body() dto: PushIntegrationDto, @CurrentStaff() me: StaffContext, @Req() req: Request) {
+    return this.integrations.update('push', dto, me.staffId, clientIp(req));
   }
 
   @Post('storage/test')
@@ -75,6 +82,15 @@ export class AdminIntegrationsController {
   @ApiOperation({ summary: 'Probar sin guardar: conecta al SMTP y envía un correo de prueba a tu correo del equipo' })
   testEmail(@Body() dto: EmailIntegrationDto, @CurrentStaff() me: StaffContext, @Req() req: Request) {
     return this.integrations.test('email', dto, me.staffId, clientIp(req));
+  }
+
+  @Post('push/test')
+  @SuperadminOnly()
+  @Throttle(SENSITIVE)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Probar sin guardar: valida la cuenta de servicio contra Firebase Cloud Messaging (no envía nada)' })
+  testPush(@Body() dto: PushIntegrationDto, @CurrentStaff() me: StaffContext, @Req() req: Request) {
+    return this.integrations.test('push', dto, me.staffId, clientIp(req));
   }
 
   @Post(':section/reset')

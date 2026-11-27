@@ -11,12 +11,14 @@ import { AuditService } from '../audit/audit.service.js';
 import type { SectionDto } from './dto.js';
 import { describeSection, SECTION_FIELDS, sectionColumns, storedValue } from './integration-fields.js';
 import { type TestResult, testAi, testEmail, testStorage } from './integration-testers.js';
+import { testPush } from './push-tester.js';
 
 const PLAIN_MARK = 'plain:';
 const MISSING: Record<IntegrationSection, string> = {
   storage: 'Faltan datos: bucket, Access Key ID y Secret Access Key son obligatorios.',
   ai: 'Falta la llave del proveedor de IA elegido.',
   email: 'Faltan datos: servidor SMTP y correo remitente son obligatorios.',
+  push: 'Faltan datos: todos los campos de Firebase y el JSON de la cuenta de servicio son obligatorios.',
 };
 
 @Injectable()
@@ -40,6 +42,7 @@ export class AdminIntegrationsService {
       storage: section('storage'),
       ai: section('ai'),
       email: section('email'),
+      push: section('push'),
     };
   }
 
@@ -106,7 +109,8 @@ export class AdminIntegrationsService {
     let result: TestResult;
     if (section === 'storage') result = candidate.storage ? await testStorage(candidate.storage) : { ok: false, message: MISSING.storage };
     else if (section === 'ai') result = candidate.ai ? await testAi(candidate.ai) : { ok: false, message: MISSING.ai };
-    else result = candidate.email ? await testEmail(candidate.email, staff.email) : { ok: false, message: MISSING.email };
+    else if (section === 'email') result = candidate.email ? await testEmail(candidate.email, staff.email) : { ok: false, message: MISSING.email };
+    else result = candidate.push ? await testPush(candidate.push) : { ok: false, message: MISSING.push };
     await this.audit.record({ actorId: staffId, action: 'INTEGRATION_TESTED', entityType: 'Integration', entityId: section, after: { ok: result.ok }, result: result.ok ? 'SUCCESS' : 'FAILURE', ip });
     return result;
   }

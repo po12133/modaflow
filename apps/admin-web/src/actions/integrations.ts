@@ -5,7 +5,7 @@ import { mutate } from "@/lib/actions";
 import { integrationBody } from "@/lib/integration-form";
 import type { IntegrationSection, IntegrationTestResult } from "@/types/integrations";
 
-const SECTIONS: IntegrationSection[] = ["storage", "ai", "email"];
+const SECTIONS: IntegrationSection[] = ["storage", "ai", "email", "push"];
 
 function guard(section: IntegrationSection, form: FormData): { ok: false; message: string } | null {
   if (!SECTIONS.includes(section)) return { ok: false, message: "Integración desconocida." };

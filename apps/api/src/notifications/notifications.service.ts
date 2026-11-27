@@ -1,10 +1,11 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
-import type { Prisma } from '../generated/prisma/client.js';
-import type { NotificationType } from '../generated/prisma/enums.js';
+import type { Notification, Prisma } from '../generated/prisma/client.js';
+import type { EmailStatus, NotificationType } from '../generated/prisma/enums.js';
 import { notificationKind } from '../mail/email-kinds.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { PushService } from '../push/push.service.js';
 import { notificationTemplate, type TemplateData } from './notification-templates.js';
 
 type Db = Prisma.TransactionClient | PrismaService;
@@ -24,6 +25,7 @@ export class NotificationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
+    private readonly push: PushService,
   ) {}
 
   async notify(input: NotifyInput, db: Db = this.prisma): Promise<boolean> {
@@ -39,6 +41,7 @@ export class NotificationsService {
           link: t.link,
           dedupeKey: input.dedupeKey,
           emailStatus: this.mail.isConfigured() ? 'PENDING' : 'SKIPPED',
+          pushStatus: input.audience === 'TENANT' && this.push.isConfigured() ? 'PENDING' : 'NOT_APPLICABLE',
         },
       ],
       skipDuplicates: true,
@@ -46,26 +49,43 @@ export class NotificationsService {
     return created.count === 1;
   }
 
-  async deliverPendingEmails(): Promise<void> {
-    if (!this.mail.isConfigured()) return;
-    const pending = await this.prisma.notification.findMany({ where: { emailStatus: 'PENDING' }, take: 50, orderBy: { createdAt: 'asc' } });
+  async deliverPending(): Promise<void> {
+    const pending = await this.prisma.notification.findMany({ where: { OR: [{ emailStatus: 'PENDING' }, { pushStatus: 'PENDING' }] }, take: 50, orderBy: { createdAt: 'asc' } });
     for (const n of pending) {
-      try {
-        const recipients = await this.recipients(n.audience, n.tenantId);
-        const status = await this.mail.deliver({ kind: notificationKind(n.type, n.audience), recipients, subject: n.title, text: n.body, tenantId: n.tenantId, notificationId: n.id });
-        await this.prisma.notification.update({ where: { id: n.id }, data: { emailStatus: status === 'SENT' || status === 'FAILED' ? status : 'SKIPPED' } });
-      } catch (error) {
-        this.logger.warn(`Notification email failed: ${String(error)}`);
-        await this.prisma.notification.update({ where: { id: n.id }, data: { emailStatus: 'FAILED' } });
-      }
+      const recipients = await this.recipients(n.audience, n.tenantId);
+      const [emailStatus, pushStatus] = await Promise.all([
+        n.emailStatus === 'PENDING' ? this.sendEmail(n, recipients.emails) : undefined,
+        n.pushStatus === 'PENDING' ? this.sendPush(n, recipients.userIds) : undefined,
+      ]);
+      await this.prisma.notification.update({ where: { id: n.id }, data: { ...(emailStatus && { emailStatus }), ...(pushStatus && { pushStatus }) } });
     }
   }
 
-  private async recipients(audience: 'TENANT' | 'ADMIN', tenantId: string | null): Promise<string[]> {
-    if (audience === 'ADMIN') return (await this.prisma.platformSettings.findUnique({ where: { id: 1 } }))?.notificationEmails ?? [];
-    if (!tenantId) return [];
-    const owners = await this.prisma.tenantMembership.findMany({ where: { tenantId, role: { in: ['OWNER', 'ADMIN'] } }, select: { user: { select: { email: true } } } });
-    return owners.map((o) => o.user.email);
+  private async sendEmail(n: Notification, emails: string[]): Promise<EmailStatus> {
+    if (!this.mail.isConfigured()) return 'SKIPPED';
+    try {
+      const status = await this.mail.deliver({ kind: notificationKind(n.type, n.audience), recipients: emails, subject: n.title, text: n.body, tenantId: n.tenantId, notificationId: n.id });
+      return status === 'SENT' || status === 'FAILED' ? status : 'SKIPPED';
+    } catch (error) {
+      this.logger.warn(`Notification email failed: ${String(error)}`);
+      return 'FAILED';
+    }
+  }
+
+  private async sendPush(n: Notification, userIds: string[]): Promise<EmailStatus> {
+    try {
+      return await this.push.deliver(userIds, { title: n.title, body: n.body, link: n.link });
+    } catch (error) {
+      this.logger.warn(`Notification push failed: ${String(error)}`);
+      return 'FAILED';
+    }
+  }
+
+  private async recipients(audience: 'TENANT' | 'ADMIN', tenantId: string | null): Promise<{ emails: string[]; userIds: string[] }> {
+    if (audience === 'ADMIN') return { emails: (await this.prisma.platformSettings.findUnique({ where: { id: 1 } }))?.notificationEmails ?? [], userIds: [] };
+    if (!tenantId) return { emails: [], userIds: [] };
+    const owners = await this.prisma.tenantMembership.findMany({ where: { tenantId, role: { in: ['OWNER', 'ADMIN'] } }, select: { user: { select: { id: true, email: true } } } });
+    return { emails: owners.map((o) => o.user.email), userIds: owners.map((o) => o.user.id) };
   }
 
   async listForTenant(tenantId: string, page = 1) {

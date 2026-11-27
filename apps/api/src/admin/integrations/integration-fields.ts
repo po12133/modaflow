@@ -62,6 +62,16 @@ export const SECTION_FIELDS: Record<IntegrationSection, SectionFields> = {
     },
     secrets: { smtpPassword: { enc: 'smtpPasswordEnc', hint: 'smtpPasswordHint', env: 'SMTP_PASSWORD' } },
   },
+  push: {
+    plain: {
+      firebaseProjectId: { column: 'firebaseProjectId', env: 'FIREBASE_PROJECT_ID' },
+      firebaseApiKey: { column: 'firebaseApiKey', env: 'FIREBASE_API_KEY' },
+      firebaseSenderId: { column: 'firebaseSenderId', env: 'FIREBASE_SENDER_ID' },
+      firebaseAppId: { column: 'firebaseAppId', env: 'FIREBASE_APP_ID' },
+      firebaseVapidKey: { column: 'firebaseVapidKey', env: 'FIREBASE_VAPID_KEY' },
+    },
+    secrets: { firebaseServiceAccount: { enc: 'firebaseServiceAccountEnc', hint: 'firebaseServiceAccountHint', env: 'FIREBASE_SERVICE_ACCOUNT' } },
+  },
 };
 
 export type FieldSource = 'panel' | 'env' | 'default' | 'none';

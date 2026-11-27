@@ -1,4 +1,4 @@
-export type IntegrationSection = "storage" | "ai" | "email";
+export type IntegrationSection = "storage" | "ai" | "email" | "push";
 export type FieldSource = "panel" | "env" | "default" | "none";
 type Plain = string | number | boolean | null;
 
@@ -36,6 +36,7 @@ export interface IntegrationsView {
   storage: SectionState;
   ai: SectionState;
   email: SectionState;
+  push: SectionState;
 }
 
 export interface IntegrationTestResult {

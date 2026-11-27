@@ -163,6 +163,14 @@ export class IntegrationEnvironmentVariables {
   @IsString()
   SMTP_FROM_NAME: string = 'ModaFlow';
 
+  @IsOptional() @Transform(emptyToUndefined) @IsString() FIREBASE_PROJECT_ID?: string;
+  @IsOptional() @Transform(emptyToUndefined) @IsString() FIREBASE_API_KEY?: string;
+  @IsOptional() @Transform(emptyToUndefined) @IsString() FIREBASE_SENDER_ID?: string;
+  @IsOptional() @Transform(emptyToUndefined) @IsString() FIREBASE_APP_ID?: string;
+  @IsOptional() @Transform(emptyToUndefined) @IsString() FIREBASE_VAPID_KEY?: string;
+  /** Contents of the Firebase service account JSON, in one line. */
+  @IsOptional() @Transform(emptyToUndefined) @IsString() FIREBASE_SERVICE_ACCOUNT?: string;
+
   /** 64 hex characters (openssl rand -hex 32). Encrypts the secrets saved from the admin panel. */
   @IsOptional()
   @Transform(emptyToUndefined)

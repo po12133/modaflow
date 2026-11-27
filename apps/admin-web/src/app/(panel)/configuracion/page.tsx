@@ -22,6 +22,7 @@ const TABS: [string, string][] = [
   ["almacenamiento", "Almacenamiento"],
   ["ia", "IA"],
   ["correo", "Correo"],
+  ["push", "Push"],
 ];
 
 export default async function SettingsPage({ searchParams }: PageProps<"/configuracion">) {

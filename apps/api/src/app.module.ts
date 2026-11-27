@@ -14,6 +14,7 @@ import { InventoryModule } from './inventory/inventory.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { OnboardingModule } from './onboarding/onboarding.module.js';
 import { PlansModule } from './plans/plans.module.js';
+import { PushModule } from './push/push.module.js';
 import { ProductsModule } from './products/products.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { SalesModule } from './sales/sales.module.js';
@@ -40,6 +41,7 @@ import { UsersModule } from './users/users.module.js';
     ReportsModule,
     StorefrontModule,
     NotificationsModule,
+    PushModule,
     BillingModule,
   ],
   providers: [

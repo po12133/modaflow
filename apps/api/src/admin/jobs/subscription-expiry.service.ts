@@ -31,7 +31,7 @@ export class SubscriptionExpiryService {
     try {
       const result = await this.run(new Date());
       if (result.ran && (result.expired || result.ending)) this.logger.log(`Expired ${result.expired}, notified ${result.ending} upcoming renewals.`);
-      await this.notifications.deliverPendingEmails();
+      await this.notifications.deliverPending();
     } catch (error) {
       this.logger.error(`Subscription expiry job failed: ${String(error)}`);
     }
