@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Req } from '@nestjs/common';
 import { ApiConflictResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { clientIp } from '../../common/client-ip.js';
@@ -33,5 +33,12 @@ export class AdminCategoriesController {
   @ApiConflictResponse({ description: 'CATEGORY_EXISTS' })
   update(@Param('id', new ParseUUIDPipe()) id: string, @Body() dto: UpdateCategoryDto, @CurrentStaff() me: StaffContext, @Req() req: Request) {
     return this.categories.update(id, dto, me.staffId, clientIp(req));
+  }
+
+  @Delete(':id')
+  @SuperadminOnly()
+  @ApiOperation({ summary: 'Eliminar una categoría; las prendas que la usaban quedan sin categoría' })
+  remove(@Param('id', new ParseUUIDPipe()) id: string, @CurrentStaff() me: StaffContext, @Req() req: Request) {
+    return this.categories.remove(id, me.staffId, clientIp(req));
   }
 }

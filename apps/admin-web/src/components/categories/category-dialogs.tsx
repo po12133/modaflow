@@ -1,4 +1,4 @@
-import { createCategoryAction, updateCategoryAction } from "@/actions/categories";
+import { createCategoryAction, deleteCategoryAction, updateCategoryAction } from "@/actions/categories";
 import { ActionDialog, dialogField } from "@/components/action-dialog";
 import type { AdminCategory } from "@/types/categories";
 
@@ -48,5 +48,20 @@ export function EditCategoryDialog({ category }: { category: AdminCategory }) {
         Activa (las tiendas pueden elegirla)
       </label>
     </ActionDialog>
+  );
+}
+
+export function DeleteCategoryDialog({ category }: { category: AdminCategory }) {
+  const usage = category.products === 1 ? "1 prenda activa la usa" : `${category.products} prendas activas la usan`;
+  return (
+    <ActionDialog
+      trigger="Eliminar"
+      title={`Eliminar ${category.name}`}
+      description={`Se quitará de todas las tiendas y no se puede deshacer. ${category.products > 0 ? `${usage} y quedará sin categoría.` : "Ninguna prenda activa la usa."} Las ventas pasadas conservan el nombre en sus reportes.`}
+      confirm="Eliminar"
+      danger
+      requireReason={false}
+      action={() => deleteCategoryAction(category.id)}
+    />
   );
 }

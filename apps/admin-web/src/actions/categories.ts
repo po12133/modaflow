@@ -24,3 +24,9 @@ export async function updateCategoryAction(id: string, form: FormData): Promise<
   });
   return v.ok ? mutate(`/admin/categories/${target.data}`, "PATCH", v.data) : v;
 }
+
+export async function deleteCategoryAction(id: string): Promise<Result> {
+  const target = check(uuid, id);
+  if (!target.ok) return target;
+  return mutate(`/admin/categories/${target.data}`, "DELETE");
+}

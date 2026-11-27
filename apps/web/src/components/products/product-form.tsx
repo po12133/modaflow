@@ -281,11 +281,11 @@ export function ProductForm({ mode, product, categories, aiUsage, productLimit, 
         <FieldBox id="name" label="Nombre" error={err("name")}>
           <Input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required placeholder="Ej. Blusa roja de manga larga" className="h-11 text-base md:text-sm" aria-invalid={Boolean(err("name"))} />
         </FieldBox>
-        <div className="grid grid-cols-2 gap-3">
-          <FieldBox id="salePrice" label="Precio de venta (Bs)" error={err("salePrice")}>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+          <FieldBox id="salePrice" label="Precio de venta (Bs)" error={err("salePrice")} className="row-span-3 grid-rows-subgrid">
             <Input id="salePrice" value={salePrice} onChange={(e) => setSalePrice(e.target.value)} inputMode="decimal" placeholder="0.00" required className="h-11 text-base font-bold md:text-sm" aria-invalid={Boolean(err("salePrice"))} />
           </FieldBox>
-          <FieldBox id="purchasePrice" label="Precio de compra" optional error={err("purchasePrice")}>
+          <FieldBox id="purchasePrice" label="Precio de compra (Bs)" error={err("purchasePrice")} hint="Opcional" className="row-span-3 grid-rows-subgrid">
             <Input id="purchasePrice" value={purchasePrice ?? ""} onChange={(e) => setPurchasePrice(e.target.value)} inputMode="decimal" placeholder="0.00" className="h-11 text-base md:text-sm" aria-invalid={Boolean(err("purchasePrice"))} />
           </FieldBox>
         </div>
@@ -394,6 +394,7 @@ function FieldBox({
   optional,
   error,
   hint,
+  className,
   children,
 }: {
   id: string;
@@ -401,10 +402,11 @@ function FieldBox({
   optional?: boolean;
   error?: string;
   hint?: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid content-start gap-1.5">
+    <div className={cn("grid content-start gap-1.5", className)}>
       <Label htmlFor={id} className="text-sm font-semibold text-ink-2">
         {label}
         {optional && <span className="font-normal text-muted-foreground">(opcional)</span>}

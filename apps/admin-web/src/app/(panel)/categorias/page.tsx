@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CreateCategoryDialog, EditCategoryDialog } from "@/components/categories/category-dialogs";
+import { CreateCategoryDialog, DeleteCategoryDialog, EditCategoryDialog } from "@/components/categories/category-dialogs";
 import { getMe } from "@/lib/dal";
 import { getAdminCategories } from "@/services/categories";
 
@@ -30,7 +30,12 @@ export default async function CategoriesPage() {
             <span className="text-sm text-muted-foreground">
               {c.products} {c.products === 1 ? "prenda" : "prendas"} · {c.tenants} {c.tenants === 1 ? "tienda" : "tiendas"}
             </span>
-            {canEdit && <EditCategoryDialog category={c} />}
+            {canEdit && (
+              <span className="flex gap-2">
+                <EditCategoryDialog category={c} />
+                <DeleteCategoryDialog category={c} />
+              </span>
+            )}
           </li>
         ))}
       </ul>

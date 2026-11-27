@@ -1,11 +1,19 @@
 import { Pointer } from "lucide-react";
+import type { ReactNode } from "react";
 import type { TutorialStep } from "@/types/tutorials";
 import { MockBlockView } from "./mock-block";
 
-export function MockScreen({ step }: { step: TutorialStep }) {
+export function MockScreen({ step, children }: { step: TutorialStep; children?: ReactNode }) {
   return (
-    <div aria-hidden="true" className="mx-auto w-full max-w-[17rem] rounded-[2rem] border-[6px] border-night bg-night shadow-[0_24px_50px_-24px_rgba(27,31,59,0.7)]">
-      <div className="overflow-hidden rounded-[1.6rem] bg-background">
+    <div className="relative mx-auto w-full max-w-[17rem] rounded-[2rem] border-[6px] border-night bg-night shadow-[0_24px_50px_-24px_rgba(27,31,59,0.7)]">
+      {children && (
+        <div className="absolute inset-x-0 bottom-8 z-10 flex justify-center motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:fill-mode-both motion-safe:duration-500"
+          style={{ animationDelay: `${step.blocks.length * 120 + 300}ms` }}
+        >
+          {children}
+        </div>
+      )}
+      <div aria-hidden="true" className="overflow-hidden rounded-[1.6rem] bg-background">
         <div className="flex items-center justify-between border-b bg-white px-3 py-2">
           <span className="truncate text-xs font-extrabold">{step.screen}</span>
           <span className="size-2 rounded-full bg-primary" />

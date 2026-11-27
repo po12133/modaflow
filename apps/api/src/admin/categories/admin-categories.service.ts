@@ -57,6 +57,17 @@ export class AdminCategoriesService {
       throw conflict(error, name ?? '');
     }
   }
+
+  async remove(id: string, actorId: string, ip: string | null) {
+    return this.prisma.$transaction(async (tx) => {
+      const before = await tx.category.findUnique({ where: { id }, select: SELECT });
+      if (!before) throw new AppError(HttpStatus.NOT_FOUND, 'CATEGORY_NOT_FOUND', 'No se encontró la categoría.');
+      const products = await tx.product.count({ where: { categoryId: id } });
+      await tx.category.delete({ where: { id } });
+      await this.audit.record({ actorId, action: 'CATEGORY_DELETED', entityType: 'Category', entityId: id, before: { name: before.name, sortOrder: before.sortOrder, products }, ip }, tx);
+      return { id, products };
+    });
+  }
 }
 
 function pick<T extends object, K extends keyof T>(row: T, keys: readonly K[]): Record<string, unknown> {
