@@ -1,4 +1,5 @@
 import {
+  Activity,
   BarChart3,
   DatabaseBackup,
   Gauge,
@@ -30,6 +31,7 @@ export const ADMIN_NAV: [string, string, LucideIcon][] = [
   ["/suscripciones", "Suscripciones", CreditCard],
   ["/pagos", "Pagos", Receipt],
   ["/estadisticas", "Estadísticas", BarChart3],
+  ["/analitica", "Analítica del sitio", Activity],
   ["/consumo", "Consumo", Gauge],
   ["/gastos", "Gastos", Wallet],
   ["/mensajes", "Mensajes", Inbox],

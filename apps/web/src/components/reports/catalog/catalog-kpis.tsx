@@ -1,6 +1,6 @@
 import { KpiCard } from "@modaflow/ui/components/kpi-card";
 import { formatNumber } from "@modaflow/ui/lib/format";
-import { rate, rateText } from "@/lib/catalog-analytics";
+import { rate, rateText } from "@modaflow/ui/lib/analytics";
 import type { CatalogReport } from "@/types/reports";
 
 export function CatalogKpis({ report }: { report: CatalogReport }) {

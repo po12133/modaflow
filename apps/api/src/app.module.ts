@@ -1,3 +1,4 @@
+import { AnalyticsModule } from './analytics/analytics.module.js';
 import { ContactModule } from './contact/contact.module.js';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
@@ -45,6 +46,7 @@ import { UsersModule } from './users/users.module.js';
     PushModule,
     BillingModule,
     ContactModule,
+    AnalyticsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

@@ -58,4 +58,13 @@ describe('code rules', () => {
     expect(codeShapeProblem({ type: 'FREE_PLAN', giftPlanId: 'pro', giftMonths: 1, giftDays: 5 })?.field).toBe('giftDays');
     expect(codeShapeProblem({ type: 'FREE_PLAN', giftDays: 5 })?.field).toBe('giftPlanId');
   });
+
+  it('checks commission data on discount codes only', () => {
+    expect(codeShapeProblem({ type: 'DISCOUNT', kind: 'PERCENT', value: 20, commissionPercent: 10, commissionPayee: '@ana.moda' })).toBeNull();
+    expect(codeShapeProblem({ type: 'DISCOUNT', kind: 'PERCENT', value: 20, commissionPercent: 10 })?.field).toBe('commissionPayee');
+    expect(codeShapeProblem({ type: 'DISCOUNT', kind: 'PERCENT', value: 20, commissionPercent: 150, commissionPayee: '@ana' })?.field).toBe(
+      'commissionPercent',
+    );
+    expect(codeShapeProblem({ type: 'FREE_DAYS', giftDays: 5, commissionPercent: 10, commissionPayee: '@ana' })?.field).toBe('commissionPercent');
+  });
 });

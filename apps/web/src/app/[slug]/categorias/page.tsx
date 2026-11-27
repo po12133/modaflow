@@ -4,7 +4,10 @@ import { ChevronRight } from "lucide-react";
 import { catalogQuery } from "@/lib/catalog";
 import { getPublicCategories } from "@/services/storefront";
 
-export const metadata: Metadata = { title: "Categorías" };
+export async function generateMetadata({ params }: PageProps<"/[slug]/categorias">): Promise<Metadata> {
+  const { slug } = await params;
+  return { title: "Categorías", alternates: { canonical: `/${slug}/categorias` } };
+}
 
 export const instant = false;
 

@@ -88,7 +88,6 @@ export class CatalogSettingsService {
   }
 
   async uploadMedia(tenantId: string, kind: 'logo' | 'cover', file: Buffer) {
-    if (kind === 'cover') await this.access.assertManage(tenantId);
     this.storage.assertConfigured();
     const { settings } = await this.store(tenantId);
     const processed = await processProductImage(file);
@@ -103,7 +102,6 @@ export class CatalogSettingsService {
   }
 
   async removeMedia(tenantId: string, kind: 'logo' | 'cover') {
-    if (kind === 'cover') await this.access.assertManage(tenantId);
     const { settings } = await this.store(tenantId);
     const previous = kind === 'logo' ? settings.logoKey : settings.coverKey;
     await this.prisma.catalogSettings.update({ where: { id: settings.id }, data: kind === 'logo' ? { logoKey: null } : { coverKey: null } });

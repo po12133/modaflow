@@ -16,9 +16,17 @@ function Address({ label, url, hint }: { label: string; url: string; hint: strin
 
 export function StoreIdentity({ settings, origin, canEdit }: { settings: CatalogSettings; origin: string; canEdit: boolean }) {
   return (
-    <section aria-label="Logotipo y enlaces" className="grid gap-5 rounded-2xl border bg-card p-4 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)] sm:p-6">
+    <section aria-label="Logotipo, portada y enlaces" className="grid gap-5 rounded-2xl border bg-card p-4 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)] sm:p-6">
       {canEdit ? (
-        <MediaUpload kind="logo" label="Logotipo" hint="Cuadrado, JPG/PNG/WebP hasta 10 MB." url={settings.logoUrl} />
+        <div className="grid content-start gap-4 sm:w-72">
+          <MediaUpload kind="logo" label="Logotipo (opcional)" hint="Cuadrado, JPG/PNG/WebP hasta 10 MB." url={settings.logoUrl} />
+          <MediaUpload
+            kind="cover"
+            label="Portada (opcional)"
+            hint="Horizontal, para el encabezado de tu catálogo y al compartir tu enlace."
+            url={settings.coverUrl}
+          />
+        </div>
       ) : (
         <p className="text-sm text-muted-foreground">Solo la persona propietaria o administradora puede cambiar el logotipo.</p>
       )}

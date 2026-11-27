@@ -19,7 +19,8 @@ function scope(c: DiscountCodeRow) {
   const plans = c.planNames.length > 0 ? c.planNames.join(", ") : "cualquier plan";
   if (c.type !== "DISCOUNT") return `para tiendas con ${plans}`;
   const payments = c.maxPayments ? `${c.maxPayments} ${c.maxPayments === 1 ? "pago" : "pagos"}` : "todos los pagos";
-  return `${payments} · ${plans}`;
+  const commission = c.commissionPercent ? ` · comisión ${c.commissionPercent} % para ${c.commissionPayee}` : "";
+  return `${payments} · ${plans}${commission}`;
 }
 
 interface Props {

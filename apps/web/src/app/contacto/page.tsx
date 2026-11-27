@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { ContactDetails } from "@/components/site/contact-details";
 import { ContactForm } from "@/components/site/contact-form";
 import { SiteShell } from "@/components/site/site-shell";
 import { getContactInfo } from "@/services/contact";
 
-export const metadata: Metadata = { title: "Contáctanos", description: "Escríbenos para resolver tus dudas sobre ModaFlow." };
+export const metadata: Metadata = pageMetadata("Contáctanos", "Escríbenos para resolver tus dudas sobre ModaFlow.", "/contacto");
 
 async function Details() {
   const info = await getContactInfo();

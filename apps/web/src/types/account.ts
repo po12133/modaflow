@@ -32,6 +32,7 @@ export interface Store {
   city: string | null;
   address: string | null;
   primaryColor: string;
+  secondaryColor: string;
   timezone: string;
   logoUrl: string | null;
   updatedAt: string;

@@ -44,6 +44,16 @@ export class StoreFieldsDto {
   @IsString()
   @Matches(HEX_COLOR, { message: 'El color debe tener formato hexadecimal, por ejemplo #5B3DF5.' })
   primaryColor?: string;
+
+  @ApiPropertyOptional({
+    example: '#F24B8A',
+    description: 'Color secundario del catálogo; puede ser igual al principal. Si se omite se usa el de la plataforma',
+  })
+  @UppercaseHex()
+  @IsOptional()
+  @IsString()
+  @Matches(HEX_COLOR, { message: 'El color debe tener formato hexadecimal, por ejemplo #F24B8A.' })
+  secondaryColor?: string;
 }
 
 /** Time zones offered for business days in reports (America/La_Paz by default). */
@@ -78,6 +88,7 @@ export class StoreDto {
   @ApiProperty({ nullable: true, type: String }) city!: string | null;
   @ApiProperty({ nullable: true, type: String }) address!: string | null;
   @ApiProperty() primaryColor!: string;
+  @ApiProperty() secondaryColor!: string;
   @ApiProperty({ example: 'America/La_Paz' }) timezone!: string;
   @ApiProperty({ nullable: true, type: String, description: 'Pendiente hasta configurar almacenamiento de archivos' })
   logoUrl!: string | null;

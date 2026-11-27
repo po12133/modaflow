@@ -3,21 +3,8 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { trackCatalogEventAction } from "@/actions/catalog-events";
+import { visitorId } from "@/components/tracking/visitor-id";
 import { type CatalogEventInput, eventForPath, externalReferrer, isWhatsappHref, productSlugOf, utmSourceOf } from "@/lib/catalog-visitor";
-
-const VISITOR_KEY = "mf_visitor";
-
-function visitorId(): string {
-  try {
-    const saved = localStorage.getItem(VISITOR_KEY);
-    if (saved) return saved;
-    const id = crypto.randomUUID();
-    localStorage.setItem(VISITOR_KEY, id);
-    return id;
-  } catch {
-    return crypto.randomUUID();
-  }
-}
 
 export function sendCatalogEvent(slug: string, event: CatalogEventInput, firstVisit = false) {
   void trackCatalogEventAction({

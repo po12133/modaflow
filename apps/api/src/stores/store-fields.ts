@@ -30,6 +30,7 @@ export const WHATSAPP_MESSAGE = 'Ingresa un WhatsApp válido, por ejemplo 712345
 export const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
 export const PLATFORM_PRIMARY_COLOR = '#5B3DF5';
+export const PLATFORM_SECONDARY_COLOR = '#F24B8A';
 
 export const UppercaseHex = () => Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toUpperCase() : value));
 

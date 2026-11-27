@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { CatalogKpis } from "@/components/reports/catalog/catalog-kpis";
 import { CatalogProducts } from "@/components/reports/catalog/catalog-products";
-import { ShareBars } from "@/components/reports/catalog/share-bars";
-import { VisitsChart } from "@/components/reports/catalog/visits-chart";
+import { VisitsChart } from "@modaflow/ui/components/charts/visits-chart";
+import { ShareBars } from "@modaflow/ui/components/share-bars";
 import { LockedPanel } from "@/components/reports/ui/locked-panel";
 import { NoReportAccess } from "@/components/reports/ui/no-report-access";
 import { ReportShell } from "@/components/reports/ui/report-shell";
 import { CATALOG_ANALYTICS_FEATURES, CATALOG_ANALYTICS_PLAN, DEVICE_LABELS, TRAFFIC_SOURCE_LABELS } from "@/config/reports";
-import { shares } from "@/lib/catalog-analytics";
+import { shares } from "@modaflow/ui/lib/analytics";
 import { getDashboardContext } from "@/lib/dal";
 import { periodParams } from "@/lib/reports";
 import { getCatalogReport, getReportSummary } from "@/services/reports";
@@ -41,7 +41,7 @@ export default async function CatalogReportPage({ searchParams }: PageProps<"/da
     <ReportShell title="Analítica del catálogo" store={report.store} period={report.period} periodQuery={pq} tab="/catalogo" advanced={advanced}>
       <CatalogKpis report={report} />
       <section aria-label="Visitas en el tiempo" className="rounded-2xl border bg-card p-4 shadow-sm">
-        <VisitsChart points={report.points} />
+        <VisitsChart points={report.points} label="Gráfico de visitas del catálogo" />
       </section>
       <CatalogProducts items={report.products} />
       <div className="grid gap-4 md:grid-cols-2">

@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, type ReactNode } from "react";
 import { Field, FormMessage, SubmitButton, TextAreaField, TextField } from "@modaflow/ui/components/form";
-import { ColorField } from "@/components/store/color-field";
+import { StoreColors } from "@/components/store/store-colors";
 import { WhatsappField } from "@/components/store/whatsapp-field";
 import type { FormState, Store } from "@/types";
 import { STORE_TIMEZONES } from "@/lib/validation";
@@ -11,7 +11,7 @@ type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
 interface StoreFormProps {
   action: Action;
-  store?: Pick<Store, "name" | "description" | "whatsapp" | "city" | "address" | "primaryColor"> & { timezone?: string };
+  store?: Pick<Store, "name" | "description" | "whatsapp" | "city" | "address" | "primaryColor" | "secondaryColor"> & { timezone?: string };
   initialName?: string;
   submitLabel: string;
   pendingText?: string;
@@ -108,7 +108,7 @@ export function StoreForm({ action, store, initialName, submitLabel, pendingText
         </Field>
       )}
 
-      <ColorField state={state} defaultValue={store?.primaryColor} />
+      <StoreColors state={state} primary={store?.primaryColor} secondary={store?.secondaryColor} />
 
       <SubmitButton pending={pending || Boolean(busy)} pendingText={pendingText} className="w-full sm:w-auto sm:justify-self-end">
         {submitLabel}

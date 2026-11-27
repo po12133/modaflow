@@ -15,12 +15,24 @@ const poppins = Poppins({
   weight: ["500", "600", "700"],
 });
 
+const SITE_DESCRIPTION = "Inventario, ventas, catálogo online y reportes para tiendas de ropa en Bolivia, desde tu celular. Prueba gratis 14 días.";
+
 export const metadata: Metadata = {
   title: {
     default: `ModaFlow — ${BRAND_SLOGAN} Gestiona tu tienda de ropa desde el celular`,
     template: "%s · ModaFlow",
   },
-  description: "Inventario, ventas y reportes para tiendas de ropa en Bolivia, desde tu celular.",
+  description: SITE_DESCRIPTION,
+  metadataBase: new URL(process.env.WEB_APP_URL ?? "http://localhost:3000"),
+  applicationName: "ModaFlow",
+  openGraph: {
+    type: "website",
+    siteName: "ModaFlow",
+    locale: "es_BO",
+    title: "ModaFlow — Gestiona tu tienda de ropa desde el celular",
+    description: SITE_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: "ModaFlow — Gestiona tu tienda de ropa desde el celular", description: SITE_DESCRIPTION },
   icons: BRAND_ICONS,
 };
 

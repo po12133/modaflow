@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { RegisterForm } from "@/components/auth/register-form";
+import { SiteTracker } from "@/components/tracking/site-tracker";
 import { getGoogleEnabled } from "@/lib/dal";
 
 export const metadata: Metadata = { title: "Crear cuenta" };
@@ -19,6 +20,7 @@ export default function RegisterPage() {
       <Suspense fallback={null}>
         <RedirectIfSignedIn />
       </Suspense>
+      <SiteTracker />
       <AuthHeader title="Crea tu cuenta" description="Después configuras tu tienda y empiezas tu prueba gratuita de 14 días, sin tarjeta." />
       <RegisterForm />
       <Suspense fallback={null}>

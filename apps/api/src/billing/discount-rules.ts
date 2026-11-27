@@ -88,3 +88,8 @@ export function referralRewardDays(days: number, referrer: { planIsTrial: boolea
   if (days <= 0 || referrer.planIsTrial) return 0;
   return referrer.effective === 'SUSPENDED' || referrer.effective === 'CANCELED' ? 0 : days;
 }
+
+/** Commission on an approved payment, in cents, rounded to the cent. */
+export function commissionCents(paidCents: number, percent: number): number {
+  return Math.round((paidCents * percent) / 100);
+}

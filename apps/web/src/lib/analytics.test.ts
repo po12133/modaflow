@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rate, rateText, shares } from "./catalog-analytics";
+import { rate, rateText, shares } from "@modaflow/ui/lib/analytics";
 
 describe("catalog analytics", () => {
   it("computes each source's share of visitors", () => {

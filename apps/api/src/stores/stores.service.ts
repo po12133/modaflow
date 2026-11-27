@@ -4,7 +4,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { StoreDto, UpdateStoreDto } from './dto.js';
 import { slugForName, slugRace } from './store-address.js';
-import { PLATFORM_PRIMARY_COLOR } from './store-fields.js';
+import { PLATFORM_PRIMARY_COLOR, PLATFORM_SECONDARY_COLOR } from './store-fields.js';
 
 export const STORE_SELECT = {
   id: true,
@@ -30,10 +30,11 @@ export class StoresService {
     const store = await this.prisma.store.findFirst({
       where: { tenantId },
       orderBy: { createdAt: 'asc' },
-      select: STORE_SELECT,
+      select: { ...STORE_SELECT, catalogSettings: { select: { secondaryColor: true } } },
     });
     if (!store) throw new AppError(HttpStatus.NOT_FOUND, 'STORE_NOT_FOUND', 'No se encontró la tienda.');
-    return store;
+    const { catalogSettings, ...rest } = store;
+    return { ...rest, secondaryColor: catalogSettings?.secondaryColor ?? PLATFORM_SECONDARY_COLOR };
   }
 
   async updateCurrent(tenantId: string, dto: UpdateStoreDto): Promise<StoreDto> {
@@ -59,6 +60,12 @@ export class StoresService {
         throw error;
       });
     if (result.count === 0) throw new AppError(HttpStatus.NOT_FOUND, 'STORE_NOT_FOUND', 'No se encontró la tienda.');
+    const secondaryColor = dto.secondaryColor ?? PLATFORM_SECONDARY_COLOR;
+    await this.prisma.catalogSettings.upsert({
+      where: { storeId: current.id },
+      create: { tenantId, storeId: current.id, secondaryColor },
+      update: { secondaryColor },
+    });
     return this.getCurrent(tenantId);
   }
 }

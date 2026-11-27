@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { PlanChangeRequest, Prisma } from '../../generated/prisma/client.js';
-import { referralRewardDays } from '../../billing/discount-rules.js';
+import { commissionCents, referralRewardDays } from '../../billing/discount-rules.js';
+import { fromCents } from '../../sales/sale-math.js';
 import { NotificationsService } from '../../notifications/notifications.service.js';
 import { effectiveStatus } from '../../subscriptions/entitlement-rules.js';
 import { SubscriptionLifecycleService } from './subscription-lifecycle.service.js';
@@ -19,7 +20,11 @@ export class DiscountUsageService {
   /** Runs inside the approval transaction: spends one discounted payment and rewards the referrer on the first paid plan. */
   async onApproved(tx: Tx, request: PlanChangeRequest, actorId: string, now: Date) {
     if (request.tenantDiscountId) {
-      const grant = await tx.tenantDiscount.findUniqueOrThrow({ where: { id: request.tenantDiscountId }, select: { paymentsLeft: true } });
+      const grant = await tx.tenantDiscount.findUniqueOrThrow({
+        where: { id: request.tenantDiscountId },
+        select: { paymentsLeft: true, discountCode: { select: { id: true, commissionPercent: true, commissionPayee: true } } },
+      });
+      await this.recordCommission(tx, request, grant.discountCode);
       await tx.tenantDiscount.update({
         where: { id: request.tenantDiscountId },
         data: { usedPayments: { increment: 1 }, ...(grant.paymentsLeft === null ? {} : { paymentsLeft: Math.max(0, grant.paymentsLeft - 1) }) },
@@ -33,6 +38,27 @@ export class DiscountUsageService {
     const days = referral.referrerTenantId ? await this.reward(tx, referral.referrerTenantId, request.tenantId, actorId, now) : 0;
     await tx.tenantDiscount.update({ where: { id: referral.id }, data: { referrerRewardedAt: now, referrerRewardDays: days } });
     return { referrerTenantId: referral.referrerTenantId, days };
+  }
+
+  /** Commission for whoever promotes the code, owed on every approved payment that used it. */
+  private async recordCommission(
+    tx: Tx,
+    request: PlanChangeRequest,
+    code: { id: string; commissionPercent: number | null; commissionPayee: string | null } | null,
+  ) {
+    if (!code?.commissionPercent || !code.commissionPayee || !request.amountConfirmed) return;
+    const paidCents = Math.round(request.amountConfirmed.toNumber() * 100);
+    await tx.codeCommission.create({
+      data: {
+        discountCodeId: code.id,
+        paymentRequestId: request.id,
+        tenantId: request.tenantId,
+        payee: code.commissionPayee,
+        percent: code.commissionPercent,
+        baseAmount: fromCents(paidCents),
+        amount: fromCents(commissionCents(paidCents, code.commissionPercent)),
+      },
+    });
   }
 
   private async reward(tx: Tx, referrerId: string, invitedId: string, actorId: string, now: Date): Promise<number> {

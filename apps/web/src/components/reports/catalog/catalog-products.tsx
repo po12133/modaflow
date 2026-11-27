@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatNumber } from "@modaflow/ui/lib/format";
-import { rate, rateText } from "@/lib/catalog-analytics";
+import { rate, rateText } from "@modaflow/ui/lib/analytics";
 import type { CatalogReport } from "@/types/reports";
 
 export function CatalogProducts({ items }: { items: CatalogReport["products"] }) {

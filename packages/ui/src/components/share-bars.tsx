@@ -1,5 +1,5 @@
-import { formatNumber } from "@modaflow/ui/lib/format";
-import type { Share } from "@/lib/catalog-analytics";
+import { formatNumber } from "../lib/format";
+import type { Share } from "../lib/analytics";
 
 export function ShareBars({ title, items, empty }: { title: string; items: Share[]; empty: string }) {
   return (

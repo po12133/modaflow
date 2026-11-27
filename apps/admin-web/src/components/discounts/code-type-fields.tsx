@@ -5,6 +5,7 @@ import { dialogField } from "@/components/action-dialog";
 import { CODE_TYPES } from "@/config/discounts";
 import type { CodeType, DiscountCodeRow } from "@/types/discounts";
 import type { AdminPlan } from "@/types/plans";
+import { CommissionFields } from "./commission-fields";
 import { DiscountTermsFields } from "./discount-terms-fields";
 import { PlanCheckboxes } from "./plan-checkboxes";
 
@@ -57,6 +58,7 @@ export function CodeTypeFields({ plans, initial }: { plans: AdminPlan[]; initial
             Cuántos pagos de cada tienda que canjea el código llevan el descuento. Con 3, sus próximos 3 pagos; vacío, todos sus pagos mientras siga suscrita.
           </p>
           <PlanCheckboxes plans={plans} selected={initial?.planIds} legend="Planes con descuento" help="Sin marcar ninguno = cualquier plan de pago." />
+          <CommissionFields percent={initial?.commissionPercent} payee={initial?.commissionPayee} />
         </>
       ) : (
         <>

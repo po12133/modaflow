@@ -40,6 +40,8 @@ export function codeTermsData(dto: CodeTermsDto, planIds: string[]) {
     giftDays: discount ? null : (dto.giftDays ?? null),
     giftMonths: dto.type === 'FREE_PLAN' ? (dto.giftMonths ?? null) : null,
     maxPayments: discount ? (dto.maxPayments ?? null) : null,
+    commissionPercent: discount && dto.commissionPercent ? dto.commissionPercent : null,
+    commissionPayee: discount && dto.commissionPercent ? (dto.commissionPayee?.trim() ?? null) : null,
     maxRedemptions: dto.maxRedemptions ?? null,
     startsOn: dbDay(dto.startsOn),
     endsOn: dbDay(dto.endsOn),

@@ -1,6 +1,7 @@
 import {
   bestQuote,
   codeProblem,
+  commissionCents,
   referralRewardDays,
   unusedPromotions,
   discountCents,
@@ -80,5 +81,11 @@ describe('discount rules', () => {
     expect(referralRewardDays(30, { planIsTrial: true, effective: 'TRIALING' })).toBe(0);
     expect(referralRewardDays(30, { planIsTrial: false, effective: 'SUSPENDED' })).toBe(0);
     expect(referralRewardDays(0, { planIsTrial: false, effective: 'ACTIVE' })).toBe(0);
+  });
+
+  it('computes the commission on the amount actually paid', () => {
+    expect(commissionCents(3000, 10)).toBe(300);
+    expect(commissionCents(2250, 15)).toBe(338);
+    expect(commissionCents(0, 20)).toBe(0);
   });
 });

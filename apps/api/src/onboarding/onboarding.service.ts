@@ -8,7 +8,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { STORE_SELECT } from '../stores/stores.service.js';
 import type { StoreFieldsDto } from '../stores/dto.js';
 import { freeStoreSlug, newPublicCode } from '../stores/store-address.js';
-import { PLATFORM_PRIMARY_COLOR } from '../stores/store-fields.js';
+import { PLATFORM_PRIMARY_COLOR, PLATFORM_SECONDARY_COLOR } from '../stores/store-fields.js';
 import { addDays } from '../subscriptions/entitlement-rules.js';
 import { latestVersion } from '../billing/plan-versions.js';
 
@@ -62,6 +62,9 @@ export class OnboardingService {
           },
           select: STORE_SELECT,
         });
+        await tx.catalogSettings.create({
+          data: { tenantId: tenant.id, storeId: store.id, secondaryColor: dto.secondaryColor ?? PLATFORM_SECONDARY_COLOR },
+        });
 
         const now = new Date();
         const settings = await tx.platformSettings.findUnique({ where: { id: 1 }, select: { trialDays: true } });
@@ -107,7 +110,12 @@ export class OnboardingService {
           });
         }
 
-        return { tenantId: tenant.id, store, trialGranted, trialEndsAt: trialGranted ? trialEndsAt : null };
+        return {
+          tenantId: tenant.id,
+          store: { ...store, secondaryColor: dto.secondaryColor ?? PLATFORM_SECONDARY_COLOR },
+          trialGranted,
+          trialEndsAt: trialGranted ? trialEndsAt : null,
+        };
       });
 
       await this.sessions.setActiveTenant(auth.sessionId, result.tenantId);

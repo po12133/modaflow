@@ -25,11 +25,11 @@ const ROWS: { label: string; value: (p: Plan) => ReactNode }[] = [
     value: (p) => `${formatNumber(p.limits.aiAnalyses)}${p.limits.aiAnalysesPeriod === "TOTAL" ? " en total" : ""}`,
   },
   { label: "Inventario y ventas", value: (p) => (p.features.inventoryAndSales ? yes : no) },
-  { label: "Reportes avanzados", value: (p) => (p.features.advancedReports ? yes : no) },
   {
     label: "Catálogo online",
     value: (p) => (p.features.onlineCatalog === "FULL" ? yes : p.features.onlineCatalog === "TEMPORARY" ? "Temporal" : no),
   },
+  { label: "Reportes avanzados", value: (p) => (p.features.advancedReports ? yes : no) },
   { label: "Analítica del catálogo", value: (p) => (!p.features.catalogAnalytics ? no : p.isTrial ? "Temporal" : yes) },
 ];
 

@@ -10,6 +10,9 @@ import { getMe } from "@/lib/dal";
 import { periodQuery } from "@/lib/period-query";
 import { getExpenseReminders, getExpenses } from "@/services/expenses";
 
+import { CommissionsPanel } from "@/components/commissions/commissions-panel";
+import { getCommissions } from "@/services/commissions";
+
 export const metadata: Metadata = { title: "Gastos" };
 
 export const instant = false;
@@ -17,7 +20,7 @@ export const instant = false;
 export default async function ExpensesPage({ searchParams }: PageProps<"/gastos">) {
   const me = await getMe();
   if (me?.role !== "SUPERADMIN") redirect("/");
-  const [data, reminders] = await Promise.all([getExpenses(periodQuery(await searchParams)), getExpenseReminders()]);
+  const [data, reminders, commissions] = await Promise.all([getExpenses(periodQuery(await searchParams)), getExpenseReminders(), getCommissions()]);
   return (
     <div className="grid gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -31,6 +34,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/gastos"
       </header>
       <ExpenseRenewals data={reminders} />
       <PendingBills data={reminders} />
+      <CommissionsPanel data={commissions} />
       <PeriodPicker period={data.period.key} from={data.period.from} to={data.period.to} options={ADMIN_PERIODS} />
       <ExpenseSummaryCards s={data.summary} />
       <ExpenseList items={data.items} />

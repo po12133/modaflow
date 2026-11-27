@@ -1,14 +1,19 @@
 "use client";
 
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { DataTable, EmptyChart, TooltipBox } from "@modaflow/ui/components/charts/chart-parts";
-import { formatNumber } from "@modaflow/ui/lib/format";
-import { CHART_COLORS } from "@/config/reports";
-import type { CatalogReport } from "@/types/reports";
+import { DataTable, EmptyChart, TooltipBox } from "./chart-parts";
+import { formatNumber } from "../../lib/format";
+import { CHART_COLORS } from "../../config/charts";
+export interface VisitPoint {
+  key: string;
+  label: string;
+  visits: number | null;
+  visitors: number | null;
+}
 
 const { current: VISITS, previous: VISITORS, grid: GRID, axis: AXIS } = CHART_COLORS;
 
-export function VisitsChart({ points }: { points: CatalogReport["points"] }) {
+export function VisitsChart({ points, label = "Gráfico de visitas" }: { points: VisitPoint[]; label?: string }) {
   if (!points.some((p) => (p.visits ?? 0) > 0)) return <EmptyChart text="Todavía no hay visitas en este periodo." />;
   return (
     <figure className="grid gap-2">
@@ -22,7 +27,7 @@ export function VisitsChart({ points }: { points: CatalogReport["points"] }) {
           Visitantes únicos
         </span>
       </figcaption>
-      <div className="h-56 w-full" role="img" aria-label="Gráfico de visitas del catálogo">
+      <div className="h-56 w-full" role="img" aria-label={label}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke={GRID} />
@@ -38,7 +43,7 @@ export function VisitsChart({ points }: { points: CatalogReport["points"] }) {
             <Tooltip
               content={({ active, payload, label }) => {
                 if (!active || !payload?.length) return null;
-                const d = payload[0]!.payload as CatalogReport["points"][number];
+                const d = payload[0]!.payload as VisitPoint;
                 return (
                   <TooltipBox
                     title={String(label)}

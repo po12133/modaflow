@@ -19,8 +19,8 @@ describe('planHighlights', () => {
       'Hasta 300 productos',
       '10 escaneos con IA en total',
       'Inventario y ventas',
-      'Reportes avanzados, gráficos y exportación',
       'Catálogo online durante la prueba',
+      'Reportes avanzados, gráficos y exportación',
       'Estadísticas de visitas y clics de tu catálogo durante la prueba',
     ]);
   });

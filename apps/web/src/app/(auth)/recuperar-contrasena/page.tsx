@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AuthHeader } from "@modaflow/ui/components/auth-card";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 
-export const metadata: Metadata = { title: "Recuperar contraseña" };
+export const metadata: Metadata = { title: "Recuperar contraseña", robots: { index: false, follow: false } };
 
 export default function ForgotPasswordPage() {
   return (

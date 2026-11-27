@@ -26,13 +26,24 @@ const count = (raw: string, max: number): number | null => {
   return Number.isInteger(n) && n >= 1 && n <= max ? n : null;
 };
 
+function commissionFields(form: FormData): Built {
+  if (form.get("commissionEnabled") !== "on") return { ok: true, body: { commissionPercent: null, commissionPayee: null } };
+  const percent = count(text(form, "commissionPercent"), 100);
+  if (!percent) return { ok: false, message: "La comisión va de 1 a 100 %." };
+  const payee = text(form, "commissionPayee").trim();
+  if (payee.length < 2 || payee.length > 120) return { ok: false, message: "Indica a quién se le paga la comisión." };
+  return { ok: true, body: { commissionPercent: percent, commissionPayee: payee } };
+}
+
 function typeFields(type: CodeType, form: FormData): Built {
   if (type === "DISCOUNT") {
     const terms = discountTerms(form);
     if (!terms.ok) return terms;
     const maxPayments = text(form, "maxPayments");
     if (maxPayments && !count(maxPayments, 120)) return { ok: false, message: "Los pagos con descuento van de 1 a 120." };
-    return { ok: true, body: { kind: terms.kind, value: terms.value, maxPayments: maxPayments ? Number(maxPayments) : null } };
+    const commission = commissionFields(form);
+    if (!commission.ok) return commission;
+    return { ok: true, body: { kind: terms.kind, value: terms.value, maxPayments: maxPayments ? Number(maxPayments) : null, ...commission.body } };
   }
   const amount = count(text(form, "giftAmount"), text(form, "giftUnit") === "months" ? 12 : 365);
   if (!amount) return { ok: false, message: "Indica de 1 a 365 días o de 1 a 12 meses gratis." };

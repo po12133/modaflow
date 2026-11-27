@@ -6,7 +6,10 @@ import { StoreLogo } from "@/components/storefront/layout/store-header";
 import { whatsappLink } from "@/lib/catalog";
 import { getPublicStore } from "@/services/storefront";
 
-export const metadata: Metadata = { title: "Información de la tienda" };
+export async function generateMetadata({ params }: PageProps<"/[slug]/info">): Promise<Metadata> {
+  const { slug } = await params;
+  return { title: "Información de la tienda", alternates: { canonical: `/${slug}/info` } };
+}
 
 export const instant = false;
 

@@ -15,6 +15,8 @@ export interface DiscountCodeRow {
   planIds: string[];
   planNames: string[];
   maxPayments: number | null;
+  commissionPercent: number | null;
+  commissionPayee: string | null;
   maxRedemptions: number | null;
   startsOn: string | null;
   endsOn: string | null;

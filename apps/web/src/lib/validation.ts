@@ -96,6 +96,12 @@ export const storeSchema = z
       .optional()
       .refine((v) => !v || /^#[0-9A-Fa-f]{6}$/.test(v), { error: "Elige un color válido." })
       .transform((v) => (v ? v.toUpperCase() : undefined)),
+    secondaryColor: z
+      .string()
+      .trim()
+      .optional()
+      .refine((v) => !v || /^#[0-9A-Fa-f]{6}$/.test(v), { error: "Elige un color válido." })
+      .transform((v) => (v ? v.toUpperCase() : undefined)),
   })
   .transform(({ whatsappCountry, whatsapp, ...rest }, ctx) => {
     const normalized = composePhone(whatsappCountry, whatsapp);

@@ -31,8 +31,8 @@ export function planHighlights(p: HighlightSource): string[] {
     p.maxUsers > 1 ? `Hasta ${count(p.maxUsers)} usuarios` : null,
     p.maxBranches > 1 ? `Hasta ${count(p.maxBranches)} sucursales` : null,
     p.inventoryAndSales ? 'Inventario y ventas' : null,
-    p.advancedReports ? 'Reportes avanzados, gráficos y exportación' : 'Reportes básicos',
     CATALOG[p.onlineCatalog],
+    p.advancedReports ? 'Reportes avanzados, gráficos y exportación' : 'Reportes básicos',
     p.catalogAnalytics ? `Estadísticas de visitas y clics de tu catálogo${p.isTrial ? ' durante la prueba' : ''}` : null,
   ].filter((h): h is string => h !== null);
 }

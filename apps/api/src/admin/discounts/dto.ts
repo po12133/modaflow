@@ -75,6 +75,15 @@ export class CodeTermsDto {
   @ApiPropertyOptional({ nullable: true, description: 'DISCOUNT: pagos con descuento por tienda; vacío = todos los pagos' })
   @optionalInt(120)
   maxPayments?: number | null;
+  @ApiPropertyOptional({ nullable: true, description: 'DISCOUNT: % de cada pago aprobado con el código para quien lo promociona' })
+  @optionalInt(100)
+  commissionPercent?: number | null;
+  @ApiPropertyOptional({ nullable: true, example: '@ana.moda', description: 'A quién se le paga la comisión (influencer, vendedor…)' })
+  @IsOptional()
+  @TrimToNull()
+  @IsString()
+  @MaxLength(120)
+  commissionPayee?: string | null;
   @ApiPropertyOptional({ nullable: true, description: 'Tiendas que pueden usarlo; vacío = sin límite' })
   @optionalInt(1_000_000)
   maxRedemptions?: number | null;

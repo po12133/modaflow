@@ -68,9 +68,16 @@ export interface CodeShape {
   giftPlanId?: string | null;
   giftDays?: number | null;
   giftMonths?: number | null;
+  commissionPercent?: number | null;
+  commissionPayee?: string | null;
 }
 
 export function codeShapeProblem(c: CodeShape): { field: string; message: string } | null {
+  if (c.commissionPercent) {
+    if (c.type !== 'DISCOUNT') return { field: 'commissionPercent', message: 'Solo los códigos de descuento pueden pagar comisión.' };
+    if (c.commissionPercent < 1 || c.commissionPercent > 100) return { field: 'commissionPercent', message: 'La comisión va de 1 a 100 %.' };
+    if ((c.commissionPayee ?? '').trim().length < 2) return { field: 'commissionPayee', message: 'Indica a quién se le paga la comisión.' };
+  }
   if (c.type === 'DISCOUNT') {
     if (!c.kind || !c.value) return { field: 'value', message: 'Indica el descuento.' };
     const problem = validTerms({ kind: c.kind, value: c.value });
