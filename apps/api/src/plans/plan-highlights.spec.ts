@@ -28,7 +28,7 @@ describe('planHighlights', () => {
     const basic = { ...trial, maxProducts: 1500, aiAnalysesLimit: 1, aiAnalysesPeriod: 'MONTHLY' as const, maxUsers: 3, advancedReports: false };
     expect(planHighlights({ ...basic, onlineCatalog: 'NONE', advancedManagement: false })).toEqual([
       'Hasta 1.500 productos',
-      '1 escaneo con IA al mes',
+      '1 escaneo con IA',
       'Hasta 3 usuarios',
       'Inventario y ventas',
       'Reportes básicos',

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { PlanCards } from "@/components/plans/plan-cards";
+import { PlansTable } from "@/components/plans/plans-table";
 import { Button } from "@modaflow/ui/components/ui/button";
 import { getPlans } from "@/lib/dal";
 
@@ -14,14 +15,20 @@ async function Plans() {
     );
   }
   return (
-    <PlanCards
-      plans={plans}
-      renderAction={(plan) => (
-        <Button asChild size="lg" variant={plan.isRecommended ? "default" : "outline"} className="h-11 w-full">
-          <Link href="/registro">{plan.isTrial ? "Empezar gratis" : "Probar gratis 14 días"}</Link>
-        </Button>
-      )}
-    />
+    <div className="grid gap-10">
+      <PlanCards
+        plans={plans}
+        renderAction={(plan) => (
+          <Button asChild size="lg" variant={plan.isRecommended ? "default" : "outline"} className="h-11 w-full">
+            <Link href="/registro">{plan.isTrial ? "Empezar gratis" : "Probar gratis 14 días"}</Link>
+          </Button>
+        )}
+      />
+      <div className="grid gap-4">
+        <h3 className="text-center text-2xl font-extrabold tracking-tight">Compara los planes</h3>
+        <PlansTable plans={plans} />
+      </div>
+    </div>
   );
 }
 

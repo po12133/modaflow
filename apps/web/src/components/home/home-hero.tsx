@@ -1,12 +1,34 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Camera, ChartColumn, ShoppingBag } from "lucide-react";
 import { Button } from "@modaflow/ui/components/ui/button";
+import { accountLink } from "./account-nav";
 
 const STEPS = [
   { icon: Camera, title: "Registra tus prendas", text: "Con fotos y ayuda de la IA, sin cuaderno." },
   { icon: ShoppingBag, title: "Vende y controla tu stock", text: "El inventario se actualiza solo con cada venta." },
   { icon: ChartColumn, title: "Mira cómo va tu negocio", text: "Reportes claros desde tu celular." },
 ];
+
+const primary = "h-12 bg-brand-gradient px-6 text-base";
+
+function GuestCta() {
+  return (
+    <Button asChild size="lg" className={primary}>
+      <Link href="/registro">Crear mi tienda gratis</Link>
+    </Button>
+  );
+}
+
+async function MainCta() {
+  const link = await accountLink();
+  if (!link) return <GuestCta />;
+  return (
+    <Button asChild size="lg" className={primary}>
+      <Link href={link.href}>{link.label}</Link>
+    </Button>
+  );
+}
 
 export function HomeHero() {
   return (
@@ -20,9 +42,9 @@ export function HomeHero() {
           Inventario, ventas y reportes en un solo lugar. Empieza con 14 días gratis, sin tarjeta.
         </p>
         <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-          <Button asChild size="lg" className="h-12 bg-brand-gradient px-6 text-base">
-            <Link href="/registro">Crear mi tienda gratis</Link>
-          </Button>
+          <Suspense fallback={<GuestCta />}>
+            <MainCta />
+          </Suspense>
           <Button asChild size="lg" variant="outline" className="h-12 px-6 text-base">
             <Link href="#planes">Ver planes</Link>
           </Button>

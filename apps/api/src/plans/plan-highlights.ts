@@ -23,8 +23,7 @@ const CATALOG: Record<CatalogAccess, string | null> = {
 
 /** Selling points shown on plan cards, always derived from the plan's limits and features. */
 export function planHighlights(p: HighlightSource): string[] {
-  const scans =
-    p.aiAnalysesLimit > 0 ? `${plural(p.aiAnalysesLimit, 'escaneo', 'escaneos')} con IA ${p.aiAnalysesPeriod === 'TOTAL' ? 'en total' : 'al mes'}` : null;
+  const scans = p.aiAnalysesLimit > 0 ? `${plural(p.aiAnalysesLimit, 'escaneo', 'escaneos')} con IA${p.aiAnalysesPeriod === 'TOTAL' ? ' en total' : ''}` : null;
   return [
     `Hasta ${plural(p.maxProducts, 'producto', 'productos')}`,
     scans,

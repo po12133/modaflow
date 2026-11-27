@@ -2,6 +2,12 @@ import Link from "next/link";
 import { Button } from "@modaflow/ui/components/ui/button";
 import { getMe, homeFor } from "@/lib/dal";
 
+export async function accountLink() {
+  const me = await getMe().catch(() => null);
+  if (!me) return null;
+  return { href: homeFor(me), label: me.needsOnboarding || !me.user.emailVerified ? "Continuar registro" : "Ir a mi tienda" };
+}
+
 export function GuestNav() {
   return (
     <>
@@ -16,12 +22,11 @@ export function GuestNav() {
 }
 
 export async function AccountNav() {
-  const me = await getMe().catch(() => null);
-  if (!me) return <GuestNav />;
-  const label = me.needsOnboarding || !me.user.emailVerified ? "Continuar registro" : "Ir a mi tienda";
+  const link = await accountLink();
+  if (!link) return <GuestNav />;
   return (
     <Button asChild size="lg" className="h-10">
-      <Link href={homeFor(me)}>{label}</Link>
+      <Link href={link.href}>{link.label}</Link>
     </Button>
   );
 }

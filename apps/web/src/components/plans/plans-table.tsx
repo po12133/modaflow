@@ -22,7 +22,7 @@ const ROWS: { label: string; value: (p: Plan) => ReactNode }[] = [
   { label: "Productos", value: (p) => formatNumber(p.limits.products) },
   {
     label: "Escaneos con IA",
-    value: (p) => `${formatNumber(p.limits.aiAnalyses)} ${p.limits.aiAnalysesPeriod === "TOTAL" ? "en total" : "al mes"}`,
+    value: (p) => `${formatNumber(p.limits.aiAnalyses)}${p.limits.aiAnalysesPeriod === "TOTAL" ? " en total" : ""}`,
   },
   { label: "Inventario y ventas", value: (p) => (p.features.inventoryAndSales ? yes : no) },
   { label: "Reportes avanzados", value: (p) => (p.features.advancedReports ? yes : no) },
