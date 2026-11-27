@@ -1,0 +1,18 @@
+import type { AppNotification, NotificationPage } from "@modaflow/ui/types/billing";
+
+export const BELL_LIMIT = 8;
+
+export function badgeText(unread: number): string | null {
+  if (unread <= 0) return null;
+  return unread > 99 ? "99+" : String(unread);
+}
+
+export function markedRead(page: NotificationPage, id: string, at = new Date().toISOString()): NotificationPage {
+  const target = page.items.find((n) => n.id === id);
+  if (!target || target.readAt) return page;
+  return { ...page, unread: Math.max(0, page.unread - 1), items: page.items.map((n) => (n.id === id ? { ...n, readAt: at } : n)) };
+}
+
+export function allMarkedRead(page: NotificationPage, at = new Date().toISOString()): NotificationPage {
+  return { ...page, unread: 0, items: page.items.map((n): AppNotification => (n.readAt ? n : { ...n, readAt: at })) };
+}

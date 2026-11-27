@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { markNotificationReadAction } from "@/actions/subscription";
-import { NotificationList } from "@modaflow/ui/components/notification-list";
+import { markNotificationReadAction } from "@/actions/notifications";
+import { NotificationFeed } from "@/components/notifications/notification-feed";
 import { PageHeader } from "@/components/dashboard/common";
 import { Pagination } from "@modaflow/ui/components/pagination";
 import { searchParam as one } from "@modaflow/ui/lib/search-params";
@@ -31,7 +31,7 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/da
         }
       />
       {pushConfig && <PushToggle config={pushConfig} />}
-      <NotificationList items={data.items} />
+      <NotificationFeed items={data.items} />
       <Pagination basePath="/dashboard/notificaciones" params={{}} page={data.page} totalPages={data.totalPages} total={data.total} noun="notificaciones" />
     </div>
   );

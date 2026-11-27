@@ -50,16 +50,6 @@ export async function cancelPaymentAction(id: string): Promise<ActionResult<null
   return { ok: true, data: null };
 }
 
-export async function markNotificationReadAction(id: string): Promise<void> {
-  if (id !== "all" && !uuid.safeParse(id).success) return;
-  try {
-    await api(id === "all" ? "/notifications/read-all" : `/notifications/${id}/read`, { method: "POST" });
-  } catch {
-    return;
-  }
-  refresh();
-}
-
 export async function redeemCodeAction(form: FormData): Promise<ActionResult<null>> {
   const parsed = z
     .string()

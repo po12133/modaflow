@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BackButton } from "@/components/dashboard/back-button";
 import { StoreAvatar } from "@/components/dashboard/common";
 import { MoreButton } from "@/components/dashboard/more-button";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import type { DashboardContext } from "@/lib/dal";
 import { initials, ROLE_LABELS, STATUS_LABELS } from "@modaflow/ui/lib/format";
 import { cn } from "@modaflow/ui/lib/utils";
@@ -38,7 +39,10 @@ export function DashboardTopbar({ me, store, subscription }: DashboardContext) {
           <span className="block text-xs text-muted-foreground">{ROLE_LABELS[me.membership.role]}</span>
         </span>
       </Link>
-      <MoreButton />
+      <div className="ml-auto flex items-center gap-2 lg:ml-0">
+        <NotificationBell />
+        <MoreButton />
+      </div>
     </header>
   );
 }

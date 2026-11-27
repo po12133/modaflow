@@ -13,13 +13,19 @@ function readPayload(event) {
 self.addEventListener("push", (event) => {
   const data = readPayload(event);
   const link = data.link || "/dashboard/notificaciones";
+  const notifyPages = self.clients
+    .matchAll({ type: "window", includeUncontrolled: true })
+    .then((windows) => windows.forEach((w) => w.postMessage({ type: "modaflow:notification" })));
   event.waitUntil(
-    self.registration.showNotification(data.title || "ModaFlow", {
-      body: data.body || "",
-      icon: "/brand/app-icon-192.png",
-      badge: "/brand/app-icon-64.png",
-      data: { link },
-    }),
+    Promise.all([
+      notifyPages,
+      self.registration.showNotification(data.title || "ModaFlow", {
+        body: data.body || "",
+        icon: "/brand/app-icon-192.png",
+        badge: "/brand/app-icon-64.png",
+        data: { link },
+      }),
+    ]),
   );
 });
 
