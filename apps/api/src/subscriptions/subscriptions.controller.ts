@@ -23,7 +23,7 @@ class FeaturesDto {
   @ApiProperty() inventoryAndSales!: boolean;
   @ApiProperty() advancedReports!: boolean;
   @ApiProperty() onlineCatalog!: boolean;
-  @ApiProperty() advancedManagement!: boolean;
+  @ApiProperty() catalogAnalytics!: boolean;
 }
 class CurrentPlanDto {
   @ApiProperty() id!: string;

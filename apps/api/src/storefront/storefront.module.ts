@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ImagesModule } from '../images/images.module.js';
+import { CatalogEventsService } from './catalog-events.service.js';
 import { CatalogProductsService } from './catalog-products.service.js';
 import { CatalogSettingsService } from './catalog-settings.service.js';
 import { CatalogController } from './catalog.controller.js';
@@ -21,6 +22,7 @@ import { StorefrontAccessService } from './storefront-access.service.js';
     PublicStoreService,
     PublicProductsService,
     PublicOrdersService,
+    CatalogEventsService,
   ],
 })
 export class StorefrontModule {}

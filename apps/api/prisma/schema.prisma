@@ -163,6 +163,7 @@ model Tenant {
   referralGrants      TenantDiscount[]          @relation("ReferralGrants")
   codeRedemptions     CodeRedemption[]
   contactMessages     ContactMessage[]
+  catalogEvents       CatalogEvent[]
 
   @@index([referredById])
   @@map("tenants")
@@ -270,10 +271,10 @@ model Plan {
   maxUsers         Int         @map("max_users")
   maxBranches      Int         @map("max_branches")
 
-  inventoryAndSales  Boolean       @map("inventory_and_sales")
-  advancedReports    Boolean       @map("advanced_reports")
-  onlineCatalog      CatalogAccess @map("online_catalog")
-  advancedManagement Boolean       @map("advanced_management")
+  inventoryAndSales Boolean       @map("inventory_and_sales")
+  advancedReports   Boolean       @map("advanced_reports")
+  onlineCatalog     CatalogAccess @map("online_catalog")
+  catalogAnalytics  Boolean       @map("catalog_analytics")
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -535,6 +536,7 @@ model Product {
   movements           InventoryMovement[]
   saleItems           SaleItem[]
   catalogRequestItems CatalogOrderRequestItem[]
+  catalogEvents       CatalogEvent[]
 
   @@unique([tenantId, sku])
   @@unique([tenantId, slug])
@@ -1075,7 +1077,7 @@ model PlanVersion {
   inventoryAndSales  Boolean       @map("inventory_and_sales")
   advancedReports    Boolean       @map("advanced_reports")
   onlineCatalog      CatalogAccess @map("online_catalog")
-  advancedManagement Boolean       @map("advanced_management")
+  catalogAnalytics   Boolean       @map("catalog_analytics")
   isTrial            Boolean       @map("is_trial")
   /// Bank QR for this version's exact price; falls back to the general QR in platform settings.
   paymentQrKey       String?       @map("payment_qr_key") @db.VarChar(300)
@@ -1730,5 +1732,36 @@ model ContactMessage {
   @@index([status, createdAt])
   @@index([tenantId, createdAt])
   @@map("contact_messages")
+  @@schema("public")
+}
+
+enum CatalogEventType {
+  PAGE_VIEW
+  PRODUCT_VIEW
+  ADD_TO_CART
+  WHATSAPP_CLICK
+
+  @@schema("public")
+}
+
+/// Anonymous visit to a shop's public catalog. No IP or personal data: visitorId
+/// is a random id kept in the visitor's browser.
+model CatalogEvent {
+  id        String           @id @default(uuid()) @db.Uuid
+  tenantId  String           @map("tenant_id") @db.Uuid
+  type      CatalogEventType
+  productId String?          @map("product_id") @db.Uuid
+  visitorId String           @map("visitor_id") @db.VarChar(40)
+  source    String           @db.VarChar(20)
+  device    String           @db.VarChar(10)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, productId, createdAt])
+  @@index([createdAt])
+  @@map("catalog_events")
   @@schema("public")
 }

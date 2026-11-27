@@ -40,7 +40,7 @@ async function main() {
           inventoryAndSales: row.inventoryAndSales,
           advancedReports: row.advancedReports,
           onlineCatalog: row.onlineCatalog,
-          advancedManagement: row.advancedManagement,
+          catalogAnalytics: row.catalogAnalytics,
           isTrial: row.isTrial,
         },
       });

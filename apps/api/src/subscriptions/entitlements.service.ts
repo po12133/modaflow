@@ -24,7 +24,7 @@ const FEATURE_LABELS: Record<FeatureKey, string> = {
   inventoryAndSales: 'Inventario y ventas',
   advancedReports: 'Reportes avanzados',
   onlineCatalog: 'Catálogo online',
-  advancedManagement: 'Gestión avanzada',
+  catalogAnalytics: 'Analítica del catálogo',
 };
 
 const LIMIT_LABELS: Record<LimitKey, string> = {
@@ -96,7 +96,7 @@ export class EntitlementsService {
         inventoryAndSales: isFeatureEnabled(rules, status, 'inventoryAndSales'),
         advancedReports: isFeatureEnabled(rules, status, 'advancedReports'),
         onlineCatalog: isFeatureEnabled(rules, status, 'onlineCatalog'),
-        advancedManagement: isFeatureEnabled(rules, status, 'advancedManagement'),
+        catalogAnalytics: isFeatureEnabled(rules, status, 'catalogAnalytics'),
       },
     };
   }

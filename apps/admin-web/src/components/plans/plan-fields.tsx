@@ -46,7 +46,7 @@ export function PlanFields({ plan }: { plan: AdminPlan }) {
       </label>
       <Check name="inventoryAndSales" label="Inventario y ventas" value={plan.inventoryAndSales} />
       <Check name="advancedReports" label="Reportes avanzados" value={plan.advancedReports} />
-      <Check name="advancedManagement" label="Gestión avanzada" value={plan.advancedManagement} />
+      <Check name="catalogAnalytics" label="Analítica del catálogo" value={plan.catalogAnalytics} />
       <Check name="isActive" label="Disponible para contratar" value={plan.isActive} />
       <Check name="isRecommended" label="Recomendado" value={plan.isRecommended} />
       <div className="grid gap-1 rounded-xl bg-muted/60 p-3 text-xs">

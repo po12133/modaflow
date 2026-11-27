@@ -174,3 +174,24 @@ export interface InventoryReport {
   movements: { type: MovementType; movements: number; units: number }[] | null;
   access: ReportAccess;
 }
+
+export interface CatalogTotals {
+  visits: number;
+  visitors: number;
+  productViews: number;
+  addToCart: number;
+  whatsapp: number;
+  orders: number;
+}
+
+export interface CatalogReport {
+  store: string;
+  period: ReportPeriodView;
+  totals: CatalogTotals;
+  changes: Record<keyof CatalogTotals, number | null>;
+  previousLabel: string;
+  points: { key: string; label: string; visits: number | null; visitors: number | null }[];
+  products: { id: string; name: string; slug: string; views: number; addToCart: number; whatsapp: number }[];
+  sources: { key: string; visitors: number }[];
+  devices: { key: string; visitors: number }[];
+}

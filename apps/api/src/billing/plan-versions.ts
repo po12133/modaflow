@@ -15,7 +15,7 @@ export const VERSIONED_FIELDS = [
   'inventoryAndSales',
   'advancedReports',
   'onlineCatalog',
-  'advancedManagement',
+  'catalogAnalytics',
   'isTrial',
 ] as const;
 

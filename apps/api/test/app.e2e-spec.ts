@@ -264,7 +264,7 @@ describe('ModaFlow API (e2e)', () => {
         daysRemaining: 14,
         dataRetentionUntil: null,
         limits: { products: { limit: 30, used: 0 }, users: { limit: 1, used: 1 }, branches: { limit: 1, used: 1 } },
-        features: { onlineCatalog: true, advancedReports: true, advancedManagement: false },
+        features: { onlineCatalog: true, advancedReports: true, catalogAnalytics: false },
       });
       const days = (Date.parse(sub.body.expiresAt) - Date.parse(sub.body.startedAt)) / 86_400_000;
       expect(days).toBe(14);

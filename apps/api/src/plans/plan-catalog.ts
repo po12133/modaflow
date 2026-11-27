@@ -23,7 +23,7 @@ export interface PlanDefinition {
   inventoryAndSales: boolean;
   advancedReports: boolean;
   onlineCatalog: CatalogAccess;
-  advancedManagement: boolean;
+  catalogAnalytics: boolean;
 }
 
 export const TRIAL_PLAN_CODE = 'gratis';
@@ -50,7 +50,7 @@ export const PLAN_CATALOG: readonly PlanDefinition[] = [
     inventoryAndSales: true,
     advancedReports: true,
     onlineCatalog: 'TEMPORARY',
-    advancedManagement: false,
+    catalogAnalytics: false,
   },
   {
     code: 'basico',
@@ -70,7 +70,7 @@ export const PLAN_CATALOG: readonly PlanDefinition[] = [
     inventoryAndSales: true,
     advancedReports: false,
     onlineCatalog: 'NONE',
-    advancedManagement: false,
+    catalogAnalytics: false,
   },
   {
     code: 'pro',
@@ -90,7 +90,7 @@ export const PLAN_CATALOG: readonly PlanDefinition[] = [
     inventoryAndSales: true,
     advancedReports: true,
     onlineCatalog: 'FULL',
-    advancedManagement: false,
+    catalogAnalytics: false,
   },
   {
     code: 'premium',
@@ -110,6 +110,6 @@ export const PLAN_CATALOG: readonly PlanDefinition[] = [
     inventoryAndSales: true,
     advancedReports: true,
     onlineCatalog: 'FULL',
-    advancedManagement: true,
+    catalogAnalytics: true,
   },
 ];

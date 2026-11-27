@@ -18,7 +18,7 @@ export interface AdminPlan {
   inventoryAndSales: boolean;
   advancedReports: boolean;
   onlineCatalog: "NONE" | "TEMPORARY" | "FULL";
-  advancedManagement: boolean;
+  catalogAnalytics: boolean;
   highlights: string[];
   currentVersion: number | null;
   currentVersionCode: string | null;

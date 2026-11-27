@@ -7,7 +7,7 @@ import type { CatalogAccess, SubscriptionStatus, UsagePeriod } from '../generate
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type FeatureKey = 'inventoryAndSales' | 'advancedReports' | 'onlineCatalog' | 'advancedManagement';
+export type FeatureKey = 'inventoryAndSales' | 'advancedReports' | 'onlineCatalog' | 'catalogAnalytics';
 export type LimitKey = 'products' | 'aiAnalyses' | 'users' | 'branches';
 
 export interface PlanRules {
@@ -20,7 +20,7 @@ export interface PlanRules {
   inventoryAndSales: boolean;
   advancedReports: boolean;
   onlineCatalog: CatalogAccess;
-  advancedManagement: boolean;
+  catalogAnalytics: boolean;
 }
 
 export interface SubscriptionState {

@@ -9,7 +9,7 @@ export interface HighlightSource {
   inventoryAndSales: boolean;
   advancedReports: boolean;
   onlineCatalog: CatalogAccess;
-  advancedManagement: boolean;
+  catalogAnalytics: boolean;
 }
 
 const count = (n: number) => n.toLocaleString('es-BO');
@@ -32,6 +32,6 @@ export function planHighlights(p: HighlightSource): string[] {
     p.inventoryAndSales ? 'Inventario y ventas' : null,
     p.advancedReports ? 'Reportes avanzados, gráficos y exportación' : 'Reportes básicos',
     CATALOG[p.onlineCatalog],
-    p.advancedManagement ? 'Gestión avanzada' : null,
+    p.catalogAnalytics ? 'Estadísticas de visitas y clics de tu catálogo' : null,
   ].filter((h): h is string => h !== null);
 }

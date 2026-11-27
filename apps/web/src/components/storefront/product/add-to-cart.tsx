@@ -1,5 +1,6 @@
 "use client";
 
+import { sendCatalogEvent } from "@/components/storefront/tracking/catalog-tracker";
 import Link from "next/link";
 import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useState } from "react";
@@ -19,7 +20,7 @@ interface AddToCartProps {
 }
 
 export function AddToCart({ product, storeName, whatsapp, productUrl, cartHref }: AddToCartProps) {
-  const { add } = useCart();
+  const { add, slug } = useCart();
   const available = product.variants.filter((v) => v.available > 0);
   const [sku, setSku] = useState(available.length === 1 ? available[0]!.sku : "");
   const [quantity, setQuantity] = useState(1);
@@ -40,6 +41,7 @@ export function AddToCart({ product, storeName, whatsapp, productUrl, cartHref }
       max: variant.available,
       image: product.images[0]?.thumbUrl ?? null,
     });
+    if (ok) sendCatalogEvent(slug, { type: "ADD_TO_CART", productSlug: product.slug });
     setAdded(ok ? `${product.name} agregado al carrito.` : "Tu carrito ya tiene el máximo de prendas distintas.");
   }
 

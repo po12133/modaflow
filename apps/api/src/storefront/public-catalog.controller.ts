@@ -1,8 +1,10 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Query } from '@nestjs/common';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public } from '../auth/decorators.js';
 import { CreateOrderRequestDto, OpenedDto, ProductSlugParamDto, PublicProductsQueryDto, RequestCodeParamDto, StoreSlugParamDto } from './dto/public.dto.js';
+import { CatalogEventsService } from './catalog-events.service.js';
+import { CatalogEventDto } from './dto/catalog-event.dto.js';
 import { PublicOrdersService } from './public-orders.service.js';
 import { PublicProductsService } from './public-products.service.js';
 import { PublicStoreService } from './public-store.service.js';
@@ -16,7 +18,15 @@ export class PublicCatalogController {
     private readonly stores: PublicStoreService,
     private readonly products: PublicProductsService,
     private readonly orders: PublicOrdersService,
+    private readonly events: CatalogEventsService,
   ) {}
+
+  @Post('stores/:slug/events')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Registrar una visita o un clic anónimo en el catálogo (estadísticas de la tienda)' })
+  async event(@Param() p: StoreSlugParamDto, @Body() dto: CatalogEventDto, @Headers('user-agent') userAgent: string | undefined) {
+    await this.events.record(p.slug, dto, userAgent);
+  }
 
   @Get('sitemap')
   @SkipThrottle()

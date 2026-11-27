@@ -1,3 +1,4 @@
+import { CatalogAnalyticsService } from './catalog-analytics.service.js';
 import { Module } from '@nestjs/common';
 import { ImagesModule } from '../images/images.module.js';
 import { DashboardStatsService } from './dashboard-stats.service.js';
@@ -16,6 +17,7 @@ import { SalesTableService } from './sales-table.service.js';
   controllers: [ReportsController, DashboardController],
   providers: [
     ReportContextService,
+    CatalogAnalyticsService,
     SalesStatsService,
     SalesTableService,
     ProductStatsService,

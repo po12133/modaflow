@@ -5,6 +5,7 @@ import type { Response } from 'express';
 import type { TenantContext } from '../common/request-context.js';
 import { RequireFeature } from '../subscriptions/subscription.guard.js';
 import { CurrentTenant, TenantScoped } from '../tenancy/decorators.js';
+import { CatalogAnalyticsService } from './catalog-analytics.service.js';
 import { DashboardStatsService } from './dashboard-stats.service.js';
 import { ExportQueryDto, InventoryReportQueryDto, PeriodQueryDto, ProductsReportQueryDto, SalesReportQueryDto } from './dto.js';
 import { ExcelExportService } from './export/excel-export.service.js';
@@ -29,7 +30,15 @@ export class ReportsController {
     private readonly inventory: InventoryStatsService,
     private readonly excel: ExcelExportService,
     private readonly pdf: PdfExportService,
+    private readonly catalog: CatalogAnalyticsService,
   ) {}
+
+  @Get('catalog')
+  @RequireFeature('catalogAnalytics')
+  @ApiOperation({ summary: 'Analítica del catálogo: visitas, visitantes, productos más vistos, clics, origen y dispositivos' })
+  catalogReport(@CurrentTenant() t: TenantContext, @Query() q: PeriodQueryDto) {
+    return this.catalog.report(t.tenantId, q);
+  }
 
   @Get('summary')
   @ApiOperation({ summary: 'Indicadores del periodo; con reportes avanzados incluye ganancia estimada y comparación' })

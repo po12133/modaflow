@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { NotificationsService } from '../../notifications/notifications.service.js';
+import { purgeOldCatalogEvents } from './catalog-events-retention.js';
 import { applyScheduledPlanChanges } from './scheduled-plan-changes.js';
 
 const LOCK_KEY = 6_042_001;
@@ -45,6 +46,7 @@ export class SubscriptionExpiryService {
       const settings = await tx.platformSettings.findUnique({ where: { id: 1 } });
       const noticeUntil = new Date(now.getTime() + (settings?.renewalNoticeDays ?? 5) * DAY_MS);
       await applyScheduledPlanChanges(tx, now);
+      await purgeOldCatalogEvents(tx, now);
 
       const due = await tx.$queryRaw<DueRow[]>`
         SELECT s.id, s.tenant_id, s.status::text AS status, s.current_period_end, p.name AS plan_name, p.is_trial

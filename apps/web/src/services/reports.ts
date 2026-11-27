@@ -2,7 +2,17 @@ import "server-only";
 import { api } from "@/lib/api";
 import { toQuery } from "@modaflow/ui/lib/query";
 import type { SalesSummary } from "@/types";
-import type { CategoryRow, InventoryReport, PaymentRow, PeriodParams, ProductsReport, ReportSummary, SalesChart, SalesReport } from "@/types/reports";
+import type {
+  CategoryRow,
+  InventoryReport,
+  PaymentRow,
+  PeriodParams,
+  ProductsReport,
+  ReportSummary,
+  SalesChart,
+  SalesReport,
+  CatalogReport,
+} from "@/types/reports";
 
 type Params = Record<string, string | number | undefined>;
 
@@ -21,3 +31,5 @@ export const getProductsReport = (p: PeriodParams, filters: Params) => api<Produ
 export const getInventoryReport = (p: PeriodParams, filters: Params) => api<InventoryReport>(`/reports/inventory${toQuery({ ...p, ...filters })}`);
 
 export const getDashboardSummary = () => api<SalesSummary>("/dashboard/sales-summary");
+
+export const getCatalogReport = (p: PeriodParams) => api<CatalogReport>(`/reports/catalog${toQuery({ ...p })}`);

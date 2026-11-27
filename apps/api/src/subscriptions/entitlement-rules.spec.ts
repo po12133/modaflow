@@ -84,7 +84,7 @@ describe('isFeatureEnabled', () => {
   it('trial includes advanced reports and a temporary catalog', () => {
     expect(isFeatureEnabled(plan('gratis'), 'TRIALING', 'advancedReports')).toBe(true);
     expect(isFeatureEnabled(plan('gratis'), 'TRIALING', 'onlineCatalog')).toBe(true);
-    expect(isFeatureEnabled(plan('gratis'), 'TRIALING', 'advancedManagement')).toBe(false);
+    expect(isFeatureEnabled(plan('gratis'), 'TRIALING', 'catalogAnalytics')).toBe(false);
   });
 
   it('disables the temporary catalog and everything else once the trial expires', () => {
@@ -99,8 +99,8 @@ describe('isFeatureEnabled', () => {
   });
 
   it('only Premium has advanced management', () => {
-    expect(isFeatureEnabled(plan('pro'), 'ACTIVE', 'advancedManagement')).toBe(false);
-    expect(isFeatureEnabled(plan('premium'), 'ACTIVE', 'advancedManagement')).toBe(true);
+    expect(isFeatureEnabled(plan('pro'), 'ACTIVE', 'catalogAnalytics')).toBe(false);
+    expect(isFeatureEnabled(plan('premium'), 'ACTIVE', 'catalogAnalytics')).toBe(true);
     expect(isFeatureEnabled(plan('pro'), 'ACTIVE', 'onlineCatalog')).toBe(true);
   });
 });

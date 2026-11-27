@@ -9,7 +9,7 @@ const trial: HighlightSource = {
   inventoryAndSales: true,
   advancedReports: true,
   onlineCatalog: 'TEMPORARY',
-  advancedManagement: true,
+  catalogAnalytics: true,
 };
 
 describe('planHighlights', () => {
@@ -20,13 +20,13 @@ describe('planHighlights', () => {
       'Inventario y ventas',
       'Reportes avanzados, gráficos y exportación',
       'Catálogo online durante la prueba',
-      'Gestión avanzada',
+      'Estadísticas de visitas y clics de tu catálogo',
     ]);
   });
 
   it('follows monthly scans, extra users and missing features', () => {
     const basic = { ...trial, maxProducts: 1500, aiAnalysesLimit: 1, aiAnalysesPeriod: 'MONTHLY' as const, maxUsers: 3, advancedReports: false };
-    expect(planHighlights({ ...basic, onlineCatalog: 'NONE', advancedManagement: false })).toEqual([
+    expect(planHighlights({ ...basic, onlineCatalog: 'NONE', catalogAnalytics: false })).toEqual([
       'Hasta 1.500 productos',
       '1 escaneo con IA',
       'Hasta 3 usuarios',

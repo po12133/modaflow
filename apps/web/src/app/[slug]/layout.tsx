@@ -5,6 +5,7 @@ import { StoreFooter } from "@/components/storefront/layout/store-footer";
 import { StoreHeader } from "@/components/storefront/layout/store-header";
 import { StoreNav } from "@/components/storefront/layout/store-nav";
 import { StoreTheme } from "@/components/storefront/layout/store-theme";
+import { CatalogTracker } from "@/components/storefront/tracking/catalog-tracker";
 import { siteOrigin } from "@/services/site";
 import { getPublicStore } from "@/services/storefront";
 import { typedStoreSlug } from "@/lib/catalog";
@@ -42,6 +43,7 @@ export default async function StoreLayout({ children, params }: LayoutProps<"/[s
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4">{children}</main>
         <StoreFooter store={store} />
         <StoreNav base={`/${store.slug}`} variant="bottom" />
+        <CatalogTracker slug={store.slug} />
       </CartProvider>
     </StoreTheme>
   );

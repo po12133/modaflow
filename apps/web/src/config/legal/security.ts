@@ -12,6 +12,7 @@ export const SECURITY_POLICY: LegalDocument = {
         "De tu negocio: nombre de la tienda, productos, fotos, inventario, ventas, boletas y la configuración de tu catálogo.",
         "De tus pagos a ModaFlow: plan, montos y la imagen del comprobante que subes.",
         "Datos técnicos mínimos para la seguridad, como la dirección IP y el navegador de cada inicio de sesión.",
+        "De las visitas a los catálogos: qué páginas y prendas se vieron, los clics a WhatsApp, desde qué sitio llegaron y el tipo de dispositivo, siempre de forma anónima. No guardamos la IP ni datos personales de quien visita.",
       ],
     },
     {
@@ -26,7 +27,7 @@ export const SECURITY_POLICY: LegalDocument = {
       title: "3. Cómo protegemos tu información",
       paragraphs: [
         "Toda la comunicación con ModaFlow viaja cifrada (HTTPS).",
-        "Cada tienda solo puede ver sus propios datos; esta separación se aplica también dentro de la base de datos.",
+        "Cada tienda solo puede ver sus propios datos, y el equipo de ModaFlow usa un acceso separado y con permisos limitados.",
         "Las sesiones usan cookies seguras, las cuentas se bloquean temporalmente ante intentos repetidos de acceso y el equipo de ModaFlow entra a un panel separado con permisos limitados.",
         "Hacemos copias de seguridad periódicas y registramos las acciones administrativas para poder revisarlas.",
       ],
@@ -53,7 +54,9 @@ export const SECURITY_POLICY: LegalDocument = {
     },
     {
       title: "7. Cookies",
-      paragraphs: ["Usamos cookies necesarias para mantener tu sesión iniciada y recordar tus preferencias. No usamos cookies de publicidad."],
+      paragraphs: [
+        "Usamos cookies necesarias para mantener tu sesión iniciada y recordar tus preferencias. En los catálogos guardamos en el navegador del visitante un identificador anónimo para contar visitas únicas. No usamos cookies de publicidad ni de terceros.",
+      ],
     },
     {
       title: "8. Cambios y contacto",

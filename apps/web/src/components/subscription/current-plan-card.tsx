@@ -8,7 +8,7 @@ const FEATURE_LABELS = {
   inventoryAndSales: "Inventario y ventas",
   advancedReports: "Reportes avanzados",
   onlineCatalog: "Catálogo online",
-  advancedManagement: "Gestión avanzada",
+  catalogAnalytics: "Analítica del catálogo",
 } as const;
 
 export function CurrentPlanCard({ sub }: { sub: Entitlements }) {

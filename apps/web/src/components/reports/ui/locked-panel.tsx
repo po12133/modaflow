@@ -2,7 +2,14 @@ import Link from "next/link";
 import { Lock } from "lucide-react";
 import { ADVANCED_FEATURES, REQUIRED_PLAN } from "@/config/reports";
 
-export function LockedPanel({ title, features = ADVANCED_FEATURES, operational = true }: { title: string; features?: string[]; operational?: boolean }) {
+interface Props {
+  title: string;
+  features?: string[];
+  operational?: boolean;
+  plan?: string;
+}
+
+export function LockedPanel({ title, features = ADVANCED_FEATURES, operational = true, plan = REQUIRED_PLAN }: Props) {
   return (
     <section aria-label={title} className="grid gap-3 rounded-2xl border border-dashed bg-card p-5">
       <div className="flex items-center gap-3">
@@ -12,7 +19,7 @@ export function LockedPanel({ title, features = ADVANCED_FEATURES, operational =
         <div>
           <h2 className="font-extrabold">{title}</h2>
           <p className="text-sm text-muted-foreground">
-            {operational ? `Disponible desde el plan ${REQUIRED_PLAN}.` : "Tu suscripción no está activa: renuévala para usar los reportes avanzados."}
+            {operational ? `Disponible desde el plan ${plan}.` : "Tu suscripción no está activa: renuévala para usar esta función."}
           </p>
         </div>
       </div>

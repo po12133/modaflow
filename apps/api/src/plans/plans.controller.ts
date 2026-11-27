@@ -19,7 +19,7 @@ export class PlanFeaturesDto {
   @ApiProperty() inventoryAndSales!: boolean;
   @ApiProperty() advancedReports!: boolean;
   @ApiProperty({ enum: ['NONE', 'TEMPORARY', 'FULL'] }) onlineCatalog!: CatalogAccess;
-  @ApiProperty() advancedManagement!: boolean;
+  @ApiProperty() catalogAnalytics!: boolean;
 }
 
 export class PlanPromoDto {
@@ -94,7 +94,7 @@ export class PlansController {
         inventoryAndSales: p.inventoryAndSales,
         advancedReports: p.advancedReports,
         onlineCatalog: p.onlineCatalog,
-        advancedManagement: p.advancedManagement,
+        catalogAnalytics: p.catalogAnalytics,
       },
       highlights: planHighlights(p),
       promo: p.isTrial ? null : promo(p.id, p.priceCents),

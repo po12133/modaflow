@@ -12,7 +12,7 @@ export function planBody(form: FormData) {
     sortOrder: num("sortOrder"),
     inventoryAndSales: bool("inventoryAndSales"),
     advancedReports: bool("advancedReports"),
-    advancedManagement: bool("advancedManagement"),
+    catalogAnalytics: bool("catalogAnalytics"),
     onlineCatalog: text(form, "onlineCatalog"),
     isActive: bool("isActive"),
     isRecommended: bool("isRecommended"),

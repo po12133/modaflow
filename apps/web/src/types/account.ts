@@ -59,7 +59,7 @@ export interface Plan {
     inventoryAndSales: boolean;
     advancedReports: boolean;
     onlineCatalog: CatalogAccess;
-    advancedManagement: boolean;
+    catalogAnalytics: boolean;
   };
   highlights: string[];
   promo: { priceCents: number; label: string; endsOn: string } | null;
@@ -98,6 +98,6 @@ export interface Entitlements {
     inventoryAndSales: boolean;
     advancedReports: boolean;
     onlineCatalog: boolean;
-    advancedManagement: boolean;
+    catalogAnalytics: boolean;
   };
 }

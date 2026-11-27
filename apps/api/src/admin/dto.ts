@@ -75,7 +75,7 @@ export class UpdatePlanDto {
   @ApiPropertyOptional() @IsOptional() @IsBoolean() advancedReports?: boolean;
   @ApiPropertyOptional({ enum: ['NONE', 'TEMPORARY', 'FULL'] }) @IsOptional() @IsIn(['NONE', 'TEMPORARY', 'FULL']) onlineCatalog?:
     'NONE' | 'TEMPORARY' | 'FULL';
-  @ApiPropertyOptional() @IsOptional() @IsBoolean() advancedManagement?: boolean;
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() catalogAnalytics?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() isActive?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() isRecommended?: boolean;
   @ApiPropertyOptional() @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(100) sortOrder?: number;

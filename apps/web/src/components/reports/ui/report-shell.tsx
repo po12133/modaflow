@@ -13,6 +13,7 @@ const TABS = [
   ["/ventas", "Ventas"],
   ["/productos", "Productos"],
   ["/inventario", "Inventario"],
+  ["/catalogo", "Catálogo"],
 ] as const;
 
 export function ReportShell({
@@ -29,7 +30,7 @@ export function ReportShell({
   store: string;
   period: ReportPeriodView;
   periodQuery: PeriodParams;
-  exportQuery: Record<string, string | undefined>;
+  exportQuery?: Record<string, string | undefined>;
   tab: (typeof TABS)[number][0];
   advanced: boolean;
   children: ReactNode;
@@ -45,7 +46,7 @@ export function ReportShell({
             {period.label} · {periodRangeText(period)}
           </p>
         </div>
-        <ExportButtons query={exportQuery} advanced={advanced} />
+        {exportQuery && <ExportButtons query={exportQuery} advanced={advanced} />}
       </header>
       <PeriodPicker period={period.key} from={period.from} to={period.to} />
       <nav aria-label="Vistas de reportes" className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">

@@ -26,3 +26,26 @@ export const LOW_STOCK_OPTIONS: [string, string][] = [
 ];
 
 export const STOCK_INCREASES = new Set(["INITIAL", "STOCK_IN", "ADJUSTMENT_IN", "SALE_CANCEL"]);
+
+export const CATALOG_ANALYTICS_PLAN = "Premium";
+
+export const CATALOG_ANALYTICS_FEATURES = [
+  "Visitas y visitantes de tu catálogo",
+  "Prendas más vistas y agregadas al carrito",
+  "Clics a tu WhatsApp y pedidos enviados",
+  "De dónde llegan: Instagram, Facebook, WhatsApp, Google…",
+  "Desde qué dispositivo te visitan",
+  "Comparación con el periodo anterior",
+];
+
+export const TRAFFIC_SOURCE_LABELS: Record<string, string> = {
+  DIRECT: "Directo o enlace guardado",
+  WHATSAPP: "WhatsApp",
+  INSTAGRAM: "Instagram",
+  FACEBOOK: "Facebook",
+  TIKTOK: "TikTok",
+  GOOGLE: "Google",
+  OTHER: "Otros sitios",
+};
+
+export const DEVICE_LABELS: Record<string, string> = { MOBILE: "Celular", TABLET: "Tablet", DESKTOP: "Computadora" };
