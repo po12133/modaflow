@@ -17,7 +17,6 @@ export function findPhoneCountry(dialCode: string | undefined): PhoneCountry {
   return PHONE_COUNTRIES.find((c) => c.dialCode === dialCode) ?? DEFAULT_PHONE_COUNTRY;
 }
 
-/** Joins the chosen country code and the local number into E.164, or null when invalid. */
 export function composePhone(dialCode: string | undefined, local: string): string | null {
   const trimmed = local.trim();
   if (trimmed.startsWith("+")) return normalizeWhatsapp(trimmed);
@@ -28,7 +27,6 @@ export function composePhone(dialCode: string | undefined, local: string): strin
   return normalizeWhatsapp(`+${country.dialCode}${national}`);
 }
 
-/** Splits a stored E.164 number into a known country and its local part. */
 export function splitPhone(e164: string | null | undefined): { dialCode: string; local: string } {
   const value = (e164 ?? "").trim();
   const country = PHONE_COUNTRIES.find((c) => value.startsWith(`+${c.dialCode}`));

@@ -4,7 +4,6 @@ import type { BillingPeriod, CatalogAccess, UsagePeriod } from '../generated/pri
  * Plan catalog loaded into the database by the Prisma seed (upsert by `code`).
  * At runtime, limits and features are always read from the `plans` table.
  * Prices and limits are the initial commercial proposal for ModaFlow.
- * Every plan is one user and one store: maxUsers and maxBranches stay at 1.
  */
 export interface PlanDefinition {
   code: string;

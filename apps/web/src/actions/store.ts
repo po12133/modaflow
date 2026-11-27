@@ -7,7 +7,7 @@ import { api, ApiError } from "@/lib/api";
 import type { FormState } from "@/lib/types";
 import { formValues, storeSchema, STORE_TIMEZONES } from "@/lib/validation";
 
-/** Initial setup: creates the business, the first store and starts the 14-day trial. The client uploads the logo and navigates. */
+/** Initial setup: creates the business, the first store and starts the 14-day trial. */
 export async function onboardingAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const values = formValues(formData);
   const parsed = storeSchema.safeParse(Object.fromEntries(formData));

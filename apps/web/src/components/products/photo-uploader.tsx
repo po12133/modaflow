@@ -4,34 +4,10 @@ import { ArrowLeft, ArrowRight, Camera, ImagePlus, LoaderCircle, Star, TriangleA
 import { useRef } from "react";
 import { deletePendingImageAction } from "@/actions/products";
 import { MAX_PHOTOS } from "@/config/products";
-import type { ProductImage } from "@/lib/types";
 import { cn } from "@modaflow/ui/lib/utils";
+import type { Photo } from "@/types/product-photos";
 import { MAX_INPUT_IMAGE_BYTES as MAX_INPUT_BYTES, prepareImage } from "@/lib/image-prepare";
-
-export interface Photo {
-  /** Local key (stable while uploading); equals the image id once uploaded. */
-  key: string;
-  id?: string;
-  preview: string;
-  status: "uploading" | "ready" | "error";
-  error?: string;
-  /** Already saved with the product (edit mode): removal happens on save. */
-  saved?: boolean;
-}
-
-export function photosFromImages(images: ProductImage[]): Photo[] {
-  return images.map((img) => ({ key: img.id, id: img.id, preview: img.thumbUrl ?? img.url ?? "", status: "ready", saved: true }));
-}
-
-async function uploadPhoto(productId: string, blob: Blob): Promise<ProductImage> {
-  const form = new FormData();
-  form.append("productId", productId);
-  form.append("file", blob, "foto.jpg");
-  const res = await fetch("/api/product-images", { method: "POST", body: form });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(typeof body.message === "string" ? body.message : "No pudimos subir la foto.");
-  return body as ProductImage;
-}
+import { uploadProductPhoto as uploadPhoto } from "@/services/product-photos";
 
 interface PhotoUploaderProps {
   productId: string;

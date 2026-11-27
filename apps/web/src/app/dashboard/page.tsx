@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { LowStockCard } from "@/components/dashboard/home/low-stock-card";
 import { Notices } from "@/components/dashboard/home/notices";
 import { QuickActions } from "@/components/dashboard/home/quick-actions";
+import { RecentProducts } from "@/components/dashboard/home/recent-products";
 import { SubscriptionSummary } from "@/components/dashboard/home/subscription-summary";
 import { TodaySales } from "@/components/dashboard/home/today-sales";
 import { WelcomeBanner } from "@/components/dashboard/home/welcome-banner";
 import { getDashboardContext } from "@/lib/dal";
 import { getPaymentRequests } from "@/services/billing";
+import { getRecentProducts } from "@/services/products";
 import { getDashboardSummary } from "@/services/reports";
 
 export const metadata: Metadata = { title: "Inicio" };
@@ -14,11 +16,12 @@ export const metadata: Metadata = { title: "Inicio" };
 export const instant = false;
 
 export default async function DashboardHome({ searchParams }: PageProps<"/dashboard">) {
-  const [{ me, store, subscription }, requests, params, sales] = await Promise.all([
+  const [{ me, store, subscription }, requests, params, sales, recent] = await Promise.all([
     getDashboardContext(),
     getPaymentRequests(),
     searchParams,
     getDashboardSummary(),
+    getRecentProducts(4),
   ]);
   const pending = requests.find((r) => r.status === "PENDING");
 
@@ -30,6 +33,7 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
         <h1 className="text-2xl font-extrabold tracking-tight">Hola, {me.user.name.split(" ")[0]}</h1>
       </header>
       <QuickActions productCount={subscription.limits.products.used} />
+      <RecentProducts products={recent.items} total={recent.total} />
       <TodaySales sales={sales} />
       {sales.lowStock.total > 0 && <LowStockCard lowStock={sales.lowStock} />}
       <SubscriptionSummary subscription={subscription} />

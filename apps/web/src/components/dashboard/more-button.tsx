@@ -17,7 +17,7 @@ export function MoreButton() {
       aria-label="Más opciones"
       aria-current={active ? "page" : undefined}
       className={cn(
-        "grid size-10 place-items-center rounded-xl border bg-white text-ink-2 shadow-sm lg:hidden",
+        "ml-auto grid size-10 place-items-center rounded-xl border bg-white text-ink-2 shadow-sm lg:hidden",
         active && "border-ring text-violet-strong",
       )}
     >

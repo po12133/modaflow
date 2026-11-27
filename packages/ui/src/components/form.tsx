@@ -16,7 +16,6 @@ interface FieldProps {
   state?: FormState;
   hint?: ReactNode;
   optional?: boolean;
-  /** Marks the label with an asterisk. */
   showRequired?: boolean;
   className?: string;
   children?: (props: { id: string; "aria-invalid"?: true; "aria-describedby"?: string }) => ReactNode;
