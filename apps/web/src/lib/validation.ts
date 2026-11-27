@@ -36,12 +36,7 @@ export const loginSchema = z.object({
   password: z.string().min(1, { error: "Ingresa tu contraseña." }).max(128),
 });
 
-export const registerSchema = z
-  .object({ name: personName, email, password, confirmPassword: z.string() })
-  .refine((d) => d.password === d.confirmPassword, {
-    error: "Las contraseñas no coinciden.",
-    path: ["confirmPassword"],
-  });
+export const registerSchema = z.object({ name: personName, email, password });
 
 export const forgotPasswordSchema = z.object({ email });
 

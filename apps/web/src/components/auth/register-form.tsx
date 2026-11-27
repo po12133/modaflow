@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { registerAction } from "@/actions/auth";
 import { FormMessage, SubmitButton, TextField } from "@modaflow/ui/components/form";
+import { PasswordField } from "@modaflow/ui/components/password-field";
 import type { FormState } from "@/lib/types";
 import { PASSWORD_HINT } from "@/lib/validation";
 
@@ -22,23 +23,13 @@ export function RegisterForm() {
         maxLength={254}
         state={state}
       />
-      <TextField
+      <PasswordField
         label="Contraseña"
         name="password"
-        type="password"
         autoComplete="new-password"
         minLength={8}
         maxLength={128}
         hint={PASSWORD_HINT}
-        state={state}
-      />
-      <TextField
-        label="Repite la contraseña"
-        name="confirmPassword"
-        type="password"
-        autoComplete="new-password"
-        minLength={8}
-        maxLength={128}
         state={state}
       />
       <SubmitButton pending={pending} pendingText="Creando cuenta…" className="w-full">

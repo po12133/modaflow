@@ -1,11 +1,20 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { forgotPasswordAction } from "@/actions/auth";
 import { FormMessage, SubmitButton, TextField } from "@modaflow/ui/components/form";
 import type { FormState } from "@/lib/types";
 
 export function ForgotPasswordForm() {
+  const [attempt, setAttempt] = useState(0);
+  const restart = () => setAttempt((n) => n + 1);
+
+  useEffect(() => restart, []);
+
+  return <ForgotPasswordAttempt key={attempt} onRestart={restart} />;
+}
+
+function ForgotPasswordAttempt({ onRestart }: { onRestart: () => void }) {
   const [state, action, pending] = useActionState<FormState, FormData>(forgotPasswordAction, {});
 
   if (state.ok) {
@@ -15,6 +24,9 @@ export function ForgotPasswordForm() {
         <p className="text-sm text-muted-foreground">
           El enlace vence en 60 minutos. Si no llega, revisa tu carpeta de spam o vuelve a intentarlo.
         </p>
+        <button type="button" onClick={onRestart} className="justify-self-start text-sm font-semibold text-primary hover:underline">
+          Usar otro correo
+        </button>
       </div>
     );
   }
