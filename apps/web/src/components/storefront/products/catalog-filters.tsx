@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@modaflow/ui/components/ui/input";
 import { PUBLIC_SORTS } from "@/config/catalog";
 import { useUrlUpdate } from "@modaflow/ui/hooks/use-url-update";
+import type { FilterOptions } from "@/types";
 import type { PublicCategory } from "@/types/catalog";
 
 export interface CatalogFilterValues {
@@ -13,6 +14,7 @@ export interface CatalogFilterValues {
   category?: string;
   size?: string;
   color?: string;
+  brand?: string;
   minPrice?: string;
   maxPrice?: string;
   availability?: string;
@@ -21,11 +23,35 @@ export interface CatalogFilterValues {
 
 const field = "h-11 w-full min-w-0 rounded-xl border border-input bg-white px-3 text-base md:text-sm";
 
-export function CatalogFilters({ values, categories }: { values: CatalogFilterValues; categories: PublicCategory[] }) {
+function OptionField({ name, label, all, value, options }: { name: string; label: string; all: string; value?: string; options: string[] }) {
+  if (options.length === 0 && !value) return null;
+  const list = value && !options.includes(value) ? [value, ...options] : options;
+  return (
+    <label className="grid min-w-0 gap-1 text-sm font-semibold">
+      {label}
+      <select name={name} defaultValue={value ?? ""} className={field}>
+        <option value="">{all}</option>
+        {list.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+interface Props {
+  values: CatalogFilterValues;
+  categories: PublicCategory[];
+  options: FilterOptions;
+}
+
+export function CatalogFilters({ values, categories, options }: Props) {
   const { update, pending } = useUrlUpdate();
   const [text, setText] = useState(values.search ?? "");
   const [open, setOpen] = useState(false);
-  const active = [values.category, values.size, values.color, values.minPrice, values.maxPrice, values.availability].filter(Boolean).length;
+  const active = [values.category, values.size, values.color, values.brand, values.minPrice, values.maxPrice, values.availability].filter(Boolean).length;
 
   function applyFilters(form: FormData) {
     const get = (k: string) => String(form.get(k) ?? "").trim() || undefined;
@@ -33,6 +59,7 @@ export function CatalogFilters({ values, categories }: { values: CatalogFilterVa
       category: get("category"),
       size: get("size"),
       color: get("color"),
+      brand: get("brand"),
       minPrice: get("minPrice"),
       maxPrice: get("maxPrice"),
       availability: form.get("availability") ? "available" : undefined,
@@ -83,15 +110,10 @@ export function CatalogFilters({ values, categories }: { values: CatalogFilterVa
                   ))}
                 </select>
               </label>
+              <OptionField name="brand" label="Marca" all="Todas" value={values.brand} options={options.brands} />
               <div className="grid grid-cols-2 gap-2">
-                <label className="grid min-w-0 gap-1 text-sm font-semibold">
-                  Talla
-                  <input name="size" defaultValue={values.size ?? ""} placeholder="M, 38…" maxLength={20} className={field} />
-                </label>
-                <label className="grid min-w-0 gap-1 text-sm font-semibold">
-                  Color
-                  <input name="color" defaultValue={values.color ?? ""} placeholder="Rojo…" maxLength={40} className={field} />
-                </label>
+                <OptionField name="size" label="Talla" all="Todas" value={values.size} options={options.sizes} />
+                <OptionField name="color" label="Color" all="Todos" value={values.color} options={options.colors} />
                 <label className="grid min-w-0 gap-1 text-sm font-semibold">
                   Precio desde (Bs)
                   <input name="minPrice" type="number" min={0} inputMode="decimal" defaultValue={values.minPrice ?? ""} className={field} />
@@ -109,7 +131,15 @@ export function CatalogFilters({ values, categories }: { values: CatalogFilterVa
                 <button
                   type="button"
                   onClick={() => {
-                    update({ category: undefined, size: undefined, color: undefined, minPrice: undefined, maxPrice: undefined, availability: undefined });
+                    update({
+                      category: undefined,
+                      size: undefined,
+                      color: undefined,
+                      brand: undefined,
+                      minPrice: undefined,
+                      maxPrice: undefined,
+                      availability: undefined,
+                    });
                     setOpen(false);
                   }}
                   className="h-11 rounded-xl border text-sm font-bold"

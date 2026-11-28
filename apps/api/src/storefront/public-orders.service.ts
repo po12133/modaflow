@@ -7,10 +7,10 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { fromCents, toCents } from '../sales/sale-math.js';
 import type { CreateOrderRequestDto } from './dto/public.dto.js';
 import { StorefrontAccessService } from './storefront-access.service.js';
-import { orderMessage, whatsappUrl } from './storefront-rules.js';
+import { ORDER_CODE_PREFIX, orderMessage, whatsappUrl } from './storefront-rules.js';
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const newCode = () => Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join('');
+const newCode = () => `${ORDER_CODE_PREFIX}${Array.from({ length: 4 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join('')}`;
 
 interface Issue {
   index: number;

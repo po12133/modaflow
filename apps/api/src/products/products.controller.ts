@@ -29,6 +29,12 @@ export class ProductsController {
     return this.products.list(tenant.tenantId, query);
   }
 
+  @Get('filter-options')
+  @ApiOperation({ summary: 'Colores, tallas y marcas registrados en las prendas (para los filtros)' })
+  filterOptions(@CurrentTenant() tenant: TenantContext) {
+    return this.products.filterOptions(tenant.tenantId);
+  }
+
   @Post()
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({

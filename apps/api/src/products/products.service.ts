@@ -13,6 +13,7 @@ import { findDuplicateVariant, isPositiveMoney } from './product-rules.js';
 import { uniqueProductSlug } from './product-slug.js';
 import { attachImages, createVariants, detachRemovedImages, linkAnalysis, lockAndCheckProductLimit, lockProduct, nextProductSku } from './product-tx.js';
 import { productUpdateData, updateVariants } from './product-update.js';
+import { filterOptions } from './filter-options.js';
 import { toDetail, toListItem } from './product-views.js';
 
 @Injectable()
@@ -30,6 +31,14 @@ export class ProductsService {
 
   orderBy(sort: ListProductsQueryDto['sort']) {
     return productOrderBy(sort);
+  }
+
+  async filterOptions(tenantId: string) {
+    const rows = await this.prisma.product.findMany({
+      where: { tenantId, status: 'ACTIVE' },
+      select: { color: true, brand: true, variants: { select: { size: true, color: true } } },
+    });
+    return filterOptions(rows);
   }
 
   async list(tenantId: string, q: ListProductsQueryDto) {

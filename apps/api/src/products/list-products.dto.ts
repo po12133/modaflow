@@ -15,6 +15,7 @@ export class ListProductsQueryDto {
   @ApiPropertyOptional() @IsOptional() @IsUUID('4') categoryId?: string;
   @ApiPropertyOptional({ example: 'Rojo' }) @IsOptional() @IsString() @MaxLength(40) color?: string;
   @ApiPropertyOptional({ example: 'M' }) @IsOptional() @IsString() @MaxLength(20) size?: string;
+  @ApiPropertyOptional({ example: 'Zara' }) @IsOptional() @IsString() @MaxLength(60) brand?: string;
 
   @ApiPropertyOptional({ enum: AVAILABILITY, default: 'all' })
   @IsOptional()

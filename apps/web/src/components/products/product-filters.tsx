@@ -4,27 +4,71 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Input } from "@modaflow/ui/components/ui/input";
-import type { Category } from "@/types";
 import { cn } from "@modaflow/ui/lib/utils";
+import type { Category, FilterOptions } from "@/types";
 
 export interface FilterValues {
   search?: string;
   categoryId?: string;
   color?: string;
   size?: string;
+  brand?: string;
   availability?: string;
   sort?: string;
 }
 
+const FILTERS = ["categoryId", "color", "size", "brand", "availability"] as const;
 const selectClass = "h-11 w-full min-w-0 rounded-xl border border-input bg-card px-2.5 text-base md:h-10 md:text-sm";
+const SORTS = [
+  ["newest", "Más recientes"],
+  ["oldest", "Más antiguos"],
+  ["price_asc", "Precio: menor a mayor"],
+  ["price_desc", "Precio: mayor a menor"],
+  ["name", "Nombre (A-Z)"],
+] as const;
+
+interface Props {
+  values: FilterValues;
+  categories?: Category[];
+  options?: FilterOptions;
+  showSort?: boolean;
+}
+
+function OptionSelect({
+  label,
+  all,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  all: string;
+  value?: string;
+  options: string[];
+  onChange: (v?: string) => void;
+}) {
+  if (options.length === 0 && !value) return null;
+  const list = value && !options.includes(value) ? [value, ...options] : options;
+  return (
+    <select aria-label={label} className={selectClass} value={value ?? ""} onChange={(e) => onChange(e.target.value || undefined)}>
+      <option value="">{all}</option>
+      {list.map((o) => (
+        <option key={o} value={o}>
+          {o}
+        </option>
+      ))}
+    </select>
+  );
+}
 
 /** Search + filters kept in the URL (server-side filtering and pagination). */
-export function ProductFilters({ values, categories, showSort = true }: { values: FilterValues; categories?: Category[]; showSort?: boolean }) {
+export function ProductFilters({ values, categories, options, showSort = true }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const [search, setSearch] = useState(values.search ?? "");
-  const [open, setOpen] = useState(Boolean(values.categoryId || values.color || values.size || values.availability));
+  const activeFilters = FILTERS.filter((k) => values[k]).length;
+  const [open, setOpen] = useState(activeFilters > 0);
   const first = useRef(true);
 
   function apply(patch: Partial<FilterValues>) {
@@ -34,7 +78,6 @@ export function ProductFilters({ values, categories, showSort = true }: { values
     startTransition(() => router.replace(qs.toString() ? `${pathname}?${qs}` : pathname));
   }
 
-  // Debounced search while typing.
   useEffect(() => {
     if (first.current) {
       first.current = false;
@@ -45,8 +88,6 @@ export function ProductFilters({ values, categories, showSort = true }: { values
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to the search text
   }, [search]);
 
-  const activeFilters = [values.categoryId, values.color, values.size, values.availability].filter(Boolean).length;
-
   return (
     <div className="mb-4 grid gap-2" aria-busy={pending}>
       <div className="flex gap-2">
@@ -56,7 +97,7 @@ export function ProductFilters({ values, categories, showSort = true }: { values
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por nombre, código o etiqueta"
+            placeholder="Buscar por nombre, código, marca o etiqueta"
             aria-label="Buscar productos"
             className="h-11 rounded-xl bg-card pl-9 text-base md:text-sm"
             enterKeyHint="search"
@@ -80,21 +121,15 @@ export function ProductFilters({ values, categories, showSort = true }: { values
       </div>
 
       {open && (
-        <div id="product-filters" className="grid grid-cols-2 gap-2 rounded-xl border bg-card p-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div id="product-filters" className="grid grid-cols-2 gap-2 rounded-xl border bg-card p-3 sm:grid-cols-3 lg:grid-cols-4">
           {categories && (
-            <select
-              aria-label="Categoría"
-              className={`${selectClass} col-span-2 sm:col-span-1`}
-              value={values.categoryId ?? ""}
-              onChange={(e) => apply({ categoryId: e.target.value || undefined })}
-            >
-              <option value="">Todas las categorías</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            <OptionSelect
+              label="Categoría"
+              all="Todas las categorías"
+              value={categories.find((c) => c.id === values.categoryId)?.name}
+              options={categories.map((c) => c.name)}
+              onChange={(name) => apply({ categoryId: categories.find((c) => c.name === name)?.id })}
+            />
           )}
           <select
             aria-label="Disponibilidad"
@@ -107,26 +142,31 @@ export function ProductFilters({ values, categories, showSort = true }: { values
             <option value="low_stock">Stock bajo</option>
             <option value="out_of_stock">Sin stock</option>
           </select>
-          <ColorSizeInput label="Color" value={values.color} onCommit={(v) => apply({ color: v })} />
-          <ColorSizeInput label="Talla" value={values.size} onCommit={(v) => apply({ size: v })} />
+          {options && (
+            <>
+              <OptionSelect label="Color" all="Todos los colores" value={values.color} options={options.colors} onChange={(color) => apply({ color })} />
+              <OptionSelect label="Talla" all="Todas las tallas" value={values.size} options={options.sizes} onChange={(size) => apply({ size })} />
+              <OptionSelect label="Marca" all="Todas las marcas" value={values.brand} options={options.brands} onChange={(brand) => apply({ brand })} />
+            </>
+          )}
           {showSort && (
             <select
               aria-label="Ordenar"
-              className={`${selectClass} col-span-2 sm:col-span-1`}
+              className={selectClass}
               value={values.sort ?? "newest"}
               onChange={(e) => apply({ sort: e.target.value === "newest" ? undefined : e.target.value })}
             >
-              <option value="newest">Más recientes</option>
-              <option value="oldest">Más antiguos</option>
-              <option value="price_asc">Precio: menor a mayor</option>
-              <option value="price_desc">Precio: mayor a menor</option>
-              <option value="name">Nombre (A-Z)</option>
+              {SORTS.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
             </select>
           )}
           {activeFilters > 0 && (
             <button
               type="button"
-              onClick={() => apply({ categoryId: undefined, color: undefined, size: undefined, availability: undefined })}
+              onClick={() => apply({ categoryId: undefined, color: undefined, size: undefined, brand: undefined, availability: undefined })}
               className="col-span-2 inline-flex h-10 items-center justify-center gap-1 rounded-xl text-sm font-semibold text-primary sm:col-span-1"
             >
               <X className="size-4" aria-hidden="true" /> Quitar filtros
@@ -135,26 +175,5 @@ export function ProductFilters({ values, categories, showSort = true }: { values
         </div>
       )}
     </div>
-  );
-}
-
-function ColorSizeInput({ label, value, onCommit }: { label: string; value?: string; onCommit: (v: string | undefined) => void }) {
-  const [draft, setDraft] = useState(value ?? "");
-  return (
-    <Input
-      aria-label={label}
-      placeholder={label}
-      value={draft}
-      maxLength={label === "Talla" ? 20 : 40}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={() => draft.trim() !== (value ?? "") && onCommit(draft.trim() || undefined)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          onCommit(draft.trim() || undefined);
-        }
-      }}
-      className="h-11 min-w-0 rounded-xl bg-card text-base md:h-10 md:text-sm"
-    />
   );
 }

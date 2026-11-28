@@ -141,3 +141,9 @@ export interface AiAnalysis {
   creditsCharged: number;
   usage: { limit: number; used: number; remaining: number };
 }
+
+export interface FilterOptions {
+  colors: string[];
+  sizes: string[];
+  brands: string[];
+}

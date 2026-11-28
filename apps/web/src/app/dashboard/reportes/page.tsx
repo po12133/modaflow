@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { InventoryOverview } from "@/components/reports/overview/inventory-overview";
-import { ReportLinks } from "@/components/reports/overview/report-links";
 import { SummaryCharts } from "@/components/reports/overview/summary-charts";
 import { SummaryKpis } from "@/components/reports/overview/summary-kpis";
 import { LockedPanel } from "@/components/reports/ui/locked-panel";
@@ -52,7 +51,6 @@ export default async function ReportsPage({ searchParams }: PageProps<"/dashboar
         <LockedPanel title="Reportes avanzados" operational={subscription.isOperational} />
       )}
       <InventoryOverview inventory={inventory} href={`/dashboard/reportes/inventario${q}`} />
-      <ReportLinks query={q} />
     </ReportShell>
   );
 }

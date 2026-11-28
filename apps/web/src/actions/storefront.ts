@@ -31,7 +31,7 @@ export async function createOrderRequestAction(input: z.input<typeof orderSchema
 }
 
 export async function markWhatsappOpenedAction(slug: string, code: string, token: string): Promise<void> {
-  if (!SLUG.test(slug) || !/^[A-Z0-9]{6,12}$/.test(code) || !/^[A-Za-z0-9_-]{20,64}$/.test(token)) return;
+  if (!SLUG.test(slug) || !/^MF-[A-Z0-9]{4,9}$/.test(code) || !/^[A-Za-z0-9_-]{20,64}$/.test(token)) return;
   try {
     await api(`/public/stores/${slug}/order-requests/${code}/whatsapp`, { method: "POST", body: { token }, auth: false });
   } catch {

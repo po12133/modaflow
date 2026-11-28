@@ -429,7 +429,7 @@ model PlanChangeRequest {
   period         SubscriptionPeriod?
   commission     CodeCommission?
   planDiscount   PlanDiscount?       @relation(fields: [planDiscountId], references: [id], onDelete: Restrict)
-  tenantDiscount TenantDiscount?     @relation(fields: [tenantDiscountId], references: [id], onDelete: Restrict)
+  tenantDiscount TenantDiscount?     @relation(fields: [tenantDiscountId], references: [id], onDelete: SetNull)
 
   @@index([tenantId, status])
   @@index([status, createdAt])

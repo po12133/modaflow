@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { api, ApiError } from "@/lib/api";
 import { catalogQuery } from "@/lib/catalog";
+import type { FilterOptions } from "@/types";
 import type { PublicCategory, PublicProductDetail, PublicProductPage, PublicStore, SitemapData } from "@/types/catalog";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -29,3 +30,5 @@ export const getPublicProduct = cache((slug: string, productSlug: string) =>
 );
 
 export const getSitemapData = () => api<SitemapData>("/public/sitemap", { auth: false });
+
+export const getPublicFilterOptions = cache((slug: string) => api<FilterOptions>(`/public/stores/${slug}/filter-options`, { auth: false }));

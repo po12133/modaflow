@@ -50,7 +50,7 @@ export function ProductCards({ items, selection }: { items: ProductListItem[]; s
             <button
               type="button"
               aria-pressed={selection.ids.has(p.id)}
-              onClick={() => selection.toggle(p.id)}
+              onClick={() => selection.toggle(p)}
               className={cn(CARD, selection.ids.has(p.id) && "ring-2 ring-primary")}
             >
               <CardBody p={p} checked={selection.ids.has(p.id)} />

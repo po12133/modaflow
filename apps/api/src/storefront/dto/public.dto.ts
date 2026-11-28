@@ -1,3 +1,4 @@
+import { ORDER_CODE_PATTERN } from '../storefront-rules.js';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -31,7 +32,7 @@ export class ProductSlugParamDto extends StoreSlugParamDto {
 }
 
 export class RequestCodeParamDto extends StoreSlugParamDto {
-  @Matches(/^[A-Z0-9]{6,12}$/) code!: string;
+  @Matches(ORDER_CODE_PATTERN) code!: string;
 }
 
 export class PublicProductsQueryDto {
@@ -39,6 +40,7 @@ export class PublicProductsQueryDto {
   @ApiPropertyOptional() @IsOptional() @Matches(SLUG) @MaxLength(80) category?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(20) size?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40) color?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(60) brand?: string;
   @ApiPropertyOptional() @IsOptional() @IsNumberString() minPrice?: string;
   @ApiPropertyOptional() @IsOptional() @IsNumberString() maxPrice?: string;
   @ApiPropertyOptional({ enum: ['all', 'available'] }) @IsOptional() @IsIn(['all', 'available']) availability?: 'all' | 'available';

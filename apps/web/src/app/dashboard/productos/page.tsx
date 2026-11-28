@@ -16,7 +16,7 @@ import { INVENTORY_VIEW_COOKIE } from "@/config/products";
 import { inventoryView } from "@/lib/product-share";
 import { getCategories, getDashboardContext } from "@/lib/dal";
 import { pickParams } from "@/lib/query";
-import { getProducts } from "@/services/products";
+import { getProductFilterOptions, getProducts } from "@/services/products";
 
 export const metadata: Metadata = { title: "Productos" };
 
@@ -25,16 +25,22 @@ export const instant = false;
 export default async function ProductsPage({ searchParams }: PageProps<"/dashboard/productos">) {
   const raw = await searchParams;
   const params = pickParams(raw, PRODUCT_FILTER_KEYS);
-  const [{ subscription, store }, categories, list, jar] = await Promise.all([getDashboardContext(), getCategories(), getProducts(params), cookies()]);
+  const [{ subscription, store }, categories, list, jar, options] = await Promise.all([
+    getDashboardContext(),
+    getCategories(),
+    getProducts(params),
+    cookies(),
+    getProductFilterOptions(),
+  ]);
   const { used, limit } = subscription.limits.products;
-  const filtering = Boolean(params.search || params.categoryId || params.color || params.size || params.availability);
+  const filtering = Boolean(params.search || params.categoryId || params.color || params.size || params.brand || params.availability);
 
   return (
     <div className="grid gap-1">
       {raw.eliminado === "1" && <DeletedNotice />}
       <PageHeader title="Inventario" description={`${formatNumber(used)} de ${formatNumber(limit)} productos de tu plan`} action={<NewProductButton />} />
       <InventoryTabs />
-      <ProductFilters values={params as FilterValues} categories={categories} />
+      <ProductFilters values={params as FilterValues} categories={categories} options={options} />
       {list.items.length === 0 ? (
         <div className="grid place-items-center rounded-2xl border border-dashed bg-card px-6 py-12 text-center">
           <p className="font-bold">{filtering ? "No encontramos productos con esos filtros." : "Todavía no registraste prendas."}</p>

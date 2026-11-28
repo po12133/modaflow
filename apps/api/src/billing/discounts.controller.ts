@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { TenantContext } from '../common/request-context.js';
@@ -25,5 +25,12 @@ export class DiscountsController {
   @ApiOperation({ summary: 'Canjear un código de descuento o el código de invitación de otra tienda' })
   redeem(@CurrentTenant() t: TenantContext, @Body() dto: RedeemCodeDto) {
     return this.discounts.redeem(t.tenantId, dto.code);
+  }
+
+  @Delete(':id')
+  @TenantRoles('OWNER')
+  @ApiOperation({ summary: 'Quitar un código de descuento aplicado que todavía no se usó en un pago' })
+  remove(@CurrentTenant() t: TenantContext, @Param('id', new ParseUUIDPipe()) id: string) {
+    return this.discounts.remove(t.tenantId, id);
   }
 }

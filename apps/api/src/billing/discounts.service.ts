@@ -1,11 +1,12 @@
-import { Injectable } from '@nestjs/common';
 import { DEFAULT_TIMEZONE, formatLocalDate, localDateOf } from '../common/zoned-time.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { invalidCode, redeemDiscountCode, redeemGiftCode } from './code-redemption.js';
 import { giftText } from './code-rules.js';
 import { codeLabel, REFERRAL_LABEL } from './discount-quote.js';
-import { normalizeCode, termsText } from './discount-rules.js';
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { AppError } from '../common/app-error.js';
+import { normalizeCode, removeDiscountProblem, termsText } from './discount-rules.js';
 
 type Tx = Prisma.TransactionClient;
 export type RedeemedKind = 'DISCOUNT' | 'REFERRAL' | 'GIFT';
@@ -109,6 +110,18 @@ export class DiscountsService {
       throw error;
     }
     return { ...(await this.view(tenantId)), redeemed };
+  }
+
+  async remove(tenantId: string, id: string) {
+    await this.prisma.$transaction(async (tx) => {
+      const grant = await tx.tenantDiscount.findFirst({ where: { id, tenantId }, select: { source: true, usedPayments: true } });
+      if (!grant) throw new AppError(HttpStatus.NOT_FOUND, 'DISCOUNT_NOT_FOUND', 'Ese descuento ya no está aplicado.');
+      const pending = await tx.planChangeRequest.count({ where: { tenantId, tenantDiscountId: id, status: 'PENDING' } });
+      const problem = removeDiscountProblem(grant, pending);
+      if (problem) throw new AppError(HttpStatus.CONFLICT, 'DISCOUNT_IN_USE', problem);
+      await tx.tenantDiscount.deleteMany({ where: { id, tenantId, usedPayments: 0 } });
+    });
+    return this.view(tenantId);
   }
 
   private async redeemReferral(tx: Tx, tenantId: string, referrerId: string) {

@@ -47,6 +47,12 @@ export class PublicCatalogController {
     return this.products.categories(p.slug);
   }
 
+  @Get('stores/:slug/filter-options')
+  @ApiOperation({ summary: 'Colores, tallas y marcas de las prendas publicadas (para los filtros)' })
+  filterOptions(@Param() p: StoreSlugParamDto) {
+    return this.products.filterOptions(p.slug);
+  }
+
   @Get('stores/:slug/products')
   @ApiOperation({ summary: 'Productos publicados: búsqueda, filtros, orden y paginación' })
   list(@Param() p: StoreSlugParamDto, @Query() q: PublicProductsQueryDto) {

@@ -17,8 +17,6 @@ const nullable = (max: number) =>
     .transform((v) => v || null);
 
 const settingsSchema = z.object({
-  name: z.string().trim().min(2, { error: "Escribe el nombre de la tienda." }).max(80),
-  description: nullable(280),
   welcomeMessage: nullable(300),
   outOfStock: z.enum(["SHOW", "HIDE"]),
   status: z.enum(["PUBLISHED", "HIDDEN"]),
@@ -44,7 +42,7 @@ export async function updateCatalogSettingsAction(_prev: FormState, formData: Fo
     await api("/catalog/settings", { method: "PATCH", body: parsed.data });
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) redirect("/login");
-    return apiFailure(error, values, { SLUG_TAKEN: "name" });
+    return apiFailure(error, values);
   }
   refresh();
   return { ok: true, message: "Catálogo actualizado." };

@@ -45,6 +45,9 @@ export function buildProductWhere(tenantId: string, q: ListProductsQueryDto, low
       OR: [{ color: { equals: color, mode: 'insensitive' } }, { variants: { some: { color: { equals: color, mode: 'insensitive' } } } }],
     });
   }
+  if (q.brand) {
+    and.push({ brand: { equals: cleanText(q.brand), mode: 'insensitive' } });
+  }
   if (q.size) {
     and.push({ variants: { some: { size: { equals: cleanText(q.size), mode: 'insensitive' } } } });
   }

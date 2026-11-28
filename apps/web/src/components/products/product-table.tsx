@@ -42,7 +42,7 @@ export function ProductTable({ items, selection }: { items: ProductListItem[]; s
           {items.map((p) => (
             <tr
               key={p.id}
-              onClick={selection.active ? () => selection.toggle(p.id) : undefined}
+              onClick={selection.active ? () => selection.toggle(p) : undefined}
               className={cn("border-t", selection.active && "cursor-pointer", selection.ids.has(p.id) && "bg-primary/5")}
             >
               {selection.active && (
@@ -50,7 +50,7 @@ export function ProductTable({ items, selection }: { items: ProductListItem[]; s
                   <input
                     type="checkbox"
                     checked={selection.ids.has(p.id)}
-                    onChange={() => selection.toggle(p.id)}
+                    onChange={() => selection.toggle(p)}
                     onClick={(e) => e.stopPropagation()}
                     aria-label={`Seleccionar ${p.name}`}
                     className="size-5 accent-primary"

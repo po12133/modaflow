@@ -3,6 +3,7 @@ import { Globe, Lock } from "lucide-react";
 import { CATALOG_REQUIRED_PLAN } from "@/config/catalog";
 import { cn } from "@modaflow/ui/lib/utils";
 import type { CatalogSettings } from "@/types/catalog";
+import { CopyButton } from "@/components/common/copy-button";
 import { CatalogQr } from "./catalog-qr";
 import { ShareLink } from "./share-link";
 
@@ -23,10 +24,16 @@ export function CatalogStatus({ settings, origin }: { settings: CatalogSettings;
           </span>
         </p>
         <ShareLink url={url} storeName={settings.name} published={settings.isPublic} />
-        <p className="text-xs text-muted-foreground">
-          Enlace permanente: <span className="font-mono font-semibold text-ink-2">{permanent}</span>. No cambia aunque cambies el nombre de tu tienda; el QR lo
-          usa.
-        </p>
+        <div className="grid gap-1">
+          <p className="text-xs font-semibold text-muted-foreground">Enlace permanente</p>
+          <div className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 truncate rounded-lg bg-muted/60 px-2.5 py-1.5 font-mono text-xs font-semibold text-ink-2" title={permanent}>
+              {permanent}
+            </span>
+            <CopyButton value={permanent} label="Copiar enlace permanente" className="shrink-0" />
+          </div>
+          <p className="text-xs text-muted-foreground">No cambia aunque cambies el nombre de tu tienda; el QR lo usa.</p>
+        </div>
         {!settings.isPublic && settings.planAllowsCatalog && (
           <p className="text-sm text-muted-foreground">Está oculto: quien abra el enlace verá que no está disponible. Actívalo en Configuración.</p>
         )}

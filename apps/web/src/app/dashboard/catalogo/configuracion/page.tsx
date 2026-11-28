@@ -23,7 +23,7 @@ export default async function CatalogSettingsPage() {
         <SettingsForm settings={settings} disabled={!canEdit} />
       </section>
       <p className="text-sm text-muted-foreground">
-        El logo, el color y el WhatsApp del catálogo son los de tu tienda. Cámbialos en{" "}
+        El nombre, la descripción, el logo, los colores y el WhatsApp del catálogo son los de tu tienda. Cámbialos en{" "}
         <Link href="/dashboard/configuracion" className="font-semibold text-primary hover:underline">
           Configuración → Tienda
         </Link>

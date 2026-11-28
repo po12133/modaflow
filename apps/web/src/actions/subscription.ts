@@ -66,3 +66,14 @@ export async function redeemCodeAction(form: FormData): Promise<ActionResult<Red
   refresh();
   return { ok: true, data: redeemed };
 }
+
+export async function removeDiscountAction(id: string): Promise<ActionResult<null>> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, message: "Descuento no válido. Recarga la página." };
+  try {
+    await api(`/subscription/discounts/${id}`, { method: "DELETE" });
+  } catch (error) {
+    return fail(error);
+  }
+  refresh();
+  return { ok: true, data: null };
+}

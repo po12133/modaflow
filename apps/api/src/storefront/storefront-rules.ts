@@ -66,6 +66,10 @@ export const RESERVED_SLUGS = new Set([
   'www',
 ]);
 
+/** Order request codes always start with MF (ModaFlow), e.g. MF-AB12. */
+export const ORDER_CODE_PREFIX = 'MF-';
+export const ORDER_CODE_PATTERN = /^MF-[A-Z0-9]{4,9}$/;
+
 export const PUBLIC_CODE_PATTERN = /^modaflow-[a-z0-9]{7}$/;
 
 export type SlugProblem = 'format' | 'length' | 'reserved';

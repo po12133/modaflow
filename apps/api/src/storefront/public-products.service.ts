@@ -3,6 +3,7 @@ import { AppError } from '../common/app-error.js';
 import { ImagesService } from '../images/images.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { PublicProductsQueryDto } from './dto/public.dto.js';
+import { filterOptions } from '../products/filter-options.js';
 import { publicProductOrder, publicProductWhere } from './public-filters.js';
 import { StorefrontAccessService, type PublicStoreContext } from './storefront-access.service.js';
 import { PUBLIC_STOCK_CAP, toSlug } from './storefront-rules.js';
@@ -16,6 +17,15 @@ export class PublicProductsService {
     private readonly images: ImagesService,
     private readonly access: StorefrontAccessService,
   ) {}
+
+  async filterOptions(slug: string) {
+    const store = await this.access.resolvePublic(slug);
+    const rows = await this.prisma.product.findMany({
+      where: publicProductWhere(store, {}, undefined),
+      select: { color: true, brand: true, variants: { where: { stock: { gt: 0 } }, select: { size: true, color: true } } },
+    });
+    return filterOptions(rows);
+  }
 
   async categories(slug: string) {
     const store = await this.access.resolvePublic(slug);

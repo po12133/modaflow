@@ -2,6 +2,7 @@ import { BRAND_NAME } from "@modaflow/ui/config/brand";
 import type { DiscountGrant, DiscountsView } from "@modaflow/ui/types/billing";
 import { GiftList } from "./gift-list";
 import { RedeemCodeForm } from "./redeem-code-form";
+import { RemoveDiscountButton } from "./remove-discount-button";
 import { ReferralShare } from "./referral-share";
 
 const left = (g: DiscountGrant) =>
@@ -22,9 +23,12 @@ export function DiscountsCard({ view, isOwner }: { view: DiscountsView; isOwner:
         {grants.length > 0 ? (
           <ul className="grid gap-2">
             {grants.map((g) => (
-              <li key={g.id} className="rounded-xl bg-success/10 px-3 py-2 text-sm">
-                <b>{g.label}</b>: −{g.terms} {left(g)}
-                {g.planNames.length > 0 ? ` en ${g.planNames.length === 1 ? "el plan" : "los planes"} ${g.planNames.join(", ")}` : ""}.
+              <li key={g.id} className="flex items-start gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
+                <span className="min-w-0 flex-1">
+                  <b>{g.label}</b>: −{g.terms} {left(g)}
+                  {g.planNames.length > 0 ? ` en ${g.planNames.length === 1 ? "el plan" : "los planes"} ${g.planNames.join(", ")}` : ""}.
+                </span>
+                {isOwner && g.source === "CODE" && g.usedPayments === 0 && <RemoveDiscountButton id={g.id} label={g.label} />}
               </li>
             ))}
           </ul>

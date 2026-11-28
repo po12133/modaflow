@@ -93,3 +93,10 @@ export function referralRewardDays(days: number, referrer: { planIsTrial: boolea
 export function commissionCents(paidCents: number, percent: number): number {
   return Math.round((paidCents * percent) / 100);
 }
+
+export function removeDiscountProblem(grant: { source: DiscountSource; usedPayments: number }, pendingPayments: number): string | null {
+  if (grant.source !== 'CODE') return 'Solo puedes quitar códigos de descuento.';
+  if (grant.usedPayments > 0) return 'Este descuento ya se usó en un pago y no se puede quitar.';
+  if (pendingPayments > 0) return 'Tienes un pago pendiente con este descuento. Cancélalo primero para quitar el código.';
+  return null;
+}

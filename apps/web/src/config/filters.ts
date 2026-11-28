@@ -1,4 +1,4 @@
-export const PRODUCT_FILTER_KEYS = ["search", "categoryId", "color", "size", "availability", "sort", "page"] as const;
+export const PRODUCT_FILTER_KEYS = ["search", "categoryId", "color", "size", "brand", "availability", "sort", "page"] as const;
 
 export const INVENTORY_FILTER_KEYS = ["search", "categoryId", "availability", "page"] as const;
 

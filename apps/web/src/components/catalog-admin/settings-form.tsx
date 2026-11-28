@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { updateCatalogSettingsAction } from "@/actions/catalog";
-import { Field, FormMessage, SubmitButton, TextAreaField, TextField } from "@modaflow/ui/components/form";
+import { Field, FormMessage, SubmitButton, TextAreaField } from "@modaflow/ui/components/form";
 import type { FormState } from "@/types";
 import type { CatalogSettings } from "@/types/catalog";
 
@@ -16,16 +16,6 @@ export function SettingsForm({ settings, disabled }: { settings: CatalogSettings
     <form action={action} className="grid gap-4">
       <FormMessage state={state} />
       <fieldset disabled={disabled} className="grid gap-4 disabled:opacity-60">
-        <TextField
-          label="Nombre visible"
-          name="name"
-          defaultValue={v("name")}
-          maxLength={80}
-          required
-          state={state}
-          hint="Tu enlace cambia con el nombre. El enlace permanente y el QR siguen funcionando."
-        />
-        <TextAreaField label="Descripción" name="description" optional defaultValue={v("description")} maxLength={280} state={state} />
         <TextAreaField
           label="Mensaje predeterminado"
           name="welcomeMessage"

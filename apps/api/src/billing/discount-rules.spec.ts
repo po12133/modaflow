@@ -1,4 +1,5 @@
 import {
+  removeDiscountProblem,
   bestQuote,
   codeProblem,
   commissionCents,
@@ -87,5 +88,12 @@ describe('discount rules', () => {
     expect(commissionCents(3000, 10)).toBe(300);
     expect(commissionCents(2250, 15)).toBe(338);
     expect(commissionCents(0, 20)).toBe(0);
+  });
+
+  it('only removes unused discount codes without pending payments', () => {
+    expect(removeDiscountProblem({ source: 'CODE', usedPayments: 0 }, 0)).toBeNull();
+    expect(removeDiscountProblem({ source: 'REFERRAL', usedPayments: 0 }, 0)).toMatch(/Solo/);
+    expect(removeDiscountProblem({ source: 'CODE', usedPayments: 1 }, 0)).toMatch(/ya se usó/);
+    expect(removeDiscountProblem({ source: 'CODE', usedPayments: 0 }, 1)).toMatch(/pendiente/);
   });
 });

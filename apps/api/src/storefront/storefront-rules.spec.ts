@@ -1,4 +1,4 @@
-import { formatBs, orderMessage, productSlug, storeSlugProblem, toSlug, whatsappUrl } from './storefront-rules.js';
+import { formatBs, ORDER_CODE_PATTERN, orderMessage, productSlug, storeSlugProblem, toSlug, whatsappUrl } from './storefront-rules.js';
 
 describe('storefront rules', () => {
   it('validates public store slugs', () => {
@@ -59,5 +59,11 @@ describe('storefront rules', () => {
 
   it('creates wa.me links with the store number and encoded text', () => {
     expect(whatsappUrl('+59171234567', 'Hola ¿Están?')).toBe('https://wa.me/59171234567?text=Hola%20%C2%BFEst%C3%A1n%3F');
+  });
+
+  it('accepts only MF order codes', () => {
+    expect(ORDER_CODE_PATTERN.test('MF-AB12')).toBe(true);
+    expect(ORDER_CODE_PATTERN.test('MF-TEGDZZ')).toBe(true);
+    expect(ORDER_CODE_PATTERN.test('TEGDZZ')).toBe(false);
   });
 });

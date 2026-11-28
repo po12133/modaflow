@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RequestItems } from "@/components/catalog-admin/request-items";
 import { RequestActions } from "@/components/catalog-admin/request-actions";
 import { RequestStatusBadge } from "@/components/catalog-admin/request-list";
 import { ApiError } from "@/lib/api";
-import { formatDateTime, formatMoney, variantLabel } from "@modaflow/ui/lib/format";
+import { formatDateTime } from "@modaflow/ui/lib/format";
 import { getOrderRequest } from "@/services/catalog";
 import { Breadcrumbs } from "@/components/dashboard/breadcrumbs";
 
@@ -32,27 +32,7 @@ export default async function RequestPage({ params }: PageProps<"/dashboard/cata
         Creada el {formatDateTime(request.createdAt)}
         {request.whatsappOpenedAt ? ` · el comprador abrió WhatsApp el ${formatDateTime(request.whatsappOpenedAt)} (no confirma que el mensaje llegó)` : ""}
       </p>
-      <section aria-label="Prendas" className="rounded-2xl border bg-card p-4 shadow-sm">
-        <ul className="divide-y">
-          {request.items.map((i) => (
-            <li key={`${i.sku}-${i.productId}`} className="flex justify-between gap-3 py-2.5 text-sm">
-              <span className="min-w-0">
-                <Link href={`/dashboard/productos/${i.productId}`} className="font-bold hover:text-primary">
-                  {i.productName}
-                </Link>
-                <span className="block text-xs text-muted-foreground">
-                  {variantLabel(i)} · <span className="font-mono">{i.sku}</span> · {i.quantity} × {formatMoney(i.unitPrice)}
-                </span>
-              </span>
-              <b className="whitespace-nowrap">{formatMoney(i.lineTotal)}</b>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 flex justify-between border-t pt-3 text-lg font-extrabold">
-          <span>Total referencial</span>
-          <span>{formatMoney(request.total)}</span>
-        </p>
-      </section>
+      <RequestItems request={request} />
       <RequestActions id={request.id} status={request.status} />
       <p className="text-xs text-muted-foreground">Cuando la compra se concrete, regístrala desde el punto de venta para descontar el stock.</p>
     </div>

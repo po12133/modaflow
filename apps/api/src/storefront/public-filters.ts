@@ -8,6 +8,7 @@ export function publicProductWhere(store: PublicStoreContext, q: PublicProductsQ
   const search = q.search?.trim();
   const size = q.size?.trim();
   const color = q.color?.trim();
+  const brand = q.brand?.trim();
   const onlyAvailable = store.hideOutOfStock || q.availability === 'available';
   return {
     tenantId: store.tenantId,
@@ -33,6 +34,7 @@ export function publicProductWhere(store: PublicStoreContext, q: PublicProductsQ
           ]
         : []),
       ...(size ? [{ variants: { some: { size: { equals: size, mode: 'insensitive' as const }, stock: { gt: 0 } } } }] : []),
+      ...(brand ? [{ brand: { equals: brand, mode: 'insensitive' as const } }] : []),
       ...(color ? [{ OR: [{ color: ci(color) }, { variants: { some: { color: ci(color) } } }] }] : []),
     ],
   };
