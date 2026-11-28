@@ -16,7 +16,7 @@ export function RemoveDiscountButton({ id }: { id: string }) {
     });
   }
   return (
-    <span className="grid justify-items-end gap-1">
+    <span className="ml-auto grid justify-items-end gap-1">
       <InlineConfirm
         trigger={
           <>

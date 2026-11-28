@@ -29,7 +29,7 @@ export function InlineConfirm({ trigger, question, confirmLabel, onConfirm, pend
   }
 
   return (
-    <span role="group" aria-label={question} className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+    <span role="group" aria-label={question} className="inline-flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-xs">
       <span className="text-muted-foreground">{question}</span>
       <button
         type="button"
