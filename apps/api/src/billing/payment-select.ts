@@ -8,6 +8,8 @@ export const PAYMENT_SELECT = {
   amountConfirmed: true,
   listAmount: true,
   discountLabel: true,
+  planDiscountId: true,
+  tenantDiscountId: true,
   chargeKind: true,
   receiptKey: true,
   receiptUploadedAt: true,

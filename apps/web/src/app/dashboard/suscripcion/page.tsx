@@ -11,21 +11,23 @@ import { ScheduledChangeNotice } from "@/components/subscription/scheduled-chang
 import { UsageCard } from "@/components/subscription/usage-card";
 import { getAccountContext, getPlans } from "@/lib/dal";
 import { parsePlanCode } from "@/lib/plan-intent";
-import { getDiscounts, getPaymentInfo, getPaymentRequests } from "@/services/billing";
+import { getDiscountOptions, getDiscounts, getPaymentInfo, getPaymentRequests } from "@/services/billing";
 
 export const metadata: Metadata = { title: "Suscripción" };
 
 export const instant = false;
 
 export default async function SubscriptionPage({ searchParams }: PageProps<"/dashboard/suscripcion">) {
-  const [{ me, subscription: sub }, plans, info, payments, discounts, params] = await Promise.all([
+  const [{ me, subscription: sub }, plans, info, payments, discounts, options, params] = await Promise.all([
     getAccountContext(),
     getPlans(),
     getPaymentInfo(),
     getPaymentRequests(),
     getDiscounts(),
+    getDiscountOptions(),
     searchParams,
   ]);
+  const optionsFor = (code: string) => options.find((o) => o.planCode === code);
   const pending = payments.find((p) => p.status === "PENDING");
   const isOwner = me.membership.role === "OWNER";
   const canPay = isOwner && sub.status !== "SUSPENDED" && !pending?.submittedAt;
@@ -44,7 +46,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/das
         {!awaitingPayment && <UsageCard sub={sub} />}
       </section>
       <PendingPaymentBanner pending={pending} canCancel={isOwner} />
-      <PlanIntentCard plan={wanted} sub={sub} canPay={canPay} methods={info.methods} />
+      <PlanIntentCard plan={wanted} sub={sub} canPay={canPay} methods={info.methods} discounts={wanted && optionsFor(wanted.code)} />
       <ScheduledChangeNotice sub={sub} isOwner={isOwner} />
       <DiscountsCard view={discounts} isOwner={isOwner} />
       <section aria-labelledby="plans-title" className="grid gap-4">
@@ -55,7 +57,18 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/das
           plans={plans}
           currentPlanCode={awaitingPayment ? undefined : sub.plan.code}
           currentPriceCents={sub.pricing && !sub.pricing.ended ? sub.plan.priceCents : undefined}
-          renderAction={(plan) => <PlanChangeAction plan={plan} sub={sub} canPay={canPay} methods={info.methods} pending={pending} trialHref={trialHref} />}
+          hidePromo={!discounts.firstPurchase}
+          renderAction={(plan) => (
+            <PlanChangeAction
+              plan={plan}
+              sub={sub}
+              canPay={canPay}
+              methods={info.methods}
+              pending={pending}
+              trialHref={trialHref}
+              discounts={optionsFor(plan.code)}
+            />
+          )}
         />
         {!isOwner && <p className="text-sm text-muted-foreground">Solo el propietario puede pagar o cambiar el plan.</p>}
         <PlansTable plans={plans} />

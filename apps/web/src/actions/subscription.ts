@@ -8,6 +8,7 @@ import type { ActionResult } from "@modaflow/ui/types/actions";
 import type { PaymentRequest, PlatformMethod, RedeemedKind } from "@modaflow/ui/types/billing";
 
 const uuid = z.string().uuid();
+const DISCOUNT_CHOICE = /^(none|promo:[0-9a-f-]{36}|grant:[0-9a-f-]{36})$/;
 
 function fail(error: unknown): ActionResult<never> {
   if (error instanceof ApiError) {
@@ -17,8 +18,14 @@ function fail(error: unknown): ActionResult<never> {
   return { ok: false, message: "No pudimos conectar con el servidor. Intenta de nuevo." };
 }
 
-export async function createPaymentRequestAction(planCode: string, method: "QR" | "TRANSFER"): Promise<ActionResult<{ id: string }>> {
-  const parsed = z.object({ planCode: z.string().regex(/^[a-z0-9_-]{2,32}$/), method: z.enum(["QR", "TRANSFER"]) }).safeParse({ planCode, method });
+export async function createPaymentRequestAction(planCode: string, method: "QR" | "TRANSFER", discount?: string): Promise<ActionResult<{ id: string }>> {
+  const parsed = z
+    .object({
+      planCode: z.string().regex(/^[a-z0-9_-]{2,32}$/),
+      method: z.enum(["QR", "TRANSFER"]),
+      discount: z.string().regex(DISCOUNT_CHOICE).optional(),
+    })
+    .safeParse({ planCode, method, discount });
   if (!parsed.success) return { ok: false, message: "Elige un plan y un método de pago." };
   try {
     const req = await api<PaymentRequest>("/subscription/payment-requests", { method: "POST", body: parsed.data });

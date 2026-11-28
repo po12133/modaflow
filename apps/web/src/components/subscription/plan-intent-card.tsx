@@ -1,5 +1,5 @@
 import { ShoppingBag } from "lucide-react";
-import type { PlatformMethod } from "@modaflow/ui/types/billing";
+import type { PlanDiscountOptions, PlatformMethod } from "@modaflow/ui/types/billing";
 import { planActionFor } from "@/lib/plan-change";
 import type { Entitlements, Plan } from "@/types";
 import { PlanChangeAction } from "./plan-change-action";
@@ -9,9 +9,10 @@ interface Props {
   sub: Entitlements;
   canPay: boolean;
   methods: PlatformMethod[];
+  discounts?: PlanDiscountOptions;
 }
 
-export function PlanIntentCard({ plan, sub, canPay, methods }: Props) {
+export function PlanIntentCard({ plan, sub, canPay, methods, discounts }: Props) {
   if (!plan || plan.isTrial || planActionFor(sub, plan, canPay) === "NONE") return null;
   return (
     <section
@@ -30,7 +31,7 @@ export function PlanIntentCard({ plan, sub, canPay, methods }: Props) {
         </div>
       </div>
       <div className="sm:min-w-56">
-        <PlanChangeAction plan={plan} sub={sub} canPay={canPay} methods={methods} />
+        <PlanChangeAction plan={plan} sub={sub} canPay={canPay} methods={methods} discounts={discounts} />
       </div>
     </section>
   );

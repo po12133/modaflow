@@ -3,11 +3,12 @@ import { notFound } from "next/navigation";
 import { PaymentStatusBadge } from "@modaflow/ui/components/payment-status-badge";
 import { CHARGE_KIND_NOTES } from "@modaflow/ui/config/billing";
 import { PaymentInstructions } from "@/components/subscription/payment-instructions";
+import { PaymentDiscountSwitch } from "@/components/subscription/payment-discount-switch";
 import { PaymentMethodSwitch } from "@/components/subscription/payment-method-switch";
 import { ReceiptUploader } from "@/components/subscription/receipt-uploader";
 import { ApiError } from "@/lib/api";
 import { formatDate, formatDateTime } from "@modaflow/ui/lib/format";
-import { getPaymentInfo, getPaymentRequest } from "@/services/billing";
+import { getDiscountOptions, getPaymentInfo, getPaymentRequest } from "@/services/billing";
 import { Breadcrumbs } from "@/components/dashboard/breadcrumbs";
 
 export const metadata: Metadata = { title: "Pago de suscripción" };
@@ -21,7 +22,9 @@ export default async function PaymentPage({ params }: PageProps<"/dashboard/susc
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
-  const info = await getPaymentInfo({ request: request.id });
+  const editable = request.status === "PENDING" && !request.submittedAt;
+  const [info, options] = await Promise.all([getPaymentInfo({ request: request.id }), editable && request.chargeKind === "FULL" ? getDiscountOptions() : []]);
+  const discounts = options.find((o) => o.planCode === request.toPlan.code);
 
   return (
     <div className="grid max-w-3xl gap-4">
@@ -46,7 +49,8 @@ export default async function PaymentPage({ params }: PageProps<"/dashboard/susc
       {request.status === "REJECTED" && (
         <p className="rounded-xl bg-destructive/5 px-3 py-2 text-sm text-destructive">Pago no aprobado: {request.reviewNote}</p>
       )}
-      {request.status === "PENDING" && !request.submittedAt && <PaymentMethodSwitch id={request.id} current={request.method} methods={info.methods} />}
+      {editable && <PaymentMethodSwitch id={request.id} current={request.method} methods={info.methods} />}
+      {editable && discounts && <PaymentDiscountSwitch request={request} discounts={discounts} />}
       {request.status === "PENDING" && <PaymentInstructions info={info} request={request} />}
       {request.status === "PENDING" && <ReceiptUploader request={request} />}
     </div>

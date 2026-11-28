@@ -496,6 +496,58 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     expect((await buyer.a.get('/subscription').expect(200)).body).toMatchObject({ status: 'TRIALING', plan: { code: 'gratis' } });
   });
 
+  it('lets the shop pick one of its coupons; the launch promotion only before its first paid plan', async () => {
+    type Options = { planCode: string; listAmount: string; best: string | null; options: { key: string; label: string; amount: string }[] };
+    const premium = await prisma.plan.findUniqueOrThrow({ where: { code: 'premium' } });
+    const version = await prisma.planVersion.findFirstOrThrow({ where: { planId: premium.id, supersededAt: null }, orderBy: { version: 'desc' } });
+    const today = formatLocalDate(localDateOf(new Date(), DEFAULT_TIMEZONE));
+    const promo = await prisma.planDiscount.create({
+      data: {
+        planVersionId: version.id,
+        kind: 'PERCENT',
+        value: 25,
+        label: 'Lanzamiento e2e',
+        startsOn: new Date(`${today}T00:00:00Z`),
+        endsOn: new Date(Date.now() + 5 * DAY),
+      },
+    });
+    try {
+      const codes = await Promise.all(
+        ['A', 'B'].map((s, i) =>
+          prisma.discountCode.create({ data: { code: `CUP${s}${run}`.toUpperCase(), type: 'DISCOUNT', kind: 'PERCENT', value: 10 + i * 5 } }),
+        ),
+      );
+      const shop = await store('cupones');
+      for (const c of codes) await shop.a.post('/subscription/discounts/redeem').send({ code: c.code }).expect(200);
+      expect((await shop.a.post('/subscription/discounts/redeem').send({ code: codes[0]!.code }).expect(400)).body.message).toMatch(/Ya usaste/);
+
+      const options = async () => ((await shop.a.get('/subscription/discounts/options').expect(200)).body as Options[]).find((o) => o.planCode === 'premium')!;
+      const first = await options();
+      expect(first.options.map((o) => o.label)).toEqual(expect.arrayContaining(['Lanzamiento e2e', `Código ${codes[0]!.code}`, `Código ${codes[1]!.code}`]));
+      expect(first.best).toBe(`promo:${promo.id}`);
+      const couponA = first.options.find((o) => o.label === `Código ${codes[0]!.code}`)!;
+      const picked = (await shop.a.post('/subscription/payment-requests').send({ planCode: 'premium', method: 'QR', discount: couponA.key }).expect(201)).body;
+      expect(picked).toMatchObject({ discountKey: couponA.key, amountExpected: couponA.amount, discountLabel: `Código ${codes[0]!.code}` });
+      expect((await options()).options.some((o) => o.key === `promo:${promo.id}`)).toBe(true);
+      const plain = (await shop.a.post('/subscription/payment-requests').send({ planCode: 'premium', method: 'QR', discount: 'none' }).expect(201)).body;
+      expect(plain).toMatchObject({ discountKey: 'none', amountExpected: first.listAmount, listAmount: null });
+
+      const paid = await payment(shop.a, 'premium');
+      await admin.a.post(`/admin/payments/${paid.id}/approve`).send({ amountVerified: true }).expect(200);
+      expect((await options()).options.some((o) => o.key === `promo:${promo.id}`)).toBe(false);
+      expect(
+        (
+          await shop.a
+            .post('/subscription/payment-requests')
+            .send({ planCode: 'premium', method: 'QR', discount: `promo:${promo.id}` })
+            .expect(400)
+        ).body.code,
+      ).toBe('DISCOUNT_NOT_AVAILABLE');
+    } finally {
+      await prisma.planDiscount.update({ where: { id: promo.id }, data: { canceledAt: new Date() } });
+    }
+  });
+
   it('applies scheduled discounts, discount codes and referrals: the largest wins and the referrer earns days', async () => {
     const basico = await prisma.plan.findUniqueOrThrow({ where: { code: 'basico' } });
     const pro = await prisma.plan.findUniqueOrThrow({ where: { code: 'pro' } });

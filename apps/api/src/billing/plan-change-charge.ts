@@ -35,6 +35,7 @@ export async function chargeForPlan(
   planId: string,
   today: string,
   now: Date,
+  choice?: string,
 ) {
   const version = chargeableVersion(sub.planVersion, planId, await latestVersion(db, planId), today);
   const currentMonthly = monthlyRecurringCents(currentTerms(sub));
@@ -50,6 +51,6 @@ export async function chargeForPlan(
     const amountCents = proratedUpgradeCents(currentMonthly, targetMonthly, sub.currentPeriodEnd, now);
     return { version, kind: decision.kind, amountCents, listCents: amountCents, discount: null } satisfies PlanCharge;
   }
-  const quote = await quoteFor(db, tenantId, version, today);
+  const quote = await quoteFor(db, tenantId, version, today, choice);
   return { version, kind: decision.kind, amountCents: quote.amountCents, listCents: quote.listCents, discount: quote.discount } satisfies PlanCharge;
 }

@@ -5,11 +5,20 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createPaymentRequestAction } from "@/actions/subscription";
 import { METHOD_LABELS } from "@modaflow/ui/config/billing";
-import type { PlatformMethod } from "@modaflow/ui/types/billing";
+import type { PlanDiscountOptions, PlatformMethod } from "@modaflow/ui/types/billing";
+import { DiscountPicker } from "./discount-picker";
 
-export function PayPlanButton({ planCode, label, methods }: { planCode: string; label: string; methods: PlatformMethod[] }) {
+interface Props {
+  planCode: string;
+  label: string;
+  methods: PlatformMethod[];
+  discounts?: PlanDiscountOptions;
+}
+
+export function PayPlanButton({ planCode, label, methods, discounts }: Props) {
   const router = useRouter();
   const [method, setMethod] = useState<PlatformMethod | undefined>(methods[0]);
+  const [discount, setDiscount] = useState(discounts?.best ?? "none");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -19,7 +28,7 @@ export function PayPlanButton({ planCode, label, methods }: { planCode: string; 
     if (!method) return;
     setError(null);
     start(async () => {
-      const res = await createPaymentRequestAction(planCode, method);
+      const res = await createPaymentRequestAction(planCode, method, discounts ? discount : undefined);
       if (res.ok) router.push(`/dashboard/suscripcion/pago/${res.data.id}`);
       else setError(res.message);
     });
@@ -27,6 +36,7 @@ export function PayPlanButton({ planCode, label, methods }: { planCode: string; 
 
   return (
     <div className="grid gap-2">
+      {discounts && <DiscountPicker discounts={discounts} value={discount} onChange={setDiscount} disabled={pending} />}
       {methods.length > 1 && (
         <select
           aria-label="Método de pago"

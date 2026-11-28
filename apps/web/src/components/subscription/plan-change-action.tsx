@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarCheck } from "lucide-react";
 import { formatDate } from "@modaflow/ui/lib/format";
-import type { PaymentRequest, PlatformMethod } from "@modaflow/ui/types/billing";
+import type { PaymentRequest, PlanDiscountOptions, PlatformMethod } from "@modaflow/ui/types/billing";
 import { planActionFor } from "@/lib/plan-change";
 import type { Entitlements, Plan } from "@/types";
 import { PayPlanButton } from "./pay-plan-button";
@@ -14,11 +14,12 @@ interface Props {
   methods: PlatformMethod[];
   pending?: PaymentRequest;
   trialHref?: string | null;
+  discounts?: PlanDiscountOptions;
 }
 
 const LINK = "inline-flex h-11 items-center justify-center rounded-xl px-4 text-sm font-bold";
 
-export function PlanChangeAction({ plan, sub, canPay, methods, pending, trialHref }: Props) {
+export function PlanChangeAction({ plan, sub, canPay, methods, pending, trialHref, discounts }: Props) {
   if (pending?.toPlan.code === plan.code) {
     return (
       <Link href={`/dashboard/suscripcion/pago/${pending.id}`} className={`${LINK} bg-primary text-white`}>
@@ -34,7 +35,9 @@ export function PlanChangeAction({ plan, sub, canPay, methods, pending, trialHre
     );
   }
   const action = planActionFor(sub, plan, canPay);
-  const pay = (label: string) => <PayPlanButton planCode={plan.code} methods={methods} label={label} />;
+  const pay = (label: string, withDiscounts = true) => (
+    <PayPlanButton planCode={plan.code} methods={methods} label={label} discounts={withDiscounts ? discounts : undefined} />
+  );
 
   switch (action) {
     case "PAY":
@@ -44,7 +47,7 @@ export function PlanChangeAction({ plan, sub, canPay, methods, pending, trialHre
     case "UPGRADE":
       return (
         <div className="grid gap-1.5">
-          {pay(`Subir a ${plan.name}`)}
+          {pay(`Subir a ${plan.name}`, false)}
           <p className="text-xs text-muted-foreground">Pagas solo la diferencia por los días que te quedan y mantienes tu fecha de vencimiento.</p>
         </div>
       );

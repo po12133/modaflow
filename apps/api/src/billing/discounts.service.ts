@@ -7,6 +7,7 @@ import { codeLabel, REFERRAL_LABEL } from './discount-quote.js';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { normalizeCode, removeDiscountProblem, termsText } from './discount-rules.js';
+import { hasPaidPlan } from './paid-history.js';
 
 type Tx = Prisma.TransactionClient;
 export type RedeemedKind = 'DISCOUNT' | 'REFERRAL' | 'GIFT';
@@ -48,7 +49,7 @@ export class DiscountsService {
       this.prisma.plan.findMany({ select: { id: true, name: true } }),
       this.prisma.tenant.count({ where: { referredById: tenantId } }),
       this.prisma.tenantDiscount.count({ where: { referrerTenantId: tenantId, referrerRewardedAt: { not: null }, referrerRewardDays: { gt: 0 } } }),
-      this.hasPaid(this.prisma, tenantId),
+      hasPaidPlan(this.prisma, tenantId),
       this.prisma.subscription.findUnique({ where: { tenantId }, select: { plan: { select: { isTrial: true } } } }),
     ]);
     const planName = new Map(plans.map((p) => [p.id, p.name]));
@@ -67,6 +68,7 @@ export class DiscountsService {
     return {
       referral,
       canUseReferral: settings.referralEnabled && !tenant.referredById && !paid,
+      firstPurchase: !paid,
       grants: grants.map(({ discountCode, planIds, ...g }) => ({
         ...g,
         label: discountCode ? codeLabel(discountCode.code) : REFERRAL_LABEL,
@@ -129,8 +131,8 @@ export class DiscountsService {
     const s = await tx.platformSettings.findUniqueOrThrow({ where: { id: 1 } });
     if (!s.referralEnabled) throw invalidCode();
     if (referrerId === tenantId) throw invalidCode('Ese es tu propio código: compártelo con otras tiendas.');
-    if (!(await this.hasPaid(tx, referrerId))) throw invalidCode();
-    if (await this.hasPaid(tx, tenantId)) throw invalidCode('Los códigos de invitación son para tiendas que todavía no pagaron un plan.');
+    if (!(await hasPaidPlan(tx, referrerId))) throw invalidCode();
+    if (await hasPaidPlan(tx, tenantId)) throw invalidCode('Los códigos de invitación son para tiendas que todavía no pagaron un plan.');
     const updated = await tx.tenant.updateMany({ where: { id: tenantId, referredById: null }, data: { referredById: referrerId } });
     if (updated.count === 0) throw invalidCode('Ya usaste un código de invitación.');
     await tx.tenantDiscount.create({
@@ -143,9 +145,5 @@ export class DiscountsService {
         paymentsLeft: s.referralPayments,
       },
     });
-  }
-
-  private async hasPaid(db: Tx, tenantId: string) {
-    return (await db.subscriptionPeriod.count({ where: { tenantId, kind: { in: ['ACTIVATION', 'RENEWAL', 'PLAN_CHANGE'] } } })) > 0;
   }
 }

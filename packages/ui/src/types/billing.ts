@@ -23,6 +23,8 @@ export interface PaymentRequest {
   amountConfirmed: string | null;
   listAmount: string | null;
   discountLabel: string | null;
+  /** Discount applied: none, promo:<id> or grant:<id>. */
+  discountKey: string;
   chargeKind: ChargeKind;
   hasReceipt: boolean;
   receiptUrl: string | null;
@@ -67,8 +69,24 @@ export type RedeemedKind = "DISCOUNT" | "REFERRAL" | "GIFT";
 export interface DiscountsView {
   referral: { code: string; discount: string; payments: number; rewardDays: number; rewardNeedsPaidPlan: boolean; invited: number; rewarded: number } | null;
   canUseReferral: boolean;
+  /** True until the shop pays its first plan: launch promotions only apply then. */
+  firstPurchase: boolean;
   grants: DiscountGrant[];
   gifts: DiscountGift[];
+}
+
+export interface DiscountOption {
+  key: string;
+  label: string;
+  terms: string;
+  amount: string;
+}
+
+export interface PlanDiscountOptions {
+  planCode: string;
+  listAmount: string;
+  options: DiscountOption[];
+  best: string | null;
 }
 
 export interface SubscriptionPeriodRow {

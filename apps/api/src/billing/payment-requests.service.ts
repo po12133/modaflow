@@ -25,9 +25,10 @@ export class PaymentRequestsService {
   ) {}
 
   async view(row: PaymentRow) {
-    const { receiptKey, ...rest } = row;
+    const { receiptKey, planDiscountId, tenantDiscountId, ...rest } = row;
     return {
       ...rest,
+      discountKey: planDiscountId ? `promo:${planDiscountId}` : tenantDiscountId ? `grant:${tenantDiscountId}` : 'none',
       amountExpected: rest.amountExpected?.toFixed(2) ?? null,
       amountConfirmed: rest.amountConfirmed?.toFixed(2) ?? null,
       listAmount: rest.listAmount?.toFixed(2) ?? null,
@@ -58,7 +59,7 @@ export class PaymentRequestsService {
       const row = await this.prisma.$transaction(async (tx) => {
         await replaceOpenRequest(tx, tenantId);
         const today = formatLocalDate(localDateOf(now, DEFAULT_TIMEZONE));
-        const charge = await chargeForPlan(tx, tenantId, sub, effective, plan.id, today, now);
+        const charge = await chargeForPlan(tx, tenantId, sub, effective, plan.id, today, now, dto.discount);
         const d = charge.discount;
         return tx.planChangeRequest.create({
           data: {

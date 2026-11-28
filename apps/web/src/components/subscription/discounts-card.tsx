@@ -37,8 +37,7 @@ export function DiscountsCard({ view, isOwner }: { view: DiscountsView; isOwner:
         )}
         <GiftList gifts={view.gifts} />
         <p className="text-xs text-muted-foreground">
-          Los descuentos no se suman: en cada pago se aplica el mayor. Si ya tienes un pago pendiente, cancélalo y vuelve a crearlo para aplicar un código
-          nuevo.
+          Los descuentos no se suman: al pagar un plan eliges cuál usar (te sugerimos el mayor). Cada código se canjea una sola vez por tienda.
         </p>
         {isOwner && <RedeemCodeForm hint={hint} />}
       </div>
