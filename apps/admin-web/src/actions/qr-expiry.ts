@@ -6,7 +6,10 @@ import type { QrTarget } from "@/config/payment-qrs";
 import { check, mutate, text } from "@/lib/actions";
 import { qrApiPath, validQrTarget } from "@/lib/qr-target";
 
-const expiry = z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Fecha de vencimiento no válida." })]);
+const expiry = z.union([
+  z.literal(""),
+  z.string().regex(/^20\d{2}-\d{2}-\d{2}$/, { error: "Fecha de vencimiento no válida: revisa el año (por ejemplo 2028)." }),
+]);
 const INVALID: ActionResult<null> = { ok: false, message: "QR no válido. Recarga la página e intenta de nuevo." };
 
 export async function setQrExpiryAction(target: QrTarget | undefined, form: FormData): Promise<ActionResult<null>> {

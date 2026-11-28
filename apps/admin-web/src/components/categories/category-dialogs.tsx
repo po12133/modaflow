@@ -61,7 +61,7 @@ export function DeleteCategoryDialog({ category }: { category: AdminCategory }) 
       confirm="Eliminar"
       danger
       requireReason={false}
-      action={() => deleteCategoryAction(category.id)}
+      action={deleteCategoryAction.bind(null, category.id)}
     />
   );
 }

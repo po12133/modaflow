@@ -38,6 +38,8 @@ export function QrExpiry({ target, expiresOn, disabled }: { target: QrTarget; ex
           <input
             name="expiresOn"
             type="date"
+            min="2000-01-01"
+            max="2099-12-31"
             defaultValue={expiresOn ?? ""}
             disabled={disabled || pending}
             className="h-10 rounded-xl border border-input bg-card px-3 text-sm"
