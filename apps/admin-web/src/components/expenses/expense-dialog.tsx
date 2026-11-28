@@ -38,8 +38,7 @@ function useSaveWithReceipt() {
     if (!res.ok || !(receipt instanceof File) || receipt.size === 0) return res;
     const upload = await uploadExpenseReceipt(idOf(res.data), receipt);
     router.refresh();
-    if (!upload.ok) window.alert(`El gasto se guardó, pero el comprobante no se subió: ${upload.message} Puedes subirlo desde "Editar".`);
-    return res;
+    return upload.ok ? res : { ...res, notice: `El gasto se guardó, pero el comprobante no se subió: ${upload.message} Puedes subirlo desde "Editar".` };
   };
 }
 

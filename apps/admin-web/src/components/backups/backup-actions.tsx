@@ -2,6 +2,7 @@
 
 import { Download, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
+import { InlineConfirm } from "@modaflow/ui/components/inline-confirm";
 import { deleteBackupAction, downloadBackupAction } from "@/actions/backups";
 import { RestoreDialog } from "./restore-dialog";
 
@@ -33,7 +34,6 @@ export function BackupActions({
   }
 
   function remove() {
-    if (!window.confirm("¿Eliminar este backup? Se borra también su archivo del S3 y no se puede deshacer.")) return;
     setError(null);
     start(async () => {
       const res = await deleteBackupAction(id);
@@ -51,9 +51,19 @@ export function BackupActions({
           </button>
         )}
         {deletable && (
-          <button type="button" onClick={remove} disabled={pending} className={`${btn} text-destructive`}>
-            <Trash2 className="size-3.5" aria-hidden="true" /> Eliminar
-          </button>
+          <InlineConfirm
+            trigger={
+              <>
+                <Trash2 className="size-3.5" aria-hidden="true" /> Eliminar
+              </>
+            }
+            question="Se borra también su archivo del S3 y no se puede deshacer."
+            confirmLabel="Sí, eliminar"
+            onConfirm={remove}
+            pending={pending}
+            disabled={pending}
+            triggerClassName={`${btn} text-destructive`}
+          />
         )}
       </div>
       {error && (

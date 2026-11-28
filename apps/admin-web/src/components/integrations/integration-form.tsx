@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineConfirm } from "@modaflow/ui/components/inline-confirm";
 import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { cn } from "@modaflow/ui/lib/utils";
@@ -49,7 +50,6 @@ export function IntegrationForm({
   function run(intent: Intent) {
     const form = formRef.current;
     if (!form || !form.reportValidity()) return;
-    if (intent === "reset" && !window.confirm("¿Quitar del panel todos los valores de esta sección y volver a las variables de entorno?")) return;
     const data = new FormData(form);
     setMessage(null);
     setRunning(intent);
@@ -118,7 +118,15 @@ export function IntegrationForm({
           <div className="flex flex-wrap gap-2">
             {button("test", "Probar conexión", "border bg-card")}
             {button("save", "Guardar", "bg-primary text-white")}
-            {button("reset", "Volver a variables de entorno", "border border-destructive/30 text-destructive")}
+            <InlineConfirm
+              trigger="Volver a variables de entorno"
+              question="Se quitan del panel todos los valores de esta sección."
+              confirmLabel="Sí, volver a variables de entorno"
+              onConfirm={() => run("reset")}
+              pending={running === "reset"}
+              disabled={pending}
+              triggerClassName="inline-flex h-11 items-center justify-center rounded-xl border border-destructive/30 px-4 text-sm font-bold text-destructive disabled:opacity-60"
+            />
           </div>
           <p className="text-xs text-muted-foreground">
             Los campos vacíos usan la variable de entorno. Las llaves se guardan cifradas, no se vuelven a mostrar y cada cambio queda en la auditoría sin su

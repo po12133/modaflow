@@ -28,7 +28,7 @@ export function DiscountsCard({ view, isOwner }: { view: DiscountsView; isOwner:
                   <b>{g.label}</b>: −{g.terms} {left(g)}
                   {g.planNames.length > 0 ? ` en ${g.planNames.length === 1 ? "el plan" : "los planes"} ${g.planNames.join(", ")}` : ""}.
                 </span>
-                {isOwner && g.source === "CODE" && g.usedPayments === 0 && <RemoveDiscountButton id={g.id} label={g.label} />}
+                {isOwner && g.source === "CODE" && g.usedPayments === 0 && <RemoveDiscountButton id={g.id} />}
               </li>
             ))}
           </ul>
