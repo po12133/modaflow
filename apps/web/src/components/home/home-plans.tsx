@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PlanCards } from "@/components/plans/plan-cards";
 import { PlansTable } from "@/components/plans/plans-table";
 import { Button } from "@modaflow/ui/components/ui/button";
+import { buyPlanPath } from "@/config/plan-intent";
 import { getPlans } from "@/lib/dal";
 
 async function Plans() {
@@ -20,7 +21,7 @@ async function Plans() {
         plans={plans}
         renderAction={(plan) => (
           <Button asChild size="lg" variant={plan.isRecommended ? "default" : "outline"} className="h-11 w-full">
-            <Link href="/registro">{plan.isTrial ? "Empezar gratis" : "Probar gratis 14 días"}</Link>
+            <Link href={plan.isTrial ? "/registro" : buyPlanPath(plan.code)}>{plan.isTrial ? "Empezar gratis" : `Comprar ${plan.name}`}</Link>
           </Button>
         )}
       />

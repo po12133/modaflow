@@ -17,6 +17,7 @@ export const RESERVED_SLUGS = new Set([
   'carrito',
   'catalogo',
   'categorias',
+  'comprar',
   'configuracion',
   'consumo',
   'contacto',

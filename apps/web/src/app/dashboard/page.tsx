@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { LowStockCard } from "@/components/dashboard/home/low-stock-card";
 import { Notices } from "@/components/dashboard/home/notices";
 import { QuickActions } from "@/components/dashboard/home/quick-actions";
@@ -6,6 +8,7 @@ import { RecentProducts } from "@/components/dashboard/home/recent-products";
 import { SubscriptionSummary } from "@/components/dashboard/home/subscription-summary";
 import { TodaySales } from "@/components/dashboard/home/today-sales";
 import { WelcomeBanner } from "@/components/dashboard/home/welcome-banner";
+import { CONTINUE_PURCHASE_PATH, PLAN_INTENT_COOKIE } from "@/config/plan-intent";
 import { getDashboardContext } from "@/lib/dal";
 import { getPaymentRequests } from "@/services/billing";
 import { getRecentProducts } from "@/services/products";
@@ -16,6 +19,7 @@ export const metadata: Metadata = { title: "Inicio" };
 export const instant = false;
 
 export default async function DashboardHome({ searchParams }: PageProps<"/dashboard">) {
+  if ((await cookies()).has(PLAN_INTENT_COOKIE)) redirect(CONTINUE_PURCHASE_PATH);
   const [{ me, store, subscription }, requests, params, sales, recent] = await Promise.all([
     getDashboardContext(),
     getPaymentRequests(),

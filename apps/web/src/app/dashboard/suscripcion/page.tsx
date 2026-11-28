@@ -6,26 +6,30 @@ import { CurrentPlanCard } from "@/components/subscription/current-plan-card";
 import { DiscountsCard } from "@/components/subscription/discounts-card";
 import { PendingPaymentBanner } from "@/components/subscription/pending-payment-banner";
 import { PlanChangeAction } from "@/components/subscription/plan-change-action";
+import { PlanIntentCard } from "@/components/subscription/plan-intent-card";
 import { ScheduledChangeNotice } from "@/components/subscription/scheduled-change-notice";
 import { UsageCard } from "@/components/subscription/usage-card";
 import { getDashboardContext, getPlans } from "@/lib/dal";
+import { parsePlanCode } from "@/lib/plan-intent";
 import { getDiscounts, getPaymentInfo, getPaymentRequests } from "@/services/billing";
 
 export const metadata: Metadata = { title: "Suscripción" };
 
 export const instant = false;
 
-export default async function SubscriptionPage() {
-  const [{ me, subscription: sub }, plans, info, payments, discounts] = await Promise.all([
+export default async function SubscriptionPage({ searchParams }: PageProps<"/dashboard/suscripcion">) {
+  const [{ me, subscription: sub }, plans, info, payments, discounts, params] = await Promise.all([
     getDashboardContext(),
     getPlans(),
     getPaymentInfo(),
     getPaymentRequests(),
     getDiscounts(),
+    searchParams,
   ]);
   const pending = payments.find((p) => p.status === "PENDING");
   const isOwner = me.membership.role === "OWNER";
   const canPay = isOwner && sub.status !== "SUSPENDED" && !pending;
+  const wanted = parsePlanCode(params.plan);
 
   return (
     <div className="grid min-w-0 gap-6 *:min-w-0">
@@ -35,6 +39,7 @@ export default async function SubscriptionPage() {
         <UsageCard sub={sub} />
       </section>
       <PendingPaymentBanner pending={pending} />
+      <PlanIntentCard plan={plans.find((p) => p.code === wanted)} sub={sub} canPay={canPay} methods={info.methods} />
       <ScheduledChangeNotice sub={sub} isOwner={isOwner} />
       <DiscountsCard view={discounts} isOwner={isOwner} />
       <section aria-labelledby="plans-title" className="grid gap-4">

@@ -24,8 +24,9 @@ export function PlanCards({
         return (
           <li
             key={plan.id}
+            id={`plan-${plan.code}`}
             className={cn(
-              "relative flex flex-col rounded-[22px] border bg-card p-5 shadow-sm",
+              "relative flex scroll-mt-24 flex-col rounded-[22px] border bg-card p-5 shadow-sm",
               plan.isRecommended && "border-2 border-primary shadow-[0_24px_60px_-18px_rgba(44,26,120,0.32)]",
             )}
           >
