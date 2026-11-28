@@ -31,6 +31,7 @@ async function sendPdf(res: Response, receipt: Parameters<typeof renderReceiptPd
 }
 
 @ApiTags('pos')
+@RequireActiveSubscription()
 @TenantScoped()
 @Controller('pos')
 export class PosController {
@@ -55,6 +56,7 @@ export class PosController {
 }
 
 @ApiTags('sales')
+@RequireActiveSubscription()
 @TenantScoped()
 @Controller('sales')
 export class SalesController {

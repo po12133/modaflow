@@ -18,8 +18,9 @@ export interface User {
 
 export interface Me {
   user: User;
-  membership: { tenantId: string; tenantName: string; role: MembershipRole } | null;
+  membership: { tenantId: string; tenantName: string; role: MembershipRole; hasStore: boolean } | null;
   needsOnboarding: boolean;
+  trialAvailable: boolean;
 }
 
 export interface Store {

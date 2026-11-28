@@ -9,7 +9,7 @@ import { PlanChangeAction } from "@/components/subscription/plan-change-action";
 import { PlanIntentCard } from "@/components/subscription/plan-intent-card";
 import { ScheduledChangeNotice } from "@/components/subscription/scheduled-change-notice";
 import { UsageCard } from "@/components/subscription/usage-card";
-import { getDashboardContext, getPlans } from "@/lib/dal";
+import { getAccountContext, getPlans } from "@/lib/dal";
 import { parsePlanCode } from "@/lib/plan-intent";
 import { getDiscounts, getPaymentInfo, getPaymentRequests } from "@/services/billing";
 
@@ -19,7 +19,7 @@ export const instant = false;
 
 export default async function SubscriptionPage({ searchParams }: PageProps<"/dashboard/suscripcion">) {
   const [{ me, subscription: sub }, plans, info, payments, discounts, params] = await Promise.all([
-    getDashboardContext(),
+    getAccountContext(),
     getPlans(),
     getPaymentInfo(),
     getPaymentRequests(),
@@ -28,18 +28,25 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/das
   ]);
   const pending = payments.find((p) => p.status === "PENDING");
   const isOwner = me.membership.role === "OWNER";
-  const canPay = isOwner && sub.status !== "SUSPENDED" && !pending;
-  const wanted = parsePlanCode(params.plan);
+  const canPay = isOwner && sub.status !== "SUSPENDED" && !pending?.submittedAt;
+  const awaitingPayment = sub.status === "PENDING_PAYMENT";
+  const trialHref = awaitingPayment && isOwner && me.trialAvailable && !pending?.submittedAt ? "/onboarding?prueba=1" : null;
+  const wanted = plans.find((p) => p.code === parsePlanCode(params.plan) && p.code !== pending?.toPlan.code);
 
   return (
     <div className="grid min-w-0 gap-6 *:min-w-0">
-      <PageHeader title="Suscripción" description="Tu plan, su consumo y los planes disponibles." />
+      <PageHeader
+        title="Suscripción"
+        description={
+          awaitingPayment ? "Paga tu plan o elige otro. Si cambias de plan, el pago pendiente se reemplaza." : "Tu plan, su consumo y los planes disponibles."
+        }
+      />
       <section className="grid gap-4 lg:grid-cols-2">
         <CurrentPlanCard sub={sub} />
-        <UsageCard sub={sub} />
+        {!awaitingPayment && <UsageCard sub={sub} />}
       </section>
       <PendingPaymentBanner pending={pending} />
-      <PlanIntentCard plan={plans.find((p) => p.code === wanted)} sub={sub} canPay={canPay} methods={info.methods} />
+      <PlanIntentCard plan={wanted} sub={sub} canPay={canPay} methods={info.methods} />
       <ScheduledChangeNotice sub={sub} isOwner={isOwner} />
       <DiscountsCard view={discounts} isOwner={isOwner} />
       <section aria-labelledby="plans-title" className="grid gap-4">
@@ -48,9 +55,9 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/das
         </h2>
         <PlanCards
           plans={plans}
-          currentPlanCode={sub.plan.code}
+          currentPlanCode={awaitingPayment ? undefined : sub.plan.code}
           currentPriceCents={sub.pricing && !sub.pricing.ended ? sub.plan.priceCents : undefined}
-          renderAction={(plan) => <PlanChangeAction plan={plan} sub={sub} canPay={canPay} methods={info.methods} />}
+          renderAction={(plan) => <PlanChangeAction plan={plan} sub={sub} canPay={canPay} methods={info.methods} pending={pending} trialHref={trialHref} />}
         />
         {!isOwner && <p className="text-sm text-muted-foreground">Solo el propietario puede pagar o cambiar el plan.</p>}
         <PlansTable plans={plans} />

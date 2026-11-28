@@ -12,6 +12,7 @@ import type { CreatePaymentRequestDto } from './dto/payments.dto.js';
 import { DEFAULT_TIMEZONE, formatLocalDate, localDateOf } from '../common/zoned-time.js';
 import { chargeForPlan } from './plan-change-charge.js';
 import { PaymentInfoService } from './payment-info.service.js';
+import { paymentInReview, releaseOpenRequest } from './open-request.js';
 import { PAYMENT_SELECT, type PaymentRow } from './payment-select.js';
 
 @Injectable()
@@ -55,6 +56,7 @@ export class PaymentRequestsService {
     }
     try {
       const row = await this.prisma.$transaction(async (tx) => {
+        await releaseOpenRequest(tx, tenantId);
         const today = formatLocalDate(localDateOf(now, DEFAULT_TIMEZONE));
         const charge = await chargeForPlan(tx, tenantId, sub, effective, plan.id, today, now);
         const d = charge.discount;
@@ -163,9 +165,13 @@ export class PaymentRequestsService {
   }
 
   async cancel(tenantId: string, id: string) {
-    await this.pending(tenantId, id);
-    const result = await this.prisma.planChangeRequest.updateMany({ where: { id, tenantId, status: 'PENDING' }, data: { status: 'CANCELED' } });
-    if (result.count === 0) throw this.locked();
+    const row = await this.pending(tenantId, id);
+    if (row.status === 'PENDING' && row.submittedAt) throw paymentInReview();
+    const result = await this.prisma.planChangeRequest.updateMany({
+      where: { id, tenantId, status: 'PENDING', submittedAt: null },
+      data: { status: 'CANCELED' },
+    });
+    if (result.count === 0) throw row.submittedAt ? paymentInReview() : this.locked();
     return this.get(tenantId, id);
   }
 

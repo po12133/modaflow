@@ -15,8 +15,10 @@ import type { AuthContext, TenantContext } from '../common/request-context.js';
 import { CurrentTenant, TenantRoles, TenantScoped } from '../tenancy/decorators.js';
 import { CreateProductDto, ListProductsQueryDto, UpdateProductDto } from './dto.js';
 import { ProductsService } from './products.service.js';
+import { RequireActiveSubscription } from '../subscriptions/subscription.guard.js';
 
 @ApiTags('products')
+@RequireActiveSubscription()
 @TenantScoped()
 @Controller('products')
 export class ProductsController {

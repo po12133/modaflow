@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { ApiError, api } from "./api";
+import { panelAccess, restrictedHome, type PanelAccess } from "./panel-access";
 import type { AiUsage, Category, Entitlements, Me, Plan, ProductDetail, Store } from "@/types";
 
 /**
@@ -35,18 +36,37 @@ export async function requireUser(): Promise<Me> {
 
 export const homeFor = (me: Me) => (!me.user.emailVerified ? "/verificar-correo" : me.needsOnboarding ? "/onboarding" : "/dashboard");
 
-export interface DashboardContext {
+export interface AccountContext {
   me: Me & { membership: NonNullable<Me["membership"]> };
+  store: Store | null;
+  subscription: Entitlements;
+  access: PanelAccess;
+}
+
+export interface DashboardContext {
+  me: AccountContext["me"];
   store: Store;
   subscription: Entitlements;
 }
 
-/** Everything the subscriber panel needs; sends users without a store to onboarding. */
-export const getDashboardContext = cache(async (): Promise<DashboardContext> => {
+/** Business, subscription and what part of the panel it may use; sends users without a business to onboarding. */
+export const getAccountContext = cache(async (): Promise<AccountContext> => {
   const me = await requireUser();
   if (me.needsOnboarding || !me.membership) redirect("/onboarding");
-  const [store, subscription] = await Promise.all([api<Store>("/stores/current"), api<Entitlements>("/subscription")]);
-  return { me: { ...me, membership: me.membership }, store, subscription };
+  const [subscription, store] = await Promise.all([
+    api<Entitlements>("/subscription"),
+    me.membership.hasStore ? api<Store>("/stores/current").catch(() => null) : null,
+  ]);
+  const access = panelAccess(subscription.status, me.membership.hasStore);
+  return { me: { ...me, membership: me.membership }, store, subscription, access };
+});
+
+/** Everything the full subscriber panel needs; restricted businesses are sent to the sections they may use. */
+export const getDashboardContext = cache(async (): Promise<DashboardContext> => {
+  const { me, store, subscription, access } = await getAccountContext();
+  if (access === "SETUP") redirect("/onboarding");
+  if (access !== "FULL") redirect(restrictedHome(access));
+  return { me, store: store ?? (await api<Store>("/stores/current")), subscription };
 });
 
 export const getPlans = cache(() => api<Plan[]>("/plans", { auth: false }));

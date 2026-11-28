@@ -4,8 +4,10 @@ import type { TenantContext } from '../common/request-context.js';
 import { CurrentTenant, TenantRoles, TenantScoped } from '../tenancy/decorators.js';
 import { StoreDto, UpdateStoreDto } from './dto.js';
 import { StoresService } from './stores.service.js';
+import { RequireActiveSubscription } from '../subscriptions/subscription.guard.js';
 
 @ApiTags('stores')
+@RequireActiveSubscription()
 @TenantScoped()
 @Controller('stores')
 export class StoresController {

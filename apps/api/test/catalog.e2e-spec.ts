@@ -461,16 +461,17 @@ describe('Catalog, inventory and AI (e2e)', () => {
       expect(await prisma.product.count({ where: { tenantId } })).toBe(2);
     });
 
-    it('blocks new operations when the subscription expired but keeps data readable', async () => {
+    it('closes products and inventory when the subscription expired and keeps the data', async () => {
       const { a, tenantId } = await newStore('vencida');
       const p = (await createProduct(a).expect(201)).body;
       await prisma.subscription.update({ where: { tenantId }, data: { currentPeriodEnd: new Date(Date.now() - 1000) } });
       expect((await createProduct(a).expect(403)).body.code).toBe('SUBSCRIPTION_INACTIVE');
       await a.patch(`/products/${p.id}`).send({ name: 'x y' }).expect(403);
       await a.post('/inventory/entries').send({ variantId: p.variants[0].id, quantity: 1, idempotencyKey: idem() }).expect(403);
-      await a.get('/products').expect(200);
+      expect((await a.get('/products').expect(403)).body.code).toBe('SUBSCRIPTION_INACTIVE');
+      await a.get('/inventory').expect(403);
+      await prisma.subscription.update({ where: { tenantId }, data: { currentPeriodEnd: new Date(Date.now() + 86_400_000) } });
       await a.get(`/products/${p.id}`).expect(200);
-      await a.get('/inventory').expect(200);
     });
   });
 

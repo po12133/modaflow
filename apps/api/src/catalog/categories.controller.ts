@@ -4,6 +4,7 @@ import { IsOptional, IsString, MaxLength } from 'class-validator';
 import type { TenantContext } from '../common/request-context.js';
 import { CurrentTenant, TenantScoped } from '../tenancy/decorators.js';
 import { CategoriesService } from './categories.service.js';
+import { RequireActiveSubscription } from '../subscriptions/subscription.guard.js';
 
 class TagQueryDto {
   @ApiPropertyOptional({ example: 'manga' })
@@ -26,6 +27,7 @@ class TagDto {
 }
 
 @ApiTags('categories')
+@RequireActiveSubscription()
 @TenantScoped()
 @Controller()
 export class CategoriesController {

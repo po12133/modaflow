@@ -300,6 +300,8 @@ enum SubscriptionStatus {
   EXPIRED
   CANCELED
   SUSPENDED
+  /// Bought a plan from the site: no store or access until the first payment is approved.
+  PENDING_PAYMENT
 
   @@schema("public")
 }

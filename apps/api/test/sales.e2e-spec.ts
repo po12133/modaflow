@@ -454,15 +454,16 @@ describe('Sales and POS (e2e)', () => {
       expect(await stockOf(pA.variants[0]!.id)).toBe(4);
     });
 
-    it('blocks new sales on an expired subscription but keeps history readable', async () => {
+    it('closes sales on an expired subscription and keeps the history', async () => {
       const { a, tenantId } = await newStore('vencida');
       const p = await product(a);
       const s = (await sale(a, [{ variantId: p.variants[0]!.id, quantity: 1 }]).expect(201)).body;
       await prisma.subscription.update({ where: { tenantId }, data: { currentPeriodEnd: new Date(Date.now() - 1000) } });
       expect((await sale(a, [{ variantId: p.variants[0]!.id, quantity: 1 }]).expect(403)).body.code).toBe('SUBSCRIPTION_INACTIVE');
-      await a.get('/sales').expect(200);
+      expect((await a.get('/sales').expect(403)).body.code).toBe('SUBSCRIPTION_INACTIVE');
+      await a.get(`/sales/${s.id}/receipt/pdf`).expect(403);
+      await prisma.subscription.update({ where: { tenantId }, data: { currentPeriodEnd: new Date(Date.now() + 86_400_000) } });
       await a.get(`/sales/${s.id}`).expect(200);
-      await a.get(`/sales/${s.id}/receipt/pdf`).expect(200);
     });
   });
 });

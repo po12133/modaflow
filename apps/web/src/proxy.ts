@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { PATHNAME_HEADER } from "@/config/panel";
 
 /**
  * Optimistic route protection: without a session cookie, private routes
@@ -10,7 +11,9 @@ export function proxy(request: NextRequest) {
     const url = new URL("/login", request.url);
     return NextResponse.redirect(url);
   }
-  return NextResponse.next();
+  const headers = new Headers(request.headers);
+  headers.set(PATHNAME_HEADER, request.nextUrl.pathname);
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {

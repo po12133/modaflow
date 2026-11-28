@@ -74,9 +74,9 @@ export function plannedPeriod(
 export type AdminAction = 'SUSPEND' | 'REACTIVATE' | 'CANCEL' | 'EXTEND_TRIAL';
 
 const ALLOWED: Record<AdminAction, SubscriptionStatus[]> = {
-  SUSPEND: ['TRIALING', 'ACTIVE', 'EXPIRED'],
+  SUSPEND: ['TRIALING', 'ACTIVE', 'EXPIRED', 'PENDING_PAYMENT'],
   REACTIVATE: ['SUSPENDED'],
-  CANCEL: ['TRIALING', 'ACTIVE', 'EXPIRED', 'SUSPENDED'],
+  CANCEL: ['TRIALING', 'ACTIVE', 'EXPIRED', 'SUSPENDED', 'PENDING_PAYMENT'],
   EXTEND_TRIAL: ['TRIALING', 'EXPIRED'],
 };
 
@@ -94,6 +94,7 @@ const ACTION_LABELS: Record<AdminAction, string> = {
 };
 
 export function reactivatedStatus(previous: SubscriptionStatus | null, currentPeriodEnd: Date, now: Date): SubscriptionStatus {
+  if (previous === 'PENDING_PAYMENT') return 'PENDING_PAYMENT';
   if (currentPeriodEnd.getTime() <= now.getTime()) return 'EXPIRED';
   return previous === 'TRIALING' ? 'TRIALING' : 'ACTIVE';
 }

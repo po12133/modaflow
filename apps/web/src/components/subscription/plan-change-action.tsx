@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { CalendarCheck } from "lucide-react";
 import { formatDate } from "@modaflow/ui/lib/format";
-import type { PlatformMethod } from "@modaflow/ui/types/billing";
+import type { PaymentRequest, PlatformMethod } from "@modaflow/ui/types/billing";
 import { planActionFor } from "@/lib/plan-change";
 import type { Entitlements, Plan } from "@/types";
 import { PayPlanButton } from "./pay-plan-button";
@@ -11,9 +12,27 @@ interface Props {
   sub: Entitlements;
   canPay: boolean;
   methods: PlatformMethod[];
+  pending?: PaymentRequest;
+  trialHref?: string | null;
 }
 
-export function PlanChangeAction({ plan, sub, canPay, methods }: Props) {
+const LINK = "inline-flex h-11 items-center justify-center rounded-xl px-4 text-sm font-bold";
+
+export function PlanChangeAction({ plan, sub, canPay, methods, pending, trialHref }: Props) {
+  if (pending?.toPlan.code === plan.code) {
+    return (
+      <Link href={`/dashboard/suscripcion/pago/${pending.id}`} className={`${LINK} bg-primary text-white`}>
+        {pending.submittedAt ? "Ver pago en revisión" : "Continuar con el pago"}
+      </Link>
+    );
+  }
+  if (plan.isTrial && trialHref) {
+    return (
+      <Link href={trialHref} className={`${LINK} border bg-card`}>
+        Usar la prueba gratis
+      </Link>
+    );
+  }
   const action = planActionFor(sub, plan, canPay);
   const pay = (label: string) => <PayPlanButton planCode={plan.code} methods={methods} label={label} />;
 

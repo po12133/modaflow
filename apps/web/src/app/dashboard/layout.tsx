@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BottomNav } from "@/components/dashboard/bottom-nav";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
 import { DashboardTopbar } from "@/components/dashboard/dashboard-topbar";
+import { RestrictedShell } from "@/components/dashboard/restricted/restricted-shell";
 import { SubscriptionStrip } from "@/components/dashboard/subscription-strip";
-import { getDashboardContext } from "@/lib/dal";
+import { PATHNAME_HEADER } from "@/config/panel";
+import { getAccountContext, getDashboardContext } from "@/lib/dal";
+import { pathAllowed, restrictedHome } from "@/lib/panel-access";
 
 export const metadata: Metadata = { title: { default: "Panel", template: "%s · ModaFlow" }, robots: { index: false } };
 
@@ -12,6 +17,12 @@ export const metadata: Metadata = { title: { default: "Panel", template: "%s · 
 export const instant = false;
 
 async function DashboardShell({ children }: { children: React.ReactNode }) {
+  const [ctx, requested] = await Promise.all([getAccountContext(), headers()]);
+  if (ctx.access === "SETUP") redirect("/onboarding");
+  if (ctx.access !== "FULL") {
+    if (!pathAllowed(ctx.access, requested.get(PATHNAME_HEADER) ?? "/dashboard")) redirect(restrictedHome(ctx.access));
+    return <RestrictedShell ctx={ctx}>{children}</RestrictedShell>;
+  }
   const { me, store, subscription } = await getDashboardContext();
 
   return (

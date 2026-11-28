@@ -1,16 +1,19 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { SessionService } from '../auth/session.service.js';
+import { releaseOpenRequest } from '../billing/open-request.js';
 import { AppError } from '../common/app-error.js';
 import type { AuthContext } from '../common/request-context.js';
 import { Prisma } from '../generated/prisma/client.js';
-import { TRIAL_PLAN_CODE } from '../plans/plan-catalog.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { STORE_SELECT } from '../stores/stores.service.js';
 import type { StoreFieldsDto } from '../stores/dto.js';
-import { freeStoreSlug, newPublicCode } from '../stores/store-address.js';
-import { PLATFORM_PRIMARY_COLOR, PLATFORM_SECONDARY_COLOR } from '../stores/store-fields.js';
-import { addDays } from '../subscriptions/entitlement-rules.js';
-import { latestVersion } from '../billing/plan-versions.js';
+import { effectiveStatus, isOperational } from '../subscriptions/entitlement-rules.js';
+import { createStore } from './store-create.js';
+import { createTrialSubscription, switchPendingToTrial, trialAvailable } from './trial-start.js';
+
+type Tx = Prisma.TransactionClient;
+type SetupResult = { tenantId: string; trialGranted: boolean; trialEndsAt: Date | null };
+
+const alreadyOnboarded = () => new AppError(HttpStatus.CONFLICT, 'ALREADY_ONBOARDED', 'Tu tienda ya está creada.');
 
 @Injectable()
 export class OnboardingService {
@@ -22,105 +25,30 @@ export class OnboardingService {
   ) {}
 
   /**
-   * Creates tenant + first store + OWNER membership + subscription in a single
-   * transaction. The 14-day trial is granted only once per user (TrialGrant);
-   * several accounts may share the same business WhatsApp.
+   * Creates the first store. A new account gets tenant + OWNER membership + the
+   * 14-day trial (once per user, TrialGrant). A business created by a direct
+   * purchase gets its store once the plan is paid, or switches to the trial.
    */
   async createFirstStore(auth: AuthContext, dto: StoreFieldsDto) {
     try {
       const result = await this.prisma.$transaction(async (tx) => {
-        // Serialize onboarding per user (double submit => second call sees the membership).
+        // Serialize onboarding per user (double submit => second call sees the store).
         await tx.$queryRaw`SELECT id FROM users WHERE id = ${auth.userId}::uuid FOR UPDATE`;
-
-        const existing = await tx.tenantMembership.count({ where: { userId: auth.userId } });
-        if (existing > 0) {
-          throw new AppError(HttpStatus.CONFLICT, 'ALREADY_ONBOARDED', 'Tu tienda ya está creada.');
-        }
-
-        const trialPlan = await tx.plan.findUnique({ where: { code: TRIAL_PLAN_CODE } });
-        if (!trialPlan?.durationDays) {
-          throw new Error(`Plan "${TRIAL_PLAN_CODE}" missing: run the Prisma seed.`);
-        }
-
-        const previousGrant = await tx.trialGrant.findUnique({ where: { userId: auth.userId }, select: { id: true } });
-        const trialGranted = !previousGrant;
-
-        const tenant = await tx.tenant.create({ data: { name: dto.name } });
-        await tx.tenantMembership.create({ data: { tenantId: tenant.id, userId: auth.userId, role: 'OWNER' } });
-
-        const store = await tx.store.create({
-          data: {
-            tenantId: tenant.id,
-            slug: await freeStoreSlug(tx, dto.name),
-            publicCode: newPublicCode(),
-            name: dto.name,
-            description: dto.description ?? null,
-            whatsapp: dto.whatsapp,
-            city: dto.city ?? null,
-            address: dto.address ?? null,
-            locationUrl: dto.locationUrl ?? null,
-            primaryColor: dto.primaryColor ?? PLATFORM_PRIMARY_COLOR,
-          },
-          select: STORE_SELECT,
+        const membership = await tx.tenantMembership.findFirst({
+          where: { userId: auth.userId },
+          orderBy: { createdAt: 'asc' },
+          select: { tenantId: true, tenant: { select: { _count: { select: { stores: true } }, subscription: true } } },
         });
-        await tx.catalogSettings.create({
-          data: { tenantId: tenant.id, storeId: store.id, secondaryColor: dto.secondaryColor ?? PLATFORM_SECONDARY_COLOR },
-        });
-
         const now = new Date();
-        const settings = await tx.platformSettings.findUnique({ where: { id: 1 }, select: { trialDays: true } });
-        const trialEndsAt = addDays(now, settings?.trialDays ?? trialPlan.durationDays);
-        const version = await latestVersion(tx, trialPlan.id);
-        const subscription = await tx.subscription.create({
-          data: {
-            tenantId: tenant.id,
-            planId: trialPlan.id,
-            planVersionId: version.id,
-            // Without trial eligibility the store is created read-only until a plan is requested.
-            status: trialGranted ? 'TRIALING' : 'EXPIRED',
-            startedAt: now,
-            currentPeriodEnd: trialGranted ? trialEndsAt : now,
-          },
-        });
-        if (trialGranted) {
-          await tx.trialGrant.create({
-            data: { userId: auth.userId, tenantId: tenant.id, whatsappNormalized: dto.whatsapp },
-          });
-          await tx.subscriptionPeriod.create({
-            data: {
-              subscriptionId: subscription.id,
-              tenantId: tenant.id,
-              planId: trialPlan.id,
-              planVersionId: version.id,
-              kind: 'TRIAL',
-              periodStart: now,
-              periodEnd: trialEndsAt,
-              amount: 0,
-            },
-          });
-          await tx.subscriptionHistory.create({
-            data: {
-              subscriptionId: subscription.id,
-              tenantId: tenant.id,
-              action: 'TRIAL_STARTED',
-              toStatus: 'TRIALING',
-              toPlanId: trialPlan.id,
-              toPeriodEnd: trialEndsAt,
-              actorId: auth.userId,
-            },
-          });
-        }
-
-        return {
-          tenantId: tenant.id,
-          store: { ...store, secondaryColor: dto.secondaryColor ?? PLATFORM_SECONDARY_COLOR },
-          trialGranted,
-          trialEndsAt: trialGranted ? trialEndsAt : null,
-        };
+        const setup = membership
+          ? await this.setUpPurchased(tx, auth, membership.tenantId, membership.tenant, dto, now)
+          : await this.setUpNew(tx, auth, dto, now);
+        const store = await createStore(tx, setup.tenantId, dto);
+        return { ...setup, store };
       });
 
       await this.sessions.setActiveTenant(auth.sessionId, result.tenantId);
-      this.logger.log(`Tenant ${result.tenantId} created (trial ${result.trialGranted ? 'granted' : 'not eligible'})`);
+      this.logger.log(`Store created for tenant ${result.tenantId} (trial ${result.trialGranted ? 'granted' : 'not granted'})`);
       return result;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
@@ -129,5 +57,36 @@ export class OnboardingService {
       }
       throw error;
     }
+  }
+
+  private async setUpNew(tx: Tx, auth: AuthContext, dto: StoreFieldsDto, now: Date): Promise<SetupResult> {
+    const tenant = await tx.tenant.create({ data: { name: dto.name } });
+    await tx.tenantMembership.create({ data: { tenantId: tenant.id, userId: auth.userId, role: 'OWNER' } });
+    const trial = await createTrialSubscription(tx, { tenantId: tenant.id, userId: auth.userId, whatsapp: dto.whatsapp }, now);
+    return { tenantId: tenant.id, trialGranted: trial.granted, trialEndsAt: trial.endsAt };
+  }
+
+  private async setUpPurchased(
+    tx: Tx,
+    auth: AuthContext,
+    tenantId: string,
+    tenant: { _count: { stores: number }; subscription: Prisma.SubscriptionGetPayload<object> | null },
+    dto: StoreFieldsDto,
+    now: Date,
+  ): Promise<SetupResult> {
+    const sub = tenant.subscription;
+    if (tenant._count.stores > 0 || !sub) throw alreadyOnboarded();
+    const status = effectiveStatus(sub, now);
+    await tx.tenant.update({ where: { id: tenantId }, data: { name: dto.name } });
+    if (isOperational(status)) return { tenantId, trialGranted: false, trialEndsAt: null };
+    if (status !== 'PENDING_PAYMENT') {
+      throw new AppError(HttpStatus.FORBIDDEN, 'PAYMENT_REQUIRED', 'Paga tu plan para configurar tu tienda.');
+    }
+    if (!(await trialAvailable(tx, auth.userId))) {
+      throw new AppError(HttpStatus.FORBIDDEN, 'PAYMENT_REQUIRED', 'Ya usaste tu prueba gratis. Paga tu plan para configurar tu tienda.');
+    }
+    await releaseOpenRequest(tx, tenantId);
+    const trial = await switchPendingToTrial(tx, { tenantId, userId: auth.userId, whatsapp: dto.whatsapp }, sub.id, now);
+    return { tenantId, trialGranted: trial.granted, trialEndsAt: trial.endsAt };
   }
 }

@@ -22,6 +22,7 @@ class AnalyzeGarmentDto {
 }
 
 @ApiTags('ai')
+@RequireActiveSubscription()
 @TenantScoped()
 @Controller('ai')
 export class AiController {

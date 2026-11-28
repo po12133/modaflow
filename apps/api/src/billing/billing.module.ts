@@ -12,5 +12,6 @@ import { PlanScheduleService } from './plan-schedule.service.js';
   imports: [NotificationsCoreModule],
   controllers: [PaymentRequestsController, PlanScheduleController, DiscountsController],
   providers: [PaymentInfoService, PaymentRequestsService, PlanScheduleService, DiscountsService],
+  exports: [PaymentInfoService, PaymentRequestsService],
 })
 export class BillingModule {}

@@ -65,6 +65,7 @@ export class MembershipDto {
   @ApiProperty() tenantId!: string;
   @ApiProperty() tenantName!: string;
   @ApiProperty({ enum: ['OWNER', 'ADMIN', 'SELLER'] }) role!: MembershipRole;
+  @ApiProperty({ description: 'false en una compra directa hasta que configura su tienda tras pagar' }) hasStore!: boolean;
 }
 
 export class MeDto {
@@ -73,6 +74,7 @@ export class MeDto {
   membership!: MembershipDto | null;
   @ApiProperty({ description: 'true cuando el usuario debe completar la configuración inicial de su tienda' })
   needsOnboarding!: boolean;
+  @ApiProperty({ description: 'true si el usuario todavía no usó su prueba gratuita' }) trialAvailable!: boolean;
 }
 
 export class VerifyEmailDto {

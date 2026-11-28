@@ -282,16 +282,17 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     const shop = await store('pago');
     const info = (await shop.a.get('/subscription/payment-info').expect(200)).body;
     expect(info).toMatchObject({ methods: ['QR', 'TRANSFER'], accountHolder: 'ModaFlow SRL' });
+    const first = (await shop.a.post('/subscription/payment-requests').send({ planCode: 'basico', method: 'QR' }).expect(201)).body;
     const req = (await shop.a.post('/subscription/payment-requests').send({ planCode: 'pro', method: 'QR' }).expect(201)).body;
     expect(req).toMatchObject({ status: 'PENDING', amountExpected: '69.00', hasReceipt: false });
-    expect((await shop.a.post('/subscription/payment-requests').send({ planCode: 'basico', method: 'QR' }).expect(409)).body.code).toBe(
-      'PENDING_REQUEST_EXISTS',
-    );
+    expect((await shop.a.get(`/subscription/payment-requests/${first.id}`).expect(200)).body.status).toBe('CANCELED');
     expect((await shop.a.post(`/subscription/payment-requests/${req.id}/submit`).expect(400)).body.code).toBe('RECEIPT_REQUIRED');
     expect((await admin.a.post(`/admin/payments/${req.id}/approve`).send({ amountVerified: true }).expect(409)).body.code).toBe('RECEIPT_REQUIRED');
     await shop.a.post(`/subscription/payment-requests/${req.id}/receipt`).attach('file', receipt, 'c.png').expect(201);
     await shop.a.post(`/subscription/payment-requests/${req.id}/submit`).expect(200);
     expect(await prisma.notification.count({ where: { dedupeKey: `admin:payment-submitted:${req.id}` } })).toBe(1);
+    expect((await shop.a.post('/subscription/payment-requests').send({ planCode: 'basico', method: 'QR' }).expect(409)).body.code).toBe('PAYMENT_IN_REVIEW');
+    expect((await shop.a.post(`/subscription/payment-requests/${req.id}/cancel`).expect(409)).body.code).toBe('PAYMENT_IN_REVIEW');
     expect((await admin.a.get(`/admin/payments/${req.id}`).expect(200)).body.receiptUrl).toBeTruthy();
 
     await admin.a.post(`/admin/payments/${req.id}/approve`).send({ amountVerified: false }).expect(400);
@@ -449,6 +450,40 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     const audit = (await admin.a.get('/admin/audit?action=PAYMENT_APPROVED').expect(200)).body;
     expect(audit.items[0].actor).toMatchObject({ name: 'admin Equipo' });
   });
+  it('direct purchase: no store and no panel data until the first payment is approved', async () => {
+    const buyer = await account('compra');
+    const checkout = (await buyer.a.post('/onboarding/checkout').send({ planCode: 'pro' }).expect(201)).body;
+    expect(checkout.paymentId).toBeTruthy();
+    expect((await buyer.a.get('/auth/me').expect(200)).body).toMatchObject({ needsOnboarding: false, membership: { hasStore: false }, trialAvailable: true });
+    expect((await buyer.a.get('/subscription').expect(200)).body).toMatchObject({ status: 'PENDING_PAYMENT', isOperational: false, plan: { code: 'pro' } });
+    expect((await buyer.a.get('/products').expect(403)).body.code).toBe('SUBSCRIPTION_INACTIVE');
+    expect((await buyer.a.post('/onboarding/checkout').send({ planCode: 'basico' }).expect(409)).body.code).toBe('ALREADY_ONBOARDED');
+
+    const basico = (await buyer.a.post('/subscription/payment-requests').send({ planCode: 'basico', method: 'QR' }).expect(201)).body;
+    expect((await buyer.a.get(`/subscription/payment-requests/${checkout.paymentId}`).expect(200)).body.status).toBe('CANCELED');
+    await buyer.a.post(`/subscription/payment-requests/${basico.id}/receipt`).attach('file', receipt, 'c.png').expect(201);
+    await buyer.a.post(`/subscription/payment-requests/${basico.id}/submit`).expect(200);
+    const storeBody = { name: `Tienda compra ${run}`, whatsapp: `6${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, city: 'Sucre' };
+    expect((await buyer.a.post('/onboarding').send(storeBody).expect(409)).body.code).toBe('PAYMENT_IN_REVIEW');
+
+    await admin.a.post(`/admin/payments/${basico.id}/approve`).send({ amountVerified: true }).expect(200);
+    expect((await buyer.a.get('/subscription').expect(200)).body).toMatchObject({ status: 'ACTIVE', isOperational: true, plan: { code: 'basico' } });
+    const setup = (await buyer.a.post('/onboarding').send(storeBody).expect(201)).body;
+    expect(setup).toMatchObject({ tenantId: checkout.tenantId, trialGranted: false });
+    expect((await buyer.a.get('/auth/me').expect(200)).body.membership.hasStore).toBe(true);
+    await buyer.a.get('/products').expect(200);
+    expect((await buyer.a.get('/subscription').expect(200)).body.plan.code).toBe('basico');
+  });
+
+  it('direct purchase can switch to the free trial before paying', async () => {
+    const buyer = await account('cambia');
+    const checkout = (await buyer.a.post('/onboarding/checkout').send({ planCode: 'premium' }).expect(201)).body;
+    const storeBody = { name: `Tienda prueba ${run}`, whatsapp: `6${Math.floor(1_000_000 + Math.random() * 8_999_999)}` };
+    expect((await buyer.a.post('/onboarding').send(storeBody).expect(201)).body).toMatchObject({ tenantId: checkout.tenantId, trialGranted: true });
+    expect((await buyer.a.get(`/subscription/payment-requests/${checkout.paymentId}`).expect(200)).body.status).toBe('CANCELED');
+    expect((await buyer.a.get('/subscription').expect(200)).body).toMatchObject({ status: 'TRIALING', plan: { code: 'gratis' } });
+  });
+
   it('applies scheduled discounts, discount codes and referrals: the largest wins and the referrer earns days', async () => {
     const basico = await prisma.plan.findUniqueOrThrow({ where: { code: 'basico' } });
     const pro = await prisma.plan.findUniqueOrThrow({ where: { code: 'pro' } });

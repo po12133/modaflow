@@ -102,6 +102,7 @@ describe('billing rules', () => {
     expect(reactivatedStatus('ACTIVE', new Date('2026-12-01T00:00:00Z'), now)).toBe('ACTIVE');
     expect(reactivatedStatus('TRIALING', new Date('2026-12-01T00:00:00Z'), now)).toBe('TRIALING');
     expect(reactivatedStatus('ACTIVE', new Date('2026-11-01T00:00:00Z'), now)).toBe('EXPIRED');
+    expect(reactivatedStatus('PENDING_PAYMENT', new Date('2026-11-01T00:00:00Z'), now)).toBe('PENDING_PAYMENT');
   });
 
   it('extends trials from the later of today or the current end', () => {

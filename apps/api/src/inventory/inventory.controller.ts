@@ -6,6 +6,7 @@ import { CurrentTenant, TenantRoles, TenantScoped } from '../tenancy/decorators.
 import { InventoryQueryDto, MovementsQueryDto, StockAdjustmentDto, StockEntryDto, StockExitDto } from './dto.js';
 import { InventoryQueryService } from './inventory-query.service.js';
 import { InventoryService, type MovementInput } from './inventory.service.js';
+import { RequireActiveSubscription } from '../subscriptions/subscription.guard.js';
 
 function movementInput(dto: StockEntryDto | StockExitDto | StockAdjustmentDto, type: MovementInput['type']): MovementInput {
   return {
@@ -19,6 +20,7 @@ function movementInput(dto: StockEntryDto | StockExitDto | StockAdjustmentDto, t
 }
 
 @ApiTags('inventory')
+@RequireActiveSubscription()
 @TenantScoped()
 @Controller('inventory')
 export class InventoryController {

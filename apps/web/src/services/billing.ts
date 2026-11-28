@@ -1,5 +1,6 @@
 import "server-only";
 import { api } from "@/lib/api";
+import type { Entitlements } from "@/types";
 import type { DiscountsView, NotificationPage, PaymentInfo, PaymentRequest, SubscriptionPeriodRow } from "@modaflow/ui/types/billing";
 
 export const getPaymentInfo = (target?: { plan?: string; request?: string }) => {
@@ -16,3 +17,8 @@ export const getSubscriptionPeriods = () => api<SubscriptionPeriodRow[]>("/subsc
 export const getNotifications = (page = 1) => api<NotificationPage>(`/notifications?page=${page}`);
 
 export const getDiscounts = () => api<DiscountsView>("/subscription/discounts");
+
+export const startCheckout = (planCode: string) =>
+  api<{ tenantId: string; paymentId: string | null }>("/onboarding/checkout", { method: "POST", body: { planCode } });
+
+export const getSubscription = () => api<Entitlements>("/subscription");

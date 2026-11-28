@@ -6,7 +6,7 @@ import { PLATFORM_METHODS } from '../billing/dto/payments.dto.js';
 import { PageQueryDto } from '../common/page-query.dto.js';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-export const SUBSCRIPTION_STATUSES = ['TRIALING', 'ACTIVE', 'EXPIRED', 'SUSPENDED', 'CANCELED'] as const;
+export const SUBSCRIPTION_STATUSES = ['TRIALING', 'ACTIVE', 'EXPIRED', 'SUSPENDED', 'CANCELED', 'PENDING_PAYMENT'] as const;
 
 export { PageQueryDto };
 

@@ -94,16 +94,20 @@ export class AuthService {
 
   async me(userId: string, activeTenantId: string | null): Promise<MeDto> {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: USER_SELECT });
-    const memberships = await this.prisma.tenantMembership.findMany({
-      where: { userId },
-      orderBy: { createdAt: 'asc' },
-      select: { tenantId: true, role: true, tenant: { select: { name: true } } },
-    });
+    const [memberships, trialGrant] = await Promise.all([
+      this.prisma.tenantMembership.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'asc' },
+        select: { tenantId: true, role: true, tenant: { select: { name: true, _count: { select: { stores: true } } } } },
+      }),
+      this.prisma.trialGrant.findUnique({ where: { userId }, select: { id: true } }),
+    ]);
     const active = memberships.find((m) => m.tenantId === activeTenantId) ?? memberships[0];
     return {
       user: userView(user),
-      membership: active ? { tenantId: active.tenantId, tenantName: active.tenant.name, role: active.role } : null,
+      membership: active ? { tenantId: active.tenantId, tenantName: active.tenant.name, role: active.role, hasStore: active.tenant._count.stores > 0 } : null,
       needsOnboarding: memberships.length === 0,
+      trialAvailable: !trialGrant,
     };
   }
 

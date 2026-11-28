@@ -85,7 +85,7 @@ export function unusedPromotions<T extends { groupId: string }>(rows: T[], usedG
 
 /** Free days for the shop that invited: only on a paid plan (running or expired) that is not suspended or canceled. */
 export function referralRewardDays(days: number, referrer: { planIsTrial: boolean; effective: SubscriptionStatus }): number {
-  if (days <= 0 || referrer.planIsTrial) return 0;
+  if (days <= 0 || referrer.planIsTrial || referrer.effective === 'PENDING_PAYMENT') return 0;
   return referrer.effective === 'SUSPENDED' || referrer.effective === 'CANCELED' ? 0 : days;
 }
 

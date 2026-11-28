@@ -12,12 +12,15 @@ const FEATURE_LABELS = {
 } as const;
 
 export function CurrentPlanCard({ sub }: { sub: Entitlements }) {
-  const details: [string, string][] = [
-    ["Fecha de inicio", formatDate(sub.startedAt)],
-    [sub.isOperational ? "Vence el" : "Venció el", formatDate(sub.expiresAt)],
-    ["Días restantes", String(sub.daysRemaining)],
-  ];
-  if (sub.dataRetentionUntil) details.push(["Datos conservados hasta", formatDate(sub.dataRetentionUntil)]);
+  const awaitingPayment = sub.status === "PENDING_PAYMENT";
+  const details: [string, string][] = awaitingPayment
+    ? []
+    : [
+        ["Fecha de inicio", formatDate(sub.startedAt)],
+        [sub.isOperational ? "Vence el" : "Venció el", formatDate(sub.expiresAt)],
+        ["Días restantes", String(sub.daysRemaining)],
+      ];
+  if (sub.dataRetentionUntil && !awaitingPayment) details.push(["Datos conservados hasta", formatDate(sub.dataRetentionUntil)]);
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
       <h2 className="text-sm font-semibold text-muted-foreground">Plan actual</h2>
@@ -33,23 +36,28 @@ export function CurrentPlanCard({ sub }: { sub: Entitlements }) {
         </span>
       </p>
       <PriceNotice sub={sub} />
-      <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-        {details.map(([label, value]) => (
-          <div key={label} className="rounded-xl bg-muted/70 px-3 py-2.5">
-            <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
-            <dd className="font-extrabold">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      {details.length > 0 && (
+        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+          {details.map(([label, value]) => (
+            <div key={label} className="rounded-xl bg-muted/70 px-3 py-2.5">
+              <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
+              <dd className="font-extrabold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {sub.status === "SUSPENDED" ? (
         <p className="mt-4 rounded-xl bg-[#fdeeee] px-3 py-2.5 text-sm text-[#9b1f26]">
-          Tu negocio está suspendido. Puedes consultar tus datos; escribe a soporte de ModaFlow para reactivarlo.
+          Tu negocio está suspendido. Escribe a soporte de ModaFlow para reactivarlo.
+        </p>
+      ) : awaitingPayment ? (
+        <p className="mt-4 rounded-xl bg-[#fff7e6] px-3 py-2.5 text-sm text-[#7a4f00]">
+          Elegiste este plan. Cuando aprobemos tu pago configuras tu tienda y accedes a todo el panel.
         </p>
       ) : (
         !sub.isOperational && (
           <p className="mt-4 rounded-xl bg-[#fdeeee] px-3 py-2.5 text-sm text-[#9b1f26]">
-            Tu cuenta está en modo de solo lectura: puedes consultar tus datos y pagar un plan, pero no registrar operaciones nuevas. No eliminamos tus datos
-            automáticamente.
+            Tu panel está pausado hasta que pagues un plan. Tus datos siguen guardados y vuelven a estar disponibles al pagar.
           </p>
         )
       )}

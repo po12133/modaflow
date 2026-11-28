@@ -344,14 +344,16 @@ describe('ModaFlow API (e2e)', () => {
       await prisma.platformSettings.update({ where: { id: 1 }, data: { qrEnabled: true } });
       const created = await a.post('/subscription/payment-requests').send({ planCode: 'pro', method: 'QR' }).expect(201);
       expect(created.body).toMatchObject({ status: 'PENDING', amountExpected: '69.00', toPlan: { code: 'pro' } });
-      expect((await a.post('/subscription/payment-requests').send({ planCode: 'premium', method: 'QR' }).expect(409)).body.code).toBe('PENDING_REQUEST_EXISTS');
+      const replaced = await a.post('/subscription/payment-requests').send({ planCode: 'premium', method: 'QR' }).expect(201);
+      expect(replaced.body).toMatchObject({ status: 'PENDING', toPlan: { code: 'premium' } });
+      expect((await a.get(`/subscription/payment-requests/${created.body.id}`).expect(200)).body.status).toBe('CANCELED');
       expect((await a.post('/subscription/payment-requests').send({ planCode: 'gratis', method: 'QR' }).expect(400)).body.code).toBe('PLAN_NOT_PAYABLE');
       expect((await a.get('/subscription').expect(200)).body.plan.code).toBe('gratis');
-      expect((await a.post(`/subscription/payment-requests/${created.body.id}/cancel`).expect(200)).body.status).toBe('CANCELED');
+      expect((await a.post(`/subscription/payment-requests/${replaced.body.id}/cancel`).expect(200)).body.status).toBe('CANCELED');
       await a.post('/subscription/payment-requests').send({ planCode: 'premium', method: 'QR' }).expect(201);
     });
 
-    it('restricts an expired trial to read-only and keeps the data', async () => {
+    it('closes the panel data of an expired trial but keeps billing reachable', async () => {
       const { agent: a, onboarding } = await registerAndOnboard('expired');
       await prisma.subscription.update({
         where: { tenantId: onboarding.tenantId },
@@ -365,8 +367,10 @@ describe('ModaFlow API (e2e)', () => {
         features: { onlineCatalog: false, inventoryAndSales: false },
       });
       expect(sub.body.dataRetentionUntil).not.toBeNull();
-      // Existing data stays readable and the subscription section stays reachable.
-      await a.get('/stores/current').expect(200);
+      // Business data is closed until a plan is paid; the subscription section stays reachable.
+      expect((await a.get('/stores/current').expect(403)).body.code).toBe('SUBSCRIPTION_INACTIVE');
+      expect((await a.get('/products').expect(403)).body.code).toBe('SUBSCRIPTION_INACTIVE');
+      await a.get('/subscription/discounts').expect(200);
       await prisma.platformSettings.update({ where: { id: 1 }, data: { qrEnabled: true } });
       await a.post('/subscription/payment-requests').send({ planCode: 'basico', method: 'QR' }).expect(201);
       const persisted = await prisma.subscription.findUniqueOrThrow({ where: { tenantId: onboarding.tenantId } });

@@ -11,6 +11,7 @@ import { CatalogSettingsService } from './catalog-settings.service.js';
 import { ListRequestsQueryDto, UpdateRequestDto } from './dto/requests.dto.js';
 import { BulkPublishDto, CatalogProductsQueryDto, MediaKindParamDto, PublishProductDto, UpdateCatalogSettingsDto } from './dto/settings.dto.js';
 import { OrderRequestsService } from './order-requests.service.js';
+import { RequireActiveSubscription } from '../subscriptions/subscription.guard.js';
 
 const imageUpload = FileInterceptor('file', {
   limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 2 },
@@ -21,6 +22,7 @@ const imageUpload = FileInterceptor('file', {
 });
 
 @ApiTags('catalog')
+@RequireActiveSubscription()
 @TenantScoped()
 @Controller('catalog')
 export class CatalogController {

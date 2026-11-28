@@ -41,6 +41,7 @@ export const STATUS_LABELS = {
   EXPIRED: "Vencida",
   CANCELED: "Cancelada",
   SUSPENDED: "Suspendida",
+  PENDING_PAYMENT: "Pago pendiente",
 } as const;
 
 export const ROLE_LABELS = {

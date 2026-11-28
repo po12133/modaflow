@@ -1,4 +1,4 @@
-export type SubscriptionStatus = "TRIALING" | "ACTIVE" | "EXPIRED" | "CANCELED" | "SUSPENDED";
+export type SubscriptionStatus = "TRIALING" | "ACTIVE" | "EXPIRED" | "CANCELED" | "SUSPENDED" | "PENDING_PAYMENT";
 
 export interface Paginated<T> {
   items: T[];

@@ -58,6 +58,7 @@ export const SUBSCRIPTION_STATUS_TONES: Record<string, string> = {
   EXPIRED: "bg-amber/15 text-[#7a4f00]",
   SUSPENDED: "bg-destructive/10 text-destructive",
   CANCELED: "bg-muted text-ink-2",
+  PENDING_PAYMENT: "bg-amber/15 text-[#7a4f00]",
 };
 
 export const HISTORY_LABELS: Record<string, string> = {

@@ -427,9 +427,9 @@ describe('Reports (e2e)', () => {
       await a.get('/reports/products').expect(200);
       expect((await a.get('/reports/summary?period=today').expect(200)).body.profit.grossProfit).toBe('60.00');
 
-      // Expired: basic reports stay readable, advanced ones are blocked.
+      // Expired: every report is closed until a plan is paid.
       await prisma.subscription.update({ where: { tenantId }, data: { currentPeriodEnd: new Date(Date.now() - 1000) } });
-      expect((await a.get('/reports/summary?period=today').expect(200)).body.kpis.total).toBe('100.00');
+      expect((await a.get('/reports/summary?period=today').expect(403)).body.code).toBe('SUBSCRIPTION_INACTIVE');
       expect((await a.get('/reports/products').expect(403)).body.code).toBe('SUBSCRIPTION_INACTIVE');
       expect((await a.get('/reports/export/excel').expect(403)).body.code).toBe('SUBSCRIPTION_INACTIVE');
     });

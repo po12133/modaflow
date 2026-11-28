@@ -55,6 +55,11 @@ describe('effectiveStatus / isOperational', () => {
     expect(isOperational('EXPIRED')).toBe(false);
   });
 
+  it('keeps a direct purchase waiting for payment without operating', () => {
+    expect(effectiveStatus({ ...trial, status: 'PENDING_PAYMENT', currentPeriodEnd: start }, addDays(start, 30))).toBe('PENDING_PAYMENT');
+    expect(isOperational('PENDING_PAYMENT')).toBe(false);
+  });
+
   it('never revives a canceled subscription', () => {
     expect(effectiveStatus({ ...trial, status: 'CANCELED' }, start)).toBe('CANCELED');
   });

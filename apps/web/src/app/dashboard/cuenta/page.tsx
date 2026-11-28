@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ChangePasswordForm, ProfileForm } from "@/components/account/account-forms";
 import { Breadcrumbs } from "@/components/dashboard/breadcrumbs";
 import { PageHeader } from "@/components/dashboard/common";
-import { getDashboardContext } from "@/lib/dal";
+import { getAccountContext } from "@/lib/dal";
 import { formatDate, ROLE_LABELS } from "@modaflow/ui/lib/format";
 
 export const metadata: Metadata = { title: "Mi cuenta" };
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Mi cuenta" };
 export const instant = false;
 
 export default async function AccountPage() {
-  const { me } = await getDashboardContext();
+  const { me } = await getAccountContext();
 
   return (
     <div className="grid gap-5">

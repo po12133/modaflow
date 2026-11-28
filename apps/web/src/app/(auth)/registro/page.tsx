@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { RegisterForm } from "@/components/auth/register-form";
+import { RegisterIntro, TRIAL_INTRO } from "@/components/auth/register-intro";
 import { SiteTracker } from "@/components/tracking/site-tracker";
 import { getGoogleEnabled } from "@/lib/dal";
 
@@ -21,7 +22,9 @@ export default function RegisterPage() {
         <RedirectIfSignedIn />
       </Suspense>
       <SiteTracker />
-      <AuthHeader title="Crea tu cuenta" description="Después configuras tu tienda y empiezas tu prueba gratuita de 14 días, sin tarjeta." />
+      <Suspense fallback={<AuthHeader title="Crea tu cuenta" description={TRIAL_INTRO} />}>
+        <RegisterIntro />
+      </Suspense>
       <RegisterForm />
       <Suspense fallback={null}>
         <GoogleButton />

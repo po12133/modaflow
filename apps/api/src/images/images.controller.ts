@@ -32,6 +32,7 @@ export class ImageViewDto {
 const ACCEPTED_MIME = /^image\/(jpeg|png|webp)$/;
 
 @ApiTags('product-images')
+@RequireActiveSubscription()
 @TenantScoped()
 @Controller('product-images')
 export class ImagesController {

@@ -3,7 +3,7 @@ import { ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagg
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import type { TenantContext } from '../common/request-context.js';
-import { RequireFeature } from '../subscriptions/subscription.guard.js';
+import { RequireActiveSubscription, RequireFeature } from '../subscriptions/subscription.guard.js';
 import { CurrentTenant, TenantScoped } from '../tenancy/decorators.js';
 import { CatalogAnalyticsService } from './catalog-analytics.service.js';
 import { DashboardStatsService } from './dashboard-stats.service.js';
@@ -19,6 +19,7 @@ import { SalesTableService } from './sales-table.service.js';
 export const REPORT_ROLES = ['OWNER', 'ADMIN'] as const;
 
 @ApiTags('reports')
+@RequireActiveSubscription()
 @TenantScoped(...REPORT_ROLES)
 @Controller('reports')
 export class ReportsController {
@@ -110,6 +111,7 @@ export class ReportsController {
 }
 
 @ApiTags('dashboard')
+@RequireActiveSubscription()
 @TenantScoped()
 @Controller('dashboard')
 export class DashboardController {

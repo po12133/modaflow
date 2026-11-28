@@ -67,4 +67,10 @@ describe('code rules', () => {
     );
     expect(codeShapeProblem({ type: 'FREE_DAYS', giftDays: 5, commissionPercent: 10, commissionPayee: '@ana' })?.field).toBe('commissionPercent');
   });
+
+  it('keeps free days for after the first payment of a direct purchase', () => {
+    const waiting: GiftSubscription = { ...paid, effective: 'PENDING_PAYMENT' };
+    expect(giftOutcome(waiting, days(15), end)).toMatchObject({ ok: false });
+    expect(giftOutcome(waiting, proMonth, end)).toMatchObject({ ok: true, planId: 'pro', switchNow: true, status: 'ACTIVE' });
+  });
 });

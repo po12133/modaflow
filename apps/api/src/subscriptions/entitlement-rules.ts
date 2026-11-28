@@ -31,7 +31,7 @@ export interface SubscriptionState {
 
 /** Status taking time into account: an elapsed period is EXPIRED even if not yet persisted. */
 export function effectiveStatus(sub: SubscriptionState, now: Date): SubscriptionStatus {
-  if (sub.status === 'CANCELED' || sub.status === 'EXPIRED' || sub.status === 'SUSPENDED') return sub.status;
+  if (sub.status === 'CANCELED' || sub.status === 'EXPIRED' || sub.status === 'SUSPENDED' || sub.status === 'PENDING_PAYMENT') return sub.status;
   return now.getTime() >= sub.currentPeriodEnd.getTime() ? 'EXPIRED' : sub.status;
 }
 
