@@ -52,17 +52,18 @@ export class DiscountsService {
       this.prisma.subscription.findUnique({ where: { tenantId }, select: { plan: { select: { isTrial: true } } } }),
     ]);
     const planName = new Map(plans.map((p) => [p.id, p.name]));
-    const referral = settings.referralEnabled
-      ? {
-          code: tenant.referralCode,
-          discount: termsText({ kind: settings.referralDiscountKind, value: settings.referralDiscountValue }),
-          payments: settings.referralPayments,
-          rewardDays: settings.referralRewardDays,
-          rewardNeedsPaidPlan: sub?.plan.isTrial ?? true,
-          invited,
-          rewarded,
-        }
-      : null;
+    const referral =
+      settings.referralEnabled && paid
+        ? {
+            code: tenant.referralCode,
+            discount: termsText({ kind: settings.referralDiscountKind, value: settings.referralDiscountValue }),
+            payments: settings.referralPayments,
+            rewardDays: settings.referralRewardDays,
+            rewardNeedsPaidPlan: sub?.plan.isTrial ?? true,
+            invited,
+            rewarded,
+          }
+        : null;
     return {
       referral,
       canUseReferral: settings.referralEnabled && !tenant.referredById && !paid,
@@ -128,6 +129,7 @@ export class DiscountsService {
     const s = await tx.platformSettings.findUniqueOrThrow({ where: { id: 1 } });
     if (!s.referralEnabled) throw invalidCode();
     if (referrerId === tenantId) throw invalidCode('Ese es tu propio código: compártelo con otras tiendas.');
+    if (!(await this.hasPaid(tx, referrerId))) throw invalidCode();
     if (await this.hasPaid(tx, tenantId)) throw invalidCode('Los códigos de invitación son para tiendas que todavía no pagaron un plan.');
     const updated = await tx.tenant.updateMany({ where: { id: tenantId, referredById: null }, data: { referredById: referrerId } });
     if (updated.count === 0) throw invalidCode('Ya usaste un código de invitación.');
