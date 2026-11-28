@@ -34,3 +34,7 @@ export const TYPE_SUGGESTIONS = [
   "Conjunto",
   "Accesorio",
 ];
+
+export const INVENTORY_VIEWS = ["cards", "list"] as const;
+export type InventoryView = (typeof INVENTORY_VIEWS)[number];
+export const INVENTORY_VIEW_COOKIE = "mf_inventory_view";

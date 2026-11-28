@@ -8,7 +8,6 @@ import { isActive, itemActive, navItem, REGISTER_ITEM, type NavItem } from "./na
 function tabActive(pathname: string, item: NavItem): boolean {
   if (item === REGISTER_ITEM) return isActive(pathname, item.href);
   if (item.href === "/dashboard/productos") return itemActive(pathname, item) && !isActive(pathname, REGISTER_ITEM.href);
-  if (item.href === "/dashboard/ventas/nueva") return itemActive(pathname, item) || itemActive(pathname, navItem("/dashboard/ventas"));
   return itemActive(pathname, item);
 }
 

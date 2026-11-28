@@ -13,6 +13,7 @@ export interface PublicStoreContext {
   description: string | null;
   city: string | null;
   address: string | null;
+  locationUrl: string | null;
   whatsapp: string;
   primaryColor: string;
   secondaryColor: string;
@@ -54,6 +55,7 @@ export class StorefrontAccessService {
       description: store.description,
       city: store.city,
       address: store.address,
+      locationUrl: store.locationUrl,
       whatsapp: store.whatsapp,
       primaryColor: store.primaryColor,
       secondaryColor: settings?.secondaryColor ?? '#F24B8A',

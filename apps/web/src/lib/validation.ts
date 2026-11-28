@@ -90,6 +90,14 @@ export const storeSchema = z
       .refine((v) => v === "" || v.length >= 2, { error: "La ciudad debe tener al menos 2 caracteres." })
       .transform((v) => (v === "" ? null : v)),
     address: optionalText(200, "La dirección"),
+    locationUrl: z
+      .string()
+      .trim()
+      .max(500, { error: "El enlace de ubicación no puede superar 500 caracteres." })
+      .transform((v) => (v && !/^https?:\/\//i.test(v) ? `https://${v}` : v))
+      .refine((v) => v === "" || URL.canParse(v), { error: "Pega un enlace de ubicación válido, por ejemplo de Google Maps." })
+      .transform((v) => (v === "" ? null : v))
+      .optional(),
     primaryColor: z
       .string()
       .trim()

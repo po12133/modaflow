@@ -200,6 +200,8 @@ model Store {
   whatsapp     String   @db.VarChar(20)
   city         String?  @db.VarChar(80)
   address      String?  @db.VarChar(200)
+  /// Map link (Google Maps, Waze...) shown on the public store page.
+  locationUrl  String?  @map("location_url") @db.VarChar(500)
   /// Hex color, e.g. #5B3DF5.
   primaryColor String   @default("#5B3DF5") @map("primary_color") @db.Char(7)
   /// Pending until durable object storage is configured.
@@ -513,6 +515,7 @@ model Product {
   color             String?       @db.VarChar(40)
   secondaryColors   String[]      @map("secondary_colors")
   style             String?       @db.VarChar(60)
+  brand             String?       @db.VarChar(60)
   salePrice         Decimal       @map("sale_price") @db.Decimal(12, 2)
   purchasePrice     Decimal?      @map("purchase_price") @db.Decimal(12, 2)
   /// Stock at or below this (and above 0) is low. 0 disables the alert.

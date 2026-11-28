@@ -58,6 +58,7 @@ export class OnboardingService {
             whatsapp: dto.whatsapp,
             city: dto.city ?? null,
             address: dto.address ?? null,
+            locationUrl: dto.locationUrl ?? null,
             primaryColor: dto.primaryColor ?? PLATFORM_PRIMARY_COLOR,
           },
           select: STORE_SELECT,

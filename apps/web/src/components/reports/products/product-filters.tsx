@@ -2,7 +2,7 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import { PRODUCT_SORTS } from "@/config/reports";
 import type { Category } from "@/types";
-import { UrlChips, UrlSearch, UrlSelect } from "../controls/url-fields";
+import { UrlSearch, UrlSelect } from "../controls/url-fields";
 
 export interface ProductFilterValues {
   categoryId?: string;
@@ -21,7 +21,7 @@ interface ProductFiltersProps {
 export function ProductFilters({ values, categories, productName, clearProductHref }: ProductFiltersProps) {
   return (
     <>
-      <UrlChips name="sort" label="Ordenar" value={values.sort ?? "units_desc"} options={PRODUCT_SORTS} />
+      <UrlSelect name="sort" label="Ordenar" value={values.sort ?? "units_desc"} options={PRODUCT_SORTS} />
       <div className="grid grid-cols-2 gap-2">
         <UrlSelect
           name="categoryId"

@@ -10,10 +10,8 @@ import {
   House,
   Menu,
   Package,
-  ReceiptText,
   Settings,
   ShoppingCart,
-  UserRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -34,17 +32,22 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/dashboard", label: "Inicio", icon: House },
   { href: "/dashboard/productos", label: "Inventario", icon: Package, also: ["/dashboard/inventario"] },
   { href: "/dashboard/ventas/nueva", label: "Vender", icon: ShoppingCart, also: ["/dashboard/vender"] },
-  { href: "/dashboard/ventas", label: "Ventas", icon: ReceiptText, except: ["/dashboard/ventas/nueva"] },
-  { href: "/dashboard/reportes", label: "Reportes", icon: ChartLine },
-  { href: "/dashboard/catalogo", label: "Catálogo", icon: Globe },
+  { href: "/dashboard/reportes", label: "Reportes", icon: ChartLine, also: ["/dashboard/ventas"], except: ["/dashboard/ventas/nueva"] },
+  { href: "/dashboard/catalogo", label: "Catálogo", icon: Globe, except: ["/dashboard/catalogo/configuracion"] },
 ];
+
+export const SETTINGS_ITEM: NavItem = {
+  href: "/dashboard/ajustes",
+  label: "Configuración",
+  icon: Settings,
+  also: ["/dashboard/configuracion", "/dashboard/cuenta", "/dashboard/catalogo/configuracion"],
+};
 
 export const ACCOUNT_NAV: NavItem[] = [
   { href: "/dashboard/suscripcion", label: "Suscripción", icon: CreditCard },
   { href: "/dashboard/pagos", label: "Historial de pagos", icon: History },
   { href: "/dashboard/notificaciones", label: "Notificaciones", icon: Bell },
-  { href: "/dashboard/configuracion", label: "Ajustes de la tienda", icon: Settings },
-  { href: "/dashboard/cuenta", label: "Mi cuenta", icon: UserRound },
+  SETTINGS_ITEM,
   { href: "/dashboard/tutoriales", label: "Tutoriales", icon: GraduationCap },
   { href: "/dashboard/soporte", label: "Atención al cliente", icon: LifeBuoy },
 ];
@@ -64,11 +67,7 @@ export function itemActive(pathname: string, item: NavItem): boolean {
 
 export const navItem = (href: string): NavItem => MAIN_NAV.find((i) => i.href === href)!;
 
-export const MENU_ITEMS: NavItem[] = [
-  { ...navItem("/dashboard/ventas"), label: "Historial de ventas" },
-  { ...navItem("/dashboard/catalogo"), label: "Catálogo online" },
-  ...ACCOUNT_NAV,
-];
+export const MENU_ITEMS: NavItem[] = [{ ...navItem("/dashboard/catalogo"), label: "Catálogo online" }, ...ACCOUNT_NAV];
 
 export const TAB_ROOTS = [
   "/dashboard",

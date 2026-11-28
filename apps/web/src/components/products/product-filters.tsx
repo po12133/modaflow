@@ -16,7 +16,7 @@ export interface FilterValues {
   sort?: string;
 }
 
-const selectClass = "h-11 w-full rounded-xl border border-input bg-card px-2.5 text-base md:h-10 md:text-sm";
+const selectClass = "h-11 w-full min-w-0 rounded-xl border border-input bg-card px-2.5 text-base md:h-10 md:text-sm";
 
 /** Search + filters kept in the URL (server-side filtering and pagination). */
 export function ProductFilters({ values, categories, showSort = true }: { values: FilterValues; categories?: Category[]; showSort?: boolean }) {
@@ -84,7 +84,7 @@ export function ProductFilters({ values, categories, showSort = true }: { values
           {categories && (
             <select
               aria-label="Categoría"
-              className={selectClass}
+              className={`${selectClass} col-span-2 sm:col-span-1`}
               value={values.categoryId ?? ""}
               onChange={(e) => apply({ categoryId: e.target.value || undefined })}
             >
@@ -112,7 +112,7 @@ export function ProductFilters({ values, categories, showSort = true }: { values
           {showSort && (
             <select
               aria-label="Ordenar"
-              className={selectClass}
+              className={`${selectClass} col-span-2 sm:col-span-1`}
               value={values.sort ?? "newest"}
               onChange={(e) => apply({ sort: e.target.value === "newest" ? undefined : e.target.value })}
             >
@@ -154,7 +154,7 @@ function ColorSizeInput({ label, value, onCommit }: { label: string; value?: str
           onCommit(draft.trim() || undefined);
         }
       }}
-      className="h-11 rounded-xl bg-card text-base md:h-10 md:text-sm"
+      className="h-11 min-w-0 rounded-xl bg-card text-base md:h-10 md:text-sm"
     />
   );
 }

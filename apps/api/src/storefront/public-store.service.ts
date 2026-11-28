@@ -23,6 +23,7 @@ export class PublicStoreService {
       description: s.description,
       city: s.city,
       address: s.address,
+      locationUrl: s.locationUrl,
       whatsapp: s.whatsapp,
       primaryColor: s.primaryColor,
       secondaryColor: s.secondaryColor,

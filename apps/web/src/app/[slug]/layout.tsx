@@ -41,7 +41,7 @@ export default async function StoreLayout({ children, params }: LayoutProps<"/[s
       <CartProvider slug={store.slug}>
         <StoreHeader store={store} />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4">{children}</main>
-        <StoreFooter store={store} />
+        <StoreFooter />
         <StoreNav base={`/${store.slug}`} variant="bottom" />
         <CatalogTracker slug={store.slug} />
       </CartProvider>

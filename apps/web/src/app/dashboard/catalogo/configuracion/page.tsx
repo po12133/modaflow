@@ -25,7 +25,7 @@ export default async function CatalogSettingsPage() {
       <p className="text-sm text-muted-foreground">
         El logo, el color y el WhatsApp del catálogo son los de tu tienda. Cámbialos en{" "}
         <Link href="/dashboard/configuracion" className="font-semibold text-primary hover:underline">
-          Ajustes de la tienda
+          Configuración → Tienda
         </Link>
         .
       </p>

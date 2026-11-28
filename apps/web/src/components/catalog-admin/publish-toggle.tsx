@@ -43,7 +43,7 @@ export function PublishToggle({
         disabled={disabled || pending}
         className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50", value ? "bg-primary" : "bg-muted-foreground/30")}
       >
-        <span className={cn("absolute top-1 size-5 rounded-full bg-white shadow transition-transform", value ? "translate-x-6" : "translate-x-1")} />
+        <span className={cn("absolute top-1 left-0 size-5 rounded-full bg-white shadow transition-transform", value ? "translate-x-6" : "translate-x-1")} />
       </button>
       {error && (
         <span role="alert" className="text-xs font-semibold text-destructive">

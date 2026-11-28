@@ -84,6 +84,7 @@ export class ProductsService {
             color: dto.color ?? null,
             secondaryColors: (dto.secondaryColors ?? []).map(cleanText).filter(Boolean),
             style: dto.style ?? null,
+            brand: dto.brand ?? null,
             salePrice: dto.salePrice,
             purchasePrice: dto.purchasePrice ?? null,
             lowStockThreshold: dto.lowStockThreshold ?? 2,

@@ -1,10 +1,10 @@
 "use client";
 
-import { CalendarRange } from "lucide-react";
 import { useState } from "react";
 import { Input } from "./ui/input";
 import { REPORT_PERIODS } from "../config/periods";
-import { chip, useUrlUpdate } from "../hooks/use-url-update";
+import { useUrlUpdate } from "../hooks/use-url-update";
+import { ChoiceSelect } from "./choice-select";
 
 export function PeriodPicker({
   period,
@@ -32,27 +32,18 @@ export function PeriodPicker({
 
   return (
     <div className="grid gap-2" aria-busy={pending}>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="Periodo">
-        {options.map(([value, label]) => {
-          const on = value === "custom" ? custom : !custom && period === value;
-          return (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={on}
-              onClick={() => {
-                if (value === "custom") return setCustom(true);
-                setCustom(false);
-                update({ period: value, from: undefined, to: undefined });
-              }}
-              className={chip(on)}
-            >
-              {value === "custom" && <CalendarRange className="mr-1 inline size-4 align-[-3px]" aria-hidden="true" />}
-              {label}
-            </button>
-          );
-        })}
-      </div>
+      <ChoiceSelect
+        label="Periodo"
+        value={custom ? "custom" : period}
+        options={options}
+        busy={pending}
+        className="sm:max-w-xs"
+        onChange={(value) => {
+          if (value === "custom") return setCustom(true);
+          setCustom(false);
+          update({ period: value, from: undefined, to: undefined });
+        }}
+      />
       {custom && (
         <form onSubmit={applyCustom} noValidate className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <label className="grid gap-1 text-xs font-semibold text-ink-2">

@@ -10,6 +10,8 @@ export async function toListItem(p: ProductListRow, toView: ToView) {
   return {
     id: p.id,
     sku: p.sku,
+    slug: p.slug,
+    catalogPublished: p.catalogPublished,
     name: p.name,
     color: p.color,
     garmentType: p.garmentType,
@@ -38,6 +40,7 @@ export async function toDetail(p: ProductWithDetail, toView: ToView) {
     color: p.color,
     secondaryColors: p.secondaryColors,
     style: p.style,
+    brand: p.brand,
     category: p.category,
     tags: p.tags.map((t) => t.tag.name),
     salePrice: moneyToFixed(p.salePrice)!,

@@ -31,6 +31,7 @@ const productSchema = z.object({
   color: optionalText(40),
   secondaryColors: z.array(z.string().trim().max(40)).max(5),
   style: optionalText(60),
+  brand: optionalText(60),
   categoryId: z.string().uuid().nullable(),
   tags: z.array(z.string().trim().min(1).max(40)).max(20),
   salePrice: money.refine((v) => Number(v) > 0, { error: "El precio de venta debe ser mayor a 0." }),

@@ -11,6 +11,7 @@ export function initialFields(product?: ProductDetail): ProductFields {
     color: product?.color ?? "",
     secondaryColors: (product?.secondaryColors ?? []).join(", "),
     style: product?.style ?? "",
+    brand: product?.brand ?? "",
     description: product?.description ?? "",
     tags: product?.tags ?? [],
     sku: product?.sku ?? "",

@@ -24,6 +24,7 @@ export function publicProductWhere(store: PublicStoreContext, q: PublicProductsQ
                 { name: ci(search) },
                 { color: ci(search) },
                 { garmentType: ci(search) },
+                { brand: ci(search) },
                 { category: { name: ci(search) } },
                 { tags: { some: { tag: { name: ci(search) } } } },
                 { variants: { some: { OR: [{ size: ci(search) }, { color: ci(search) }] } } },

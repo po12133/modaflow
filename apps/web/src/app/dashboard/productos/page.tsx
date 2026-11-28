@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { Tags } from "lucide-react";
 import { Pagination } from "@modaflow/ui/components/pagination";
@@ -8,10 +9,11 @@ import { PageHeader } from "@/components/dashboard/common";
 import { DeletedNotice } from "@/components/products/deleted-notice";
 import { InventoryTabs } from "@/components/products/inventory-tabs";
 import { NewProductButton } from "@/components/products/new-product-button";
-import { ProductCards } from "@/components/products/product-cards";
+import { InventoryResults } from "@/components/products/inventory-results";
 import { type FilterValues, ProductFilters } from "@/components/products/product-filters";
-import { ProductTable } from "@/components/products/product-table";
 import { PRODUCT_FILTER_KEYS } from "@/config/filters";
+import { INVENTORY_VIEW_COOKIE } from "@/config/products";
+import { inventoryView } from "@/lib/product-share";
 import { getCategories, getDashboardContext } from "@/lib/dal";
 import { pickParams } from "@/lib/query";
 import { getProducts } from "@/services/products";
@@ -23,7 +25,7 @@ export const instant = false;
 export default async function ProductsPage({ searchParams }: PageProps<"/dashboard/productos">) {
   const raw = await searchParams;
   const params = pickParams(raw, PRODUCT_FILTER_KEYS);
-  const [{ subscription }, categories, list] = await Promise.all([getDashboardContext(), getCategories(), getProducts(params)]);
+  const [{ subscription, store }, categories, list, jar] = await Promise.all([getDashboardContext(), getCategories(), getProducts(params), cookies()]);
   const { used, limit } = subscription.limits.products;
   const filtering = Boolean(params.search || params.categoryId || params.color || params.size || params.availability);
 
@@ -44,8 +46,11 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
         </div>
       ) : (
         <>
-          <ProductCards items={list.items} />
-          <ProductTable items={list.items} />
+          <InventoryResults
+            items={list.items}
+            initialView={inventoryView(jar.get(INVENTORY_VIEW_COOKIE)?.value)}
+            store={{ name: store.name, slug: store.slug }}
+          />
           <Pagination basePath="/dashboard/productos" params={params} page={list.page} totalPages={list.totalPages} total={list.total} noun="productos" />
         </>
       )}

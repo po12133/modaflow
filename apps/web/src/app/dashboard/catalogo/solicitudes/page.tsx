@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { RequestList } from "@/components/catalog-admin/request-list";
 import { PageHeader } from "@/components/dashboard/common";
 import { Pagination } from "@modaflow/ui/components/pagination";
 import { REQUEST_STATUS_LABELS } from "@/config/catalog";
 import { searchParam as one } from "@modaflow/ui/lib/search-params";
-import { cn } from "@modaflow/ui/lib/utils";
+import { LinkSelect } from "@modaflow/ui/components/choice-select";
 import { getOrderRequests } from "@/services/catalog";
 import { Breadcrumbs } from "@/components/dashboard/breadcrumbs";
 
@@ -26,20 +25,12 @@ export default async function RequestsPage({ searchParams }: PageProps<"/dashboa
         title="Solicitudes de pedido"
         description="Consultas preparadas desde tu catálogo. No son ventas: regístralas en el punto de venta cuando se concreten."
       />
-      <nav aria-label="Estado" className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-        {tabs.map(([v, l]) => (
-          <Link
-            key={v}
-            href={v ? `?status=${v}` : "?"}
-            className={cn(
-              "h-9 shrink-0 rounded-full border px-3.5 text-sm leading-9 font-semibold",
-              (status ?? "") === v ? "border-foreground bg-foreground text-white" : "bg-card",
-            )}
-          >
-            {l}
-          </Link>
-        ))}
-      </nav>
+      <LinkSelect
+        label="Estado"
+        value={`/dashboard/catalogo/solicitudes${status ? `?status=${status}` : ""}`}
+        options={tabs.map(([v, l]) => [`/dashboard/catalogo/solicitudes${v ? `?status=${v}` : ""}`, l] as const)}
+        className="sm:max-w-xs"
+      />
       <RequestList items={data.items} />
       <Pagination
         basePath="/dashboard/catalogo/solicitudes"

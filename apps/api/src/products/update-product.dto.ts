@@ -58,6 +58,7 @@ export class UpdateProductDto {
   @MaxLength(40, { each: true })
   secondaryColors?: string[];
   @ApiPropertyOptional({ nullable: true }) @TrimToNull() @IsOptional() @IsString() @MaxLength(60) style?: string | null;
+  @ApiPropertyOptional({ nullable: true }) @TrimToNull() @IsOptional() @IsString() @MaxLength(60) brand?: string | null;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsUUID('4') categoryId?: string | null;
   @ApiPropertyOptional({ type: [String], description: 'Reemplaza las etiquetas' })
   @IsOptional()

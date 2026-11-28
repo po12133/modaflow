@@ -57,7 +57,7 @@ export function ProductEssentialsSection({ fields, setField, err, categories, cu
           />
         </FieldBox>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <FieldBox id="category" label="Categoría" optional error={err("categoryId")}>
           <CategoryPicker categories={categories} current={currentCategory} value={fields.categoryId} onChange={(v) => setField("categoryId", v)} />
         </FieldBox>
@@ -92,6 +92,9 @@ export function ProductEssentialsSection({ fields, setField, err, categories, cu
               <option key={c} value={c} />
             ))}
           </datalist>
+        </FieldBox>
+        <FieldBox id="brand" label="Marca" optional error={err("brand")}>
+          <Input id="brand" value={fields.brand} onChange={(e) => setField("brand", e.target.value)} maxLength={60} placeholder="Ej. Zara" className={INPUT} />
         </FieldBox>
       </div>
     </section>

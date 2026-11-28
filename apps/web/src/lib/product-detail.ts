@@ -12,6 +12,7 @@ export function productFacts(product: ProductDetail): [string, string][] {
     ["Categoría", product.category?.name ?? "—"],
     ["Tipo", product.garmentType ?? "—"],
     ["Color", [product.color, ...product.secondaryColors].filter(Boolean).join(", ") || "—"],
+    ["Marca", product.brand ?? "—"],
     ["Estilo", product.style ?? "—"],
     ["Precio de compra", product.purchasePrice ? formatMoney(product.purchasePrice) : "—"],
     ["Ganancia estimada", margin !== null ? `${formatMoney(margin.toFixed(2))} por unidad` : "—"],

@@ -19,7 +19,7 @@ export interface CatalogFilterValues {
   sort?: string;
 }
 
-const field = "h-11 rounded-xl border border-input bg-white px-3 text-base md:text-sm";
+const field = "h-11 w-full min-w-0 rounded-xl border border-input bg-white px-3 text-base md:text-sm";
 
 export function CatalogFilters({ values, categories }: { values: CatalogFilterValues; categories: PublicCategory[] }) {
   const { update, pending } = useUrlUpdate();
@@ -72,7 +72,7 @@ export function CatalogFilters({ values, categories }: { values: CatalogFilterVa
               <DialogTitle>Filtrar prendas</DialogTitle>
             </DialogHeader>
             <form action={applyFilters} className="grid gap-3">
-              <label className="grid gap-1 text-sm font-semibold">
+              <label className="grid min-w-0 gap-1 text-sm font-semibold">
                 Categoría
                 <select name="category" defaultValue={values.category ?? ""} className={field}>
                   <option value="">Todas</option>
@@ -84,19 +84,19 @@ export function CatalogFilters({ values, categories }: { values: CatalogFilterVa
                 </select>
               </label>
               <div className="grid grid-cols-2 gap-2">
-                <label className="grid gap-1 text-sm font-semibold">
+                <label className="grid min-w-0 gap-1 text-sm font-semibold">
                   Talla
                   <input name="size" defaultValue={values.size ?? ""} placeholder="M, 38…" maxLength={20} className={field} />
                 </label>
-                <label className="grid gap-1 text-sm font-semibold">
+                <label className="grid min-w-0 gap-1 text-sm font-semibold">
                   Color
                   <input name="color" defaultValue={values.color ?? ""} placeholder="Rojo…" maxLength={40} className={field} />
                 </label>
-                <label className="grid gap-1 text-sm font-semibold">
+                <label className="grid min-w-0 gap-1 text-sm font-semibold">
                   Precio desde (Bs)
                   <input name="minPrice" type="number" min={0} inputMode="decimal" defaultValue={values.minPrice ?? ""} className={field} />
                 </label>
-                <label className="grid gap-1 text-sm font-semibold">
+                <label className="grid min-w-0 gap-1 text-sm font-semibold">
                   Precio hasta (Bs)
                   <input name="maxPrice" type="number" min={0} inputMode="decimal" defaultValue={values.maxPrice ?? ""} className={field} />
                 </label>

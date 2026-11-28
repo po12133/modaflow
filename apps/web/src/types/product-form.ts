@@ -7,6 +7,7 @@ export interface ProductFields {
   color: string;
   secondaryColors: string;
   style: string;
+  brand: string;
   description: string;
   tags: string[];
   sku: string;

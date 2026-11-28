@@ -3,7 +3,7 @@
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { Input } from "@modaflow/ui/components/ui/input";
-import { chip, useUrlUpdate } from "@modaflow/ui/hooks/use-url-update";
+import { useUrlUpdate } from "@modaflow/ui/hooks/use-url-update";
 
 const selectClass = "h-11 w-full min-w-0 rounded-xl border border-input bg-card px-2.5 text-base md:h-10 md:text-sm";
 
@@ -20,19 +20,6 @@ export function UrlSelect({ name, label, value, options }: { name: string; label
         ))}
       </select>
     </label>
-  );
-}
-
-export function UrlChips({ name, value, options, label }: { name: string; value: string; options: [string, string][]; label: string }) {
-  const { update, pending } = useUrlUpdate();
-  return (
-    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0" role="group" aria-label={label} aria-busy={pending}>
-      {options.map(([v, l], i) => (
-        <button key={v} type="button" aria-pressed={value === v} onClick={() => update({ [name]: i === 0 ? undefined : v })} className={chip(value === v)}>
-          {l}
-        </button>
-      ))}
-    </div>
   );
 }
 

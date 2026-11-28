@@ -85,6 +85,7 @@ export interface PublicStore {
   description: string | null;
   city: string | null;
   address: string | null;
+  locationUrl: string | null;
   whatsapp: string;
   primaryColor: string;
   secondaryColor: string;
@@ -125,6 +126,7 @@ export interface PublicProductDetail {
   price: string;
   category: string | null;
   color: string | null;
+  brand: string | null;
   available: boolean;
   images: { url: string | null; thumbUrl: string | null; width: number; height: number }[];
   variants: PublicVariant[];

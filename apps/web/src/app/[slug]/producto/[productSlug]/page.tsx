@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { AddToCart } from "@/components/storefront/product/add-to-cart";
 import { Gallery } from "@/components/storefront/product/gallery";
+import { ProductInfo } from "@/components/storefront/product/product-info";
 import { formatMoney } from "@modaflow/ui/lib/format";
 import { siteOrigin } from "@/services/site";
 import { getPublicProduct, getPublicStore } from "@/services/storefront";
@@ -42,19 +43,7 @@ export default async function ProductPage({ params }: Props) {
       </Link>
       <Gallery images={product.images} name={product.name} />
       <div className="grid content-start gap-4">
-        <header className="grid gap-1">
-          {product.category && <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{product.category}</p>}
-          <h1 className="text-2xl font-extrabold tracking-tight">{product.name}</h1>
-          <p className="text-2xl font-extrabold text-[color-mix(in_srgb,var(--brand)_80%,black)]">{formatMoney(product.price)}</p>
-          <p className={product.available ? "text-sm font-semibold text-success-foreground" : "text-sm font-semibold text-destructive"}>
-            {product.available ? "Disponible" : "Agotado"}
-          </p>
-        </header>
-        {product.color && (
-          <p className="text-sm">
-            <b>Color:</b> {product.color}
-          </p>
-        )}
+        <ProductInfo product={product} storeName={store.name} path={`${base}/producto/${product.slug}`} />
         {product.description && <p className="text-sm leading-relaxed whitespace-pre-line text-ink-2">{product.description}</p>}
         <AddToCart
           product={product}

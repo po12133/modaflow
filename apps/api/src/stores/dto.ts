@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUrl, Length, Matches, MaxLength } from 'class-validator';
 import { Trim, TrimToNull } from '../common/validation.js';
 import { HEX_COLOR, NormalizeWhatsapp, UppercaseHex, WHATSAPP_E164, WHATSAPP_MESSAGE } from './store-fields.js';
 
@@ -37,6 +37,13 @@ export class StoreFieldsDto {
   @IsString()
   @MaxLength(200, { message: 'La dirección no puede superar 200 caracteres.' })
   address?: string | null;
+
+  @ApiPropertyOptional({ example: 'https://maps.app.goo.gl/abc123', nullable: true, description: 'Enlace de ubicación (Google Maps, Waze...)' })
+  @TrimToNull()
+  @IsOptional()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true }, { message: 'Pega un enlace de ubicación válido, por ejemplo de Google Maps.' })
+  @MaxLength(500, { message: 'El enlace de ubicación no puede superar 500 caracteres.' })
+  locationUrl?: string | null;
 
   @ApiPropertyOptional({ example: '#5B3DF5', description: 'Si se omite se usa el color de la plataforma' })
   @UppercaseHex()
@@ -87,6 +94,7 @@ export class StoreDto {
   @ApiProperty() whatsapp!: string;
   @ApiProperty({ nullable: true, type: String }) city!: string | null;
   @ApiProperty({ nullable: true, type: String }) address!: string | null;
+  @ApiProperty({ nullable: true, type: String }) locationUrl!: string | null;
   @ApiProperty() primaryColor!: string;
   @ApiProperty() secondaryColor!: string;
   @ApiProperty({ example: 'America/La_Paz' }) timezone!: string;

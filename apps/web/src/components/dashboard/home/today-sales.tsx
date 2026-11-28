@@ -60,8 +60,8 @@ export function TodaySales({ sales }: { sales: SalesSummary }) {
           ))}
         </ul>
       )}
-      <Link href="/dashboard/ventas" className="text-sm font-bold text-primary">
-        Ver historial de ventas
+      <Link href="/dashboard/reportes/ventas" className="text-sm font-bold text-primary">
+        Ver todas las ventas
       </Link>
     </section>
   );

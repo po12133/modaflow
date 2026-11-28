@@ -31,6 +31,7 @@ export interface Store {
   whatsapp: string;
   city: string | null;
   address: string | null;
+  locationUrl: string | null;
   primaryColor: string;
   secondaryColor: string;
   timezone: string;

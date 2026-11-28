@@ -1,10 +1,9 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { CalendarDays } from "lucide-react";
 import { periodRangeText } from "@/lib/reports";
 import { toQuery } from "@modaflow/ui/lib/query";
-import { cn } from "@modaflow/ui/lib/utils";
 import type { PeriodParams, ReportPeriodView } from "@/types/reports";
+import { LinkSelect } from "@modaflow/ui/components/choice-select";
 import { PeriodPicker } from "@modaflow/ui/components/period-picker";
 import { ExportButtons } from "./export-buttons";
 
@@ -48,22 +47,14 @@ export function ReportShell({
         </div>
         {exportQuery && <ExportButtons query={exportQuery} advanced={advanced} />}
       </header>
-      <PeriodPicker period={period.key} from={period.from} to={period.to} />
-      <nav aria-label="Vistas de reportes" className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-        <ul className="flex min-w-max gap-1 rounded-xl bg-muted p-1">
-          {TABS.map(([path, label]) => (
-            <li key={path}>
-              <Link
-                href={`/dashboard/reportes${path}${toQuery({ ...periodQuery })}`}
-                aria-current={tab === path ? "page" : undefined}
-                className={cn("block rounded-lg px-3.5 py-2 text-sm font-bold", tab === path ? "bg-white text-violet-strong shadow-sm" : "text-ink-2")}
-              >
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <LinkSelect
+          label="Vista del reporte"
+          value={`/dashboard/reportes${tab}${toQuery({ ...periodQuery })}`}
+          options={TABS.map(([path, label]) => [`/dashboard/reportes${path}${toQuery({ ...periodQuery })}`, label] as const)}
+        />
+        <PeriodPicker period={period.key} from={period.from} to={period.to} />
+      </div>
       {children}
     </div>
   );

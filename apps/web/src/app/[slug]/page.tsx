@@ -26,7 +26,7 @@ export default async function StorePage({ params, searchParams }: PageProps<"/[s
       {!filtered && page === 1 && <StoreHero store={store} />}
       <CatalogFilters values={filters} categories={categories} />
       <CategoryChips base={base} categories={categories} active={filters.category} />
-      <ProductGrid page={products} base={base} params={filters} />
+      <ProductGrid page={products} base={base} store={store} params={filters} />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Input } from "@modaflow/ui/components/ui/input";
 import { PAYMENT_LABELS } from "@modaflow/ui/lib/format";
-import { cn } from "@modaflow/ui/lib/utils";
+import { ChoiceSelect } from "@modaflow/ui/components/choice-select";
 
 export interface SalesFilterValues {
   period?: string;
@@ -47,22 +47,7 @@ export function SalesFilters({ values }: { values: SalesFilterValues }) {
 
   return (
     <div className="mb-4 grid gap-2" aria-busy={pending}>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0" role="group" aria-label="Periodo">
-        {PERIODS.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => apply({ period: value })}
-            aria-pressed={period === value}
-            className={cn(
-              "h-9 shrink-0 rounded-full border px-3.5 text-sm font-semibold",
-              period === value ? "border-foreground bg-foreground text-white" : "bg-card text-ink-2",
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <ChoiceSelect label="Periodo" value={period} options={PERIODS} onChange={(value) => apply({ period: value })} className="sm:max-w-xs" />
       {period === "custom" && (
         <div className="grid grid-cols-2 gap-2">
           <label className="grid gap-1 text-xs font-semibold text-ink-2">

@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MapPin } from "lucide-react";
-import { WhatsAppIcon } from "@/components/common/whatsapp-icon";
+import { StoreContact } from "@/components/storefront/store-info/store-contact";
 import { StoreLogo } from "@/components/storefront/layout/store-header";
-import { whatsappLink } from "@/lib/catalog";
 import { getPublicStore } from "@/services/storefront";
 
 export async function generateMetadata({ params }: PageProps<"/[slug]/info">): Promise<Metadata> {
@@ -18,25 +16,22 @@ export default async function StoreInfoPage({ params }: PageProps<"/[slug]/info"
   const store = await getPublicStore(slug);
   if (!store) notFound();
   return (
-    <section className="grid max-w-xl gap-4 rounded-3xl border bg-white p-5">
-      <div className="flex items-center gap-3">
-        <StoreLogo store={store} className="size-16" />
-        <h1 className="text-2xl font-extrabold tracking-tight">{store.name}</h1>
+    <section className="mx-auto grid w-full max-w-xl overflow-hidden rounded-3xl border bg-white">
+      <div className="relative h-36 bg-[linear-gradient(120deg,var(--brand),var(--brand-2))] sm:h-44">
+        {store.coverUrl && (
+          // eslint-disable-next-line @next/next/no-img-element -- signed S3 URL
+          <img src={store.coverUrl} alt={`Portada de ${store.name}`} className="size-full object-cover" />
+        )}
       </div>
-      {store.description && <p className="text-sm leading-relaxed text-ink-2">{store.description}</p>}
-      <p className="flex items-start gap-2 text-sm">
-        <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        {[store.address, store.city].filter(Boolean).join(", ") || "Atención por WhatsApp"}
-      </p>
-      <a
-        href={whatsappLink(store.whatsapp, `Hola ${store.name}, quiero hacer una consulta.`)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#1fa855] font-bold text-white"
-      >
-        <WhatsAppIcon /> Escribir por WhatsApp
-      </a>
-      <p className="text-xs text-muted-foreground">Las compras se coordinan directamente con la tienda por WhatsApp. ModaFlow no procesa pagos.</p>
+      <div className="grid gap-4 p-5 pt-0">
+        <div className="-mt-10 flex items-end gap-3">
+          <StoreLogo store={store} className="size-20 border-4 border-white text-lg shadow-sm" />
+          <h1 className="pb-1 text-2xl font-extrabold tracking-tight">{store.name}</h1>
+        </div>
+        {store.description && <p className="text-sm leading-relaxed text-ink-2">{store.description}</p>}
+        <StoreContact store={store} />
+        <p className="text-xs text-muted-foreground">Las compras se coordinan directamente con la tienda por WhatsApp.</p>
+      </div>
     </section>
   );
 }

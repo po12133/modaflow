@@ -10,7 +10,7 @@ import { createVariants } from './product-tx.js';
 
 type Tx = Prisma.TransactionClient;
 
-const PLAIN_FIELDS = ['description', 'garmentType', 'color', 'style', 'salePrice', 'purchasePrice', 'lowStockThreshold', 'sku'] as const;
+const PLAIN_FIELDS = ['description', 'garmentType', 'color', 'style', 'brand', 'salePrice', 'purchasePrice', 'lowStockThreshold', 'sku'] as const;
 
 export async function productUpdateData(tx: Tx, tenantId: string, dto: UpdateProductDto, categories: CategoriesService): Promise<Prisma.ProductUpdateInput> {
   const data: Prisma.ProductUpdateInput = {};

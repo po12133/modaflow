@@ -11,7 +11,7 @@ type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
 interface StoreFormProps {
   action: Action;
-  store?: Pick<Store, "name" | "description" | "whatsapp" | "city" | "address" | "primaryColor" | "secondaryColor"> & { timezone?: string };
+  store?: Pick<Store, "name" | "description" | "whatsapp" | "city" | "address" | "locationUrl" | "primaryColor" | "secondaryColor"> & { timezone?: string };
   initialName?: string;
   submitLabel: string;
   pendingText?: string;
@@ -86,6 +86,18 @@ export function StoreForm({ action, store, initialName, submitLabel, pendingText
         autoComplete="street-address"
         maxLength={200}
         placeholder="Ej. Av. Heroínas 123"
+        state={state}
+      />
+
+      <TextField
+        label="Ubicación en el mapa"
+        name="locationUrl"
+        optional
+        inputMode="url"
+        defaultValue={store?.locationUrl ?? ""}
+        maxLength={500}
+        placeholder="Ej. https://maps.app.goo.gl/…"
+        hint="Pega el enlace de Google Maps o Waze. Tus clientes lo abren desde la página de tu tienda."
         state={state}
       />
 

@@ -32,6 +32,8 @@ export interface Variant {
 export interface ProductListItem {
   id: string;
   sku: string;
+  slug: string;
+  catalogPublished: boolean;
   name: string;
   color: string | null;
   garmentType: string | null;
@@ -58,6 +60,7 @@ export interface ProductDetail {
   color: string | null;
   secondaryColors: string[];
   style: string | null;
+  brand: string | null;
   category: { id: string; name: string } | null;
   tags: string[];
   salePrice: string;

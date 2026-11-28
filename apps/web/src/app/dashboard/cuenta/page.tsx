@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ChangePasswordForm, ProfileForm } from "@/components/account/account-forms";
+import { Breadcrumbs } from "@/components/dashboard/breadcrumbs";
 import { PageHeader } from "@/components/dashboard/common";
 import { getDashboardContext } from "@/lib/dal";
 import { formatDate, ROLE_LABELS } from "@modaflow/ui/lib/format";
@@ -14,6 +15,7 @@ export default async function AccountPage() {
 
   return (
     <div className="grid gap-5">
+      <Breadcrumbs items={[{ label: "Configuración", href: "/dashboard/ajustes" }, { label: "Mi cuenta" }]} />
       <PageHeader
         title="Mi cuenta"
         description={`${ROLE_LABELS[me.membership.role]} de ${me.membership.tenantName} · desde el ${formatDate(me.user.createdAt)}`}

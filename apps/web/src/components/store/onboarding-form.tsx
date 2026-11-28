@@ -30,7 +30,7 @@ export function OnboardingForm({ initialName }: { initialName: string }) {
       <div className="grid gap-4">
         <p role="alert" className="flex items-start gap-2 rounded-xl bg-destructive/10 px-3 py-2.5 text-sm font-semibold text-destructive">
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          Tu tienda está lista, pero no pudimos subir el logo o la portada. Puedes subirlos después en Más → Ajustes de la tienda.
+          Tu tienda está lista, pero no pudimos subir el logo o la portada. Puedes subirlos después en Más → Configuración → Tienda.
         </p>
         <Link
           href={WELCOME_URL}

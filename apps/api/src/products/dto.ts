@@ -66,6 +66,13 @@ class ProductFieldsDto {
   @MaxLength(60)
   style?: string | null;
 
+  @ApiPropertyOptional({ example: 'Zara', nullable: true, description: 'Marca de la prenda' })
+  @TrimToNull()
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  brand?: string | null;
+
   @ApiPropertyOptional({ nullable: true, description: 'Categoría de la lista global de ModaFlow' })
   @IsOptional()
   @IsUUID('4')

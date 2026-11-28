@@ -1,38 +1,63 @@
 import Link from "next/link";
 import { formatMoney } from "@modaflow/ui/lib/format";
+import { cn } from "@modaflow/ui/lib/utils";
 import type { ProductListItem } from "@/types";
+import type { Selection } from "@/types/product-selection";
 import { StockBadge } from "./stock-badge";
 
+const WIDE = "hidden md:table-cell";
+
 const HEADERS: [string, string][] = [
-  ["Producto", "px-4 py-3"],
-  ["Categoría", "px-3 py-3"],
-  ["Tallas", "px-3 py-3"],
-  ["Color", "px-3 py-3"],
+  ["Producto", "px-3 py-3 sm:px-4"],
+  ["Categoría", `${WIDE} px-3 py-3`],
+  ["Tallas", `${WIDE} px-3 py-3`],
+  ["Color", `${WIDE} px-3 py-3`],
   ["Precio", "px-3 py-3 text-right"],
   ["Stock", "px-3 py-3"],
 ];
 
-export function ProductTable({ items }: { items: ProductListItem[] }) {
+export function ProductTable({ items, selection }: { items: ProductListItem[]; selection: Selection }) {
   return (
-    <div className="hidden overflow-hidden rounded-2xl border bg-card shadow-sm lg:block">
+    <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
       <table className="w-full text-sm">
         <caption className="sr-only">Productos</caption>
         <thead className="bg-background text-left text-xs font-extrabold tracking-wide text-muted-foreground uppercase">
           <tr>
+            {selection.active && (
+              <th scope="col" className="w-10 pl-3">
+                <span className="sr-only">Seleccionar</span>
+              </th>
+            )}
             {HEADERS.map(([label, cls]) => (
               <th key={label} scope="col" className={cls}>
                 {label}
               </th>
             ))}
-            <th scope="col" className="px-4 py-3 text-right">
+            <th scope="col" className="hidden px-4 py-3 text-right lg:table-cell">
               <span className="sr-only">Acciones</span>
             </th>
           </tr>
         </thead>
         <tbody>
           {items.map((p) => (
-            <tr key={p.id} className="border-t">
-              <td className="px-4 py-2.5">
+            <tr
+              key={p.id}
+              onClick={selection.active ? () => selection.toggle(p.id) : undefined}
+              className={cn("border-t", selection.active && "cursor-pointer", selection.ids.has(p.id) && "bg-primary/5")}
+            >
+              {selection.active && (
+                <td className="pl-3">
+                  <input
+                    type="checkbox"
+                    checked={selection.ids.has(p.id)}
+                    onChange={() => selection.toggle(p.id)}
+                    onClick={(e) => e.stopPropagation()}
+                    aria-label={`Seleccionar ${p.name}`}
+                    className="size-5 accent-primary"
+                  />
+                </td>
+              )}
+              <td className="px-3 py-2.5 sm:px-4">
                 <div className="flex items-center gap-3">
                   <span className="size-11 shrink-0 overflow-hidden rounded-lg bg-muted">
                     {p.image?.thumbUrl && (
@@ -41,25 +66,26 @@ export function ProductTable({ items }: { items: ProductListItem[] }) {
                     )}
                   </span>
                   <span className="min-w-0">
-                    <Link href={`/dashboard/productos/${p.id}`} className="block truncate font-bold hover:text-primary">
-                      {p.name}
-                    </Link>
+                    {selection.active ? (
+                      <span className="line-clamp-2 font-bold">{p.name}</span>
+                    ) : (
+                      <Link href={`/dashboard/productos/${p.id}`} className="line-clamp-2 font-bold hover:text-primary">
+                        {p.name}
+                      </Link>
+                    )}
                     <span className="font-mono text-xs text-muted-foreground">{p.sku}</span>
                   </span>
                 </div>
               </td>
-              <td className="px-3 py-2.5 text-muted-foreground">{p.category?.name ?? "—"}</td>
-              <td className="px-3 py-2.5">{p.sizes.length ? p.sizes.join(", ") : "Única"}</td>
-              <td className="px-3 py-2.5">{p.color ?? "—"}</td>
-              <td className="px-3 py-2.5 text-right font-bold">{formatMoney(p.salePrice)}</td>
+              <td className={`${WIDE} px-3 py-2.5 text-muted-foreground`}>{p.category?.name ?? "—"}</td>
+              <td className={`${WIDE} px-3 py-2.5`}>{p.sizes.length ? p.sizes.join(", ") : "Única"}</td>
+              <td className={`${WIDE} px-3 py-2.5`}>{p.color ?? "—"}</td>
+              <td className="px-3 py-2.5 text-right font-bold whitespace-nowrap">{formatMoney(p.salePrice)}</td>
               <td className="px-3 py-2.5">
                 <StockBadge status={p.stockStatus} units={p.totalStock} />
               </td>
-              <td className="px-4 py-2.5 text-right">
-                <Link href={`/dashboard/productos/${p.id}`} className="font-semibold text-primary">
-                  Ver
-                </Link>
-                <Link href={`/dashboard/productos/${p.id}/editar`} className="ml-3 font-semibold text-primary">
+              <td className="hidden px-4 py-2.5 text-right whitespace-nowrap lg:table-cell">
+                <Link href={`/dashboard/productos/${p.id}/editar`} className="font-semibold text-primary">
                   Editar
                 </Link>
               </td>
