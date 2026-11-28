@@ -10,6 +10,7 @@ export interface TemplateData {
   reason?: string;
   requestId?: string;
   replaced?: boolean;
+  canceled?: boolean;
   code?: string;
   gift?: string;
   subject?: string;
@@ -31,6 +32,13 @@ export function notificationTemplate(type: NotificationType, audience: 'TENANT' 
       title: `Nuevo mensaje: ${d.subject ?? ''}`.trim(),
       body: `${d.sender ?? 'Alguien'} escribió desde ${d.origin ?? 'el sitio web'}. Revísalo en Mensajes.`,
       link: '/admin/mensajes',
+    };
+  }
+  if (audience === 'ADMIN' && d.canceled) {
+    return {
+      title: `Pago en revisión cancelado por ${d.tenantName ?? 'un negocio'}`,
+      body: `${d.tenantName ?? 'Un negocio'} canceló su pago de ${bs(d.amount)} para el plan ${d.planName ?? ''} antes de que lo revisáramos.`,
+      link: d.requestId ? `/admin/pagos/${d.requestId}` : '/admin/pagos',
     };
   }
   if (audience === 'ADMIN') {

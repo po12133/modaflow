@@ -27,7 +27,7 @@ export default async function PaymentPage({ params }: PageProps<"/dashboard/susc
       <Breadcrumbs items={[{ label: "Suscripción", href: "/dashboard/suscripcion" }, { label: `Pago del plan ${request.toPlan.name}` }]} />
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-extrabold tracking-tight">Pago del plan {request.toPlan.name}</h1>
-        <PaymentStatusBadge status={request.status} />
+        <PaymentStatusBadge status={request.status} submittedAt={request.submittedAt} />
       </header>
       {CHARGE_KIND_NOTES[request.chargeKind] && (
         <p className="rounded-xl bg-secondary/60 px-3 py-2 text-sm font-semibold">{CHARGE_KIND_NOTES[request.chargeKind]}</p>

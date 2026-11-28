@@ -23,7 +23,7 @@ export function TenantHistory({ tenant }: { tenant: AdminTenantDetail }) {
                     </b>
                     <span className="text-xs text-muted-foreground">{formatDate(p.createdAt)}</span>
                   </span>
-                  <PaymentStatusBadge status={p.status} />
+                  <PaymentStatusBadge status={p.status} submittedAt={p.submittedAt} />
                 </Link>
               </li>
             ))}

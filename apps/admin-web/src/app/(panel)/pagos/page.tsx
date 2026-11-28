@@ -68,7 +68,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/pagos">
                 </span>
               </span>
               <b className="whitespace-nowrap">{p.amountExpected ? formatMoney(p.amountExpected) : ""}</b>
-              <PaymentStatusBadge status={p.status} />
+              <PaymentStatusBadge status={p.status} submittedAt={p.submittedAt} />
             </Link>
           </li>
         ))}

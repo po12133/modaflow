@@ -12,7 +12,7 @@ import type { CreatePaymentRequestDto } from './dto/payments.dto.js';
 import { DEFAULT_TIMEZONE, formatLocalDate, localDateOf } from '../common/zoned-time.js';
 import { chargeForPlan } from './plan-change-charge.js';
 import { PaymentInfoService } from './payment-info.service.js';
-import { paymentInReview, releaseOpenRequest } from './open-request.js';
+import { replaceOpenRequest } from './open-request.js';
 import { PAYMENT_SELECT, type PaymentRow } from './payment-select.js';
 
 @Injectable()
@@ -56,7 +56,7 @@ export class PaymentRequestsService {
     }
     try {
       const row = await this.prisma.$transaction(async (tx) => {
-        await releaseOpenRequest(tx, tenantId);
+        await replaceOpenRequest(tx, tenantId);
         const today = formatLocalDate(localDateOf(now, DEFAULT_TIMEZONE));
         const charge = await chargeForPlan(tx, tenantId, sub, effective, plan.id, today, now);
         const d = charge.discount;
@@ -86,7 +86,7 @@ export class PaymentRequestsService {
       return this.view(row);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new AppError(HttpStatus.CONFLICT, 'PENDING_REQUEST_EXISTS', 'Ya tienes una solicitud de pago pendiente. Complétala o cancélala.');
+        throw new AppError(HttpStatus.CONFLICT, 'PENDING_REQUEST_EXISTS', 'Ya tienes un pago pendiente. Intenta de nuevo en un momento.');
       }
       throw error;
     }
@@ -135,17 +135,18 @@ export class PaymentRequestsService {
       throw this.locked();
     }
     if (row.receiptKey) await this.storage.deleteMany(Object.values(imageKeys(row.receiptKey))).catch(() => undefined);
-    if (row.submittedAt) await this.notifyReceiptChanged(tenantId, row, uploadedAt);
+    if (row.submittedAt) await this.notifyReviewChange(tenantId, row, uploadedAt, 'replaced');
     return this.get(tenantId, id);
   }
 
-  private async notifyReceiptChanged(tenantId: string, row: PaymentRow & { id: string }, at: Date) {
+  /** Tells the team that a payment in review changed: new receipt, or withdrawn by the shop. */
+  private async notifyReviewChange(tenantId: string, row: PaymentRow & { id: string }, at: Date, change: 'replaced' | 'canceled') {
     const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { name: true } });
-    const data = { tenantName: tenant.name, planName: row.toPlan.name, amount: row.amountExpected?.toFixed(2), requestId: row.id, replaced: true };
+    const data = { tenantName: tenant.name, planName: row.toPlan.name, amount: row.amountExpected?.toFixed(2), requestId: row.id, [change]: true };
     await this.notifications.notify({
       audience: 'ADMIN',
       type: 'PAYMENT_SUBMITTED',
-      dedupeKey: `admin:payment-receipt-replaced:${row.id}:${at.getTime()}`,
+      dedupeKey: `admin:payment-${change === 'replaced' ? 'receipt-replaced' : 'canceled'}:${row.id}:${at.getTime()}`,
       data,
     });
   }
@@ -166,12 +167,9 @@ export class PaymentRequestsService {
 
   async cancel(tenantId: string, id: string) {
     const row = await this.pending(tenantId, id);
-    if (row.status === 'PENDING' && row.submittedAt) throw paymentInReview();
-    const result = await this.prisma.planChangeRequest.updateMany({
-      where: { id, tenantId, status: 'PENDING', submittedAt: null },
-      data: { status: 'CANCELED' },
-    });
-    if (result.count === 0) throw row.submittedAt ? paymentInReview() : this.locked();
+    const result = await this.prisma.planChangeRequest.updateMany({ where: { id, tenantId, status: 'PENDING' }, data: { status: 'CANCELED' } });
+    if (result.count === 0) throw this.locked();
+    if (row.submittedAt) await this.notifyReviewChange(tenantId, row, new Date(), 'canceled');
     return this.get(tenantId, id);
   }
 

@@ -33,7 +33,7 @@ export default async function PaymentReviewPage({ params }: PageProps<"/pagos/[i
             {payment.tenant.name}
           </Link>
         </h1>
-        <PaymentStatusBadge status={payment.status} />
+        <PaymentStatusBadge status={payment.status} submittedAt={payment.submittedAt} />
       </header>
       <PaymentReview payment={payment} canReview={me?.role === "SUPERADMIN"} />
     </div>

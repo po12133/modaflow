@@ -36,12 +36,16 @@ export const TERMS: LegalDocument = {
     },
     {
       title: "5. Reembolsos",
-      paragraphs: ["Los pagos de periodos ya iniciados no son reembolsables. Si crees que hubo un error en un cobro, escríbenos y lo revisaremos."],
+      paragraphs: [
+        "Los pagos realizados no son reembolsables, tampoco los de periodos ya iniciados.",
+        "Si cancelas un pago cuyo comprobante ya enviaste (en revisión), no devolvemos el dinero transferido; para elegir otro plan necesitas hacer un pago nuevo.",
+        "Si crees que hubo un error en un cobro, escríbenos y lo revisaremos.",
+      ],
     },
     {
       title: "6. Vencimiento y suspensión",
       paragraphs: [
-        "Si tu plan vence, tu cuenta queda en modo de solo lectura: puedes consultar tus datos pero no registrar operaciones nuevas hasta renovar.",
+        "Si tu plan vence, tu panel queda limitado a tu suscripción, pagos, cuenta y atención al cliente hasta que renueves. Tus datos se conservan.",
         "Podemos suspender una cuenta que incumpla estos términos o ponga en riesgo la seguridad del servicio, avisándote el motivo.",
       ],
     },

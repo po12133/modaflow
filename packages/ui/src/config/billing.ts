@@ -14,6 +14,10 @@ export const PAYMENT_STATUS_TONES: Record<PaymentStatus, string> = {
   CANCELED: "bg-muted text-ink-2",
 };
 
+/** A pending payment whose receipt was sent is shown as its own state. */
+export const IN_REVIEW_LABEL = "En revisión";
+export const IN_REVIEW_TONE = "bg-[#e7efff] text-[#2357b8]";
+
 export const METHOD_LABELS: Record<PlatformMethod, string> = { QR: "QR bancario", TRANSFER: "Transferencia bancaria" };
 
 export const PERIOD_KIND_LABELS: Record<PeriodKind, string> = {

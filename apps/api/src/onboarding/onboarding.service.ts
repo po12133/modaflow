@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { SessionService } from '../auth/session.service.js';
-import { releaseOpenRequest } from '../billing/open-request.js';
+import { replaceOpenRequest } from '../billing/open-request.js';
 import { AppError } from '../common/app-error.js';
 import type { AuthContext } from '../common/request-context.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -85,7 +85,7 @@ export class OnboardingService {
     if (!(await trialAvailable(tx, auth.userId))) {
       throw new AppError(HttpStatus.FORBIDDEN, 'PAYMENT_REQUIRED', 'Ya usaste tu prueba gratis. Paga tu plan para configurar tu tienda.');
     }
-    await releaseOpenRequest(tx, tenantId);
+    await replaceOpenRequest(tx, tenantId);
     const trial = await switchPendingToTrial(tx, { tenantId, userId: auth.userId, whatsapp: dto.whatsapp }, sub.id, now);
     return { tenantId, trialGranted: trial.granted, trialEndsAt: trial.endsAt };
   }

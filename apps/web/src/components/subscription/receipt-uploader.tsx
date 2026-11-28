@@ -4,6 +4,7 @@ import { LoaderCircle, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { cancelPaymentAction, submitPaymentAction } from "@/actions/subscription";
+import { CancelPaymentButton } from "./cancel-payment-button";
 import type { PaymentRequest } from "@modaflow/ui/types/billing";
 
 export function ReceiptUploader({ request }: { request: PaymentRequest }) {
@@ -57,7 +58,10 @@ export function ReceiptUploader({ request }: { request: PaymentRequest }) {
         {request.hasReceipt ? "Cambiar comprobante" : "Subir comprobante"}
       </button>
       {submitted ? (
-        <p className="text-xs text-muted-foreground">Si te equivocaste de imagen, cámbiala: el equipo de ModaFlow revisará la nueva.</p>
+        <>
+          <p className="text-xs text-muted-foreground">Si te equivocaste de imagen, cámbiala: el equipo de ModaFlow revisará la nueva.</p>
+          <CancelPaymentButton id={request.id} />
+        </>
       ) : (
         <>
           <label className="flex items-start gap-2 text-sm">

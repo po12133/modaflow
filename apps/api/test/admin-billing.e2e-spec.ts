@@ -292,7 +292,6 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     await shop.a.post(`/subscription/payment-requests/${req.id}/submit`).expect(200);
     expect(await prisma.notification.count({ where: { dedupeKey: `admin:payment-submitted:${req.id}` } })).toBe(1);
     expect((await shop.a.post('/subscription/payment-requests').send({ planCode: 'basico', method: 'QR' }).expect(409)).body.code).toBe('PAYMENT_IN_REVIEW');
-    expect((await shop.a.post(`/subscription/payment-requests/${req.id}/cancel`).expect(409)).body.code).toBe('PAYMENT_IN_REVIEW');
     expect((await admin.a.get(`/admin/payments/${req.id}`).expect(200)).body.receiptUrl).toBeTruthy();
 
     await admin.a.post(`/admin/payments/${req.id}/approve`).send({ amountVerified: false }).expect(400);
@@ -479,8 +478,13 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     const buyer = await account('cambia');
     const checkout = (await buyer.a.post('/onboarding/checkout').send({ planCode: 'premium' }).expect(201)).body;
     const storeBody = { name: `Tienda prueba ${run}`, whatsapp: `6${Math.floor(1_000_000 + Math.random() * 8_999_999)}` };
+    await buyer.a.post(`/subscription/payment-requests/${checkout.paymentId}/receipt`).attach('file', receipt, 'c.png').expect(201);
+    await buyer.a.post(`/subscription/payment-requests/${checkout.paymentId}/submit`).expect(200);
+    expect((await buyer.a.post('/onboarding').send(storeBody).expect(409)).body.code).toBe('PAYMENT_IN_REVIEW');
+    expect((await buyer.a.post('/subscription/payment-requests').send({ planCode: 'pro', method: 'QR' }).expect(409)).body.code).toBe('PAYMENT_IN_REVIEW');
+    expect((await buyer.a.post(`/subscription/payment-requests/${checkout.paymentId}/cancel`).expect(200)).body.status).toBe('CANCELED');
+    expect(await prisma.notification.count({ where: { dedupeKey: { startsWith: `admin:payment-canceled:${checkout.paymentId}:` } } })).toBe(1);
     expect((await buyer.a.post('/onboarding').send(storeBody).expect(201)).body).toMatchObject({ tenantId: checkout.tenantId, trialGranted: true });
-    expect((await buyer.a.get(`/subscription/payment-requests/${checkout.paymentId}`).expect(200)).body.status).toBe('CANCELED');
     expect((await buyer.a.get('/subscription').expect(200)).body).toMatchObject({ status: 'TRIALING', plan: { code: 'gratis' } });
   });
 
