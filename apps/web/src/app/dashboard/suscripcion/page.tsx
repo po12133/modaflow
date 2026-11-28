@@ -40,7 +40,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/das
         description={awaitingPayment ? "Paga tu plan para configurar tu tienda o elige otro plan." : "Tu plan, su consumo y los planes disponibles."}
       />
       <section className="grid gap-4 lg:grid-cols-2">
-        <CurrentPlanCard sub={sub} />
+        <CurrentPlanCard sub={sub} chosenPlanName={pending?.toPlan.name} />
         {!awaitingPayment && <UsageCard sub={sub} />}
       </section>
       <PendingPaymentBanner pending={pending} canCancel={isOwner} />

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PaymentStatusBadge } from "@modaflow/ui/components/payment-status-badge";
 import { CHARGE_KIND_NOTES } from "@modaflow/ui/config/billing";
 import { PaymentInstructions } from "@/components/subscription/payment-instructions";
+import { PaymentMethodSwitch } from "@/components/subscription/payment-method-switch";
 import { ReceiptUploader } from "@/components/subscription/receipt-uploader";
 import { ApiError } from "@/lib/api";
 import { formatDate, formatDateTime } from "@modaflow/ui/lib/format";
@@ -45,6 +46,7 @@ export default async function PaymentPage({ params }: PageProps<"/dashboard/susc
       {request.status === "REJECTED" && (
         <p className="rounded-xl bg-destructive/5 px-3 py-2 text-sm text-destructive">Pago no aprobado: {request.reviewNote}</p>
       )}
+      {request.status === "PENDING" && !request.submittedAt && <PaymentMethodSwitch id={request.id} current={request.method} methods={info.methods} />}
       {request.status === "PENDING" && <PaymentInstructions info={info} request={request} />}
       {request.status === "PENDING" && <ReceiptUploader request={request} />}
     </div>

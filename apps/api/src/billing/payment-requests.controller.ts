@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentAuth } from '../auth/decorators.js';
@@ -6,7 +6,7 @@ import { AppError } from '../common/app-error.js';
 import type { AuthContext, TenantContext } from '../common/request-context.js';
 import { imageUpload } from '../images/image-upload.js';
 import { CurrentTenant, TenantRoles, TenantScoped } from '../tenancy/decorators.js';
-import { CreatePaymentRequestDto, PaymentInfoQueryDto } from './dto/payments.dto.js';
+import { ChangePaymentMethodDto, CreatePaymentRequestDto, PaymentInfoQueryDto } from './dto/payments.dto.js';
 import { PaymentRequestsService } from './payment-requests.service.js';
 import { PaymentInfoService } from './payment-info.service.js';
 
@@ -68,6 +68,13 @@ export class PaymentRequestsController {
   @ApiOperation({ summary: 'Confirmar que se envió el comprobante (queda pendiente de revisión)' })
   submit(@CurrentTenant() t: TenantContext, @Param('id', new ParseUUIDPipe()) id: string) {
     return this.payments.submit(t.tenantId, id);
+  }
+
+  @Patch('payment-requests/:id/method')
+  @TenantRoles('OWNER')
+  @ApiOperation({ summary: 'Cambiar entre QR y transferencia mientras el pago no se envió a revisión' })
+  changeMethod(@CurrentTenant() t: TenantContext, @Param('id', new ParseUUIDPipe()) id: string, @Body() dto: ChangePaymentMethodDto) {
+    return this.payments.changeMethod(t.tenantId, id, dto.method);
   }
 
   @Post('payment-requests/:id/cancel')

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { api, ApiError } from "@/lib/api";
 import type { ActionResult } from "@modaflow/ui/types/actions";
-import type { PaymentRequest, RedeemedKind } from "@modaflow/ui/types/billing";
+import type { PaymentRequest, PlatformMethod, RedeemedKind } from "@modaflow/ui/types/billing";
 
 const uuid = z.string().uuid();
 
@@ -32,6 +32,17 @@ export async function submitPaymentAction(id: string): Promise<ActionResult<null
   if (!uuid.safeParse(id).success) return { ok: false, message: "Solicitud no válida." };
   try {
     await api(`/subscription/payment-requests/${id}/submit`, { method: "POST" });
+  } catch (error) {
+    return fail(error);
+  }
+  refresh();
+  return { ok: true, data: null };
+}
+
+export async function changePaymentMethodAction(id: string, method: PlatformMethod): Promise<ActionResult<null>> {
+  if (!uuid.safeParse(id).success || !z.enum(["QR", "TRANSFER"]).safeParse(method).success) return { ok: false, message: "Elige un método de pago." };
+  try {
+    await api(`/subscription/payment-requests/${id}/method`, { method: "PATCH", body: { method } });
   } catch (error) {
     return fail(error);
   }

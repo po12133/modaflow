@@ -6,7 +6,7 @@ export function restrictedNotice(sub: Pick<Entitlements, "status" | "plan">): { 
   }
   if (sub.status === "PENDING_PAYMENT") {
     return {
-      title: `Completa el pago de tu plan ${sub.plan.name}.`,
+      title: "Completa el pago de tu plan.",
       body: "Cuando aprobemos tu pago configuras tu tienda y accedes a todo el panel.",
     };
   }

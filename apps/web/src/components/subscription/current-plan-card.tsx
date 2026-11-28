@@ -11,7 +11,7 @@ const FEATURE_LABELS = {
   catalogAnalytics: "Analítica del catálogo",
 } as const;
 
-export function CurrentPlanCard({ sub }: { sub: Entitlements }) {
+export function CurrentPlanCard({ sub, chosenPlanName }: { sub: Entitlements; chosenPlanName?: string }) {
   const awaitingPayment = sub.status === "PENDING_PAYMENT";
   const details: [string, string][] = awaitingPayment
     ? []
@@ -23,9 +23,9 @@ export function CurrentPlanCard({ sub }: { sub: Entitlements }) {
   if (sub.dataRetentionUntil && !awaitingPayment) details.push(["Datos conservados hasta", formatDate(sub.dataRetentionUntil)]);
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
-      <h2 className="text-sm font-semibold text-muted-foreground">Plan actual</h2>
+      <h2 className="text-sm font-semibold text-muted-foreground">{awaitingPayment ? "Plan elegido" : "Plan actual"}</h2>
       <p className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-extrabold">
-        {sub.plan.name}
+        {awaitingPayment ? (chosenPlanName ?? sub.plan.name) : sub.plan.name}
         <span
           className={cn(
             "rounded-full px-2.5 py-0.5 text-xs font-bold",

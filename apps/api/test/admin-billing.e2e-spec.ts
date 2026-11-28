@@ -286,12 +286,20 @@ describe('SaaS administration and billing (e2e, separate admin system)', () => {
     const req = (await shop.a.post('/subscription/payment-requests').send({ planCode: 'pro', method: 'QR' }).expect(201)).body;
     expect(req).toMatchObject({ status: 'PENDING', amountExpected: '69.00', hasReceipt: false });
     expect((await shop.a.get(`/subscription/payment-requests/${first.id}`).expect(200)).body.status).toBe('CANCELED');
+    expect((await shop.a.patch(`/subscription/payment-requests/${req.id}/method`).send({ method: 'TRANSFER' }).expect(200)).body.method).toBe('TRANSFER');
+    expect((await shop.a.patch(`/subscription/payment-requests/${req.id}/method`).send({ method: 'QR' }).expect(200)).body).toMatchObject({
+      method: 'QR',
+      amountExpected: '69.00',
+    });
     expect((await shop.a.post(`/subscription/payment-requests/${req.id}/submit`).expect(400)).body.code).toBe('RECEIPT_REQUIRED');
     expect((await admin.a.post(`/admin/payments/${req.id}/approve`).send({ amountVerified: true }).expect(409)).body.code).toBe('RECEIPT_REQUIRED');
     await shop.a.post(`/subscription/payment-requests/${req.id}/receipt`).attach('file', receipt, 'c.png').expect(201);
     await shop.a.post(`/subscription/payment-requests/${req.id}/submit`).expect(200);
     expect(await prisma.notification.count({ where: { dedupeKey: `admin:payment-submitted:${req.id}` } })).toBe(1);
     expect((await shop.a.post('/subscription/payment-requests').send({ planCode: 'basico', method: 'QR' }).expect(409)).body.code).toBe('PAYMENT_IN_REVIEW');
+    expect((await shop.a.patch(`/subscription/payment-requests/${req.id}/method`).send({ method: 'TRANSFER' }).expect(409)).body.code).toBe(
+      'PAYMENT_IN_REVIEW',
+    );
     expect((await admin.a.get(`/admin/payments/${req.id}`).expect(200)).body.receiptUrl).toBeTruthy();
 
     await admin.a.post(`/admin/payments/${req.id}/approve`).send({ amountVerified: false }).expect(400);

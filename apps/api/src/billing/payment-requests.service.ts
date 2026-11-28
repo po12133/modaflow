@@ -8,11 +8,11 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { fromCents } from '../sales/sale-math.js';
 import { StorageService } from '../storage/storage.service.js';
 import { effectiveStatus } from '../subscriptions/entitlement-rules.js';
-import type { CreatePaymentRequestDto } from './dto/payments.dto.js';
+import type { CreatePaymentRequestDto, PLATFORM_METHODS } from './dto/payments.dto.js';
 import { DEFAULT_TIMEZONE, formatLocalDate, localDateOf } from '../common/zoned-time.js';
 import { chargeForPlan } from './plan-change-charge.js';
 import { PaymentInfoService } from './payment-info.service.js';
-import { replaceOpenRequest } from './open-request.js';
+import { paymentInReview, replaceOpenRequest } from './open-request.js';
 import { PAYMENT_SELECT, type PaymentRow } from './payment-select.js';
 
 @Injectable()
@@ -162,6 +162,16 @@ export class PaymentRequestsService {
       await this.notifications.notify({ audience: 'ADMIN', type: 'PAYMENT_SUBMITTED', dedupeKey: `admin:payment-submitted:${id}`, data });
       await this.notifications.notify({ audience: 'TENANT', tenantId, type: 'PAYMENT_SUBMITTED', dedupeKey: `tenant:payment-submitted:${id}`, data });
     }
+    return this.get(tenantId, id);
+  }
+
+  async changeMethod(tenantId: string, id: string, method: (typeof PLATFORM_METHODS)[number]) {
+    const [row, info] = await Promise.all([this.pending(tenantId, id), this.settings.paymentInfo()]);
+    if (!info.methods.includes(method)) {
+      throw new AppError(HttpStatus.BAD_REQUEST, 'PAYMENT_METHOD_UNAVAILABLE', 'Ese método de pago no está disponible por ahora.');
+    }
+    const updated = await this.prisma.planChangeRequest.updateMany({ where: { id, tenantId, status: 'PENDING', submittedAt: null }, data: { method } });
+    if (updated.count === 0) throw row.status === 'PENDING' ? paymentInReview() : this.locked();
     return this.get(tenantId, id);
   }
 

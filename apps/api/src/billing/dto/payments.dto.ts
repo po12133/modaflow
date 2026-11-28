@@ -8,6 +8,10 @@ export class CreatePaymentRequestDto {
   @ApiProperty({ enum: PLATFORM_METHODS }) @IsIn(PLATFORM_METHODS) method!: (typeof PLATFORM_METHODS)[number];
 }
 
+export class ChangePaymentMethodDto {
+  @ApiProperty({ enum: PLATFORM_METHODS }) @IsIn(PLATFORM_METHODS) method!: (typeof PLATFORM_METHODS)[number];
+}
+
 export class PaymentInfoQueryDto {
   @ApiPropertyOptional({ example: 'basico', description: 'Plan a contratar: muestra el QR de la versión que se le cobraría a esta tienda' })
   @IsOptional()
