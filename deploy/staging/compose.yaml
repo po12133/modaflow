@@ -52,7 +52,7 @@ services:
       dockerfile: apps/api/Dockerfile
       target: runner
     restart: "no"
-    command: ["sh", "-c", "npx prisma migrate deploy && node dist/prisma/seed.js && node dist/cli/provision-db-roles.js"]
+    command: ["sh", "-c", "prisma migrate deploy && node dist/prisma/seed.js && node dist/cli/provision-db-roles.js"]
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-modaflow}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:-modaflow}?schema=public

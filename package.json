@@ -45,7 +45,8 @@
   "overrides": {
     "exceljs": {
       "uuid": "^11.1.1"
-    }
+    },
+    "effect": "^3.22.5"
   },
   "devDependencies": {
     "husky": "^9.1.7",
