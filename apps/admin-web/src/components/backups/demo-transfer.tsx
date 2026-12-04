@@ -1,13 +1,15 @@
 "use client";
 
 import { Download, LoaderCircle, Upload } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { exportDemoAction } from "@/actions/demo";
 
 const btn = "inline-flex h-11 items-center gap-2 rounded-xl border bg-card px-4 text-sm font-bold disabled:opacity-60";
 
-export function DemoTransfer({ canExport }: { canExport: boolean }) {
+export function DemoTransfer({ blocked }: { blocked: { text: string; href: string; link: string } | null }) {
+  const canExport = !blocked;
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -64,6 +66,14 @@ export function DemoTransfer({ canExport }: { canExport: boolean }) {
         </button>
         <input ref={input} type="file" accept=".mfdemo,application/octet-stream" className="hidden" onChange={pick} />
       </div>
+      {blocked && (
+        <p className="text-sm text-muted-foreground">
+          {blocked.text}{" "}
+          <Link href={blocked.href} className="font-bold text-primary hover:underline">
+            {blocked.link}
+          </Link>
+        </p>
+      )}
       {message && (
         <p role="status" className={message.ok ? "text-sm font-semibold text-success-foreground" : "text-sm font-semibold text-destructive"}>
           {message.text}

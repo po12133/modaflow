@@ -7,6 +7,7 @@ import { DemoTransfer } from "@/components/backups/demo-transfer";
 import { getMe } from "@/lib/dal";
 import { getBackups } from "@/services/backups";
 import { getDemo } from "@/services/demo";
+import { demoExportBlock } from "@/config/demo-transfer";
 
 export const metadata: Metadata = { title: "Backups" };
 
@@ -30,7 +31,7 @@ export default async function BackupsPage() {
       {superadmin && (
         <BackupToolbar canCreate={ready.storage && ready.encryption && ready.database && !running} canImport={ready.storage && ready.encryption} />
       )}
-      {superadmin && <DemoTransfer canExport={ready.storage && Boolean(demo?.base)} />}
+      {superadmin && <DemoTransfer blocked={demoExportBlock(demo, ready.storage)} />}
       <BackupList items={data.items} canManage={superadmin} canRestore={ready.restore && ready.storage && ready.encryption && ready.database && !running} />
       <p className="text-xs text-muted-foreground">
         Los archivos están cifrados: solo se abren en el servidor con su clave. Restaurar reemplaza todos los datos; antes se crea un backup automático del
