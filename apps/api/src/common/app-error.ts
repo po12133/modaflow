@@ -108,7 +108,9 @@ export type AppErrorCode =
   | 'DEMO_NOT_FOUND'
   | 'DEMO_ALREADY_EXISTS'
   | 'DEMO_NO_BASE'
-  | 'DEMO_TENANT_HAS_PAYMENTS';
+  | 'DEMO_TENANT_HAS_PAYMENTS'
+  | 'DEMO_IMPORT_CONFLICT'
+  | 'INVALID_DEMO_PACKAGE';
 
 export class AppError extends HttpException {
   constructor(

@@ -4,10 +4,10 @@ import { Suspense } from "react";
 import { CircleCheck } from "lucide-react";
 import { AuthHeader } from "@modaflow/ui/components/auth-card";
 import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in";
-import { DemoSignIn } from "@/components/auth/demo-sign-in";
+import { DemoAccessButtons } from "@/components/auth/demo-access";
 import { GoogleNoticeMessage, GoogleSignIn } from "@/components/auth/google-sign-in";
 import { LoginForm } from "@/components/auth/login-form";
-import { getDemoAvailable, getGoogleEnabled } from "@/lib/dal";
+import { getGoogleEnabled } from "@/lib/dal";
 
 export const metadata: Metadata = { title: "Iniciar sesión" };
 
@@ -29,10 +29,6 @@ async function ResetNotice({ searchParams }: { searchParams: PageProps<"/login">
   );
 }
 
-async function DemoButton() {
-  return (await getDemoAvailable()) ? <DemoSignIn label="Probar la demo sin registrarme" className="mt-3" /> : null;
-}
-
 async function GoogleButton({ label }: { label: string }) {
   return (await getGoogleEnabled()) ? <GoogleSignIn label={label} /> : null;
 }
@@ -52,7 +48,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         <GoogleButton label="Continuar con Google" />
       </Suspense>
       <Suspense fallback={null}>
-        <DemoButton />
+        <DemoAccessButtons className="mt-3" />
       </Suspense>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         ¿Aún no tienes cuenta?{" "}

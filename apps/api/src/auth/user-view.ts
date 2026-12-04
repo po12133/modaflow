@@ -8,6 +8,7 @@ export interface UserRow {
   emailVerifiedAt: Date | null;
 }
 
-export function userView({ emailVerifiedAt, ...user }: UserRow) {
-  return { ...user, emailVerified: emailVerifiedAt !== null };
+/** Picks the public fields explicitly: callers may pass a full user row with secrets. */
+export function userView({ id, name, email, createdAt, emailVerifiedAt }: UserRow) {
+  return { id, name, email, createdAt, emailVerified: emailVerifiedAt !== null };
 }

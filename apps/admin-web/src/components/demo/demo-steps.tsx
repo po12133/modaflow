@@ -17,8 +17,8 @@ export function DemoSteps() {
         ))}
       </ol>
       <p className="mt-3 text-xs text-muted-foreground">
-        Publicada, cualquiera entra con «Probar demo» sin contraseña. Puede crear hasta 20 productos y 10 análisis con IA por día; no puede cambiar la
-        contraseña ni comprar planes. Cada noche a las 03:00 (La Paz) la tienda vuelve a su base.
+        Publicada, cualquiera entra sin contraseña con «Panel demo» y ve la tienda con «Catálogo demo». Puede crear hasta 20 productos y 10 análisis con IA por
+        día; no puede cambiar la contraseña ni comprar planes. Cada noche a las 03:00 (La Paz) la tienda vuelve a su base.
       </p>
     </section>
   );

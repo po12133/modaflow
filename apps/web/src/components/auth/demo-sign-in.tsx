@@ -16,10 +16,10 @@ function Submit({ label, className }: { label: string; className?: string }) {
   );
 }
 
-/** Enters the shared demo shop without a password. */
-export function DemoSignIn({ label = "Probar la demo", className }: { label?: string; className?: string }) {
+/** Enters the shared demo shop's panel without a password. */
+export function DemoSignIn({ label = "Panel demo", className }: { label?: string; className?: string }) {
   return (
-    <form action={enterDemoAction}>
+    <form action={enterDemoAction} className="contents">
       <Submit label={label} className={className} />
     </form>
   );

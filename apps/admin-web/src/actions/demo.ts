@@ -24,3 +24,7 @@ export async function setDemoModeAction(mode: DemoMode): Promise<ActionResult<De
 export async function releaseDemoAction(): Promise<ActionResult<DemoView>> {
   return mutate<DemoView>("/admin/demo", "DELETE");
 }
+
+export async function exportDemoAction(): Promise<ActionResult<{ url: string; fileName: string }>> {
+  return mutate<{ url: string; fileName: string }>("/admin/demo/export", "POST");
+}

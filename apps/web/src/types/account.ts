@@ -7,6 +7,11 @@ export type { ApiErrorBody, FormState, Paginated, SubscriptionStatus };
 export type MembershipRole = "OWNER" | "ADMIN" | "SELLER";
 export type UsagePeriod = "TOTAL" | "MONTHLY" | "DAILY";
 export type DemoMode = "PREPARING" | "LIVE";
+
+export interface DemoAccess {
+  available: boolean;
+  catalogSlug: string | null;
+}
 export type CatalogAccess = "NONE" | "TEMPORARY" | "FULL";
 
 export interface User {

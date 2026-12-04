@@ -20,4 +20,10 @@ export class DemoService {
     });
     return membership;
   }
+
+  /** Public catalog address of the live demo shop. */
+  async liveCatalogSlug(): Promise<string | null> {
+    const store = await this.prisma.store.findFirst({ where: { tenant: { demoMode: 'LIVE' } }, orderBy: { createdAt: 'asc' }, select: { slug: true } });
+    return store?.slug ?? null;
+  }
 }

@@ -3,15 +3,17 @@ import { AutoRefresh } from "@/components/backups/auto-refresh";
 import { BackupList } from "@/components/backups/backup-list";
 import { BackupReadiness } from "@/components/backups/backup-readiness";
 import { BackupToolbar } from "@/components/backups/backup-toolbar";
+import { DemoTransfer } from "@/components/backups/demo-transfer";
 import { getMe } from "@/lib/dal";
 import { getBackups } from "@/services/backups";
+import { getDemo } from "@/services/demo";
 
 export const metadata: Metadata = { title: "Backups" };
 
 export const instant = false;
 
 export default async function BackupsPage() {
-  const [me, data] = await Promise.all([getMe(), getBackups()]);
+  const [me, data, { demo }] = await Promise.all([getMe(), getBackups(), getDemo()]);
   const superadmin = me?.role === "SUPERADMIN";
   const { ready } = data;
   const running = data.items.some((b) => b.status === "RUNNING");
@@ -28,6 +30,7 @@ export default async function BackupsPage() {
       {superadmin && (
         <BackupToolbar canCreate={ready.storage && ready.encryption && ready.database && !running} canImport={ready.storage && ready.encryption} />
       )}
+      {superadmin && <DemoTransfer canExport={ready.storage && Boolean(demo?.base)} />}
       <BackupList items={data.items} canManage={superadmin} canRestore={ready.restore && ready.storage && ready.encryption && ready.database && !running} />
       <p className="text-xs text-muted-foreground">
         Los archivos están cifrados: solo se abren en el servidor con su clave. Restaurar reemplaza todos los datos; antes se crea un backup automático del

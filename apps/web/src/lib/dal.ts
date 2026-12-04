@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { ApiError, api } from "./api";
 import { panelAccess, restrictedHome, type PanelAccess } from "./panel-access";
-import type { AiUsage, Category, Entitlements, Me, Plan, ProductDetail, Store } from "@/types";
+import type { AiUsage, Category, DemoAccess, Entitlements, Me, Plan, ProductDetail, Store } from "@/types";
 
 /**
  * Data access layer: every read goes through the API with the user's session,
@@ -93,10 +93,10 @@ export const getGoogleEnabled = cache(async (): Promise<boolean> => {
   }
 });
 
-export const getDemoAvailable = cache(async (): Promise<boolean> => {
+export const getDemoAccess = cache(async (): Promise<DemoAccess> => {
   try {
-    return (await api<{ available: boolean }>("/auth/demo", { auth: false })).available;
+    return await api<DemoAccess>("/auth/demo", { auth: false });
   } catch {
-    return false;
+    return { available: false, catalogSlug: null };
   }
 });

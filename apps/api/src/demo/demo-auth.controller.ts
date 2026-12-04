@@ -9,6 +9,7 @@ import { DemoService } from './demo.service.js';
 
 class DemoAvailabilityDto {
   @ApiProperty({ description: 'true cuando hay una tienda demo publicada para visitantes' }) available!: boolean;
+  @ApiProperty({ nullable: true, type: String, description: 'Dirección pública del catálogo de la tienda demo' }) catalogSlug!: string | null;
 }
 
 @ApiTags('auth')
@@ -24,7 +25,8 @@ export class DemoAuthController {
   @ApiOperation({ summary: '¿Hay una cuenta demo disponible para probar ModaFlow?' })
   @ApiOkResponse({ type: DemoAvailabilityDto })
   async availability(): Promise<DemoAvailabilityDto> {
-    return { available: (await this.demo.liveOwner()) !== null };
+    const [owner, catalogSlug] = await Promise.all([this.demo.liveOwner(), this.demo.liveCatalogSlug()]);
+    return owner ? { available: true, catalogSlug } : { available: false, catalogSlug: null };
   }
 
   @Public()
@@ -39,6 +41,6 @@ export class DemoAuthController {
     if (!owner) throw new AppError(HttpStatus.NOT_FOUND, 'DEMO_NOT_AVAILABLE', 'La demo no está disponible en este momento.');
     const session = await this.sessions.create(owner.userId, { ipAddress: req.ip, userAgent: req.get('user-agent') }, owner.tenantId);
     this.sessions.setCookie(res, session.token, session.expiresAt);
-    return { available: true };
+    return { available: true, catalogSlug: await this.demo.liveCatalogSlug() };
   }
 }

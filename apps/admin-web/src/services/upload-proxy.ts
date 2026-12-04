@@ -29,3 +29,15 @@ export function forwardBackupUpload(request: NextRequest) {
     fileName: "backup.mfbackup",
   });
 }
+
+export function forwardDemoUpload(request: NextRequest) {
+  return forward(request, {
+    apiUrl: ADMIN_API_URL,
+    cookie: ADMIN_SESSION_COOKIE,
+    path: "/admin/demo/import",
+    maxBytes: 300 * 1024 * 1024,
+    missingMessage: "No se recibió el archivo de la demo.",
+    tooLargeMessage: "El archivo de la demo supera los 300 MB.",
+    fileName: "demo.mfdemo",
+  });
+}
