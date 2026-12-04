@@ -5,7 +5,8 @@ import type { FormState } from "@modaflow/ui/types/forms";
 export type { ApiErrorBody, FormState, Paginated, SubscriptionStatus };
 
 export type MembershipRole = "OWNER" | "ADMIN" | "SELLER";
-export type UsagePeriod = "TOTAL" | "MONTHLY";
+export type UsagePeriod = "TOTAL" | "MONTHLY" | "DAILY";
+export type DemoMode = "PREPARING" | "LIVE";
 export type CatalogAccess = "NONE" | "TEMPORARY" | "FULL";
 
 export interface User {
@@ -18,7 +19,7 @@ export interface User {
 
 export interface Me {
   user: User;
-  membership: { tenantId: string; tenantName: string; role: MembershipRole; hasStore: boolean } | null;
+  membership: { tenantId: string; tenantName: string; role: MembershipRole; hasStore: boolean; demoMode: DemoMode | null } | null;
   needsOnboarding: boolean;
   trialAvailable: boolean;
 }

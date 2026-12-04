@@ -4,7 +4,7 @@ import { paymentPath, purchaseStep } from "./purchase-route";
 
 const me = (over: { verified?: boolean; onboarded?: boolean } = {}): Me => ({
   user: { id: "u", name: "Ana", email: "ana@x.com", createdAt: "2026-11-01", emailVerified: over.verified ?? true },
-  membership: over.onboarded ? { tenantId: "t", tenantName: "Ana", role: "OWNER", hasStore: false } : null,
+  membership: over.onboarded ? { tenantId: "t", tenantName: "Ana", role: "OWNER", hasStore: false, demoMode: null } : null,
   needsOnboarding: !over.onboarded,
   trialAvailable: true,
 });

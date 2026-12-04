@@ -1,3 +1,4 @@
+import type { DemoMode } from "./demo";
 import type { SubscriptionStatus } from "@modaflow/ui/types/common";
 import type { ReferralSettings } from "./discounts";
 import type { PaymentStatus, PeriodKind, PlatformMethod } from "@modaflow/ui/types/billing";
@@ -67,6 +68,7 @@ export interface AdminStatistics extends AdminDashboard {
 export interface AdminTenantRow {
   id: string;
   name: string;
+  demoMode: DemoMode | null;
   createdAt: string;
   owner: { id: string; name: string; email: string } | null;
   whatsapp: string | null;
@@ -79,6 +81,7 @@ export interface AdminTenantRow {
 export interface AdminTenantDetail {
   id: string;
   name: string;
+  demoMode: DemoMode | null;
   createdAt: string;
   stores: { id: string; name: string; slug: string; publicCode: string; city: string | null; whatsapp: string; createdAt: string }[];
   memberships: { role: string; createdAt: string; user: { id: string; name: string; email: string; status: string; lastLoginAt: string | null } }[];

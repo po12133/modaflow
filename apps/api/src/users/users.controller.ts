@@ -8,6 +8,7 @@ import { SESSION_COOKIE } from '../auth/session.service.js';
 import type { AuthContext } from '../common/request-context.js';
 import { IsStrongPassword, Trim } from '../common/validation.js';
 import { UsersService } from './users.service.js';
+import { BlockedInDemo } from '../demo/demo.guard.js';
 
 export class UpdateProfileDto {
   @ApiProperty({ example: 'Carla Méndez' })
@@ -34,6 +35,7 @@ export class ChangePasswordDto {
 export class UsersController {
   constructor(private readonly users: UsersService) {}
 
+  @BlockedInDemo()
   @Patch()
   @ApiOperation({ summary: 'Actualizar el perfil del usuario autenticado' })
   @ApiOkResponse({ type: UserDto })
@@ -41,6 +43,7 @@ export class UsersController {
     return this.users.updateProfile(auth.userId, dto.name);
   }
 
+  @BlockedInDemo()
   @Post('password')
   @Throttle({ default: { limit: 5, ttl: 15 * 60_000 } })
   @HttpCode(HttpStatus.NO_CONTENT)

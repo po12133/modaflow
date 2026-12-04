@@ -101,7 +101,14 @@ export type AppErrorCode =
   | 'GOOGLE_AUTH_FAILED'
   | 'EMAIL_DELIVERY_FAILED'
   | 'EMAIL_NOT_FOUND'
-  | 'EMAIL_NOT_RESENDABLE';
+  | 'EMAIL_NOT_RESENDABLE'
+  | 'DEMO_RESTRICTED'
+  | 'DEMO_DAILY_LIMIT'
+  | 'DEMO_NOT_AVAILABLE'
+  | 'DEMO_NOT_FOUND'
+  | 'DEMO_ALREADY_EXISTS'
+  | 'DEMO_NO_BASE'
+  | 'DEMO_TENANT_HAS_PAYMENTS';
 
 export class AppError extends HttpException {
   constructor(

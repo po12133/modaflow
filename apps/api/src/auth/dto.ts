@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsString, Length, Matches, MaxLength } from 'class-validator';
 import { IsStrongPassword, NormalizeEmail, Trim } from '../common/validation.js';
-import type { MembershipRole } from '../generated/prisma/enums.js';
+import type { DemoMode, MembershipRole } from '../generated/prisma/enums.js';
 
 export class RegisterDto {
   @ApiProperty({ example: 'Carla Méndez' })
@@ -66,6 +66,8 @@ export class MembershipDto {
   @ApiProperty() tenantName!: string;
   @ApiProperty({ enum: ['OWNER', 'ADMIN', 'SELLER'] }) role!: MembershipRole;
   @ApiProperty({ description: 'false en una compra directa hasta que configura su tienda tras pagar' }) hasStore!: boolean;
+  @ApiProperty({ enum: ['PREPARING', 'LIVE'], nullable: true, description: 'Tienda demo compartida; null en las tiendas reales' })
+  demoMode!: DemoMode | null;
 }
 
 export class MeDto {

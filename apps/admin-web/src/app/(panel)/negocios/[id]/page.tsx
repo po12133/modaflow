@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import { ConvertDemoButton } from "@/components/demo/convert-demo-button";
 import { SubscriptionActions } from "@/components/subscription-actions";
 import { TenantConsumption } from "@/components/consumption/tenant-consumption";
 import { TenantHistory } from "@/components/tenant-history";
@@ -34,7 +35,10 @@ export default async function TenantPage({ params }: PageProps<"/negocios/[id]">
         <ChevronLeft className="size-4" aria-hidden="true" /> Negocios
       </Link>
       <header>
-        <h1 className="text-2xl font-extrabold tracking-tight">{tenant.name}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">
+          {tenant.name}
+          {tenant.demoMode && <span className="ml-2 align-middle text-xs font-bold text-violet-strong">Demo</span>}
+        </h1>
         {owner && (
           <p className="text-sm text-muted-foreground">
             {owner.name} · {owner.email}
@@ -42,6 +46,7 @@ export default async function TenantPage({ params }: PageProps<"/negocios/[id]">
         )}
       </header>
       {me?.role === "SUPERADMIN" && <SubscriptionActions tenant={tenant} plans={plans} />}
+      {me?.role === "SUPERADMIN" && !tenant.demoMode && <ConvertDemoButton tenantId={tenant.id} />}
       <TenantOverview tenant={tenant} />
       {usage && <TenantConsumption tenantId={tenant.id} usage={usage} />}
       <TenantHistory tenant={tenant} />

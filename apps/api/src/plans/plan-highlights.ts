@@ -16,6 +16,8 @@ export interface HighlightSource {
 const count = (n: number) => n.toLocaleString('es-BO');
 const plural = (n: number, one: string, many: string) => `${count(n)} ${n === 1 ? one : many}`;
 
+const PERIOD_SUFFIX: Record<UsagePeriod, string> = { TOTAL: ' en total', MONTHLY: '', DAILY: ' al día' };
+
 const CATALOG: Record<CatalogAccess, string | null> = {
   NONE: null,
   TEMPORARY: 'Catálogo online durante la prueba',
@@ -24,7 +26,7 @@ const CATALOG: Record<CatalogAccess, string | null> = {
 
 /** Selling points shown on plan cards, always derived from the plan's limits and features. */
 export function planHighlights(p: HighlightSource): string[] {
-  const scans = p.aiAnalysesLimit > 0 ? `${plural(p.aiAnalysesLimit, 'escaneo', 'escaneos')} con IA${p.aiAnalysesPeriod === 'TOTAL' ? ' en total' : ''}` : null;
+  const scans = p.aiAnalysesLimit > 0 ? `${plural(p.aiAnalysesLimit, 'escaneo', 'escaneos')} con IA${PERIOD_SUFFIX[p.aiAnalysesPeriod]}` : null;
   return [
     `Hasta ${plural(p.maxProducts, 'producto', 'productos')}`,
     scans,

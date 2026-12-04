@@ -9,6 +9,7 @@ import { CurrentTenant, TenantRoles, TenantScoped } from '../tenancy/decorators.
 import { ChangePaymentMethodDto, CreatePaymentRequestDto, PaymentInfoQueryDto } from './dto/payments.dto.js';
 import { PaymentRequestsService } from './payment-requests.service.js';
 import { PaymentInfoService } from './payment-info.service.js';
+import { BlockedInDemo } from '../demo/demo.guard.js';
 
 @ApiTags('subscription payments')
 @TenantScoped()
@@ -37,6 +38,7 @@ export class PaymentRequestsController {
     return this.payments.periods(t.tenantId);
   }
 
+  @BlockedInDemo()
   @Post('payment-requests')
   @TenantRoles('OWNER')
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
@@ -51,6 +53,7 @@ export class PaymentRequestsController {
     return this.payments.get(t.tenantId, id);
   }
 
+  @BlockedInDemo()
   @Post('payment-requests/:id/receipt')
   @TenantRoles('OWNER')
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
@@ -62,6 +65,7 @@ export class PaymentRequestsController {
     return this.payments.uploadReceipt(t.tenantId, id, file.buffer);
   }
 
+  @BlockedInDemo()
   @Post('payment-requests/:id/submit')
   @TenantRoles('OWNER')
   @HttpCode(HttpStatus.OK)
@@ -70,6 +74,7 @@ export class PaymentRequestsController {
     return this.payments.submit(t.tenantId, id);
   }
 
+  @BlockedInDemo()
   @Patch('payment-requests/:id/method')
   @TenantRoles('OWNER')
   @ApiOperation({ summary: 'Cambiar entre QR y transferencia mientras el pago no se envió a revisión' })
@@ -77,6 +82,7 @@ export class PaymentRequestsController {
     return this.payments.changeMethod(t.tenantId, id, dto.method);
   }
 
+  @BlockedInDemo()
   @Post('payment-requests/:id/cancel')
   @TenantRoles('OWNER')
   @HttpCode(HttpStatus.OK)

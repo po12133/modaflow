@@ -16,6 +16,7 @@ import { CheckoutDto } from './checkout.dto.js';
 import { CheckoutService } from './checkout.service.js';
 import { StoreDto, StoreFieldsDto } from '../stores/dto.js';
 import { OnboardingService } from './onboarding.service.js';
+import { BlockedInDemo } from '../demo/demo.guard.js';
 
 export class OnboardingResultDto {
   @ApiProperty() tenantId!: string;
@@ -49,6 +50,7 @@ export class OnboardingController {
     return this.onboarding.createFirstStore(auth, dto);
   }
 
+  @BlockedInDemo()
   @Post('checkout')
   @ApiOperation({ summary: 'Compra directa: crea el negocio sin tienda con el plan elegido en pago pendiente y su solicitud de pago' })
   @ApiCreatedResponse({ type: CheckoutResultDto })

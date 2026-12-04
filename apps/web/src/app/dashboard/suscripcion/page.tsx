@@ -9,6 +9,7 @@ import { PlanChangeAction } from "@/components/subscription/plan-change-action";
 import { PlanIntentCard } from "@/components/subscription/plan-intent-card";
 import { ScheduledChangeNotice } from "@/components/subscription/scheduled-change-notice";
 import { UsageCard } from "@/components/subscription/usage-card";
+import { PLAN_LOCKED_NOTE } from "@/config/plan-locks";
 import { getAccountContext, getPlans } from "@/lib/dal";
 import { parsePlanCode } from "@/lib/plan-intent";
 import { getDiscountOptions, getDiscounts, getPaymentInfo, getPaymentRequests } from "@/services/billing";
@@ -29,7 +30,8 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/das
   ]);
   const optionsFor = (code: string) => options.find((o) => o.planCode === code);
   const pending = payments.find((p) => p.status === "PENDING");
-  const isOwner = me.membership.role === "OWNER";
+  const isOwner = me.membership.role === "OWNER" && !me.membership.demoMode;
+  const lockedNote = PLAN_LOCKED_NOTE[me.membership.demoMode ? "demo" : "role"];
   const canPay = isOwner && sub.status !== "SUSPENDED" && !pending?.submittedAt;
   const awaitingPayment = sub.status === "PENDING_PAYMENT";
   const trialHref = awaitingPayment && isOwner && me.trialAvailable && !pending?.submittedAt ? "/onboarding?prueba=1" : null;
@@ -70,7 +72,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps<"/das
             />
           )}
         />
-        {!isOwner && <p className="text-sm text-muted-foreground">Solo el propietario puede pagar o cambiar el plan.</p>}
+        {!isOwner && <p className="text-sm text-muted-foreground">{lockedNote}</p>}
         <PlansTable plans={plans} />
       </section>
     </div>

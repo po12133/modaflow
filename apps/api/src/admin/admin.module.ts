@@ -48,6 +48,9 @@ import { ExpenseBillsService } from './expenses/expense-bills.service.js';
 import { AdminEmailsController } from './emails/admin-emails.controller.js';
 import { AdminEmailsService } from './emails/admin-emails.service.js';
 import { MailModule } from '../mail/mail.module.js';
+import { AdminDemoController } from './demo/admin-demo.controller.js';
+import { AdminDemoService } from './demo/admin-demo.service.js';
+import { DemoRestoreJob } from './demo/demo-restore.job.js';
 import { AdminDiscountCodesService } from './discounts/admin-discount-codes.service.js';
 import { AdminDiscountsController } from './discounts/admin-discounts.controller.js';
 import { AdminPlanDiscountsService } from './discounts/admin-plan-discounts.service.js';
@@ -72,8 +75,11 @@ import { AdminCodeUsageService } from './discounts/admin-code-usage.service.js';
     AdminRemindersController,
     AdminEmailsController,
     AdminDiscountsController,
+    AdminDemoController,
   ],
   providers: [
+    AdminDemoService,
+    DemoRestoreJob,
     AdminDiscountCodesService,
     AdminPlanDiscountsService,
     AdminCodeUsageService,

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { BottomNav } from "@/components/dashboard/bottom-nav";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
 import { DashboardTopbar } from "@/components/dashboard/dashboard-topbar";
+import { DemoStrip } from "@/components/dashboard/demo-strip";
 import { RestrictedShell } from "@/components/dashboard/restricted/restricted-shell";
 import { SubscriptionStrip } from "@/components/dashboard/subscription-strip";
 import { PATHNAME_HEADER } from "@/config/panel";
@@ -33,6 +34,7 @@ async function DashboardShell({ children }: { children: React.ReactNode }) {
         <DashboardTopbar me={me} store={store} subscription={subscription} />
 
         <div className="print:hidden">
+          <DemoStrip mode={me.membership?.demoMode ?? null} />
           <SubscriptionStrip subscription={subscription} />
         </div>
 

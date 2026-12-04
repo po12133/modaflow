@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { AppError } from '../common/app-error.js';
 import { generateToken, sha256 } from '../common/crypto.js';
 import { EnvironmentVariables } from '../config/env.validation.js';
+import { demoModeOfUser } from '../demo/demo-lookup.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { passwordChangedEmail, passwordResetEmail } from '../mail/account-emails.js';
 import { MailService } from '../mail/mail.service.js';
@@ -98,14 +99,22 @@ export class AuthService {
       this.prisma.tenantMembership.findMany({
         where: { userId },
         orderBy: { createdAt: 'asc' },
-        select: { tenantId: true, role: true, tenant: { select: { name: true, _count: { select: { stores: true } } } } },
+        select: { tenantId: true, role: true, tenant: { select: { name: true, demoMode: true, _count: { select: { stores: true } } } } },
       }),
       this.prisma.trialGrant.findUnique({ where: { userId }, select: { id: true } }),
     ]);
     const active = memberships.find((m) => m.tenantId === activeTenantId) ?? memberships[0];
     return {
       user: userView(user),
-      membership: active ? { tenantId: active.tenantId, tenantName: active.tenant.name, role: active.role, hasStore: active.tenant._count.stores > 0 } : null,
+      membership: active
+        ? {
+            tenantId: active.tenantId,
+            tenantName: active.tenant.name,
+            role: active.role,
+            hasStore: active.tenant._count.stores > 0,
+            demoMode: active.tenant.demoMode,
+          }
+        : null,
       needsOnboarding: memberships.length === 0,
       trialAvailable: !trialGrant,
     };
@@ -114,7 +123,7 @@ export class AuthService {
   /** Always resolves the same way whether or not the email exists (no account enumeration). */
   async requestPasswordReset(email: string): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { email }, select: { id: true, email: true, name: true } });
-    if (!user) return;
+    if (!user || (await demoModeOfUser(this.prisma, user.id))) return;
 
     const token = generateToken();
     await this.prisma.$transaction([
@@ -133,7 +142,7 @@ export class AuthService {
 
   async resetPassword(token: string, newPassword: string): Promise<void> {
     const record = await this.prisma.passwordResetToken.findUnique({ where: { tokenHash: sha256(token) } });
-    if (!record || record.usedAt || record.expiresAt <= new Date()) {
+    if (!record || record.usedAt || record.expiresAt <= new Date() || (await demoModeOfUser(this.prisma, record.userId))) {
       throw new AppError(HttpStatus.BAD_REQUEST, 'INVALID_RESET_TOKEN', 'El enlace de recuperación no es válido o ya venció. Solicita uno nuevo.');
     }
     const passwordHash = await this.passwords.hash(newPassword);

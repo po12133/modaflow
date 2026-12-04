@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   Layers,
   Mail,
+  MonitorPlay,
   Percent,
   Receipt,
   Settings,
@@ -39,6 +40,7 @@ export const ADMIN_NAV: [string, string, LucideIcon][] = [
   ["/correos", "Correos", Mail],
   ["/auditoria", "Auditoría", ClipboardList],
   ["/equipo", "Equipo", UserCog],
+  ["/demo", "Cuenta demo", MonitorPlay],
   ["/backups", "Backups", DatabaseBackup],
   ["/configuracion", "Configuración", Settings],
 ];

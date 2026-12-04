@@ -114,6 +114,15 @@ model EmailVerificationCode {
 // Tenancy
 // ---------------------------------------------------------------------------
 
+enum DemoMode {
+  /// Being set up by staff: no daily limits, not offered to visitors.
+  PREPARING
+  /// Offered to visitors with "Probar demo" and restored every night.
+  LIVE
+
+  @@schema("public")
+}
+
 enum MembershipRole {
   OWNER
   ADMIN
@@ -134,6 +143,8 @@ model Tenant {
   referralCode String   @unique @default(dbgenerated("upper(substr(md5(gen_random_uuid()::text), 1, 8))")) @map("referral_code") @db.VarChar(12)
   /// Shop whose referral code this one used (at most once, before its first paid plan).
   referredById String?  @map("referred_by_id") @db.Uuid
+  /// Public demo shop shared by visitors; null for every real shop.
+  demoMode     DemoMode? @map("demo_mode")
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -167,6 +178,7 @@ model Tenant {
   catalogEvents       CatalogEvent[]
 
   @@index([referredById])
+  @@index([demoMode])
   @@map("tenants")
   @@schema("public")
 }
@@ -238,6 +250,8 @@ enum UsagePeriod {
   TOTAL
   /// Resets every calendar month.
   MONTHLY
+  /// Resets every calendar day (La Paz time).
+  DAILY
 
   @@schema("public")
 }
@@ -1539,6 +1553,20 @@ model Backup {
 
   @@index([startedAt])
   @@map("backups")
+  @@schema("admin")
+}
+
+/// Baseline the demo shop returns to: rows from demo_snapshot() plus the copied photo keys.
+model DemoSnapshot {
+  tenantId     String   @id @map("tenant_id") @db.Uuid
+  data         Json
+  imageKeys    String[] @map("image_keys")
+  savedById    String?  @map("saved_by_id") @db.Uuid
+  savedByEmail String   @default("") @map("saved_by_email") @db.VarChar(254)
+  savedAt      DateTime @default(now()) @map("saved_at") @db.Timestamptz(3)
+  restoredAt   DateTime? @map("restored_at") @db.Timestamptz(3)
+
+  @@map("demo_snapshots")
   @@schema("admin")
 }
 

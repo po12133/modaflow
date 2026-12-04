@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Camera, ChartColumn, ShoppingBag } from "lucide-react";
 import { Button } from "@modaflow/ui/components/ui/button";
+import { DemoSignIn } from "@/components/auth/demo-sign-in";
+import { getDemoAvailable } from "@/lib/dal";
 import { accountLink } from "./account-nav";
 
 const STEPS = [
@@ -30,6 +32,10 @@ async function MainCta() {
   );
 }
 
+async function DemoCta() {
+  return (await getDemoAvailable()) ? <DemoSignIn label="Probar la demo" className="h-12 px-6 text-base sm:w-auto" /> : null;
+}
+
 export function HomeHero() {
   return (
     <>
@@ -48,6 +54,9 @@ export function HomeHero() {
           <Button asChild size="lg" variant="outline" className="h-12 px-6 text-base">
             <Link href="#planes">Ver planes</Link>
           </Button>
+          <Suspense fallback={null}>
+            <DemoCta />
+          </Suspense>
         </div>
       </section>
 

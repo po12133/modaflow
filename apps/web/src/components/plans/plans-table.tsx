@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Check, Minus } from "lucide-react";
 import { formatNumber, formatPrice } from "@modaflow/ui/lib/format";
+import { AI_PERIOD_SUFFIX } from "@/config/usage-periods";
 import type { Plan } from "@/types";
 import { cn } from "@modaflow/ui/lib/utils";
 
@@ -22,7 +23,7 @@ const ROWS: { label: string; value: (p: Plan) => ReactNode }[] = [
   { label: "Productos", value: (p) => formatNumber(p.limits.products) },
   {
     label: "Escaneos con IA",
-    value: (p) => `${formatNumber(p.limits.aiAnalyses)}${p.limits.aiAnalysesPeriod === "TOTAL" ? " en total" : ""}`,
+    value: (p) => `${formatNumber(p.limits.aiAnalyses)}${AI_PERIOD_SUFFIX[p.limits.aiAnalysesPeriod]}`,
   },
   { label: "Inventario y ventas", value: (p) => (p.features.inventoryAndSales ? yes : no) },
   {

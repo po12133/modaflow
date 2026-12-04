@@ -25,6 +25,7 @@ export function TenantsTable({ items }: { items: AdminTenantRow[] }) {
                 <Link href={`/negocios/${t.id}`} className="text-primary hover:underline">
                   {t.name}
                 </Link>
+                {t.demoMode && <span className="ml-1.5 text-xs font-bold text-violet-strong">Demo</span>}
               </td>
               <td className="px-3 py-2.5">
                 <span className="block">{t.owner?.name ?? "—"}</span>

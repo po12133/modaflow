@@ -10,6 +10,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
 import { versionCode } from '../billing/plan-versions.js';
+import { DEMO_PLAN } from '../plans/demo-plan.js';
 import { PLAN_CATALOG } from '../plans/plan-catalog.js';
 
 async function main() {
@@ -19,10 +20,10 @@ async function main() {
 
   try {
     let created = 0;
-    for (const plan of PLAN_CATALOG) {
+    for (const plan of [...PLAN_CATALOG, DEMO_PLAN]) {
       const exists = await prisma.plan.findUnique({ where: { code: plan.code }, select: { id: true } });
       if (exists) continue;
-      const row = await prisma.plan.create({ data: { ...plan, isActive: true } });
+      const row = await prisma.plan.create({ data: { ...plan, isActive: plan !== DEMO_PLAN } });
       await prisma.planVersion.create({
         data: {
           planId: row.id,

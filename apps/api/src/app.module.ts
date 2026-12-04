@@ -1,5 +1,6 @@
 import { AnalyticsModule } from './analytics/analytics.module.js';
 import { ContactModule } from './contact/contact.module.js';
+import { DemoModule } from './demo/demo.module.js';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard } from '@nestjs/throttler';
@@ -29,6 +30,7 @@ import { UsersModule } from './users/users.module.js';
   imports: [
     ...coreImports(validateEnv),
     AuthModule,
+    DemoModule,
     UsersModule,
     PlansModule,
     SubscriptionsModule,

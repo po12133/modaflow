@@ -10,7 +10,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 export class PlanLimitsDto {
   @ApiProperty() products!: number;
   @ApiProperty() aiAnalyses!: number;
-  @ApiProperty({ enum: ['TOTAL', 'MONTHLY'] }) aiAnalysesPeriod!: UsagePeriod;
+  @ApiProperty({ enum: ['TOTAL', 'MONTHLY', 'DAILY'] }) aiAnalysesPeriod!: UsagePeriod;
   @ApiProperty() users!: number;
   @ApiProperty() branches!: number;
 }

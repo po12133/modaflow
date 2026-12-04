@@ -125,6 +125,15 @@ describe('limits', () => {
 });
 
 describe('usageWindow', () => {
+  it('DAILY covers the calendar day in La Paz (UTC-4)', () => {
+    const sub = { status: 'ACTIVE' as const, startedAt: new Date('2026-01-01T00:00:00.000Z'), currentPeriodEnd: new Date('2100-01-01T00:00:00.000Z') };
+    const w = usageWindow('DAILY', sub, new Date('2026-12-05T02:30:00.000Z'));
+    expect(w.start.toISOString()).toBe('2026-12-04T04:00:00.000Z');
+    expect(w.end.toISOString()).toBe('2026-12-05T04:00:00.000Z');
+    const next = usageWindow('DAILY', sub, new Date('2026-12-05T04:00:00.000Z'));
+    expect(next.start.toISOString()).toBe('2026-12-05T04:00:00.000Z');
+  });
+
   it('TOTAL spans the whole subscription period (trial AI analyses)', () => {
     const w = usageWindow('TOTAL', trial, addDays(start, 3));
     expect(w).toEqual({ start: trial.startedAt, end: trial.currentPeriodEnd });

@@ -54,6 +54,7 @@ export class AdminTenantsService {
         select: {
           id: true,
           name: true,
+          demoMode: true,
           createdAt: true,
           stores: { orderBy: { createdAt: 'asc' }, take: 1, select: { whatsapp: true, city: true, slug: true } },
           memberships: { where: { role: 'OWNER' }, take: 1, select: { user: { select: { id: true, name: true, email: true } } } },
@@ -65,6 +66,7 @@ export class AdminTenantsService {
     const items = rows.map((t) => ({
       id: t.id,
       name: t.name,
+      demoMode: t.demoMode,
       createdAt: t.createdAt,
       owner: t.memberships[0]?.user ?? null,
       whatsapp: t.stores[0]?.whatsapp ?? null,

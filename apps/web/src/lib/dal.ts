@@ -92,3 +92,11 @@ export const getGoogleEnabled = cache(async (): Promise<boolean> => {
     return false;
   }
 });
+
+export const getDemoAvailable = cache(async (): Promise<boolean> => {
+  try {
+    return (await api<{ available: boolean }>("/auth/demo", { auth: false })).available;
+  } catch {
+    return false;
+  }
+});

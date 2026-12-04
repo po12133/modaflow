@@ -27,9 +27,11 @@ export class AdminDashboardService {
   async kpis(now = new Date()) {
     const month = resolvePeriod('this_month', TZ, now);
     const count = (status: 'TRIALING' | 'ACTIVE' | 'EXPIRED' | 'SUSPENDED', paid?: boolean) =>
-      this.prisma.subscription.count({ where: { ...effectiveStatusWhere(status, now), ...(paid === undefined ? {} : { plan: { isTrial: !paid } }) } });
+      this.prisma.subscription.count({
+        where: { ...effectiveStatusWhere(status, now), tenant: { demoMode: null }, ...(paid === undefined ? {} : { plan: { isTrial: !paid } }) },
+      });
     const [tenants, trials, paidActive, expired, suspended, pending, monthRevenue, totalRevenue, paidRows] = await Promise.all([
-      this.prisma.tenant.count(),
+      this.prisma.tenant.count({ where: { demoMode: null } }),
       count('TRIALING'),
       count('ACTIVE', true),
       count('EXPIRED'),
@@ -72,13 +74,14 @@ export class AdminDashboardService {
         .$queryRaw`SELECT to_char(date_trunc(${g}::text, reviewed_at AT TIME ZONE ${TZ}), 'YYYY-MM-DD"T"HH24') AS key, sum(amount_confirmed)::text AS value
         FROM plan_change_requests WHERE status = 'APPROVED' AND reviewed_at >= ${p.start} AND reviewed_at < ${p.end} GROUP BY 1`),
       series(this.prisma.$queryRaw`SELECT to_char(date_trunc(${g}::text, created_at AT TIME ZONE ${TZ}), 'YYYY-MM-DD"T"HH24') AS key, count(*)::int AS value
-        FROM tenants WHERE created_at >= ${p.start} AND created_at < ${p.end} GROUP BY 1`),
+        FROM tenants WHERE demo_mode IS NULL AND created_at >= ${p.start} AND created_at < ${p.end} GROUP BY 1`),
       this.prisma.$queryRaw<{ n: number }[]>`SELECT count(DISTINCT sp.tenant_id)::int AS n FROM subscription_periods sp
         WHERE sp.kind = 'ACTIVATION' AND sp.created_at >= ${p.start} AND sp.created_at < ${p.end}
           AND EXISTS (SELECT 1 FROM subscription_periods t WHERE t.tenant_id = sp.tenant_id AND t.kind = 'TRIAL')`,
       this.prisma.subscriptionPeriod.count({ where: { kind: 'RENEWAL', createdAt: { gte: p.start, lt: p.end } } }),
       this.prisma.subscriptionHistory.count({ where: { action: 'CANCELED', createdAt: { gte: p.start, lt: p.end } } }),
       this.prisma.$queryRaw<{ name: string; n: number }[]>`SELECT p.name, count(*)::int AS n FROM subscriptions s JOIN plans p ON p.id = s.plan_id
+        JOIN tenants t ON t.id = s.tenant_id AND t.demo_mode IS NULL
         WHERE s.status IN ('TRIALING', 'ACTIVE') AND s.current_period_end > now() GROUP BY p.name, p.sort_order ORDER BY p.sort_order`,
     ]);
     const points = buckets(p.from, p.to, g).map((b) => ({

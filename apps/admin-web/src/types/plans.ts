@@ -12,7 +12,7 @@ export interface AdminPlan {
   sortOrder: number;
   maxProducts: number;
   aiAnalysesLimit: number;
-  aiAnalysesPeriod: "TOTAL" | "MONTHLY";
+  aiAnalysesPeriod: "TOTAL" | "MONTHLY" | "DAILY";
   maxUsers: number;
   maxBranches: number;
   inventoryAndSales: boolean;
@@ -32,7 +32,7 @@ export interface AdminPlanVersion {
   priceCents: number;
   maxProducts: number;
   aiAnalysesLimit: number;
-  aiAnalysesPeriod: "TOTAL" | "MONTHLY";
+  aiAnalysesPeriod: "TOTAL" | "MONTHLY" | "DAILY";
   maxUsers: number;
   maxBranches: number;
   supersededAt: string | null;

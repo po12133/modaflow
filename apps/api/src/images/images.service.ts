@@ -4,6 +4,7 @@ import { AppError } from '../common/app-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
 import { imageKeys, MAX_IMAGES_PER_PRODUCT, processProductImage, storageKeyFor } from './image-processing.js';
+import { assertDemoQuota } from '../demo/demo-quota.js';
 
 /** Photos uploaded but never saved with a product are removed after this time. */
 const ORPHAN_TTL_MS = 24 * 60 * 60 * 1000;
@@ -39,6 +40,7 @@ export class ImagesService {
     if (existing && existing.tenantId !== tenantId) {
       throw new AppError(HttpStatus.NOT_FOUND, 'PRODUCT_NOT_FOUND', 'No se encontró el producto.');
     }
+    await assertDemoQuota(this.prisma, tenantId, 'uploads');
     const prefix = `tenants/${tenantId}/products/${productId}/`;
     const count = await this.prisma.productImage.count({ where: { tenantId, storageKey: { startsWith: prefix } } });
     if (count >= MAX_IMAGES_PER_PRODUCT) {

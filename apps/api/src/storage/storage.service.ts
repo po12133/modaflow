@@ -1,4 +1,5 @@
 import {
+  CopyObjectCommand,
   CreateBucketCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
@@ -134,6 +135,23 @@ export class StorageService implements OnModuleInit {
     if (!state) return null;
     const command = new GetObjectCommand({ Bucket: state.bucket, Key: state.prefix + key, ResponseContentDisposition: `attachment; filename="${fileName}"` });
     return getSignedUrl(state.signer, command, { expiresIn: 300 });
+  }
+
+  async listKeys(subPrefix: string): Promise<string[]> {
+    const { client, bucket, prefix } = this.require();
+    const keys: string[] = [];
+    let token: string | undefined;
+    do {
+      const page = await client.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix + subPrefix, ContinuationToken: token }));
+      for (const o of page.Contents ?? []) if (o.Key) keys.push(o.Key.slice(prefix.length));
+      token = page.IsTruncated ? page.NextContinuationToken : undefined;
+    } while (token);
+    return keys;
+  }
+
+  async copy(fromKey: string, toKey: string): Promise<void> {
+    const { client, bucket, prefix } = this.require();
+    await client.send(new CopyObjectCommand({ Bucket: bucket, Key: prefix + toKey, CopySource: `${bucket}/${encodeURI(prefix + fromKey)}` }));
   }
 
   async listAll(): Promise<{ prefix: string; items: { key: string; size: number; lastModified: string | null }[] }> {

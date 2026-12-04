@@ -6,6 +6,7 @@ import { CurrentTenant, TenantRoles, TenantScoped } from '../tenancy/decorators.
 import { DiscountOptionsService } from './discount-options.service.js';
 import { DiscountsService } from './discounts.service.js';
 import { RedeemCodeDto } from './dto/payments.dto.js';
+import { BlockedInDemo } from '../demo/demo.guard.js';
 
 @ApiTags('subscription payments')
 @TenantScoped()
@@ -28,6 +29,7 @@ export class DiscountsController {
     return this.options.forPlans(t.tenantId);
   }
 
+  @BlockedInDemo()
   @Post('redeem')
   @TenantRoles('OWNER')
   @HttpCode(HttpStatus.OK)
@@ -37,6 +39,7 @@ export class DiscountsController {
     return this.discounts.redeem(t.tenantId, dto.code);
   }
 
+  @BlockedInDemo()
   @Delete(':id')
   @TenantRoles('OWNER')
   @ApiOperation({ summary: 'Quitar un código de descuento aplicado que todavía no se usó en un pago' })

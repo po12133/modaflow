@@ -4,6 +4,7 @@
  * are trivially unit-testable.
  */
 import type { CatalogAccess, SubscriptionStatus, UsagePeriod } from '../generated/prisma/enums.js';
+import { addDays as addLocalDays, DEFAULT_TIMEZONE, localDateOf, startOfDay } from '../common/zoned-time.js';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -93,10 +94,15 @@ export interface UsageWindow {
  * - MONTHLY: monthly cycles anchored on the subscription start date (a plan
  *   started on the 15th resets on the 15th of every month), so credits follow
  *   the subscription period rather than the calendar month.
+ * - DAILY: the calendar day in `tz` (demo shop: 10 analyses per day).
  */
-export function usageWindow(period: UsagePeriod, sub: SubscriptionState, now: Date): UsageWindow {
+export function usageWindow(period: UsagePeriod, sub: SubscriptionState, now: Date, tz = DEFAULT_TIMEZONE): UsageWindow {
   if (period === 'TOTAL') {
     return { start: sub.startedAt, end: sub.currentPeriodEnd };
+  }
+  if (period === 'DAILY') {
+    const today = localDateOf(now, tz);
+    return { start: startOfDay(today, tz), end: startOfDay(addLocalDays(today, 1), tz) };
   }
   const start = sub.startedAt;
   let cycles = (now.getUTCFullYear() - start.getUTCFullYear()) * 12 + (now.getUTCMonth() - start.getUTCMonth());

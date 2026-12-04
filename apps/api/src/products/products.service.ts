@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { CategoriesService } from '../catalog/categories.service.js';
 import { AppError } from '../common/app-error.js';
 import { cleanText } from '../common/text.js';
+import { assertDemoQuota } from '../demo/demo-quota.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { ImagesService } from '../images/images.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -73,6 +74,7 @@ export class ProductsService {
     try {
       productId = await this.prisma.$transaction(async (tx) => {
         await lockAndCheckProductLimit(tx, tenantId, ent.limits.products.limit, ent.plan.name);
+        await assertDemoQuota(tx, tenantId, 'products');
         const store = await tx.store.findFirst({ where: { tenantId }, orderBy: { createdAt: 'asc' }, select: { id: true } });
         if (!store) throw new AppError(HttpStatus.NOT_FOUND, 'STORE_NOT_FOUND', 'No se encontró la tienda.');
         const categoryId = await this.categories.resolve(tx, dto.categoryId);

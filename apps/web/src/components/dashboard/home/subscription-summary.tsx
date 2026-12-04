@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CalendarClock, ChevronRight } from "lucide-react";
 import { UsageMeter } from "@/components/dashboard/usage-meter";
+import { AI_PERIOD_RENEWAL } from "@/config/usage-periods";
 import { formatDate, STATUS_LABELS } from "@modaflow/ui/lib/format";
 import type { Entitlements } from "@/types";
 import { cn } from "@modaflow/ui/lib/utils";
@@ -42,7 +43,7 @@ export function SubscriptionSummary({ subscription }: { subscription: Entitlemen
           label="Escaneos con IA"
           used={subscription.limits.aiAnalyses.used}
           limit={subscription.limits.aiAnalyses.limit}
-          detail={subscription.limits.aiAnalyses.period === "TOTAL" ? "Total de la prueba" : "Se renuevan cada mes"}
+          detail={AI_PERIOD_RENEWAL[subscription.limits.aiAnalyses.period]}
         />
       </div>
       <Link

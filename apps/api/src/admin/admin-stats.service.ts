@@ -65,8 +65,8 @@ export class AdminStatsService {
   private async usage() {
     const since = new Date(Date.now() - 30 * DAY_MS);
     const [tenants, products, ai, sales, catalogs, requests, activeUsers] = await Promise.all([
-      this.prisma.tenant.count(),
-      this.prisma.product.count({ where: { status: 'ACTIVE' } }),
+      this.prisma.tenant.count({ where: { demoMode: null } }),
+      this.prisma.product.count({ where: { status: 'ACTIVE', tenant: { demoMode: null } } }),
       this.prisma.aiAnalysis.count({ where: { status: 'SUCCEEDED' } }),
       this.prisma.sale.count({ where: { status: 'COMPLETED' } }),
       this.prisma.store.count({

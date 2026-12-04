@@ -9,7 +9,7 @@ class LimitDto {
   @ApiProperty() used!: number;
 }
 class AiLimitDto extends LimitDto {
-  @ApiProperty({ enum: ['TOTAL', 'MONTHLY'] }) period!: string;
+  @ApiProperty({ enum: ['TOTAL', 'MONTHLY', 'DAILY'] }) period!: string;
   @ApiProperty() periodStart!: Date;
   @ApiProperty() periodEnd!: Date;
 }

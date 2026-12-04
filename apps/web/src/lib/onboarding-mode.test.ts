@@ -8,7 +8,7 @@ const me = (membership: Me["membership"], trialAvailable = true): Me => ({
   needsOnboarding: membership === null,
   trialAvailable,
 });
-const bought = { tenantId: "t", tenantName: "Ana", role: "OWNER" as const, hasStore: false };
+const bought = { tenantId: "t", tenantName: "Ana", role: "OWNER" as const, hasStore: false, demoMode: null };
 
 describe("onboardingMode", () => {
   it("starts the free trial for accounts without a business", () => {
